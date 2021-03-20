@@ -1,0 +1,72 @@
+@extends('layout.vendor')
+@section('style')
+    <link href="{{ url('public/assets') }}/libs/dropzone/dropzone.min.css" rel="stylesheet" type="text/css" />
+    <link href="{{ url('public/assets') }}/libs/dropify/dropify.min.css" rel="stylesheet" type="text/css" />
+@endsection
+@section('section')
+    <x-bread stitle="Products" route="user.shop.products.index" :title="$title"/>
+
+    <form action="{{route('user.shop.products.store')}}" method="post"  enctype="multipart/form-data">
+        @csrf
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="card-box">
+                    <h5 class="text-uppercase bg-light p-2 mt-0 mb-3">General</h5>
+
+                    <div class="form-group mb-3">
+                        <label for="product-name">Product Name <span class="text-danger">*</span></label>
+                        <input type="text" id="product-name" value="{{old('name')}}" name="name" class="form-control" placeholder="e.g : Apple iMac">
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="product-description">Product Description</label>
+                        <textarea class="form-control" name="description" id="product-description" rows="5" placeholder="Please enter description">{{old('description')}}</textarea>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="product-category">Categories <span class="text-danger">*</span></label>
+                        <select class="form-control select2" name="category" id="product-category">
+                            <option>Select</option>
+                            @foreach(\App\Business::find(get_b())->categories as $category)
+                                <option value="{{$category->id}}" {{(old('category')== $category->id)?'selected':''}}>{{$category->name}}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="product-price">Price <span class="text-danger">*</span></label>
+                        <input type="text" value="{{old('price')}}" class="form-control" name="price" id="product-price" placeholder="Enter amount">
+                    </div>
+
+                </div> <!-- end card-box -->
+            </div> <!-- end col -->
+
+            <div class="col-lg-6">
+                <div class="card-box">
+                    <h5 class="text-uppercase mt-0 mb-3 bg-light p-2">Product Images</h5>
+                    <div class="mt-3">
+                        <input type="file" name="image" class="dropify" data-max-file-size="1M" />
+                        <p class="text-muted text-center mt-2 mb-0">Max File size: 1M</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="text-center mb-3">
+                    <a href="{{route('user.shop.products.index')}}" type="button" class="btn w-sm btn-light waves-effect">Cancel</a>
+                    <button type="submit" class="btn w-sm btn-success waves-effect waves-light">Save</button>
+                </div>
+            </div> <!-- end col -->
+        </div>
+        <!-- end row -->
+    </form>
+
+@endsection
+
+@section('script')
+    <script src="{{ url('public/assets') }}/libs/dropzone/dropzone.min.js"></script>
+    <script src="{{ url('public/assets') }}/libs/dropify/dropify.min.js"></script>
+    <script src="{{ url('public/assets') }}/js/pages/form-fileuploads.init.js"></script>
+@endsection

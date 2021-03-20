@@ -1,0 +1,114 @@
+@extends('layout.vendor')
+
+@section('style')
+    <link href="{{ url('public/assets') }}/libs/dropzone/dropzone.min.css" rel="stylesheet" type="text/css" />
+    <link href="{{ url('public/assets') }}/libs/dropify/dropify.min.css" rel="stylesheet" type="text/css" />
+@endsection
+@section('section')
+    <div class="row justify-content-center">
+        <div class="col-12">
+
+            <div >
+                <h2>
+                    <!--<a href="index.html">
+                        <img src="assets/images/logo-dark.png" alt="main-logo" height="24" />
+                    </a>-->
+                </h2>
+                <div class="text-center">
+
+                   @if(request('type')=="organisation")
+                        <h3 class="mt-4" >Create a new Organization</h3>
+                        <p class="text-muted">(Church, NGO, Groups, and more...)</p>
+                    @else
+                        <h3 class="mt-4" >Create a new POS</h3>
+                        <p class="text-muted">(Shop, Bar, and more...)</p>
+                    @endif
+                </div>
+
+                <form method="post" action="{{route('user.org.store')}}" enctype="multipart/form-data">
+                    @csrf
+                    <input type="hidden" name="business_type" value="{{(request('type')=="organisation"?"1":"2")}}">
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-row">
+                                <div class="form-group col-md-8">
+                                    <label for="name">Organization/group name*</label>
+                                    <input type="text" name="name" value="{{old('name')}}" id="name" class="form-control">
+                                </div>
+                                <div class="form-group col-md-4">
+                                    <label for="short-name">Short name</label>
+                                    <input type="text" name="short_name" id="short-name" value="{{old('short-name')}}" class="form-control">
+                                </div>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label for="address">Address*</label>
+                                <input type="text" name="address" id="address" value="{{old('address')}}" class="form-control">
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group col-md-6">
+                                    <label for="phone-number-1" class="col-form-label">Phone Number 1*</label>
+                                    <input type="number" name="phone" value="{{old('phone')}}" class="form-control" id="phone-number-1" placeholder="">
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label for="phoneNumber2" class="col-form-label">Phone Number 2</label>
+                                    <input type="number" name="phone2"  value="{{old('phone2')}}" class="form-control" id="phoneNumber2" placeholder="">
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group col-md-6">
+                                    <label for="email" class="col-form-label">Email</label>
+                                    <input type="text" name="email" value="{{old('email')}}" class="form-control" id="email" placeholder="">
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label for="website" class="col-form-label">Website</label>
+                                    <input type="text" name="website" value="{{old('website')}}" class="form-control" id="website" placeholder="">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group col-md-6">
+                                    <label for="name">Organization registration No.</label>
+                                    <input type="text" name="registration_number" value="{{old('registration_number')}}" id="name" class="form-control">
+                                </div>
+
+                                <div class="form-group col-md-6">
+                                    <label for="short-name">Taxpayer's No.</label>
+                                    <input type="text" name="tax_payers_no" value="{{old('tax_payers_no')}}" id="short-name" class="form-control">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-6">
+
+                            <div class="form-group mb-3">
+                                <label for="example-textarea">About organization</label>
+                                <textarea class="form-control" name="about" value="{{old('about')}}" id="example-textarea" rows="7"></textarea>
+                            </div>
+
+                            <div class="mt-3">
+                                <input type="file" name="image" class="dropify" data-max-file-size="1M" />
+                                <p class="text-muted text-center mt-2 mb-0">Max File size: 1M</p>
+                            </div>
+
+                        </div>
+
+                        <div class="col-lg-12 col-md-12 text-center">
+                            <button type="submit" class="btn btn-primary waves-effect waves-light">{{request('type')=="organisation"?"Create Organization":"Create POS"}}</button>
+                        </div>
+
+                    </div> <!-- end row-->
+                </form>
+            </div> <!-- end /.text-center-->
+
+        </div> <!-- end col -->
+    </div>
+    <!-- end row -->
+@endsection
+
+@section('script')
+    <script src="{{ url('public/assets') }}/libs/dropzone/dropzone.min.js"></script>
+    <script src="{{ url('public/assets') }}/libs/dropify/dropify.min.js"></script>
+    <script src="{{ url('public/assets') }}/js/pages/form-fileuploads.init.js"></script>
+@endsection

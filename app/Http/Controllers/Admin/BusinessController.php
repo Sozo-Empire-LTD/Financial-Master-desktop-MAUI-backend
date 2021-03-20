@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Business;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
+use App\Stores;
+class BusinessController extends Controller{
+    protected $search = [
+        'q' => null,
+        'limit' => 20
+    ];
+
+    public function index(Request $request){
+        $search = $this->search;
+        $businesses = new Business();
+
+        if ($request->get('q')) {
+            $search['q'] = $request->get('q');
+            $businesses = $businesses->where('name', 'like', '%' . $search['q'] . '%');
+        }
+
+        if ($request->get('limit')) {
+            $search['limit'] = $request->get('limit');
+        }
+        $businesses = $businesses->paginate($search['limit']);
+        $data['title'] = "Organisation";
+        $data['businesses'] = $businesses;
+        $data['search'] = $search;
+        return view('admin.business.index')->with($data);
+    }
+
+    public function pending(Request $request){
+        $search = $this->search;
+        $businesses = new Business();
+
+        if ($request->get('q')) {
+            $search['q'] = $request->get('q');
+            $businesses = $businesses->where('name', 'like', '%' . $search['q'] . '%');
+        }
+
+        if ($request->get('limit')) {
+            $search['limit'] = $request->get('limit');
+        }
+        $businesses = $businesses->where('status','pending')->paginate($search['limit']);
+        $data['title'] = "Organisation";
+        $data['businesses'] = $businesses;
+        $data['search'] = $search;
+        return view('admin.business.index')->with($data);
+    }
+
+    public function status(Request $request, $slug){
+        $data['org'] = \App\Business::whereSlug($slug)->first();
+        $data['title'] = $data['org']->name;
+        return view('admin.business.show')->with($data);
+    }
+
+    public function update(Request $request, $slug){
+        $business = \App\Business::whereSlug($slug)->first();
+        if($business == null){
+            abort(404);
+        }
+        $action = $request->action;
+        if ($action == "activate"){
+            $business->activate();
+            $request->session()->flash('success', 'Business Activated successfully');
+        }
+        if ($action == "suspend"){
+            $business->suspend();
+            $request->session()->flash('success', 'Business Suspended Successfully');
+        }
+        return redirect()->back();
+    }
+}

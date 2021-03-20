@@ -1,0 +1,115 @@
+<?php
+
+namespace App\Http\Controllers\Vendor;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use DateTime;
+class IncomeController extends Controller{
+
+   public function __construct(){
+
+   }
+
+    public function index(){
+        $data['title'] = "All Income";
+        $data['incomes'] =  \App\Business::find(get_b())->incomes()->orderBy('id','DESC')->paginate(10);
+        return view('vendor.income.index')->with($data);
+    }
+
+    public function store(Request $request){
+        $this->validate($request, [
+            'amount' => 'required',
+            'date'=> 'nullable',
+            'title' => 'required',
+            'income_category'=>'required'
+        ]);
+        try{
+            \DB::beginTransaction();
+            $date = new \DateTime();
+            $input = $request->all();
+            $slug = \Hash::make($request->name.$date->format('Y-m-d H:i:s'));
+            $input['slug'] =  str_replace("/","",$slug);
+            $input['logged_by'] = \Auth::user()->id;
+            $input['business_id'] = get_b();
+            if(request('date')){
+                $input['created_at'] = \request('date');
+            }
+            \App\Income::create($input);
+            $transaction = [];
+            $transaction['amount'] = $request->amount;
+            $transaction['business_id'] = get_b();
+            $transaction['logged_by'] = \Auth::user()->id;
+            $transaction['type_id'] = 4;
+            $transaction['slug'] =\Hash::make($request->name.$date->format('Y-m-d H:i:s'));
+            \App\Transactions::create($transaction);
+            \DB::commit();
+            return redirect()->to(route('user.income.index'))->with('success', "New Income saved successfully");
+        }catch(\Exception $e){
+            \DB::rollback();
+            echo ($e);
+        }
+    }
+
+    public function show(Request $request, $slug){
+        $data['income'] = \App\Income::whereSlug($slug)->first();
+        if(!$data['income']){
+            abort(404);
+        }
+        $data['title'] = "Income Details";
+        return view('vendor.income.show')->with($data);
+    }
+
+    public function create(){
+        $data['title'] = "Create withdraw";
+        return view('vendor.income.create')->with($data);
+    }
+
+     /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $slug
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, $slug)
+    {
+        $income = \App\Income::whereSlug($slug)->first();
+        if(\Auth::user()->hasPermissions(get_b(),'update_income') && $income->created_at->isToday()){
+            $this->validate($request, [
+                'amount' => 'required',
+                'title' => 'required',
+                'date'=> 'nullable',
+                'income_category'=>'required'
+            ]);
+
+            $income->amount = $request->amount;
+            $income->income_category = $request->income_category;
+            $income->comment = $request->comment;
+            $income->title = $request->title;
+
+            $income->save();
+            $request->session()->flash('success',"Income updated successfully");
+        }else{
+            $request->session()->flash('error',"Not permitted to perform this action");
+        }
+        return redirect()->to(route('user.income.show',$income->slug));
+
+    }
+
+     /**
+     * Delete the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $slug
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($slug)
+    {
+        $withdraw = \App\income::whereSlug($slug)->first();
+        $withdraw->delete();
+        return redirect()->to(route('vendor.income.index'))->with('s', "withdraw deleted");
+    }
+}

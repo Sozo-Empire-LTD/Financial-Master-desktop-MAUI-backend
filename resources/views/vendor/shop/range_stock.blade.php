@@ -1,0 +1,182 @@
+@extends('layout.vendor')
+@section('section')
+    <x-bread stitle="Categories" route="user.shop.categories.index" :title="$title"/>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="row mb-2">
+                    <div class="col-lg-8">
+                        <form action="{{route('user.shop.stock_range')}}"  class="d-flex justify-content-start align-items-center flex-sm-nowrap">
+                            <div class="form-group mx-sm-3 mb-2">
+                                <input type="date" name="start" value="{{$start}}" id="basic-datepicker" class="form-control" placeholder="yyyy-mm-dd">
+                            </div>
+                            <div>To</div>
+                            <div class="form-group mx-sm-3 mb-2">
+                                <input type="date" name="end" value="{{$end}}" id="basic-datepicker" class="form-control" placeholder="yyyy-mm-dd">
+                            </div>
+                            <div class="form-group mx-sm-3 mb-2">
+                                <select class="custom-select" name="sort" id="status-select">
+                                    <option value="">Sort By</option>
+                                    <option {{$sort == 'name'?'selected':''}} value="name">Name</option>
+                                    <option {{$sort == 'quantity'?'selected':''}} value="quantity">Quantity Available</option>
+                                    <option {{$sort == 'sold'?'selected':''}} value="sold">Quantity Sold</option>
+                                    <option {{$sort == 'purchase'?'selected':''}} value="purchase">Quantity Purchased</option>
+                                </select>
+                            </div>
+
+                            <button class="btn btn-success waves-effect text-nowrap waves-light mb-2">Get</button>
+
+                        </form>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="text-lg-right">
+                            <a href="{{route('user.shop.export_product')}}" class="btn btn-danger waves-effect waves-light mb-2 mr-2"><i class="mdi mdi-printer mr-1"></i> Export</a>
+                            <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2">Print</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="layout" class="table-responsive">
+                    <table class="table table-centered mb-0">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Product Name</th>
+                                <th>Average Cost</th>
+                                <th>Quantity Available</th>
+
+                                <th>Sold</th>
+                                <th>Purchased</th>
+                                <th>Defect</th>
+
+                                <th>Profit (XAF)</th>
+                                <th>Loss (XAF)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php $totalQuantity = 0;
+                                $totalQuantitySoled = 0;
+                                $totalQuantityPurchased = 0;
+                                $totalQuantityDefected = 0;
+
+                                $totalSales = 0;
+                                $totalPurchases = 0;
+                                $totalDefects = 0;
+                                $totalProfit = 0;
+                                $totalLoss = 0;
+                            ?>
+
+                            @foreach($products as $k=>$product)
+                                <?php
+                                        $sales = $product->total_sales_range($start, $end);
+                                        $purchase = $product->total_purchases_range($start, $end);
+                                        $defect = $product->total_defects_range($start, $end);
+                                        $totalSales = 0;
+                                        $totalPurchases = 0;
+                                        $totalDefects = 0;
+                                        $loss = 0;
+                                        $profit = getRangeProfit($start, $end, $product);
+                                       if($profit < 0){
+                                           $loss = -$profit;
+                                           $totalLoss += -$profit;
+                                           $profit = 0;
+                                       }else{
+                                           $totalProfit += $profit;
+                                       }
+                                ?>
+
+                                <tr>
+                                    <td>{{$k + 1}}</td>
+                                    <td>{{$product->name}}</td>
+                                    <td>{{$product->price}}</td>
+                                    <td>{{$product->C_quantity()}}</td>
+                                    <td><b>{{$sales->quantity}}</b> <div> {{$sales->price}}</div></td>
+                                    <td><b>{{$purchase->quantity}}</b> <div> {{$purchase->price}}</div></td>
+                                    <td><b>{{$defect->quantity}}</b> <div> {{$defect->price}}</div></td>
+                                    <td>{{$profit}}</td>
+                                    <td>{{$loss}}</td>
+                                </tr>
+
+                                <?php
+                                    $totalQuantity +=  $product->C_quantity();
+                                    $totalQuantitySoled += $sales->quantity;
+                                    $totalQuantityPurchased += $purchase->quantity;
+                                    $totalQuantityDefected += $defect->quantity;
+                                    $totalSales += $sales->price;
+                                    $totalPurchases += $purchase->price;
+                                    $totalDefects += $defect->price;
+                                ?>
+
+                            @endforeach
+
+                            <tr>
+                                <td colspan="3"><b>Total</b></td>
+                                <td><b>{{$totalQuantity}}</b></td>
+                                <td><b>{{$totalQuantitySoled}}</b> <div> {{$totalSales}}</div></td>
+                                <td><b>{{$totalQuantityPurchased}}</b> <div> {{$totalPurchases}}</div></td>
+                                <td><b>{{$totalQuantityDefected}}</b> <div> {{$totalDefects}}</div></td>
+                                <td><b>{{ $totalProfit }}</b></td>
+                                <td> <b>{{ $totalLoss }}</b></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div> <!-- end card-body-->
+        </div> <!-- end card-->
+    </div> <!-- end col -->
+</div>
+<!-- end row -->
+@endsection
+
+
+@section('script')
+    <script>
+        function print() {
+            var printContents = $('#layout').html();
+            w = window.open();
+            w.document.write('<html><head>');
+            w.document.write('<link rel="stylesheet" href="{{ url('public/assets') }}/css/bootstrap.min.css" type="text/css" />');
+            w.document.write('<link rel="stylesheet" href="{{ url('public/assets') }}/css/app.min.css" type="text/css" />');
+            w.document.write('<style> .btn,a,button{ display: none} </style>');
+            w.document.write('</head><body>');
+            w.document.write('<div><img src="{{ url('public/image/logo-clr.png') }}" alt="" height="35"></div>')
+            w.document.write('<div class="clearfix">' +
+                '                    <div class="float-left">' +
+                '                        <img src="{{ url('public/image/logo-clr.png') }}" alt="" height="35">' +
+                '                    </div>' +
+                '                    <div class="float-right">' +
+                '                        <h4 class="m-0 d-print-none">Sales Invoice</h4>' +
+                '                    </div>' +
+                '                </div>' +
+                '' +
+                '                <div class="row">' +
+                '                    <div class="col-md-4">' +
+                '                        <div class="mt-3">' +
+                '                            <p><b>Shop Name: {{\App\Business::find(get_b())->name}}</b></p>' +
+                '                            <p><b>Shop Address: {{\App\Business::find(get_b())->address}}</b></p>' +
+                '                            <p><b>Shop Phone: {{\App\Business::find(get_b())->phone}}</b></p>' +
+                '                        </div>' +
+                '' +
+                '                    </div><!-- end col -->' +
+                '                    <div class="col-md-4">' +
+                '                        <div class="mt-3">' +
+                '                            <img class="d-flex align-self-center mr-3 rounded-circle" src="{{route('image.render',\App\Business::find(get_b())->logo)}}" onerror="this.onerror=null; this.src=\'{{url('public/assets/images/avatar.png') }}\'"  height="120">' +
+                '                        </div>' +
+                '                    </div><!-- end col -->' +
+                '                    <div class="col-md-4">' +
+                '                    </div><!-- end col -->' +
+                '                </div>')
+            w.document.write('<h2 class="mt-4">Product Report</h2>');
+            w.document.write(printContents);
+            w.document.write('</body>');
+            w.document.write('<scr' + 'ipt type="text/javascript">' + 'window.onload = function() { window.print(); window.close(); };' + '</sc' + 'ript>');
+            w.document.write('</html>');
+            w.document.close();
+            w.focus();
+            return true;
+        }
+    </script>
+@endsection
+

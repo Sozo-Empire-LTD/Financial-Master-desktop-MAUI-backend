@@ -1,0 +1,16 @@
+@if($type == 1)
+    <a href="{{route('user.shop.sales.show',$slug)}}" class="action-icon"> <span>View</span>  <i class="fa fa-arrow-alt-circle-right"></i></a>
+@endif
+
+@if($type == 2)
+    <a href="{{route('user.shop.purchase.show',$slug)}}" class="action-icon"> <span>View</span>  <i class="fa fa-arrow-alt-circle-right"></i></a>
+@endif
+
+
+@if($type == 4)
+    <a href="{{route('user.expenses.show',$slug)}}" class="action-icon"> <span>View</span>  <i class="fa fa-arrow-alt-circle-right"></i></a>
+@endif
+
+@if($type == 3)
+    <a href="{{route('user.income.show',$slug)}}" class="action-icon"> <span>View</span>  <i class="fa fa-arrow-alt-circle-right"></i></a>
+@endif

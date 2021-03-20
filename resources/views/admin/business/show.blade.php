@@ -1,0 +1,81 @@
+@extends('layout.admin')
+@section('section')
+<x-bread stitle="Home" route="admin.business.all" title="Businesses"/>
+<div class="row">
+    <div class="col-xl-6">
+        <div class="card-box">
+            <div class="media mb-3">
+                <img class="d-flex mr-3 rounded-circle avatar-lg" src="{{route('image.render',$org->logo)}}" alt=" image">
+                <div class="media-body">
+                    <h4 class="mt-0 mb-1">{{$org->name}}</h4>
+                    <p class="text-muted"><i class="mdi mdi-office-building"></i> {{$org->short_name}}</p>
+                    <x-status :status="$org->status"/>
+                    <form method="post" action="{{route('admin.business.status.update', $org->slug)}}">
+                        @csrf
+                        @if($org->status == 'pending' || $org->status == 'suspended')
+                            <input type="hidden" name="action" value="activate">
+                            <button class="btn btn-md btn-success border-radius-fix mt-2">Activate</button>
+                        @else
+                            <input type="hidden" name="action" value="suspend">
+                            <button class="btn btn-md btn-danger border-radius-fix mt-2">Suspend</button>
+                        @endif
+                    </form>
+                </div>
+            </div>
+
+            <h5 class="mb-3 mt-4 text-uppercase bg-light p-2"><i class="mdi mdi-home mr-1"></i>Business Info</h5>
+            <div class="">
+                <h4 class="font-13 text-muted text-uppercase">About Organisation :</h4>
+                <p class="mb-3">
+                   {{$org->about}}
+                </p>
+
+                <h4 class="font-13 text-muted text-uppercase mb-1">Organisation Type :</h4>
+                <p class="mb-3">{{$org->type->name}}</p>
+
+                <h4 class="font-13 text-muted text-uppercase mb-1">Address :</h4>
+                <p class="mb-3">{{$org->address}}</p>
+
+                <h4 class="font-13 text-muted text-uppercase mb-1">Phone :</h4>
+                <p class="mb-3">{{$org->phone}}</p>
+
+                <h4 class="font-13 text-muted text-uppercase mb-1">Added :</h4>
+                <p class="mb-3"> {{$org->created_at->format('l d, Y')}}</p>
+
+                <h4 class="font-13 text-muted text-uppercase mb-1">Updated :</h4>
+                <p class="mb-3"> {{$org->updated_at->format('l d, Y')}}</p>
+
+            </div>
+        </div> <!-- end card-box-->
+    </div>
+    <div class="col-xl-6">
+        <div class="card-box">
+            <div class="media mb-3">
+                <img class="d-flex mr-3 rounded-circle avatar-lg" src="{{route('image.render', $org->owner->photo)}}" alt="Generic placeholder image">
+                <div class="media-body">
+                    <h4 class="mt-0 mb-1">{{$org->owner->first_name}} {{$org->owner->last_name}}</h4>
+                    <p class="text-muted">Business Admin</p>
+                </div>
+            </div>
+
+            <h5 class="mb-3 mt-4 text-uppercase bg-light p-2"><i class="mdi mdi-account-circle mr-1"></i>Business Admin Info</h5>
+            <div class="">
+
+                <h4 class="font-13 text-muted text-uppercase mb-1">Gender :</h4>
+                <p class="mb-3"> {{$org->owner->gender}}</p>
+
+                <h4 class="font-13 text-muted text-uppercase mb-1">Email :</h4>
+                <p class="mb-3"> {{$org->owner->email}}</p>
+
+                <h4 class="font-13 text-muted text-uppercase mb-1">Phone :</h4>
+                <p class="mb-3"> {{$org->owner->phone}}</p>
+
+                <h4 class="font-13 text-muted text-uppercase mb-1">Address :</h4>
+                <p class="mb-3"> {{$org->owner->address}}</p>
+
+            </div>
+        </div> <!-- end card-box-->
+    </div> <!-- end col -->
+</div>
+<!-- end row -->
+@endsection

@@ -1,0 +1,125 @@
+@extends('layout.vendor')
+@section('section')
+    <x-bread stitle="Purchases" route="user.shop.defects.index" :title="$title"/>
+
+    <div id="layout" class="row">
+        <div class="col-12">
+            <div  class="card-box">
+                <div class="clearfix">
+                    <div class="float-left">
+                        <img src="{{ url('public/image/logo-clr.png') }}" alt="" height="35">
+                    </div>
+                    <div class="float-right">
+                        <h4 class="m-0 d-print-none">Defect Invoice</h4>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="mt-3">
+                            <p><b>Shop Name: {{$defect->business->name}}</b></p>
+                            <p><b>Shop Address: {{$defect->business->address}}</b></p>
+                            <p><b>Shop Phone: {{$defect->business->phone}}</b></p>
+                            <p><b>Created By: {{$defect->user->fullname()}}</b></p>
+                        </div>
+
+                    </div><!-- end col -->
+                    <div class="col-md-4">
+                        <div class="mt-3">
+                            <img class="d-flex align-self-center mr-3 rounded-circle" src="{{route('image.render',$defect->business->logo)}}" onerror="this.onerror=null; this.src='{{ url('public/assets') }}/images/avatar.png'"  height="150">
+                        </div>
+                    </div><!-- end col -->
+                    <div class="col-md-4">
+                        <div class="mt-3 float-right">
+                            <p class="m-b-10"><strong>Actual Date : </strong>   {{$defect->created_at->format('d/m/Y')}}
+                            <p class="m-b-10"><strong>Recorded Date : </strong> {{$defect->updated_at->format('d/m/Y')}}
+                            <p class="m-b-10"><strong>Time Created : </strong> {{$defect->created_at->format('H:i')}}
+                            <p class="m-b-10"><strong>Agent Name. : </strong> <span class="float-right">{{$defect->user->first_name}} {{$defect->user->last_name}}</span></p>
+                        </div>
+                    </div><!-- end col -->
+                </div>
+                <div class="row">
+                    <div class="col-12">
+                        <div class="table-responsive">
+                            <table class="table mt-4 table-centered">
+                                <thead>
+                                <tr><th style="width: 10%">#</th>
+                                    <th>Item</th>
+                                    <th style="width: 10%">Quantity</th>
+                                    <th style="width: 10%">Price</th>
+                                    <th style="width: 10%" class="text-right">Total</th>
+                                </tr></thead>
+                                <tbody>
+                                <?php $counter = 1; ?>
+                                   @foreach($defect->defectProduct as $product)
+                                       @if($product->product)
+                                       <tr>
+                                           <td>{{$counter++}}</td>
+                                           <td>
+                                               <a class="pr-2" href="{{route('user.shop.products.show',$product->product->slug)}}">
+                                                   <img class="rounded-circle" src="{{route('image.render', $product->product->image?$product->product->image:'')}}"
+                                                        onerror="this.onerror=null; this.src='{{ url('public/') }}/image/product.png'" height="32"/>
+                                               </a>
+
+                                               <b>{{$product->product->name}}</b>
+                                           </td>
+                                           <td>{{$product->quantity}}</td>
+                                           <td>XAF {{$product->amount}}</td>
+                                           <td class="text-right">XAF {{$product->amount * $product->quantity}}</td>
+                                       </tr>
+                                       @endif
+                                   @endforeach
+                                </tbody>
+                            </table>
+                        </div> <!-- end table-responsive -->
+                    </div> <!-- end col -->
+                </div>
+                <!-- end row -->
+
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="float-right">
+                            <h3>XAF {{$defect->total()}}</h3>
+                        </div>
+                        <div class="clearfix"></div>
+                    </div> <!-- end col -->
+                </div>
+                <!-- end row -->
+
+                <div class="mt-4 mb-1">
+                    <div class="text-right d-print-none">
+                        @if(\Auth::user()->hasPermissions(get_b(),'update_defects') && $defect->created_at->isToday())
+                            <a href="{{route('user.shop.defects.edit',$defect->slug)}}" class="btn btn-success waves-effect waves-light"><i class="fa fa-edit mr-1"></i> Edit</a>
+                        @elseif( \App\Business::find(get_b())->isMine())
+                            <a href="{{route('user.shop.defects.edit',$defect->slug)}}" class="btn btn-success waves-effect waves-light"><i class="fa fa-edit mr-1"></i> Edit</a>
+
+                        @endif
+                        <button onclick="print()" class="btn btn-primary waves-effect waves-light"><i class="mdi mdi-printer mr-1"></i> Print</button>
+                    </div>
+                </div>
+            </div> <!-- end card-box -->
+        </div> <!-- end col -->
+    </div>
+    <!-- end row -->
+@endsection
+
+@section('script')
+<script>
+    function print() {
+        var printContents = $('#layout').html();
+        w = window.open();
+        w.document.write('<html><head>');
+        w.document.write('<link rel="stylesheet" href="{{ url('public/assets') }}/css/bootstrap.min.css" type="text/css" />');
+        w.document.write('<link rel="stylesheet" href="{{ url('public/assets') }}/css/app.min.css" type="text/css" />');
+        w.document.write('<style> .btn,a,button{ display: none} </style>');
+        w.document.write('</head><body>');
+        w.document.write(printContents);
+        w.document.write('</body>');
+        w.document.write('<scr' + 'ipt type="text/javascript">' + 'window.onload = function() { window.print(); window.close(); };' + '</sc' + 'ript>');
+        w.document.write('</html>');
+        w.document.close();
+        w.focus();
+        return true;
+    }
+</script>
+@endsection

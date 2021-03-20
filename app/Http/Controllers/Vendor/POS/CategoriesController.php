@@ -1,0 +1,132 @@
+<?php
+
+namespace App\Http\Controllers\Vendor\POS;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use DateTime;
+class CategoriesController extends Controller{
+    protected $search = [
+        'q' => null,
+        'limit' => 20,
+        'type' => 'product'
+    ];
+
+    public function index( Request $request){
+        $search = $this->search;
+        $categories = [];
+        if(\request('type') == 'income'){
+            $data['title'] = "Income Categories";
+            $categories  = \App\Business::find(get_b())->i_categories();
+        }else if(\request('type') == 'expense'){
+            $data['title'] = "Expense Categories";
+            $categories = \App\Business::find(get_b())->x_categories();
+        }else{
+            $data['title'] = "Product Categories";
+            $categories = \App\Business::find(get_b())->categories();
+        }
+
+        if ($request->get('q')) {
+            $search['q'] = $request->get('q');
+            $categories = $categories->where('name', 'like', '%' .$search['q'].'%')
+                ->orWhere('description', 'like', '%' . $search['q'] . '%');
+        }
+
+        if ($request->get('limit')) {
+            $search['limit'] = $request->get('limit');
+        }
+
+        if ($request->get('type')) {
+            $search['type'] = $request->get('type');
+        }
+
+        $data['categories'] = $categories->paginate($search['limit']);
+        $data['search'] = $search;
+        return view('vendor.shop.category.index')->with($data);
+    }
+
+    public function store(Request $request){
+        $this->validate($request, [
+            'name' => 'required',
+            'description'=>'nullable',
+            'type'=>'nullable'
+        ]);
+
+        foreach($request->name as $k=>$name){
+            $date = new \DateTime();
+            $slug = \Hash::make($name.$date->format('Y-m-d H:i:s'));
+
+            $category= \App\Category::create([
+                'name' => $name,
+                'business_id' => get_b(),
+                'description' =>$request->description[$k],
+                'slug' => str_replace("/","",$slug),
+                'type' => \request('type')?\request('type'):'product',
+                'logged_by' => \Auth::user()->id
+            ]);
+        }
+
+        if(\request('type')=="income"){
+            return redirect()->to(route('user.shop.categories.index')."?type=income")->with('success', "Income category creates successfully!");
+        }else if(\request('type')=="expense"){
+            return redirect()->to(route('user.shop.categories.index')."?type=expense")->with('success', "Expense Category created successfully");
+        }else{
+            return redirect()->to(route('user.shop.categories.index'))->with('success', "Product Category created successfully");
+        }
+    }
+
+    public function edit(Request $request, $slug){
+        $data['category'] = \App\Category::whereSlug($slug)->first();
+        $data['title'] = "Edit ".$data['category']->name;
+        return view('vendor.shop.category.edit')->with($data);
+    }
+    public function show(Request $request, $slug){
+        $data['category'] = \App\Category::whereSlug($slug)->first();
+        $data['title'] = $data['category']->name;
+        return view('vendor.shop.category.show')->with($data);
+    }
+
+    public function create(){
+        $data['title'] = "Create Category";
+        return view('vendor.shop.category.create')->with($data);
+    }
+
+
+    public function update(Request $request, $slug)
+    {
+        //
+        $this->validate($request, [
+            'name' => 'required',
+        ]);
+
+        $category =\App\Category::whereSlug($slug)->first();
+        $category->name = $request->input('name');
+        $category->description = $request->input('description');
+        $category->save();
+
+        return redirect()->to(route('user.shop.categories.index', ['type'=>$category->type]))->with('s', "Update was done successfully");
+    }
+
+     /**
+     * Delete the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $slug
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy(Request $request , $slug)
+    {
+        $category = \App\Category::whereSlug($slug)->first();
+        if($category->products->count() > 0 ||  $category->expenses->count() > 0 || $category->incomes->count() > 0){
+            $request->session()->flash('error',"Can not delete this category, it has some saved products and transactions");
+        }else{
+            $category->delete();
+            $request->session()->flash('success',"Category deleted successfully");
+        }
+
+        return redirect()->back();
+    }
+
+}

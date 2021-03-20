@@ -1,0 +1,40 @@
+<?php
+
+namespace App;
+
+use Cviebrock\EloquentSluggable\Sluggable;
+use Illuminate\Database\Eloquent\Model;
+
+class Sales extends Model
+{
+
+    protected $fillable = [
+        'slug','shop_id','agent_id','status','amount','client_name'
+    ];
+
+    public function products()
+    {
+        return $this->belongsToMany(Product::class,'sales_product','sales_id','product_id');
+    }
+
+    public function salesProduct()
+    {
+        return $this->hasMany(SalesProduct::class,'sales_id');
+    }
+
+    public function total(){
+        $total = 0;
+        foreach($this->salesProduct()->get() as $sale){
+            $total += $sale->price * $sale->quantity;
+        }
+        return $total;
+    }
+    public function user()
+    {
+        return $this->belongsTo('App\User','agent_id');
+    }
+
+    public function business(){
+        return $this->belongsTo('App\Business','shop_id');
+    }
+}

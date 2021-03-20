@@ -1,0 +1,251 @@
+@extends('layout.vendor')
+@section('section')
+    <x-bread stitle="New defects" route="user.shop.defects.index" :title="$title"/>
+    <form method="post" action="{{route('user.shop.defects.update', $defect->slug)}}">
+        <div class="row" >
+            @csrf
+            <input type="hidden" name="_method" value="put"/>
+            <div class="col-xl-6 order-xl-1 order-2x">
+                <div class="card-box mb-2">
+                    <div class="row justify-content-ld-between">
+                        <input type="hidden" name="data" id="dataV" readonly>
+                        <div class="form-group col-lg-4">
+                            <label for="phone-number-1" class="col-form-label">Registered By</label>
+                            <input type="text" name="name" readonly class="form-control" value="{{$defect->user->fullname()}}">
+
+                        </div>
+                        <div class="form-group col-lg-4">
+                            <label  class="col-form-label">Date</label>
+                            <input type="date" name="date" value="{{old('date', $defect->created_at->format('Y-m-d'))}}" id="basic-datepicker" class="form-control" placeholder="m/d/Y">
+                        </div>
+                        <div class="form-group col-lg-4">
+                            <label  class="col-form-label">Total</label>
+                            <input type="text" id="defects_total" name="amount" value="{{old('amount', $defect->amount)}}"  class="form-control" readonly>
+                        </div>
+                    </div>
+                    <div class="row mt-4">
+                        <p class="col-md-6 text-muted font-13 mb-4">
+                            Search Item by Name , Category or Description
+                        </p>
+                        <div class="col-md-6 form-group">
+                            <input  onchange="search(this.value)" on onkeypress="search(this.value)" type="text" placeholder="Type to search"  class="form-control">
+                        </div>
+                        <table id="basic-datatable" class="table dt-responsive nowrap">
+                            <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Price</th>
+                                <th>Quantity</th>
+                                <th></th>
+                            </tr>
+                            </thead>
+                            <tbody id="product_body">
+
+                            </tbody>
+                        </table>
+
+                    </div> <!-- end card body-->
+                </div>
+            </div>
+            <div class="col-xl-6 order-xl-2 order-1x">
+                <div class="card-box">
+                    <div class="row">
+                        <div class="col-sm-6 align-content-center">
+                            <h4 class="header-title mb-3">Defected Product</h4>
+                        </div>
+                    </div>
+                   <div class="tab-content">
+                       <table class="table mb-0">
+                           <thead class="thead-dark">
+                           <tr>
+                               <th style="width: 20%;">Product Name</th>
+                               <th>Price (XAF)</th>
+                               <th>Quantity</th>
+                               <th style="width: 20%;">Total (XAF)</th>
+                           </tr>
+                           </thead>
+                           <tbody id="defects_body">
+
+                           </tbody>
+                       </table>
+                   </div>
+
+                </div> <!-- end card-box-->
+            </div> <!-- end col -->
+        </div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="text-center mb-3">
+                    <a href="{{route('user.shop.defects.index')}}" type="button" class="btn w-sm btn-light waves-effect">Cancel</a>
+                    <button id="submit" type="submit" class="btn w-sm btn-success waves-effect waves-light">Save</button>
+                </div>
+            </div> <!-- end col -->
+        </div>
+        <!-- end row -->
+    </form>
+@endsection
+
+@section('script')
+    <script>
+            let defect = [];
+            sessionStorage.setItem('defect',JSON.stringify(defect));
+            sessionStorage.setItem('items',JSON.stringify(defect));
+
+            @foreach($defect->defectProduct as $product)
+            addTodefect('{{$product->product->id}}',
+                '{{$product->product->name}}',
+                '{{$product->product->price}}',
+                '',
+                '',
+                '{{$product->product->slug}}',
+                '{{$product->product->C_quantity()}}',
+                '{{$product->quantity}}');
+            @endforeach
+            refresh();
+
+        function addTodefect(id, name, price,image,description,slug,max,quantity) {
+            if(!hasItemOndefect(id)){
+                var defect = {};
+                defect.id = id;
+                defect.name = name;
+                defect.price = price;
+                defect.image = image;
+                defect.slug = slug;
+                defect.quantity = quantity;
+                defect.max = max;
+                defect.description = description;
+                let items = JSON.parse(sessionStorage.getItem('defect'));
+                items.push(defect);
+                sessionStorage.setItem('defect',JSON.stringify(items));
+                refresh();
+            }else{
+
+            }
+        }
+
+        function upDateQuantity(item, input){
+            let items = JSON.parse(sessionStorage.getItem('defect'));
+            const index = items.findIndex(x => x.id == item);
+            if(input <= 0){
+                if (index !== undefined){
+                    items.splice(index, 1);
+                }
+            }else{
+                if (index !== undefined){
+                    items[index].quantity = input;
+                }
+            }
+            sessionStorage.setItem('defect',JSON.stringify(items));
+            refresh();
+        }
+
+        function refresh(){
+            let html = "";
+            let total = 0;
+            defect = JSON.parse(sessionStorage.getItem('defect'));
+            for (let i = 0; i < defect.length; i++) {
+                item = defect[i];
+                html += "<tr>" +
+                    "<td>"+item.name+"</td>" +
+                    "<td><input type='number' min=0 value='"+item.price+"' onchange=upDatePrice('"+item.id+"',this.value) class='form-control'></td>" +
+                    "<td><input  type='number' max="+item.max+" value='"+item.quantity+"' onchange=upDateQuantity('"+item.id+"',this.value) class='form-control'></td>" +
+                    "<td>"+( item.quantity * item.price)+"</td>" +
+                    "</tr>"
+
+                total += ( item.quantity * item.price);
+            }
+            if(  $('#defects_body') === null){
+            }else{
+                $('#defects_body').html(html);
+                $('#defects_total').val(total);
+                $('#dataV').val(sessionStorage.getItem('defect'));
+                if(defect.length == 0 || totalQuantity() == 0){
+                    if(!$('#submit').hasClass('d-none')){
+                        $('#submit').addClass('d-none')
+                    }
+                }else{
+                    if($('#submit').hasClass('d-none')){
+                        $('#submit').removeClass('d-none')
+                    }
+                }
+            }
+            items = JSON.parse(sessionStorage.getItem('items'));
+            html = "";
+            for (let i = 0; i < items.length; i++) {
+                item = items[i];
+
+                if(!hasItemOndefect(item.id)&& item.quantity > 0){
+                    html += '<tr>' +
+                        '<td><img class="rounded-circle mr-3" src="'+item.image+'" height="32" />'+item.name+'</td>' +
+                        '<td>'+item.price+'</td>' +
+                        '<td>'+item.quantity+'</td>' +
+                        '<td>' +
+                        '<span onclick=addTodefect("'+item.id+'","'+item.name.replace(/ /g,"&nbsp;")+'","'+item.price+'","","","","'+item.quantity+'") class="btn btn-sm btn-primary rounded-circle">+</span>' +
+                        '</td>' +
+                        '</tr>'
+                }
+
+            }
+
+            if(items.length == 0){
+                html += "<tr><td colspan='4' align='center'>No Results found</td> </tr>"
+            }
+            $('#product_body').html(html);
+        }
+
+        function hasItemOndefect(item_id){
+            let items = JSON.parse(sessionStorage.getItem('defect'));
+            let exist = false;
+            for (let i = 0; i < items.length; i++) {
+                let item = items[i];
+                if(item.id == item_id){
+                    exist = true;
+                }
+            }
+            return exist;
+        }
+        function upDatePrice(item, input){
+            let items = JSON.parse(sessionStorage.getItem('defect'));
+            const index = items.findIndex(x => x.id == item);
+            if(input == 0){
+            }else{
+                if (index !== undefined){
+                    items[index].price = input;
+                }
+            }
+            sessionStorage.setItem('defect',JSON.stringify(items));
+            refresh();
+        }
+        function totalQuantity(){
+            let total = 0;
+            let items = JSON.parse(sessionStorage.getItem('defect'));
+            for (let i = 0; i < items.length; i++) {
+                let item = items[i];
+                total += item.quantity;
+            }
+            return total;
+        }
+        function search(name) {
+            if(name!=''){
+                $.ajax({
+                    type: "GET",
+                    url: "{{route('search.product')}}",
+                    dataType: 'JSON',
+                    data: {
+                        'param':name
+                    },
+                    success: function (response) {
+                        let html = "";
+                        items = response.data;
+                        sessionStorage.setItem('items',JSON.stringify(items));
+                        refresh();
+                    },
+                    error: function(e){
+                        console.log(e);
+                    }
+                });
+            }
+        }
+    </script>
+@endsection

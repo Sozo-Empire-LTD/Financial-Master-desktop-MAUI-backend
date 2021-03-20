@@ -1,0 +1,252 @@
+<?php
+
+namespace App\Http\Controllers\Vendor;
+
+use App\Business;
+use App\Http\Controllers\Controller;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
+class ReportController extends Controller{
+
+   public function __construct(){
+
+   }
+
+    public function expenses(Request $request){
+        $search  = [
+            'q' => '',
+            'category' => 0,
+            'limit' => 20,
+            'to' => date('d/m/Y'),
+            'from' => Carbon::now()->subWeek()->format('d/m/Y')
+        ];
+
+        $expenses = \App\Business::find(get_b())->expenses();
+
+        if ($request->get('category')) {
+            $search['category'] = $request->get('category');
+            $expenses  = $expenses->where('expenses_category', $search['category'] );
+        }
+
+        if ($request->get('from')) {
+            $search['from'] = $request->get('from');
+            $expenses  = $expenses->where('updated_at', '>=', Carbon::createFromFormat('d/m/Y', $search['from'])->format('Y-m-d'));
+        }
+
+
+        if ($request->get('to')) {
+            $search['to'] = $request->get('to');
+            $expenses  = $expenses->where('updated_at', '<=', Carbon::createFromFormat('d/m/Y', $search['to'])->addDay()->format('Y-m-d'));
+        }
+
+        if ($request->get('q')) {
+            $search['q'] = $request->get('q');
+            $expenses  = $expenses->where('expenses.title', 'like', '%' . $search['q'] . '%')
+                ->orWhere('expenses.comment', 'like', '%' . $search['q'] . '%');
+        }
+
+        if ($request->get('limit')) {
+            $search['limit'] = $request->get('limit');
+        }
+
+        $data['search'] = $search;
+        $data['title'] = "All Expenses from ".Carbon::createFromFormat('d/m/Y', $search['from'])->format('d, M Y')." to "
+            .Carbon::createFromFormat('d/m/Y', $search['to'])->format('d, M Y');
+        $data['expenses'] =  $expenses->paginate($search['limit']);
+        return view('vendor.report.expense_report')->with($data);
+    }
+
+    public function income(Request $request){
+        $search  = [
+            'q' => '',
+            'category' => 0,
+            'limit' => 20,
+            'to' => date('d/m/Y'),
+            'from' => Carbon::now()->subWeek()->format('d/m/Y')
+        ];
+
+        $incomes = \App\Business::find(get_b())->incomes();
+
+        if ($request->get('category')) {
+            $search['category'] = $request->get('category');
+            $incomes  = $incomes->where('income_category', $search['category'] );
+        }
+        if ($request->get('from')) {
+            $search['from'] = $request->get('from');
+            $incomes  = $incomes->where('updated_at', '>=', Carbon::createFromFormat('d/m/Y', $search['from'])->format('Y-m-d'));
+        }
+
+
+        if ($request->get('to')) {
+            $search['to'] = $request->get('to');
+            $incomes  = $incomes->where('updated_at', '<=', Carbon::createFromFormat('d/m/Y', $search['to'])->addDay()->format('Y-m-d'));
+        }
+
+        if ($request->get('q')) {
+            $search['q'] = $request->get('q');
+            $incomes  = $incomes->where('income.title', 'like', '%' . $search['q'] . '%')
+                ->orWhere('income.comment', 'like', '%' . $search['q'] . '%');
+        }
+
+        if ($request->get('limit')) {
+            $search['limit'] = $request->get('limit');
+        }
+
+        $data['search'] = $search;
+        $data['title'] = "All Income from ".Carbon::createFromFormat('d/m/Y', $search['from'])->format('d, M Y')." to "
+            .Carbon::createFromFormat('d/m/Y', $search['to'])->format('d, M Y');
+        $data['incomes'] =  $incomes->paginate($search['limit']);
+        return view('vendor.report.income_report')->with($data);
+    }
+
+
+    public function sales(Request $request){
+        $search  = [
+            'to' => date('d/m/Y'),
+            'from' => Carbon::now()->subWeek()->format('d/m/Y')
+        ];
+
+        $now = Carbon::now()->addDay()->format('Y-m-d');
+        $data['value1'] =  $this->net_sales(Carbon::now()->subDay()->format('Y-m-d'),$now);
+        $data['value2'] =  $this->net_sales(Carbon::now()->subWeek()->format('Y-m-d'),$now);
+        $data['value3'] =  $this->net_sales(Carbon::now()->subMonth()->format('Y-m-d'),$now);
+
+        if ($request->get('from')) {
+            $search['from'] = $request->get('from');
+        }
+        if ($request->get('to')) {
+            $search['to'] = $request->get('to');
+        }
+
+        $data['search'] = $search;
+
+        $data['title'] = "Sales report from ".Carbon::createFromFormat('d/m/Y', $search['from'])->format('d/m/Y')." to "
+            .Carbon::createFromFormat('d/m/Y', $search['to'])->format('d/m/Y');
+        $data['products'] = \App\Business::find(get_b())->products()->orderBy('name','ASC')->get();
+        return view('vendor.report.sales_report')->with($data);
+    }
+
+    function net_sales($date, $now){
+        $business = \App\Business::find(get_b());
+        if($business){
+            $sales = $business->sales()->selectRaw('COALESCE(sum(amount),0) total')->
+            where('updated_at', '>=',  $date)->
+            where('updated_at', '<=',  $now)
+                ->get();
+            return $sales->first()->total;
+        }else{
+            return 0;
+        }
+    }
+
+    public function purchase(Request $request){
+        $search  = [
+            'to' => date('d/m/Y'),
+            'from' => Carbon::now()->subWeek()->format('d/m/Y')
+        ];
+        if ($request->get('from')) {
+            $search['from'] = $request->get('from');
+        }
+        if ($request->get('to')) {
+            $search['to'] = $request->get('to');
+        }
+        $data['search'] = $search;
+        $now = Carbon::now()->addDay()->format('Y-m-d');
+        $data['value1'] =  $this->net_purchase(Carbon::now()->subDay()->format('Y-m-d'), $now);
+        $data['value2'] =  $this->net_purchase(Carbon::now()->subWeek()->format('Y-m-d'), $now);
+        $data['value3'] =  $this->net_purchase(Carbon::now()->subMonth()->format('Y-m-d'), $now);
+
+        $data['title'] = "Purchase report from ".Carbon::createFromFormat('d/m/Y', $search['from'])->format('d, M Y')." to "
+            .Carbon::createFromFormat('d/m/Y', $search['to'])->format('d, M Y');
+        $data['products'] = \App\Business::find(get_b())->products()->orderBy('name','ASC')->get();;
+        return view('vendor.report.purchase_report')->with($data);
+    }
+
+    function net_purchase($date, $now){
+        $business = \App\Business::find(get_b());
+        if($business){
+            $sales = $business->purchases()->selectRaw('COALESCE(sum(amount),0) total')->
+            where('updated_at', '>=',  $date)->
+            where('updated_at', '<=', $now)
+                ->get();
+            return $sales->first()->total;
+        }else{
+            return 0;
+        }
+    }
+
+
+
+    public function general(Request $request){
+        $search  = [
+            'to' => date('d/m/Y'),
+            'from' => Carbon::now()->subWeek()->format('d/m/Y')
+        ];
+        if ($request->get('from')) {
+            $search['from'] = $request->get('from');
+        }
+        if ($request->get('to')) {
+            $search['to'] = $request->get('to');
+        }
+        $data['results'] = \App\TransactionType::all();
+        $data['title'] = "General report";
+        return view('vendor.report.general_report')->with($data);
+    }
+
+
+    public function category(Request $request){
+        $search  = [
+            'to' => date('d/m/Y'),
+            'type'=>'income',
+            'from' => Carbon::now()->subWeek()->format('d/m/Y')
+        ];
+
+        if ($request->get('from')) {
+            $search['from'] = $request->get('from');
+        }
+
+        if ($request->get('to')) {
+            $search['to'] = $request->get('to');
+        }
+        $search['type'] =$request->get('type','income');
+
+        if ($request->get('type','income') == 'income') {
+            $data['title'] = "Income category report";
+            $data['categories'] = \App\Business::find(get_b())->i_categories()->whereHas('incomes',
+                function($q) use ($search){
+                $q->whereDate('updated_at', '>=', Carbon::createFromFormat('d/m/Y', $search['from'])->format('Y-m-d'))->whereDate('updated_at', '<=', Carbon::createFromFormat('d/m/Y', $search['to'])->format('Y-m-d'));
+            })->paginate(20);
+        }else{
+            $data['title'] = "Expense category report";
+            $data['categories'] = \App\Business::find(get_b())->x_categories()->whereHas('expenses',  function($q)  use ($search){
+                $q->whereDate('updated_at', '>=', Carbon::createFromFormat('d/m/Y', $search['from'])->format('Y-m-d'))->whereDate('updated_at', '<=', Carbon::createFromFormat('d/m/Y', $search['to'])->format('Y-m-d'));
+            })->paginate(20);
+        }
+
+        $data['search'] = $search;
+
+        return view('vendor.report.category')->with($data);
+    }
+
+
+
+    public function valuation(Request $request){
+        $data['date'] = date('Y-m-d');
+        if($request->date){
+            $data['date'] = $request->date;
+        }
+
+        $data['title'] = "Valuation Report ".($request->sort?"sorted by ":'').$request->sort;
+        $products = \App\Business::find(get_b())->products()->leftJoin('sales_product','products.id','=','sales_product.product_id')
+            ->selectRaw('products.*, COALESCE(sum(sales_product.quantity),0) total')
+            ->leftJoin('purchase_product','products.id','=','purchase_product.product_id')
+            ->groupBy('products.id')
+            ->orderBy('products.name','ASC')->get();
+
+        $data['products'] =  $products;
+        return view('vendor.report.valuation')->with($data);
+    }
+
+
+}

@@ -1,0 +1,171 @@
+@extends('layout.vendor')
+@section('style')
+    <link href="{{ url('public/assets') }}/libs/custombox/custombox.min.css" rel="stylesheet">
+@endsection
+@section('section')
+    <x-bread stitle="Purchases" route="user.shop.sales.index" :title="$title"/>
+
+    <div id="layout" class="row">
+        <div class="col-12">
+            <div  class="card-box">
+                <div class="clearfix">
+                    <div class="float-left">
+                        <img src="{{url('image/logo-clr.png')}}" alt="" height="35">
+                    </div>
+                    <div class="float-right">
+                        <h4 class="m-0 d-print-none">Invoice</h4>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="mt-3">
+                            <p><b>Shop Name: {{$income->business->name}}</b></p>
+                            <p><b>Shop Address: {{$income->business->address}}</b></p>
+                            <p><b>Shop Phone: {{$income->business->phone}}</b></p>
+                            <p><b>Client Name: {{$income->client_name}}</b></p>
+                        </div>
+
+                    </div><!-- end col -->
+                    <div class="col-md-4">
+                        <div class="mt-3">
+                            <img class="d-flex align-self-center mr-3 rounded-circle" src="{{route('image.render',$income->business->logo)}}" onerror="this.onerror=null; this.src='{{ url('public/assets') }}/images/avatar.png'"  height="150">
+                        </div>
+                    </div><!-- end col -->
+                    <div class="col-md-4">
+                        <div class="mt-3 float-right">
+                            <p class="m-b-10"><strong>Actual Date : </strong>   {{$income->created_at->format('d/m/Y')}}
+                            <p class="m-b-10"><strong>Recorded Date : </strong> {{$income->updated_at->format('d/m/Y')}}
+                            <p class="m-b-10"><strong>Income Id : </strong> <span class="float-right">{{$income->id}}</span></p>
+                            <p class="m-b-10"><strong>Income Name : </strong> <span class="float-right">{{$income->user->first_name}} {{$income->user->last_name}}</span></p>
+                        </div>
+                    </div><!-- end col -->
+                </div>
+                <div class="row">
+                    <div class="col-12">
+                        <div class="table-responsive">
+                            <table class="table mt-4 table-centered">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 10%">#</th>
+                                        <th>Income Category</th>
+                                        <th>Income Title</th>
+                                        <th style="width: 20%">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>{{$income->category->name}}</td>
+                                    <td>{{$income->title}}</td>
+                                    <td class="text-right">XAF {{$income->amount}}</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div> <!-- end table-responsive -->
+                    </div> <!-- end col -->
+                </div>
+                <!-- end row -->
+
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="float-right">
+                            <h3>XAF {{$income->amount}}</h3>
+                        </div>
+                        <div class="clearfix"></div>
+                    </div> <!-- end col -->
+                </div>
+                <!-- end row -->
+
+                <div class="mt-4 mb-1">
+                    <div class="text-right d-print-none">
+                        @if(\Auth::user()->hasPermissions(get_b(),'update_income') || $income->created_at->isToday())
+                            <a href="#custom-modal" data-animation="fadein"
+                               data-plugin="custommodal" data-overlaycolor="#38414a" class="btn btn-success waves-effect waves-light"><i class="fa fa-edit mr-1"></i> Edit</a>
+                        @endif
+                        <button onclick="print()" class="btn btn-primary waves-effect waves-light"><i class="mdi mdi-printer mr-1"></i> Print</button>
+                    </div>
+                </div>
+            </div> <!-- end card-box -->
+        </div> <!-- end col -->
+    </div>
+    <!-- end row -->
+
+    <div id="custom-modal" class="modal-demo">
+        <button type="button" class="close" onclick="Custombox.modal.close();">
+            <span>&times;</span><span class="sr-only">Close</span>
+        </button>
+        <div class="order-xl-1 order-2x">
+            <div class="card-box mb-2">
+                <form method="post" action="{{route('user.income.update', $income->slug)}}">
+                    @csrf
+                    <input type="hidden" name="_method" value="put"/>
+                    <div class="row">
+                        <div class="col-lg-12">
+
+                            <div class="form-group">
+                                <label for="example-select">Income Category</label>
+                                <select class="form-control" name="income_category" id="example-select">
+                                    <option selected disabled>--Select category--</option>
+                                    @foreach(\App\Business::find(get_b())->i_categories as $expenseCat)
+                                        <option {{old('income_category', $income->income_category) == $expenseCat->id?'selected':''}} value="{{$expenseCat->id}}">{{$expenseCat->name}}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group col-md-12">
+                                    <label  class="col-form-label">Title</label>
+                                    <input type="text" name="title" value="{{old('title', $income->title)}}" class="form-control" placeholder="">
+                                </div>
+
+                                <div class="form-group col-md-6">
+                                    <label for="phone-number-1" class="col-form-label">Amount</label>
+                                    <input type="number" name="amount" value="{{old('amount', $income->amount)}}" class="form-control" id="phone-number-1" placeholder="">
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label for="phoneNumber2" class="col-form-label">Date</label>
+                                    <input type="date"  name="date" id="basic-datepicker" class="form-control" placeholder="yyyy-mm-dd">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="example-textarea">Note/Comment</label>
+                                <textarea name="comment" class="form-control" id="example-textarea" rows="5">{{old('comment', $income->comment)}}</textarea>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-12 col-md-12 text-center">
+                            <button type="submit" class="btn btn-primary waves-effect waves-light">Save</button>
+                        </div>
+                    </div> <!-- end row-->
+                </form>
+            </div> <!-- end card-box-->
+        </div>
+    </div>
+@endsection
+
+@section('script')
+    <script src="{{ url('public/assets') }}/libs/custombox/custombox.min.js"></script>
+    <script>
+        @if(count($errors) > 0)
+        $('#custom-modal').modal('show');
+        @endif
+    </script>
+    <script>
+        function print() {
+            var printContents = $('#layout').html();
+            w = window.open();
+            w.document.write('<html><head>');
+            w.document.write('<link rel="stylesheet" href="{{ url('public/assets') }}/css/bootstrap.min.css" type="text/css" />');
+            w.document.write('<link rel="stylesheet" href="{{ url('public/assets') }}/css/app.min.css" type="text/css" />');
+            w.document.write('</head><body>');
+            w.document.write(printContents);
+            w.document.write('</body>');
+            w.document.write('<scr' + 'ipt type="text/javascript">' + 'window.onload = function() { window.print(); window.close(); };' + '</sc' + 'ript>');
+            w.document.write('</html>');
+            w.document.close();
+            w.focus();
+            return true;
+        }
+    </script>
+@endsection

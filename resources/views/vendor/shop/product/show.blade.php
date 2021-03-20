@@ -1,0 +1,370 @@
+@extends('layout.vendor')
+@section('section')
+    <x-bread stitle="Products" route="user.shop.products.index" :title="$title"/>
+
+    <div class="row">
+        <div class="col-md-6 col-xl-4">
+            <div class="widget-rounded-circle card-box">
+                <div class="row">
+                    <div class="col-6">
+                        <div class="avatar-lg rounded bg-soft-primary">
+                            <i class="dripicons-wallet font-24 avatar-title text-primary"></i>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="text-right">
+                            <h3 class="text-dark mt-1"><span data-plugin="counterup">{{$item->C_quantity()}}</span></h3>
+                            <p class="text-muted mb-1 text-truncate">Quantity Available</p>
+                        </div>
+                    </div>
+                </div> <!-- end row-->
+            </div> <!-- end widget-rounded-circle-->
+        </div> <!-- end col-->
+
+        <div class="col-md-6 col-xl-4">
+            <div class="widget-rounded-circle card-box">
+                <div class="row">
+                    <div class="col-6">
+                        <div class="avatar-lg rounded bg-soft-success">
+                            <i class="dripicons-basket font-24 avatar-title text-success"></i>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="text-right">
+                            <h3 class="text-dark mt-1"><span data-plugin="counterup">{{$item->purchases()}}</span></h3>
+                            <p class="text-muted mb-1 text-truncate">Purchases</p>
+                        </div>
+                    </div>
+                </div> <!-- end row-->
+            </div> <!-- end widget-rounded-circle-->
+        </div> <!-- end col-->
+
+        <div class="col-md-6 col-xl-4">
+            <div class="widget-rounded-circle card-box">
+                <div class="row">
+                    <div class="col-6">
+                        <div class="avatar-lg rounded bg-soft-info">
+                            <i class="dripicons-store font-24 avatar-title text-info"></i>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="text-right">
+                            <h3 class="text-dark mt-1"><span data-plugin="counterup">{{$item->sales()}}</span></h3>
+                            <p class="text-muted mb-1 text-truncate">Sales</p>
+                        </div>
+                    </div>
+                </div> <!-- end row-->
+            </div> <!-- end widget-rounded-circle-->
+        </div> <!-- end col-->
+
+    </div>
+    <!-- end row -->
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card-box">
+                <div class="row">
+                    <div class="col-xl-4">
+                        <div class="d-inline-flex align-items-center flex-nowrap mb-3">
+                            <h4 class="">Item Details</h4>
+                            <a href="{{route('user.shop.products.edit', $item->slug)}}" class="btn btn-md btn-success border-radius-fix mx-2"><span><i class="fa fa-edit"></i></span>Edit</a>
+                            <button onclick="addToCart('{{$item->id}}','{{addslashes($item->name)}}','{{$item->price}}'
+                                ,'{{$item->image()}}','{{addslashes($item->description)}}','{{$item->slug}}','{{$item->C_quantity()}}','{{route('user.shop.sales.create')}}')"  class="btn-danger  btn btn-md waves-effect waves-light"><i class="mdi mdi-cart-plus"></i>Sell</button>
+                        </div>
+
+                        <ul class="nav nav-pills nav-justified">
+                            <li class="nav-item">
+                                <img src="{{route('image.render', $item->image?$item->image:'')}}" alt=""
+                                     onerror="this.onerror=null;
+                                this.src='{{ url('public/') }}/image/product.png'" style="max-width: 150px"
+                                     class="img-fluid mx-auto d-block rounded">
+                            </li>
+                        </ul>
+
+                        <div class="pl-xl-3 mt-3 mt-xl-0">
+                            <h4 class="mb-2">{{$item->name}}</h4>
+                            <h4 class="mb-2">Price : <span class="text-muted mr-2"></span>XAF <b>{{$item->price}}</b></h4>
+                            <h4 class="mb-2">Quantity : <span class="text-muted mr-2"></span> <b>{{$item->purchases() - $item->sales()}}</b> Pcs</h4>
+                            <p class="text-muted mb-4">
+                                {{$item->description}}
+                            </p>
+                        </div>
+                    </div> <!-- end col -->
+                    <div class="col-xl-8">
+                            <div class="d-flex align-items-center justify-content-between flex-nowrap">
+                                <h4 class="">Product Type</h4>
+                                <button type="button" class="btn btn-md btn-success border-radius-fix mx-2" data-toggle="modal" data-target="#con-close-modal"><span><i class="fa fa-plus"></i></span>Add</button>
+                             </div>
+                            <div class="table-responsive mt-4">
+                                <table class="table table-bordered table-centered mb-0">
+                                    <thead class="thead-light">
+                                    <tr>
+                                        <th>SN</th>
+                                        <th>Name</th>
+                                        <th>Type</th>
+{{--                                        <th>Quantity</th>--}}
+                                        <th>Price</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    @foreach($item->type as $k=>$type)
+                                        <tr>
+                                            <td>{{$k+1}} </td>
+                                            <td>{{$type->property}} </td>
+                                            <td>{{$type->value}}</td>
+{{--                                            <td>XAF {{$type->item->C_quantity()}}</td>--}}
+                                            <td>
+                                                <div class="progress-w-percent mb-0">
+                                                    <span class="progress-value">{{$type->price}}</span>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+
+                    </div> <!-- end col -->
+                </div>
+            </div> <!-- end card-->
+        </div> <!-- end col-->
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card-box">
+                <h4 class="header-title mb-3 text-capitalize">{{$sub_title}}</h4>
+
+                <div class="filter">
+                    <div class="d-flex justify-content-md-between justify-content-end mb-3">
+                        <div class="d-none d-md-flex">
+                            <button class="btn btn-outline-danger btn-sm btn-rounded waves-effect mr-2"
+                                    title="Filter results" type="button" data-toggle="collapse"
+                                    data-target="#collapseFilter" aria-expanded="false" aria-controls="collapseFilter">
+                                <i class="mdi mdi-filter"></i>
+                            </button>
+                            <div class="dropdown">
+                                <button class="btn btn-outline-danger px-2 btn-sm" id="resultCount" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> {{ $search['limit'] ?: 20 }} <i class=" ml-2 fa fa-angle-down"></i></button>
+                                <div class="dropdown-menu w-25" aria-labelledby="resultCount">
+                                    <a class="dropdown-item" href="{{ route('user.shop.products.show', ['product' => $item->slug,'limit' => 10,'type' => $search['type'], 'from'=>$search['from'], 'to'=>$search['to']]) }}">10</a>
+                                    <a class="dropdown-item" href="{{ route('user.shop.products.show', ['product' => $item->slug,'limit' => 20,'type' => $search['type'], 'from'=>$search['from'], 'to'=>$search['to']]) }}">20</a>
+                                    <a class="dropdown-item" href="{{ route('user.shop.products.show', ['product' => $item->slug,'limit' => 50,'type' => $search['type'], 'from'=>$search['from'], 'to'=>$search['to']]) }}">50</a>
+                                    <a class="dropdown-item" href="{{ route('user.shop.products.show', ['product' => $item->slug,'limit' => 100,'type' => $search['type'], 'from'=>$search['from'], 'to'=>$search['to']]) }}">100</a>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="d-flex align-items-center mb-2">
+                            <small>page 1 of 20 result</small>
+                            <button type="button" onclick="print()" class="btn btn-light waves-effect ml-3">Print</button>
+                        </div>
+                    </div>
+
+                    <div class="collapse" id="collapseFilter">
+                        <form action="{{ route('user.shop.products.show', $item->slug) }}">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="dropdown">
+                                        <button class="btn w-100 btn-outline-primary flex-grow-1 px-2 btn-sm" id="resultCount" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> {{ $search['type'] }} <i class=" ml-2 fa fa-angle-down"></i></button>
+                                        <div class="dropdown-menu w-25" aria-labelledby="resultCount">
+                                            <a class="dropdown-item" href="{{ route('user.shop.products.show', ['product' => $item->slug,'type' => 'sales','limit' => $search['limit'], 'from'=>$search['from'], 'to'=>$search['to']]) }}">Sales</a>
+                                            <a class="dropdown-item" href="{{ route('user.shop.products.show', ['product' => $item->slug,'type' => 'purchases','limit' => $search['limit'], 'from'=>$search['from'], 'to'=>$search['to']]) }}">Purchases</a>
+                                            <a class="dropdown-item" href="{{ route('user.shop.products.show', ['product' => $item->slug,'type' => 'defects','limit' => $search['limit'], 'from'=>$search['from'], 'to'=>$search['to']]) }}">Defects</a>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-8">
+                                    <div class="form-group mb-2">
+                                        <div class="input-group" data-date="01/01/2014" data-date-format="mm/dd/yyyy">
+                                            <input type="text" placeholder="From..." value="{{ $search['from'] }}" class="form-control dpd1" name="from">
+                                            <span class="input-group-addon">To</span>
+                                            <input type="text" placeholder="To..." value="{{ $search['to'] }}"  class="form-control dpd2" name="to">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-1 text-right d-flex align-items-start justify-content-end">
+                                    <button class="btn btn-danger btn-md" type="submit">Filter</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div id="layout" class="table-responsive mt-4">
+                    <table class="table table-bordered table-centered mb-0">
+                        <thead class="thead-light">
+                        <tr>
+                            <th>SN</th>
+                            <th>Date</th>
+                            <th>Price</th>
+                            <th>Quantity</th>
+                            <th>Total</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach($transactions as $k=>$transaction)
+                            <tr>
+                                <td>{{$k+1}}</td>
+                                <td>{{$transaction->updated_at->format('d/m/Y')}}<br/><b>{{$transaction->updated_at->format('H:i')}}</b> </td>
+                                <td>XAF {{$transaction->price}}</td>
+                                <td>
+                                    <div class="progress-w-percent mb-0">
+                                        <span class="progress-value">{{$transaction->quantity}}</span>
+                                    </div>
+                                </td>
+                                <td>XAF {{$transaction->price * $transaction->quantity}}</td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div> <!-- end card-->
+        </div> <!-- end col-->
+    </div>
+
+    <div id="con-close-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" style="display: none;">
+        <div class="modal-dialog">
+            <form action="{{route('user.shop.products.addSub',$item->slug)}}"  enctype="multipart/form-data" method="post" class="modal-content">
+                @csrf
+                <input type="hidden" value="{{$item->id}}" name="product_id">
+                <div class="modal-header">
+                    <h4 class="modal-title">Add Sub Item</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">×</button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label for="field-1" class="control-label">Name</label>
+                                <input type="text" name="name" class="form-control" readonly id="field-1" value="{{$item->name}}">
+                                @error('name')
+                                <span class="invalid-feedback">{{ $message }}</span>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="field-2" class="control-label">Property</label>
+                                <select class="form-control select2" name="property" id="product-category">
+                                    @foreach(config('constants.ITEMTYPE') as $category)
+                                        <option value="{{$category}}" {{(old('property')== $category)?'selected':''}}>{{$category}}</option>
+                                    @endforeach
+                                </select>
+                                @error('property')
+                                <span class="invalid-feedback">{{ $message }}</span>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="field-3" class="control-label">Value</label>
+                                <input type="text" class="form-control" id="field-3" name="value" value="{{old('value',$item->value)}}" placeholder="Enter Value">
+                                @error('value')
+                                <span class="invalid-feedback">{{ $message }}</span>
+                                @enderror
+
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="field-4" class="control-label">Price</label>
+                                <input type="text" name="price" class="form-control" value="{{old('price', $item->price)}}" id="field-4" placeholder="Price">
+                                @error('price')
+                                <span class="invalid-feedback">{{ $message }}</span>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="field-1" class="control-label">Image</label>
+                                <input type="file" name="image" id="field-1">
+                                @error('image')
+                                <span class="invalid-feedback">{{ $message }}</span>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group no-margin">
+                                <label for="field-7" class="control-label">Description</label>
+                                <textarea class="form-control" name="description" id="field-7" placeholder="Describe item here">{{old('description')}}</textarea>
+                                @error('description')
+                                <span class="invalid-feedback">{{ $message }}</span>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary waves-effect" data-dismiss="modal">Close</button>
+                    <button type="submit"  class="btn btn-info waves-effect waves-light">Save changes</button>
+                </div>
+            </form>
+        </div>
+    </div><!-- /.modal -->
+
+
+@endsection
+
+@section('script')
+    <script>
+        @if(count($errors) > 0)
+        $('#con-close-modal').modal('show');
+        @endif
+
+        function print() {
+            var printContents = $('#layout').html();
+            w = window.open();
+            w.document.write('<html><head>');
+            w.document.write('<link rel="stylesheet" href="{{ url('public/assets') }}/css/bootstrap.min.css" type="text/css" />');
+            w.document.write('<link rel="stylesheet" href="{{ url('public/assets') }}/css/app.min.css" type="text/css" />');
+            w.document.write('<style> .btn,a,button{ display: none} </style>');
+            w.document.write('</head><body>');
+            w.document.write('<div class="clearfix">' +
+                '                    <div class="float-left">' +
+                '                        <img src="{{ url('public/image/logo-clr.png') }}" alt="" height="35">' +
+                '                    </div>' +
+                '                    <div class="float-right">' +
+                '                        <h4 class="m-0 d-print-none">Sales Invoice</h4>' +
+                '                    </div>' +
+                '                </div>' +
+                '' +
+                '                <div class="row">' +
+                '                    <div class="col-md-4">' +
+                '                        <div class="mt-3">' +
+                '                            <p><b>Shop Name: {{\App\Business::find(get_b())->name}}</b></p>' +
+                '                            <p><b>Shop Address: {{\App\Business::find(get_b())->address}}</b></p>' +
+                '                            <p><b>Shop Phone: {{\App\Business::find(get_b())->phone}}</b></p>' +
+                '                        </div>' +
+                '' +
+                '                    </div><!-- end col -->' +
+                '                    <div class="col-md-4">' +
+                '                        <div class="mt-3">' +
+                '                            <img class="d-flex align-self-center mr-3 rounded-circle" src="{{route('image.render',\App\Business::find(get_b())->logo)}}" onerror="this.onerror=null; this.src=\'{{url('public/assets/images/avatar.png') }}\'"  height="120">' +
+                '                        </div>' +
+                '                    </div><!-- end col -->' +
+                '                    <div class="col-md-4">' +
+                '                    </div><!-- end col -->' +
+                '                </div>')
+            w.document.write('<h2 class="mt-4">{{$sub_title}}</h2>');
+            w.document.write(printContents);
+            w.document.write('</body>');
+            w.document.write('<scr' + 'ipt type="text/javascript">' + 'window.onload = function() { window.print(); window.close(); };' + '</sc' + 'ript>');
+            w.document.write('</html>');
+            w.document.close();
+            w.focus();
+            return true;
+        }
+    </script>
+@endsection

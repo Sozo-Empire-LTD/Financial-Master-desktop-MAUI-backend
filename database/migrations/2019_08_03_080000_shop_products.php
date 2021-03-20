@@ -1,0 +1,44 @@
+<?php
+
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\Migrations\Migration;
+
+class ShopProducts extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::create('products', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->string('name');
+            $table->integer('price');
+            $table->integer('category_id');
+            $table->integer('quantity')->nullable();
+            $table->string('description')->nullable();
+            $table->string('slug');
+            $table->integer('requires_stock')->default(0);
+            $table->string('image')->nullable();
+            $table->string('whole_sale_qty')->nullable();
+            $table->string('whole_sale_price')->nullable();
+            $table->string('location')->nullable();
+            $table->integer('shop_id');
+            $table->integer('logged_by');
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::dropIfExists('shop_items');
+    }
+}

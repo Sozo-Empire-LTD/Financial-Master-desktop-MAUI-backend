@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Http\Controllers\Vendor;
+
+use App\Http\Controllers\Controller;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
+class DashboardController extends Controller{
+    public function __construct(){
+        $this->middleware('auth:user');
+    }
+
+
+    public function index(){
+        $data['title'] = "Dashboard";
+        $data['value1'] =  $this->net_income(Carbon::now()->subDay()->format('d/m/Y')) + $this->net_sales(Carbon::now()->subDay()->format('d/m/Y'));
+        $data['value2'] = $this->net_income(Carbon::now()->subWeek()->format('d/m/Y')) + $this->net_sales(Carbon::now()->subWeek()->format('d/m/Y'));
+        $data['value3'] =  $this->net_income(Carbon::now()->subMonth()->format('d/m/Y')) + $this->net_sales(Carbon::now()->subMonth()->format('d/m/Y'));
+        $data['value4'] =  $this->net_income(Carbon::now()->subYear()->format('d/m/Y')) + $this->net_sales(Carbon::now()->subYear()->format('d/m/Y'));
+        return view('vendor.index')->with($data);
+
+    }
+
+    function net_income($date){
+        $now = Carbon::now()->addDay()->format('d/m/Y');
+        $business = \App\Business::find(get_b());
+       if($business){
+           $incomes = $business->incomes()->where('updated_at', '>=', Carbon::createFromFormat('d/m/Y', $date))->
+           where('updated_at', '<=', Carbon::createFromFormat('d/m/Y', $now)->addDay()->format('Y-m-d'))
+               ->get();
+           $total = 0;
+           foreach($incomes as $income){
+               $total += $income->amount;
+           }
+           return $total;
+       }else{
+           return 0;
+       }
+    }
+
+    function net_sales($date){
+        $now = Carbon::now()->addDay()->format('d/m/Y');
+        $business = \App\Business::find(get_b());
+        if($business){
+            $sales = $business->sales()->selectRaw('COALESCE(sum(amount),0) total')->
+            where('updated_at', '>=', Carbon::createFromFormat('d/m/Y', $date))->
+            where('updated_at', '<=', Carbon::createFromFormat('d/m/Y', $now)->addDay()->format('Y-m-d'))
+                ->get();
+            return $sales->first()->total;
+        }else{
+            return 0;
+        }
+    }
+}

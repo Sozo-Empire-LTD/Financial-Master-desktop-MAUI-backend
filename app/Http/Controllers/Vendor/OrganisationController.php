@@ -1,0 +1,171 @@
+<?php
+
+namespace App\Http\Controllers\Vendor;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+
+class OrganisationController extends Controller{
+
+    public function index(){
+        $data['title'] = "org";
+        $data['businesses'] = \App\Business::get();
+        return view('vendor.org.index')->with($data);
+    }
+
+    public function store(Request $request){
+        $this->validate($request, [
+            'business_type' => 'required',
+            'name' => 'required',
+            'short_name' => 'nullable',
+            'address' => 'required',
+            'phone' => 'required',
+            'phone2' => 'nullable',
+            'website' => 'nullable',
+            'email' => 'nullable|email',
+            'tax_payers_no' => 'nullable',
+            'registration_number' => 'nullable',
+            'about' => 'nullable',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,jpg|max:1024'
+        ]);
+
+        try{
+            \DB::beginTransaction();
+            $image = "";
+            if($request->file('image')!=null){
+                $image = explode('/', $request->image->store('files'))[1];
+            }
+
+            $date = new \DateTime();
+            $slug = \Hash::make($request->name.$date->format('Y-m-d H:i:s'));
+
+            $input = $request->all();
+            $input['slug'] = str_replace("/","",$slug);
+            $input['logo'] = $image;
+            $input['email'] =  $request->email?$request->email:\Auth::user()->email;
+            $input['logged_by'] = \Auth::user()->id;
+            $business = \App\Business::create($input);
+
+            $role = \App\Roles::create([
+                'name' => "Admin",
+                'logged_by'=>\Auth::user()->id,
+                'slug' => 'admin',
+                'business_id'=>$business->id
+            ]);
+
+            $b_user = \App\BusinessUser::create([
+                'user_id'=>$business->logged_by,
+                'business_id'=>$business->id,
+                'status'=>"active",
+            ]);
+
+            $b_role = \App\BusinessRole::create([
+                'user_id'=>$business->logged_by,
+                'business_id'=>$business->id,
+                'role_id'=>$role->id
+            ]);
+
+            foreach(\App\Permission::all() as $permission){
+                \DB::table('role_permission')->insert([
+                    'role_id' => $role->id,
+                    'permission_id'=>$permission->id,
+                    'business_id'=>$business->id
+                ]);
+            }
+
+
+            \DB::commit();
+            \Session::put('current_business', $business->slug);
+           if($request->business_type == 1){
+               return redirect()->to(route('user.org.index'))->with('success', "Organisation Created Successfully");
+           }else{
+               return redirect()->to(route('user.org.index'))->with('success', "POS Created Successfully");
+           }
+        }catch(\Exception $e){
+            \DB::rollback();
+            echo ($e);
+        }
+
+    }
+
+    public function edit(Request $request, $slug){
+        $data['org'] = \App\Business::whereSlug($slug)->first();
+        $data['title'] = "Edit ".$data['org']->name;
+        return view('vendor.org.edit')->with($data);
+    }
+    public function show(Request $request, $slug){
+        $data['org'] = \App\Business::whereSlug($slug)->first();
+        $data['title'] = $data['org']->name;
+        if(\Auth::user()->isAdmin()){
+            return view('admin.business.show')->with($data);
+        }else{
+            return view('vendor.show')->with($data);
+        }
+    }
+
+    public function create(){
+        $data['title'] = "Create new Organisation";
+        return view('vendor.org.create')->with($data);
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $slug
+     * @return \Illuminate\Http\Response
+     */
+    public function update(Request $request, $slug)
+    {
+
+        $this->validate($request, [
+            'name' => 'required',
+            'short_name' => 'required',
+            'address' => 'required',
+            'phone' => 'required',
+            'phone2' => 'nullable',
+            'website' => 'nullable',
+            'email' => 'required|email',
+            'tax_payers_no' => 'required',
+            'registration_number' => 'required',
+            'about' => 'nullable',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,jpg|max:1024'
+        ]);
+
+        $business = \App\Business::whereSlug($slug)->first();
+        if($request->file('image')!=null){
+            $image = explode('/', $request->image->store('files'))[1];
+            $business->logo = $image;
+        }
+
+        $business->name = $request->name;
+        $business->short_name = $request->short_name;
+        $business->address = $request->address;
+        $business->phone = $request->phone;
+        $business->phone2 = $request->phone2;
+        $business->website = $request->website;
+        $business->email = $request->email;
+        $business->tax_payers_no = $request->tax_payers_no;
+        $business->registration_number = $request->registration_number;
+        $business->about = $request->about;
+
+        $business->save();
+        \Session::put('current_business', $business->slug);
+        return redirect()->to(route('user.org.show', $slug))->with('success', "Update was done successfully!");
+
+    }
+
+    /**
+     * Delete the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $slug
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($slug)
+    {
+        $withdraw = \App\org::whereSlug($slug)->first();
+        $withdraw->delete();
+        //return redirect()->to(route('vendor.org.index'))->with('s', "withdraw deleted");
+    }
+}

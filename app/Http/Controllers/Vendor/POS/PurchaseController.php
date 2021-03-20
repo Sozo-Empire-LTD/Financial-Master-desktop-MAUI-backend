@@ -1,0 +1,231 @@
+<?php
+
+namespace App\Http\Controllers\Vendor\POS;
+
+use App\Exceptions\ItemSoldAlready;
+use App\Http\Controllers\Controller;
+use App\Purchase;
+use App\PurchaseProduct;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use DateTime;
+class PurchaseController extends Controller{
+
+    public function index(Request $request){
+        $search  = [
+            'q' => null,
+            'limit' => 20,
+            'to' => date('d/m/Y'),
+            'from' => Carbon::now()->subWeek()->format('d/m/Y')
+        ];
+        $purchases = \App\Business::find(get_b())->purchases();
+
+        if ($request->get('q')) {
+            $search['q'] = $request->get('q');
+            $purchases  = $purchases->where('supplier', 'like', '%' . $search['q'] . '%')->orWhere('id', 'like', '%' . $search['q'] . '%');
+        }
+
+        if ($request->get('from')) {
+            $search['from'] = $request->get('from');
+            $purchases  = $purchases->where('updated_at', '>=', Carbon::createFromFormat('m/d/Y', $search['from'])->format('Y-m-d'));
+        }
+
+
+        if ($request->get('to')) {
+            $search['to'] = $request->get('to');
+            $purchases  = $purchases->where('updated_at', '<=', Carbon::createFromFormat('m/d/Y', $search['to'])->addDay()->format('Y-m-d'));
+        }
+
+        if ($request->get('limit')) {
+            $search['limit'] = $request->get('limit');
+        }
+        $data['search'] = $search;
+        $data['title'] = "All Purchases from ".Carbon::createFromFormat('d/m/Y', $search['from'])->format('d, M Y')." to "
+            .Carbon::createFromFormat('d/m/Y', $search['to'])->format('d, M Y');
+        $data['purchases'] = $purchases->orderBy('updated_at','DESC')->where('shop_id',get_b())->paginate($search['limit']);
+        return view('vendor.shop.purchase.index')->with($data);
+    }
+
+    public function store(Request $request){
+        $this->validate($request, [
+            'date' => 'nullable',
+            'name' => 'nullable',
+            'data' => 'required',
+        ]);
+
+        if(count(json_decode($request->data)) == 0){
+            return redirect()->back()->with('error', "Add at list one product to cart");
+        }
+        try{
+            \DB::beginTransaction();
+            $date = new \DateTime();
+            $slug = \Hash::make($request->name.$date->format('Y-m-d H:i:s'));
+
+            $purchase = new \App\Purchase();
+            $purchase->slug = str_replace("/","",$slug);
+            $purchase->shop_id = get_b();
+            $purchase->seller_id= \Auth::user()->id;
+            $purchase->amount = 0;
+            if($request->name){
+                $purchase->supplier = $request->name;
+            }
+
+            if($request->date){
+                $purchase->created_at = $request->date." 00:00:00";
+            }
+
+            if($request->date){
+                $purchase->updated_at = $request->date." 00:00:00";
+            }
+            $purchase->save();
+
+            $data = json_decode($request->data);
+            $total = 0;
+            foreach($data as $d){
+                $pProduct = new \App\PurchaseProduct();
+                $pProduct->purchase_id = $purchase->id;
+                $pProduct->product_id = $d->id;
+                $pProduct->quantity = $d->quantity;
+                $pProduct->price = $d->price;
+                $pProduct->save();
+                $total += $d->quantity * $d->price;
+            }
+            $purchase->amount = $total;
+            $purchase->save();
+
+
+            $transaction = [];
+            $transaction['amount'] = $total;
+            $transaction['business_id'] = get_b();
+            $transaction['logged_by'] = \Auth::user()->id;
+            $transaction['type_id'] = 2;
+            $transaction['slug'] = $purchase->slug;
+            \App\Transactions::create($transaction);
+            \DB::commit();
+            return redirect()->to(route('user.shop.purchase.index'))->with('success', "Purchase saved successfully");
+        }catch(\Exception $e){
+            \DB::rollback();
+            echo ($e);
+        }
+    }
+
+    public function edit(Request $request, $slug){
+        $purchase = \App\Purchase::whereSlug($slug)->first();
+        $data['purchase'] = $purchase;
+        $data['title'] = "Edit ". $purchase->name;
+        if((\Auth::user()->hasPermissions(get_b(),'update_purchases') && $purchase->created_at->isToday()) || \App\Business::find(get_b())->isMine()){
+            return view('vendor.shop.purchase.edit')->with($data);
+        }
+        session()->flash("error", "Not allowed to perform this action");
+        return view('vendor.shop.purchase.show')->with($data);
+    }
+    public function show(Request $request, $slug){
+        $purchase = \App\Purchase::whereSlug($slug)->first();
+        $data['purchase'] = $purchase;
+        $data['title'] = "Purchases Details";
+        return view('vendor.shop.purchase.show')->with($data);
+    }
+
+    public function create(){
+        $data['title'] = "Create new purchases";
+        return view('vendor.shop.purchase.create')->with($data);
+    }
+
+    public function update(Request $request, $slug)
+    {
+        $purchase = \App\Purchase::whereSlug($slug)->first();
+        if((\Auth::user()->hasPermissions(get_b(),'update_purchases') && $purchase->created_at->isToday()) || \App\Business::find(get_b())->isMine()){
+            $this->validate($request, [
+                'date' => 'nullable',
+                'name' => 'nullable',
+                'data' => 'required',
+            ]);
+
+            if(count(json_decode($request->data)) == 0){
+                return redirect()->back()->with('error', "Add at list one product to cart");
+            }
+
+            try{
+                \DB::beginTransaction();
+                $purchase = \App\Purchase::whereSlug($slug)->first();
+                if($request->name){
+                    $purchase->supplier = $request->name;
+                }
+                $purchase->save();
+                $data = json_decode($request->data);
+                foreach($purchase->purchaseProduct as $product){
+                    $product->delete();
+                }
+
+                if($request->date){
+                    $purchase->created_at = $request->date." 00:00:00";
+                }
+
+                $total = 0;
+                foreach($data as $d){
+                    $pProduct = new \App\PurchaseProduct();
+                    $pProduct->purchase_id = $purchase->id;
+                    $pProduct->product_id = $d->id;
+                    $pProduct->quantity = $d->quantity;
+                    $pProduct->price = $d->price;
+                    $pProduct->save();
+                    $total += $d->quantity * $d->price;
+                }
+
+                $transaction = \App\Transactions::where('slug', $slug)->first();
+                $transaction->amount = $total;
+                $transaction->save();
+
+
+                $purchase->amount = $total;
+                $purchase->save();
+                \DB::commit();
+            }catch(\Exception $e){
+                \DB::rollback();
+            }
+            $request->session()->flash('success',"Purchase updated successfully");
+        }else{
+            $request->session()->flash('error',"Not permitted to perform this action");
+        }
+        return redirect()->to(route('user.shop.purchase.show',$purchase->slug));
+    }
+
+    public function destroy(Request $request, $slug){
+        $purchase = \App\Purchase::whereSlug($slug)->first();
+        try{
+            \DB::beginTransaction();
+            if($purchase){
+                $valid = true;
+                $message = "";
+
+                foreach($purchase->purchaseProduct as $product){
+
+                    if($product->product->C_quantity() < $product->quantity){
+                        $valid = false;
+                        $message = "Cant delete purchase, because some ".$product->product->name." has being sold already .";
+                    }else{
+                        $product->delete();
+                    }
+                }
+                if($valid){
+                    $purchase->delete();
+
+                    session()->flash('success', "Purchase deleted");
+                    \DB::commit();
+                }else{
+                    session()->flash('error', $message);
+                }
+
+            }
+
+       } catch(\Exception $e){
+           \DB::rollback();
+           session()->flash("error","Something went wrong");
+       }
+        return redirect()->to(route('user.shop.purchase.index'));
+
+    }
+
+}
