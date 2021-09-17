@@ -31,7 +31,7 @@
                 </p>
 
                 <h4 class="font-13 text-muted text-uppercase mb-1">Organisation Type :</h4>
-                <p class="mb-3">{{$org->type->name}}</p>
+{{--                <p class="mb-3">{{$org->type->name}}</p>--}}
 
                 <h4 class="font-13 text-muted text-uppercase mb-1">Address :</h4>
                 <p class="mb-3">{{$org->address}}</p>

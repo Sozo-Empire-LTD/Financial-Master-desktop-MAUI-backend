@@ -5,11 +5,11 @@
     <title>Financial Master</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <link rel="shortcut icon" href="{{ url('public/image/favicon.png') }}">
-    <link href="{{ url('public/assets') }}/css/bootstrap.min.css" rel="stylesheet" type="text/css" />
-    <link rel="stylesheet" href="{{ url('public/assets')}}/libs/toastr/toastr.min.css">
-    <link href="{{ url('public/assets') }}/css/icons.min.css" rel="stylesheet" type="text/css" />
-    <link href="{{ url('public/assets') }}/css/app.min.css" rel="stylesheet" type="text/css" />
+    <link rel="shortcut icon" href="{{ url('/image/favicon.png') }}">
+    <link href="{{ url('/assets') }}/css/bootstrap.min.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="{{ url('/assets')}}/libs/toastr/toastr.min.css">
+    <link href="{{ url('/assets') }}/css/icons.min.css" rel="stylesheet" type="text/css" />
+    <link href="{{ url('/assets') }}/css/app.min.css" rel="stylesheet" type="text/css" />
     @yield('style')
 </head>
     <?php
@@ -89,7 +89,7 @@
                                 @foreach(\Auth::user()->invitations()->orderBy('created_at','DESC')->paginate(6) as $inv)
                                     <a href="{{route('user.inv.show',$inv->slug)}}" class="dropdown-item notify-item active">
                                         <div class="notify-icon">
-                                            <img src="{{ url('public/assets') }}/images/users/user-1.jpg" class="img-fluid rounded-circle" alt="" /> </div>
+                                            <img src="{{ url('/assets') }}/images/users/user-1.jpg" class="img-fluid rounded-circle" alt="" /> </div>
                                         <p class="notify-details">{{$inv->sender->first_name}} {{$inv->sender->last_name}}</p>
                                         <p class="text-muted mb-0 user-msg">
                                             <small>{{$inv->message}}</small>
@@ -152,11 +152,11 @@
             <div class="logo-box">
                 <a href="{{route('user.dashboard')}}" class="logo text-center">
                     <span class="logo-lg">
-                        <img src="{{ url('public/') }}/image/logo-light.png" alt="" height="18">
+                        <img src="{{ url('/') }}/image/logo-light.png" alt="" height="18">
                         <!-- <span class="logo-lg-text-light">UBold</span> -->
                     </span>
                     <span class="logo-sm">
-                        <img src="{{ url('public/') }}/image/logo-light.png" alt="" height="24">
+                        <img src="{{ url('/') }}/image/logo-light.png" alt="" height="24">
                     </span>
                 </a>
             </div>
@@ -177,11 +177,11 @@
                     <div class="dropdown-menu"> <div class="logo-box">
                 <a href="{{route('user.dashboard')}}" class="logo text-center">
                     <span class="logo-lg">
-                        <img src="{{ url('public/') }}/image/logo-light.png" alt="" height="18">
+                        <img src="{{ url('/') }}/image/logo-light.png" alt="" height="18">
                         <!-- <span class="logo-lg-text-light">UBold</span> -->
                     </span>
                     <span class="logo-sm">
-                        <img src="{{ url('public/') }}/image/logo-light.png" alt="" height="24">
+                        <img src="{{ url('/') }}/image/logo-light.png" alt="" height="24">
                     </span>
                 </a>
             </div>
@@ -213,10 +213,10 @@
     @yield('modal')
 
     <div class="rightbar-overlay"></div>
-    <script src="{{ url('public/assets') }}/js/vendor.min.js"></script>
+    <script src="{{ url('/assets') }}/js/vendor.min.js"></script>
     @yield('script')
-    <script src="{{ url('public/assets') }}/js/app.min.js"></script>
-    <script src="{{ url('public/assets') }}/libs/toastr/toastr.min.js"></script>
+    <script src="{{ url('/assets') }}/js/app.min.js"></script>
+    <script src="{{ url('/assets') }}/libs/toastr/toastr.min.js"></script>
     <script>
         @if(Session::has('success'))
                     toastr.success('{{Session::get('success')}}');

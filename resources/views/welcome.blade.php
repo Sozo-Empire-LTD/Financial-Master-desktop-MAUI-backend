@@ -5,9 +5,9 @@
     <title>Financial Master</title>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" href="{{ url('public/image/favicon.png') }}" type="image/gif" sizes="16x16">
-    <link rel="stylesheet" type="text/css" href="{{ url('public/css/vendor.bundle.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ url('public/css/style.css') }}">
+    <link rel="icon" href="{{ url('/image/favicon.png') }}" type="image/gif" sizes="16x16">
+    <link rel="stylesheet" type="text/css" href="{{ url('/css/vendor.bundle.css') }}">
+    <link rel="stylesheet" type="text/css" href="{{ url('/css/style.css') }}">
 </head>
 <body data-spy="scroll" data-target="#navbar" data-offset="70">
 
@@ -28,8 +28,8 @@
                     <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1">
                         <i class="fa fa-bars"></i>
                     </button>
-                    <a class="navbar-brand page-scroll logo-light" href="{{route('home')}}"><img alt="" src="{{ url('public/') }}/image/logo.png"></a>
-                    <a class="navbar-brand page-scroll logo-clr" href="{{route('home')}}"><img alt="" src="{{ url('public/') }}/image/logo-clr.png"></a>
+                    <a class="navbar-brand page-scroll logo-light" href="{{route('home')}}"><img alt="" src="{{ url('/') }}/image/logo.png"></a>
+                    <a class="navbar-brand page-scroll logo-clr" href="{{route('home')}}"><img alt="" src="{{ url('/') }}/image/logo-clr.png"></a>
                 </div>
 
                 <!-- Collect the nav links, forms, and other content for toggling -->
@@ -969,8 +969,8 @@
 <!-- End Footer -->
 
 <!-- script -->
-<script src="{{ url('public/js/vendor.bundle.js') }}"></script>
-<script src="{{ url('public/js/script.js') }}"></script>
+<script src="{{ url('/js/vendor.bundle.js') }}"></script>
+<script src="{{ url('/js/script.js') }}"></script>
 
 </body>
 </html>

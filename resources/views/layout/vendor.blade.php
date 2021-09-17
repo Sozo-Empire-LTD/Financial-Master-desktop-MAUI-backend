@@ -5,17 +5,17 @@
     <title>Financial Master  | {{$title}}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <link rel="shortcut icon" href="{{ url('public/image/favicon.png') }}">
-    <link href="{{ url('public/assets') }}/css/bootstrap.min.css" rel="stylesheet" type="text/css" />
-    <link rel="stylesheet" href="{{ url('public/assets')}}/libs/toastr/toastr.min.css">
-    <link href="{{ url('public/assets') }}/css/icons.min.css" rel="stylesheet" type="text/css" />
-    <link rel="stylesheet" type="text/css" href="{{ url('public/assets') }}/libs/bootstrap-datepicker/bootstrap-datepicker.min.css" />
-    <link rel="stylesheet" type="text/css" href="{{ url('public/assets') }}/libs/bootstrap-daterangepicker/daterangepicker.css" />
-    <link href="{{ url('public/assets') }}/css/app.min.css" rel="stylesheet" type="text/css" />
+    <link rel="shortcut icon" href="{{ url('/image/favicon.png') }}">
+    <link href="{{ url('/assets') }}/css/bootstrap.min.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="{{ url('/assets')}}/libs/toastr/toastr.min.css">
+    <link href="{{ url('/assets') }}/css/icons.min.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" type="text/css" href="{{ url('/assets') }}/libs/bootstrap-datepicker/bootstrap-datepicker.min.css" />
+    <link rel="stylesheet" type="text/css" href="{{ url('/assets') }}/libs/bootstrap-daterangepicker/daterangepicker.css" />
+    <link href="{{ url('/assets') }}/css/app.min.css" rel="stylesheet" type="text/css" />
     @yield('style')
 </head>
     <?php
-        if(get_b() == null && \Auth::user()->business()->count()>0){
+            if(get_b() == null && \Auth::user()->business()->count()>0){
             Session::put('current_business', \Auth::user()->business()->first()->slug);
         }
     ?>
@@ -146,11 +146,11 @@
             <div class="logo-box">
                 <a href="{{ \Auth::user()->isAdmin()?route('admin.dashboard'):route('user.dashboard')}}" class="logo text-center">
                     <span class="logo-lg">
-                        <img src="{{ url('public/') }}/image/logo-light.png" alt="" height="18">
+                        <img src="{{ url('/') }}/image/logo-light.png" alt="" height="18">
                         <!-- <span class="logo-lg-text-light">UBold</span> -->
                     </span>
                     <span class="logo-sm">
-                        <img src="{{ url('public/') }}/image/logo-light.png" alt="" height="24">
+                        <img src="{{ url('/') }}/image/logo-light.png" alt="" height="24">
                     </span>
                 </a>
             </div>
@@ -389,13 +389,13 @@
     <!-- END wrapper -->
 
     <div class="rightbar-overlay"></div>
-    <script src="{{ url('public/assets') }}/js/vendor.min.js"></script>
+    <script src="{{ url('/assets') }}/js/vendor.min.js"></script>
     @yield('script')
-    <script type="text/javascript" src="{{ url('public/assets') }}/libs/bootstrap-datepicker/bootstrap-datepicker.min.js"></script>
-    <script type="text/javascript" src="{{ url('public/assets') }}/libs/bootstrap-daterangepicker/date.js"></script>
-    <script type="text/javascript" src="{{ url('public/assets') }}/libs/bootstrap-daterangepicker/daterangepicker.js"></script>
-    <script src="{{ url('public/assets') }}/js/app.min.js"></script>
-    <script src="{{ url('public/assets') }}/libs/toastr/toastr.min.js"></script>
+    <script type="text/javascript" src="{{ url('/assets') }}/libs/bootstrap-datepicker/bootstrap-datepicker.min.js"></script>
+    <script type="text/javascript" src="{{ url('/assets') }}/libs/bootstrap-daterangepicker/date.js"></script>
+    <script type="text/javascript" src="{{ url('/assets') }}/libs/bootstrap-daterangepicker/daterangepicker.js"></script>
+    <script src="{{ url('/assets') }}/js/app.min.js"></script>
+    <script src="{{ url('/assets') }}/libs/toastr/toastr.min.js"></script>
     <script>
         @if(Session::has('success'))
                     toastr.success('{{Session::get('success')}}');

@@ -55,17 +55,19 @@ class CategoriesController extends Controller{
         ]);
 
         foreach($request->name as $k=>$name){
-            $date = new \DateTime();
-            $slug = \Hash::make($name.$date->format('Y-m-d H:i:s'));
+            if(!empty($name)){
+                $date = new \DateTime();
+                $slug = \Hash::make($name.$date->format('Y-m-d H:i:s'));
 
-            $category= \App\Category::create([
-                'name' => $name,
-                'business_id' => get_b(),
-                'description' =>$request->description[$k],
-                'slug' => str_replace("/","",$slug),
-                'type' => \request('type')?\request('type'):'product',
-                'logged_by' => \Auth::user()->id
-            ]);
+                $category= \App\Category::create([
+                    'name' => $name,
+                    'business_id' => get_b(),
+                    'description' =>$request->description[$k],
+                    'slug' => str_replace("/","",$slug),
+                    'type' => \request('type')?\request('type'):'product',
+                    'logged_by' => \Auth::user()->id
+                ]);
+            }
         }
 
         if(\request('type')=="income"){
