@@ -91,7 +91,7 @@
                                     <td>{{$k + 1}}</td>
                                     <td>{{$product->name}}</td>
                                     <td>{{$product->price}}</td>
-                                    <td>{{$product->C_quantity()}}</td>
+                                    <td>{{$product->C_quantityDatedRange($start, $end)}}</td>
                                     <td><b>{{$sales->quantity}}</b> <div> {{$sales->price}}</div></td>
                                     <td><b>{{$purchase->quantity}}</b> <div> {{$purchase->price}}</div></td>
                                     <td><b>{{$defect->quantity}}</b> <div> {{$defect->price}}</div></td>
@@ -100,7 +100,7 @@
                                 </tr>
 
                                 <?php
-                                    $totalQuantity +=  $product->C_quantity();
+                                    $totalQuantity +=  $product->C_quantityDatedRange($start, $end);
                                     $totalQuantitySoled += $sales->quantity;
                                     $totalQuantityPurchased += $purchase->quantity;
                                     $totalQuantityDefected += $defect->quantity;

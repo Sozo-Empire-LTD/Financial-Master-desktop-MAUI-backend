@@ -34,10 +34,10 @@
                 <p class="mb-3">{{$org->phone}}</p>
 
                 <h4 class="font-13 text-muted text-uppercase mb-1">Added :</h4>
-                <p class="mb-3"> {{$org->created_at->format('l d, Y')}}</p>
+                <p class="mb-3"> {{$org->created_at->format('l d, M, Y')}}</p>
 
                 <h4 class="font-13 text-muted text-uppercase mb-1">Updated :</h4>
-                <p class="mb-3"> {{$org->updated_at->format('l d, Y')}}</p>
+                <p class="mb-3"> {{$org->updated_at->format('l d, M, Y')}}</p>
 
             </div>
         </div> <!-- end card-box-->
