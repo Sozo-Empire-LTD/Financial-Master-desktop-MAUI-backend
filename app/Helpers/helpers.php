@@ -1,6 +1,7 @@
 <?php
 
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
 
 if (!function_exists('get_b')) {
     function get_b()
@@ -114,14 +115,14 @@ if (!function_exists('getCategory')) {
 
 if (!function_exists('getProfit')) {
     function getProfit($date, $product){
-        $purchases = $product->purchase()->whereDate('updated_at','=', $date)->get();
+        $purchases = $product->purchase;
         $sales = $product->sale()->whereDate('updated_at','=', $date)->get();
         $defects = $product->total_defects($date)->price;
         $profit = 0;
         $index = 0;
         foreach($sales as $k=>$sale){
             $lastSale = $sale->quantity;
-            if($purchases[$index]->quantity >= $sale->quantity ){
+            if( count($purchases) > 0 && $purchases[$index] && $purchases[$index]->quantity >= $sale->quantity ){
                 $pPrice = $purchases[$index]->price;
                 $profit += ($sale->quantity * $sale->price) - ($sale->quantity * $pPrice);
                 $purchases[$index]->quantity = $purchases[$index]->quantity - $sale->quantity;
@@ -165,7 +166,7 @@ if (!function_exists('getRangeProfit')) {
         $index = 0;
         foreach($sales as $k=>$sale){
             $lastSale = $sale->quantity;
-            if($purchases[$index]->quantity >= $sale->quantity ){
+            if(count($purchases) > 0 && $purchases[$index]->quantity >= $sale->quantity ){
                 $pPrice = $purchases[$index]->price;
                 $profit += ($sale->quantity * $sale->price) - ($sale->quantity * $pPrice);
                 $purchases[$index]->quantity = $purchases[$index]->quantity - $sale->quantity;

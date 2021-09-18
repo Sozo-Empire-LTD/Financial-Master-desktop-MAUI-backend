@@ -68,9 +68,9 @@
                             @foreach($products as $k=>$product)
 
                                    <?php
-                                   $sales = $product->total_sales($date);
-                                   $purchase = $product->total_purchases($date);
-                                   $defect = $product->total_defects($date);
+                                   $sales = $product->t_sales($date);
+                                   $purchase = $product->t_purchase($date);
+                                   $defect = $product->t_defect($date);
                                    $loss = 0;
                                    $profit = getProfit($date, $product);
                                    if($profit < 0){
@@ -87,7 +87,7 @@
                                            <td>{{$i + 1}}</td>
                                            <td>{{$product->name}}</td>
                                            <td>{{$product->price}}</td>
-                                           <td>{{$product->C_quantity()}}</td>
+                                           <td>{{$product->C_quantityDated($date)}}</td>
                                            <td><b>{{$sales->quantity}}</b> <div> {{$sales->price}}</div></td>
                                            <td><b>{{$purchase->quantity}}</b> <div> {{$purchase->price}}</div></td>
                                            <td><b>{{$defect->quantity}}</b> <div> {{$defect->price}}</div></td>
@@ -98,7 +98,7 @@
                                    @endif
 
                                    <?php
-                                   $totalQuantity +=  $product->C_quantity();
+                                   $totalQuantity +=  $product->C_quantityDated($date);
                                    $totalQuantitySoled += $sales->quantity;
                                    $totalQuantityPurchased += $purchase->quantity;
                                    $totalQuantityDefected += $defect->quantity;
