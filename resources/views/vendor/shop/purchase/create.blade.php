@@ -63,6 +63,7 @@
                                 <th>Price</th>
                                 <th>Quantity</th>
                                 <th >Total (XAF)</th>
+                                <th style="width: 125px;">Action</th>
 
                             </tr>
                             </thead>
@@ -146,6 +147,16 @@
             refresh();
         }
 
+
+        function removeItem(id) {
+            let purchase = JSON.parse(sessionStorage.getItem('purchase'));
+            let item_index = cart.map((product) => {return product.id}).indexOf(`${id}`);
+            purchase.splice(item_index, 1)
+            sessionStorage.setItem('purchase',JSON.stringify(purchase));
+            refresh();
+
+        }
+
         function refresh(){
             let html = "";
             let total = 0;
@@ -157,6 +168,8 @@
                     "<td><input  type='number' min=0 value='"+item.price+"' onchange=upDatePrice('"+item.id+"',this.value) class='form-control'></td>" +
                     "<td><input  type='number' min=1 value='"+item.quantity+"' onchange=upDateQuantity('"+item.id+"',this.value) class='form-control'></td>" +
                     "<td>"+( item.quantity * item.price)+"</td>" +
+                    "<td><button onclick=removeItem('"+item.id +"') type='button' class='btn btn-outline-light action-icon text-red'><span>Delete</span> <i  class='mdi mdi-trash-can'></i></button>"+
+
                     "</tr>"
 
                 total += ( item.quantity * item.price);

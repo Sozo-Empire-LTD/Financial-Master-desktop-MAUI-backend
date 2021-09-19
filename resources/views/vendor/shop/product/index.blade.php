@@ -88,7 +88,7 @@
                     </div>
                     <div class="modal-footer">
                         {!! Form::open(['method'=>'DELETE', 'route' => ['user.shop.products.destroy', $product->slug] ]) !!}
-                        <div class="form-group">
+                        <div onclick="removeItem({{$product->id}})" class="form-group">
                             {!! Form::submit('Delete', ['class' => 'button btn-primary btn-md']) !!}
                         </div>
                         {!! Form::close() !!}
@@ -175,5 +175,16 @@
     <script src="{{ url('public/assets') }}/libs/custombox/custombox.min.js"></script>
     <script>
 
+        function removeItem(id) {
+            cart = JSON.parse(sessionStorage.getItem('cart'));
+            let item_index = cart.map((product) => {return product.id}).indexOf(`${id}`);
+            cart.splice(item_index, 1)
+            sessionStorage.setItem('cart',JSON.stringify(cart));
+
+            let purchase = JSON.parse(sessionStorage.getItem('purchase'));
+            item_index = cart.map((product) => {return product.id}).indexOf(`${id}`);
+            purchase.splice(item_index, 1)
+            sessionStorage.setItem('purchase',JSON.stringify(purchase));
+        }
     </script>
 @endsection
