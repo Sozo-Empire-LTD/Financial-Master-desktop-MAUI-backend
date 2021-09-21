@@ -23,7 +23,40 @@
     <div id="wrapper">
         <div class="navbar-custom">
             <ul class="list-unstyled topnav-menu float-right mb-0">
-                 <li class="dropdown dropdown-mega d-lg-block">
+                <li class="dropdown float-left notification-list">
+                    <a class="nav-link dropdown-toggle nav-user mr-0 waves-effect waves-light" data-toggle="dropdown" href="#" role="button" aria-haspopup="false" aria-expanded="false">
+                        <i class="fe-bell"></i>
+                        <span class="pb-1">2</span>
+                    </a>
+                    <div class="dropdown-menu">
+                        <!-- item-->
+                        <div class="dropdown-header noti-title">
+                            <h6 class="text-overflow m-0">Your UnRead Notifications</h6>
+                        </div>
+
+                        <!-- item-->
+                        <a href="{{route('profile')}}" class="dropdown-item notify-item">
+                            <i class="fe-user"></i>
+                            <span>My Account</span>
+                        </a>
+                        @if(\App\Business::find(get_b()) != null)
+                            <a href="{{route('user.org.show',\App\Business::find(get_b())->slug)}}" class="dropdown-item notify-item">
+                                <i class="fe-settings"></i>
+                                <span> {{(\App\Business::find(get_b()) == null)?'':\App\Business::find(get_b())->name}} Profile</span>
+                            </a>
+                        @endif
+                        <div class="dropdown-divider"></div>
+
+                        <!-- item-->
+                        <a href="{{route('user.logout')}}" class="dropdown-item notify-item">
+                            <i class="fe-log-out"></i>
+                            <span>Logout</span>
+                        </a>
+
+                    </div>
+                </li>
+
+                <li class="dropdown dropdown-mega d-lg-block">
                      <a class="nav-link dropdown-toggle waves-effect waves-light" data-toggle="dropdown" href="#" role="button" aria-haspopup="false" aria-expanded="false">
                          {{(\App\Business::find(get_b()) == null)?'Create Organisation':\App\Business::find(get_b())->name}}
                          <i class="mdi mdi-chevron-down"></i>

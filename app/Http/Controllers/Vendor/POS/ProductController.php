@@ -8,6 +8,7 @@ use App\Product;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Session;
 use Intervention\Image\ImageManagerStatic as Image;
@@ -149,6 +150,9 @@ class ProductController extends Controller{
             $input['logged_by'] = \Auth::user()->id;
             $input['shop_id'] = get_b();
             $input['category_id'] = $request->category;
+            $input['min'] = $request->min;
+            $input['expires_on'] = $request->expires_on;
+            $input['signal'] = $request->signal;
             if($request->file('image')!=null){
                 $image = explode('/', $request->image->store('files'))[1];
                 $input['image'] = $image;
@@ -232,6 +236,9 @@ class ProductController extends Controller{
         $item->price = $request->price;
         $item->description = $request->description;
         $item->category_id = $request->category;
+        $item->min = $request->min;
+        $item->expires_on = $request->expires_on;
+        $item->signal = $request->signal;
         if($request->file('image')!=null){
             $image = explode('/', $request->image->store('files'))[1];
             $item->image = $image;
@@ -275,5 +282,31 @@ class ProductController extends Controller{
         return redirect()->back()->with('success', "Sub Product added Successfully !");
     }
 
+    public function expiredProducts(){
 
+        $product = Product::findOrFail(5);
+        $now = Carbon::now();
+        $expire = Carbon::make($product->expires_on);
+
+        Carbon::make($expire)->toImmutable();
+
+        return Date::ut;
+
+//        $remainder = $
+
+        return '0k';
+        $products = Product::all();
+
+//        foreach ($products)
+    }
+
+    public function minProducts(){
+        $products = Product::all();
+
+        foreach ($products as $index => $product){
+            if($product->min != null && $product->min >= $product->C_quantity()){
+
+            }
+        }
+    }
 }
