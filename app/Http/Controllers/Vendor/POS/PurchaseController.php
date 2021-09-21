@@ -224,6 +224,11 @@ class PurchaseController extends Controller{
            \DB::rollback();
            session()->flash("error","Something went wrong");
        }
+
+       session('items')->flush();
+       session('purchase')->flush();
+       session('cart')->flush();
+       session('defect')->flush();
         return redirect()->to(route('user.shop.purchase.index'));
 
     }
