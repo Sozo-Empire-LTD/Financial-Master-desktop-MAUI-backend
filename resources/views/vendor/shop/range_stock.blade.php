@@ -73,9 +73,6 @@
                                         $sales = $product->total_sales_range($start, $end);
                                         $purchase = $product->total_purchases_range($start, $end);
                                         $defect = $product->total_defects_range($start, $end);
-                                        $totalSales = 0;
-                                        $totalPurchases = 0;
-                                        $totalDefects = 0;
                                         $loss = 0;
                                         $profit = getRangeProfit($start, $end, $product);
                                        if($profit < 0){
