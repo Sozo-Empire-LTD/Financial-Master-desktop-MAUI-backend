@@ -71,7 +71,8 @@ class ProductFinish extends Notification
     {
         return [
             'notification_type' => 'finish',
-            'message_content' => "{$this->product->name} from {$this->business->name} is left with {$this->quantity} Please Re-Purchase"
+            'message_content' => "{$this->product->name} from {$this->business->name} is left with {$this->quantity} Please Re-Purchase",
+            'link' => env('APP_URL') . "/pos/products/{$this->product->slug}"
 
         ];
     }

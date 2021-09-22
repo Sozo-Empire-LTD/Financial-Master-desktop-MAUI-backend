@@ -78,6 +78,8 @@
             });
             Route::get('users/invitation/{slug}', 'Vendor\UserController@showInv')->name('inv.show');
             Route::post('users/invitation/{slug}', 'Vendor\UserController@confirmInv')->name('invitation.confirm');
+            Route::get('/notifications/show', 'NotificationController@markAsRead')->name('notification.show');
+            Route::get('/notifications/mark_all', 'NotificationController@markAllAsRead')->name('notification.mark_all');
         });
 
         Route::get('business/activate', 'Vendor\UserController@business')->name('business.activate');
