@@ -2,15 +2,22 @@
 
 namespace App\Http\Controllers\Vendor\POS;
 
+use App\Business;
 use App\Exceptions\ItemSoldAlready;
 use App\Http\Controllers\Controller;
+use App\Notifications\ProductFinish;
+use App\Product;
 use App\Purchase;
 use App\PurchaseProduct;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use DateTime;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Session;
+
 class PurchaseController extends Controller{
 
     public function index(Request $request){
@@ -231,6 +238,28 @@ class PurchaseController extends Controller{
        session('defect')->flush();
         return redirect()->to(route('user.shop.purchase.index'));
 
+    }
+
+    public function purchaseOrder(){
+        Log::debug(get_b());
+        $products = Product::where('shop_id', get_b())->get();
+        $final = [];
+        foreach ($products as $product){
+            $quantity = $product->C_quantity();
+            if($product->min != null && $product->min >= $quantity){
+                if($product->min - $quantity == 0){
+                    $product->quantity = 1;
+                }
+                else
+                    $product->quantity = $product->min - $product->C_quantity();
+                    $product->sum_price = $product->quantity * $product->price;
+                array_push($final, $product);
+            }
+        }
+        Session::put('purchase_order', $final);
+
+
+        return redirect('/pos/stock/vendor/purchase_order');
     }
 
 }

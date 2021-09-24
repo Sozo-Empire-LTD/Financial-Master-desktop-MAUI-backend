@@ -41,8 +41,12 @@
                     Route::resource('sales','Vendor\POS\SalesController');
                     Route::resource('defects','Vendor\POS\DefectController');
                     Route::resource('purchase','Vendor\POS\PurchaseController');
+                    Route::get('/stocks/purchase/order', 'Vendor\POS\PurchaseController@purchaseOrder');
 
                     Route::get('stock', 'Vendor\POS\StockController@stock')->name('stock');
+                    Route::get('stock/vendor/purchase_order', 'Vendor\POS\StockController@purchaseOrder')->name('purchase_order');
+                    Route::get('stock/vendor/purchase_order/create', 'Vendor\POS\StockController@createPurchaseOrder')->name('purchase_order_create');
+                    Route::get('stock/vendor/purchase_order/store', 'Vendor\POS\StockController@storePurchaseOrder')->name('purchase_order_store');
                     Route::get('stock_range', 'Vendor\POS\StockController@stock_range')->name('stock_range');
 
                     Route::get('export_product', 'Vendor\ExportController@index')->name('export_product');

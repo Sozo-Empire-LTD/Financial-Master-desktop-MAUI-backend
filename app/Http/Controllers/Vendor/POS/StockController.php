@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use App\Stores;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Session;
+
 class StockController extends Controller{
 
     public function stock(Request $request){
@@ -79,6 +82,26 @@ class StockController extends Controller{
         $data['sort'] = $request->sort;
         $data['products'] =  $products;
         return view('vendor.shop.range_stock')->with($data);
+    }
+
+    public function purchaseOrder(){
+        $data['title'] = 'Purchase Order';
+        return view('vendor.shop.purchase_order')->with($data);
+    }
+
+    public function createPurchaseOrder(){
+        $data['title'] = 'Add & Update Purchase Order';
+        return view('vendor.shop.create_purchase_order')->with($data);
+    }
+
+    public function storePurchaseOrder(Request $request){
+        $value = json_decode($request->value);
+        Session::put('purchase_order', $value);
+
+        Log::debug($value[0]->id);
+        return $value;
+        $value = $request->value;
+        return $value;
     }
 
 

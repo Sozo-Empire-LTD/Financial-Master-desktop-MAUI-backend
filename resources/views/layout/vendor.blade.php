@@ -139,7 +139,7 @@ $unread = $user->unreadNotifications;
                             </a>
                         @endif
                         @if(\App\Business::find(get_b())->isShop())
-                            <a href="{{route('profile')}}" class="dropdown-item notify-item">
+                            <a href="/pos/stocks/purchase/order" class="dropdown-item notify-item">
                                 <i class="mdi mdi-format-list-bulleted"></i>
                                 <span>Generate Purchase Order</span>
                             </a>
