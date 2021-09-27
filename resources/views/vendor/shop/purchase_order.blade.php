@@ -11,7 +11,7 @@
 
                         <div class="d-flex align-items-right">
 {{--                            <small>page {{ $purchases->currentPage() }} of {{ $purchases->total() }} result</small>--}}
-                            <a href="/pos/stock/vendor/purchase_order/create" class="btn btn-danger waves-effect waves-light mb-2 mx-2"><i class="mdi mdi-basket mr-1"></i> Add</a>
+                            <a href="/pos/stock/vendor/purchase_order/create" class="btn btn-danger waves-effect waves-light mb-2 mx-2"><i class="mdi mdi-basket mr-1"></i> Edit</a>
                             <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2">Print</button>
                         </div>
                     </div>
@@ -27,7 +27,6 @@
                                 <th>Image</th>
                                 <th>Quantity</th>
                                 <th>Total (XAF)</th>
-                                <th style="width: 125px;">Action</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -52,34 +51,6 @@
                                     </td>
                                     <td>{{ $product->quantity }}</td>
                                     <td>{{ $product->quantity * $product->price }}</td>
-                                    <td>
-                                        <button  data-toggle="modal" data-target="#modals{{ $product->id }}"  class="btn btn-outline-light action-icon text-red">
-                                            <span>Delete</span>    <i  class="mdi mdi-trash-can"></i></button>
-                                        <div class="modal fade" id="modals{{ $product->id }}" role="dialog">
-                                            <div class="modal-dialog">
-
-                                                <!-- Modal content-->
-                                                <div class="modal-content">
-                                                    <div class="modal-header d-flex justify-content-between">
-                                                        <h4 class="modal-title">Confirm action</h4>
-                                                        <button type="button" class="close" data-dismiss="modal">&times;</button>
-                                                    </div>
-                                                    <div class="modal-body">
-                                                        <p>Are you sure about this ?</p>
-                                                    </div>
-                                                    <div class="modal-footer">
-                                                        {!! Form::open(['method'=>'DELETE', 'route' => ['user.shop.purchase.destroy', $product->slug] ]) !!}
-                                                        <div class="form-group">
-                                                            {!! Form::submit('Delete', ['class' => 'button btn-primary btn-md']) !!}
-                                                        </div>
-                                                        {!! Form::close() !!}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <a href="{{route('user.shop.purchase.show',$product->slug)}}" class="btn btn-outline-light action-icon">
-                                            <span>View</span>    <i  class="mdi mdi-arrow-right-bold-circle"></i></a>
-                                    </td>
                                 </tr>
                             @endforeach
                         <tr>
@@ -89,7 +60,6 @@
                             <th>{{ collect($products)->pluck('quantity')->sum() }}</th>
                             {{--                                <th>Payment Status</th>--}}
                             <th>{{ collect($products)->pluck('sum_price')->sum() }}</th>
-                            <th></th>
                         </tr>
                         </tbody>
                     </table>
