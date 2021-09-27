@@ -2,6 +2,10 @@
 
 namespace App\Notifications;
 
+use App\Business;
+use App\Product;
+use App\User;
+use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -11,14 +15,22 @@ class ProductFinish extends Notification
 {
     use Queueable;
 
+    public $product;
+    public $business;
+    public $user;
+    public $quantity;
     /**
      * Create a new notification instance.
      *
      * @return void
      */
-    public function __construct()
+    public function __construct(Product $product, Business $business, User $user, $quantity)
     {
-        //
+        $this->product = $product;
+        $this->business = $business;
+        $this->user = $user;
+        $this->quantity = $quantity;
+
     }
 
     /**
@@ -29,7 +41,7 @@ class ProductFinish extends Notification
      */
     public function via($notifiable)
     {
-        return ['mail'];
+        return ['database', 'mail'];
     }
 
     /**
@@ -40,10 +52,13 @@ class ProductFinish extends Notification
      */
     public function toMail($notifiable)
     {
+        $url = env('APP_URL');
         return (new MailMessage)
-                    ->line('The introduction to the notification.')
-                    ->action('Notification Action', url('/'))
-                    ->line('Thank you for using our application!');
+            ->from('test@example.com', 'Financial Master')
+            ->greeting('Hola Amigo!')
+            ->line("{$this->product->name} from {$this->business->name} is left with {$this->quantity} Please Re-Purchase")
+            ->action('Dashboard', $url)
+            ->line('Thank you for using our application!');
     }
 
     /**
@@ -55,7 +70,10 @@ class ProductFinish extends Notification
     public function toArray($notifiable)
     {
         return [
-            //
+            'notification_type' => 'finish',
+            'message_content' => "{$this->product->name} from {$this->business->name} is left with {$this->quantity} Please Re-Purchase",
+            'link' => env('APP_URL') . "/pos/products/{$this->product->slug}"
+
         ];
     }
 }

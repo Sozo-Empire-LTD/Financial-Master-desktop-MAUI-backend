@@ -4,10 +4,15 @@ namespace App\Http\Controllers\Vendor\POS;
 
 use App\Business;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\User;
+use App\Notifications\ProductExpired;
+use App\Notifications\ProductFinish;
 use App\Product;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Session;
 use Intervention\Image\ImageManagerStatic as Image;
@@ -149,6 +154,9 @@ class ProductController extends Controller{
             $input['logged_by'] = \Auth::user()->id;
             $input['shop_id'] = get_b();
             $input['category_id'] = $request->category;
+            $input['min'] = $request->min;
+            $input['expires_on'] = $request->expires_on;
+            $input['signal'] = $request->signal;
             if($request->file('image')!=null){
                 $image = explode('/', $request->image->store('files'))[1];
                 $input['image'] = $image;
@@ -232,6 +240,9 @@ class ProductController extends Controller{
         $item->price = $request->price;
         $item->description = $request->description;
         $item->category_id = $request->category;
+        $item->min = $request->min;
+        $item->expires_on = $request->expires_on;
+        $item->signal = $request->signal;
         if($request->file('image')!=null){
             $image = explode('/', $request->image->store('files'))[1];
             $item->image = $image;
@@ -275,5 +286,41 @@ class ProductController extends Controller{
         return redirect()->back()->with('success', "Sub Product added Successfully !");
     }
 
+    public function expiredProducts(){
 
+        $products = Product::all();
+
+        foreach ($products as $product){
+            if($product->expires_on != null){
+                $now = Carbon::now();
+                $expire = Carbon::make($product->expires_on);
+                $notify_date = $now->addDays($product->signal);
+                if($expire->lt($notify_date)){
+                    $business = Business::findOrFail($product->shop_id);
+                    $user_ids = DB::table('business_users')->where('business_id', $product->shop_id)->pluck('user_id');
+                    $users = \App\User::whereIn('id', $user_ids)->get();
+                    foreach ($users as $user){
+                        $user->notify(new ProductExpired($product, $business, $user));
+                    }
+                }
+            }
+        }
+    }
+
+    public function minProducts(){
+        $products = Product::all();
+
+        foreach ($products as $index => $product){
+            $quantity = $product->C_quantity();
+            if($product->min != null && $product->min >= $quantity){
+                $user_ids = DB::table('business_users')->where('business_id', $product->shop_id)->pluck('user_id');
+                $users = \App\User::whereIn('id', $user_ids)->get();
+                $business = Business::findOrFail($product->shop_id);
+
+                foreach ($users as $user){
+                    $user->notify(new ProductFinish($product, $business, $user, $quantity));
+                }
+            }
+        }
+    }
 }

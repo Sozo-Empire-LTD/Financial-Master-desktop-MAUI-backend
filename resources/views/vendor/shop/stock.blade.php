@@ -82,7 +82,7 @@
                                    }
                                    ?>
 
-                                   @if($sales->quantity > 0 || $purchase->quantity > 0 || $defect->quantity > 0)
+                                   @if($sales->quantity > 0 || $purchase->quantity > 0 || $defect->quantity > 0 || $product->C_quantityDated($date) > 0)
                                        <tr>
                                            <td>{{$i + 1}}</td>
                                            <td>{{$product->name}}</td>

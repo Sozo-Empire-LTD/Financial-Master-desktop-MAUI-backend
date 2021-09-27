@@ -43,6 +43,34 @@
 
             <div class="col-lg-6">
                 <div class="card-box">
+                    <h5 class="text-uppercase mt-0 mb-3 bg-light p-2">Extras</h5>
+
+                    <div class="form-group mb-3">
+                        <label for="product-name">Expires On</label>
+                        <div class="input-group" data-date="01/01/2014" data-date-format="mm/dd/yyyy">
+                            <input type="text" value="{{old('expires_on')}}" placeholder="Expires On 01/01/2014" class="form-control dpd1" name="expires_on" >
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="product-description">Minimum Product</label>
+                        <input class="form-control" value="{{old('min')}}" type="number" name="min" id="min-product" placeholder="Min Product before Notification">
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="product-category">Signal</label>
+                        <select {{old('signal')}} class="form-control select2" name="signal" id="product-category">
+                            <option>Select</option>
+                            <option value="21" {{(old('signal')== "21")?'selected':''}}>21 Days</option>
+                            <option value="10" {{(old('signal')== "10")?'selected':''}}>10 Days</option>
+                            <option value="5" {{(old('signal')== "5")?'selected':''}}>5 Days</option>
+                            <option value="3" {{(old('signal')== "3")?'selected':''}}>3 Days</option>
+                            <option value="1" {{(old('signal')== "1")?'selected':''}}>1 Day</option>
+                        </select>
+                    </div>
+
+
+
                     <h5 class="text-uppercase mt-0 mb-3 bg-light p-2">Product Images</h5>
                     <div class="mt-3">
                         <input type="file" name="image" class="dropify" data-max-file-size="1M" />

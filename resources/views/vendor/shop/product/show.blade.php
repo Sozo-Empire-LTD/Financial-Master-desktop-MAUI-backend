@@ -85,6 +85,15 @@
                             <h4 class="mb-2">{{$item->name}}</h4>
                             <h4 class="mb-2">Price : <span class="text-muted mr-2"></span>XAF <b>{{$item->price}}</b></h4>
                             <h4 class="mb-2">Quantity : <span class="text-muted mr-2"></span> <b>{{$item->purchases() - $item->sales()}}</b> Pcs</h4>
+                            @if($item->signal != null)
+                                <h4 class="mb-2">Signal Date : <span class="text-muted mr-2"></span> <b>{{$item->signal}}</b> Days</h4>
+                            @endif
+                            @if($item->expires_on != null)
+                                <h4 class="mb-2">Signal Date : <span class="text-muted mr-2"></span> <b>{{$item->expires_on}}</b></h4>
+                            @endif
+                            @if($item->min != null)
+                                <h4 class="mb-2">Minimum Amount : <span class="text-muted mr-2"></span> <b>{{$item->min}}</b></h4>
+                            @endif
                             <p class="text-muted mb-4">
                                 {{$item->description}}
                             </p>

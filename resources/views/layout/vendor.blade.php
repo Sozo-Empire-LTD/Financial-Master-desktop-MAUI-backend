@@ -15,15 +15,22 @@
     @yield('style')
 </head>
     <?php
-            if(get_b() == null && \Auth::user()->business()->count()>0){
+            $user = \Auth::user();
+            if(get_b() == null && $user->business()->count()>0){
             Session::put('current_business', \Auth::user()->business()->first()->slug);
+            Session::put('notifications', $user->unreadNotifications);
+
         }
     ?>
 <body>
+<?php
+$unread = $user->unreadNotifications;
+?>
     <div id="wrapper">
         <div class="navbar-custom">
             <ul class="list-unstyled topnav-menu float-right mb-0">
-                 <li class="dropdown dropdown-mega d-lg-block">
+
+                <li class="dropdown dropdown-mega d-lg-block">
                      <a class="nav-link dropdown-toggle waves-effect waves-light" data-toggle="dropdown" href="#" role="button" aria-haspopup="false" aria-expanded="false">
                          {{(\App\Business::find(get_b()) == null)?'Create Organisation':\App\Business::find(get_b())->name}}
                          <i class="mdi mdi-chevron-down"></i>
@@ -114,7 +121,7 @@
                             {{explode(' ',\Auth::user()->first_name)[0]}}<i class="mdi mdi-chevron-down"></i>
                         </span>
                     </a>
-                    <div class="dropdown-menu dropdown-menu-right profile-dropdown ">
+                    <div class="dropdown-menu dropdown-menu-right ">
                         <!-- item-->
                         <div class="dropdown-header noti-title">
                             <h6 class="text-overflow m-0">Welcome !</h6>
@@ -129,6 +136,12 @@
                             <a href="{{route('user.org.show',\App\Business::find(get_b())->slug)}}" class="dropdown-item notify-item">
                                 <i class="fe-settings"></i>
                                 <span> {{(\App\Business::find(get_b()) == null)?'':\App\Business::find(get_b())->name}} Profile</span>
+                            </a>
+                        @endif
+                        @if(\App\Business::find(get_b())->isShop())
+                            <a href="/pos/stocks/purchase/order" class="dropdown-item notify-item">
+                                <i class="mdi mdi-format-list-bulleted"></i>
+                                <span>Generate Purchase Order</span>
                             </a>
                         @endif
                         <div class="dropdown-divider"></div>
@@ -187,6 +200,48 @@
 
                     </div>
                 </li>
+                    <li class="dropdown float-left notification-list">
+                        <a class="nav-link dropdown-toggle nav-user mr-0 waves-effect waves-light" data-toggle="dropdown" href="#" role="button" aria-haspopup="false" aria-expanded="false">
+                            @if(count($unread) > 0)
+                                <i class="fe-bell text-red"><sup class="subscribe-box">{{ count($unread) }}</sup></i>
+                            @else
+                                <i class="fe-bell"></i>
+                            @endif
+
+                        </a>
+                        <div class="dropdown-menu">
+                            <!-- item-->
+                            <div class="dropdown-header noti-title">
+                                <h6 class="text-overflow m-0">Your UnRead Notifications</h6>
+                            </div>
+
+                        @foreach($unread as $new_notification)
+
+                            <?php
+                            $notification =(object)$new_notification->data;
+                            \Illuminate\Support\Facades\Log::debug($notification->message_content);
+                            ?>
+                            <!-- item-->
+                                <a href="{{ $notification->link }}" onclick="markAsRead('{{ $new_notification->id }}')" class="dropdown-item notify-item">
+                                    @if($notification->notification_type == 'expired')
+                                        <i class="fe-clock text-red"></i>
+                                    @else
+                                        <i class="mdi mdi-cart-outline text-red"></i>
+                                    @endif
+                                    <span>{{ $notification->message_content }}</span>
+                                </a>
+                                <div class="dropdown-divider"></div>
+
+                        @endforeach
+
+                        <!-- item-->
+                            <a href="/notifications/mark_all" class="dropdown-item notify-item text-center">
+                                <span class="text-center">Mark All As Read</span>
+                            </a>
+
+                        </div>
+                    </li>
+
             </ul>
         </div>
         @if(!Route::is('user.org.create'))
@@ -412,6 +467,35 @@
         @yield('extrascript')
 
 
+        function markAsRead(id) {
+            $.ajax({
+                type: "GET",
+                url: "/notifications/show",
+                dataType: 'JSON',
+                data: {
+                    'id':id
+                },
+                success: function (response) {
+
+                },
+                error: function(e){
+                    console.log(e);
+                }
+            });
+        }
+        function markAll() {
+            $.ajax({
+                type: "GET",
+                url: "/notifications/mark_all",
+                dataType: 'JSON',
+                success: function (response) {
+                    location.reload(true)
+                },
+                error: function(e){
+                    console.log(e);
+                }
+            });
+        }
     </script>
 
 </body>

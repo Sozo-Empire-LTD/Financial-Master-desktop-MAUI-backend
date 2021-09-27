@@ -60,6 +60,7 @@
                                <th>Price (XAF)</th>
                                <th>Quantity</th>
                                <th style="width: 20%;">Total (XAF)</th>
+                               <th style="width: 20%;">Action</th>
                            </tr>
                            </thead>
                            <tbody id="sales_body">
@@ -92,7 +93,14 @@
             sessionStorage.setItem('items',JSON.stringify(defect));
         }
         refresh();
+        function removeItem(id) {
+            let defect = JSON.parse(sessionStorage.getItem('defect'));
+            let item_index = defect.map((product) => {return product.id}).indexOf(`${id}`);
+            defect.splice(item_index, 1)
+            sessionStorage.setItem('defect',JSON.stringify(defect));
+            refresh();
 
+        }
         function addTodefect(id, name, price,image,description,slug,max) {
             if(!hasItemOndefect(id)){
                 var defect = {};
@@ -140,6 +148,7 @@
                     "<td><input readonly type='number' min=0 value='"+item.price+"' onchange=upDatePrice('"+item.id+"',this.value) class='form-control'></td>" +
                     "<td><input  type='number' max="+item.max+" value='"+item.quantity+"' onchange=upDateQuantity('"+item.id+"',this.value) class='form-control'></td>" +
                     "<td>"+( item.quantity * item.price)+"</td>" +
+                    "<td><button onclick=removeItem('"+item.id +"') type='button' class='btn btn-outline-light action-icon text-red'><span>Delete</span> <i  class='mdi mdi-trash-can'></i></button>"+
                     "</tr>"
 
                 total += ( item.quantity * item.price);

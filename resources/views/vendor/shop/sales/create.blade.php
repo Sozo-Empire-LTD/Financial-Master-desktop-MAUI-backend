@@ -132,9 +132,9 @@
             refresh();
         }
 
-        function removeItem(item) {
+        function removeItem(id) {
             cart = JSON.parse(sessionStorage.getItem('cart'));
-            let item_index = cart.map((product) => {return product.id}).indexOf(`${item.id}`);
+            let item_index = cart.map((product) => {return product.id}).indexOf(`${id}`);
             cart.splice(item_index, 1)
             sessionStorage.setItem('cart',JSON.stringify(cart));
             refresh();
@@ -152,7 +152,7 @@
                     "<td><input type='number' min=0 value='"+item.price+"' onchange=upDatePrice('"+item.id+"',this.value) class='form-control'></td>" +
                     "<td><input  type='number' max="+item.max+" value='"+item.quantity+"' onchange=upDateQuantity('"+item.id+"',this.value) class='form-control'></td>" +
                     "<td>"+( item.quantity * item.price)+"</td>" +
-                    "<td>" +'<button onclick=removeItem(item) type="button"  data-toggle="modal" data-target="#modals '+item.id +' "  class="btn btn-outline-light action-icon text-red"><span>Delete</span> <i  class="mdi mdi-trash-can"></i></button>'+
+                    "<td><button onclick=removeItem('"+item.id +"') type='button' class='btn btn-outline-light action-icon text-red'><span>Delete</span> <i  class='mdi mdi-trash-can'></i></button>"+
                     "</tr>"
 
                 total += ( item.quantity * item.price);

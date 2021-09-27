@@ -2,6 +2,10 @@
 
 namespace App\Notifications;
 
+use App\Business;
+use App\Product;
+use App\User;
+use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -11,14 +15,22 @@ class ProductExpired extends Notification
 {
     use Queueable;
 
+    public $product;
+    public $business;
+    public $user;
+
     /**
      * Create a new notification instance.
      *
-     * @return void
+     * @param Product $product
+     * @param Business $business
+     * @param User $user
      */
-    public function __construct()
+    public function __construct(Product $product, Business $business, User $user)
     {
-        //
+        $this->product = $product;
+        $this->business = $business;
+        $this->user = $user;
     }
 
     /**
@@ -29,7 +41,7 @@ class ProductExpired extends Notification
      */
     public function via($notifiable)
     {
-        return ['mail'];
+        return ['database', 'mail'];
     }
 
     /**
@@ -40,10 +52,15 @@ class ProductExpired extends Notification
      */
     public function toMail($notifiable)
     {
+        $url = env('APP_URL') . "/pos/products/{$this->product->slug}";
         return (new MailMessage)
-                    ->line('The introduction to the notification.')
-                    ->action('Notification Action', url('/'))
-                    ->line('Thank you for using our application!');
+            ->from('test@example.com', 'Financial Master')
+            ->greeting('Hola Amigo!')
+            ->line("{$this->product->name} expires ".
+                Carbon::createFromTimestamp(strtotime(Carbon::make($this->product->expires_on)))->diffForHumans().
+                " on the {$this->product->expires_on} belonging to {$this->business->name} POS")
+            ->action('Dashboard', $url)
+            ->line('Thank you for using our application!');
     }
 
     /**
@@ -55,7 +72,11 @@ class ProductExpired extends Notification
     public function toArray($notifiable)
     {
         return [
-            //
+            'notification_type' => 'expired',
+            'message_content' => "{$this->product->name} expires ".
+                Carbon::createFromTimestamp(strtotime(Carbon::make($this->product->expires_on)))->diffForHumans().
+                " on the {$this->product->expires_on} belonging to {$this->business->name} POS",
+            'link' => env('APP_URL') . "/pos/products/{$this->product->slug}"
         ];
     }
 }

@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Log;
 class Product extends Model
 {
     protected $fillable = [
-        'name', 'price', 'category_id', 'shop_id', 'description', 'slug', 'logged_by', 'image',
+        'name', 'price', 'category_id', 'shop_id', 'description', 'slug', 'logged_by', 'image', 'expires_on', 'min', 'signal',
     ];
 
     public function C_quantity()
