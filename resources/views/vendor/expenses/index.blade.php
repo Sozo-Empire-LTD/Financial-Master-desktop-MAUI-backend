@@ -1,6 +1,6 @@
 @extends('layout.vendor')
 @section('style')
-    <link href="{{ url('public/assets') }}/libs/custombox/custombox.min.css" rel="stylesheet">
+    <link href="{{ url('/assets') }}/libs/custombox/custombox.min.css" rel="stylesheet">
 @endsection
 @section('section')
     <x-bread stitle="Expenses" route="user.expenses.index" :title="$title"/>
@@ -130,7 +130,7 @@
 @endsection
 
 @section('script')
-    <script src="{{ url('public/assets') }}/libs/custombox/custombox.min.js"></script>
+    <script src="{{ url('/assets') }}/libs/custombox/custombox.min.js"></script>
     <script>
         @if(count($errors) > 0)
         $('#custom-modal').modal('show');

@@ -1,7 +1,7 @@
 @extends('layout.vendor')
 
 @section('style')
-    <link href="{{ url('public/assets') }}/libs/custombox/custombox.min.css" rel="stylesheet">
+    <link href="{{ url('/assets') }}/libs/custombox/custombox.min.css" rel="stylesheet">
 @endsection
 
 @section('section')
@@ -121,7 +121,7 @@
 
 
 @section('script')
-    <script src="{{ url('public/assets') }}/libs/custombox/custombox.min.js"></script>
+    <script src="{{ url('/assets') }}/libs/custombox/custombox.min.js"></script>
     <script>
 
     </script>

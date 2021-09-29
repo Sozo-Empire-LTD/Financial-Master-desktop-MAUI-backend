@@ -1,7 +1,7 @@
 @extends('layout.admin')
 
 @section('style')
-    <link href="{{ url('public/assets') }}/libs/custombox/custombox.min.css" rel="stylesheet">
+    <link href="{{ url('/assets') }}/libs/custombox/custombox.min.css" rel="stylesheet">
 @endsection
 
 @section('section')

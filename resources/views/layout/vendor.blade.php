@@ -138,7 +138,7 @@ $unread = $user->unreadNotifications;
                                 <span> {{(\App\Business::find(get_b()) == null)?'':\App\Business::find(get_b())->name}} Profile</span>
                             </a>
                         @endif
-                        @if(\App\Business::find(get_b())->isShop())
+                        @if(\App\Business::find(get_b()) && \App\Business::find(get_b())->isShop())
                             <a href="/pos/stocks/purchase/order" class="dropdown-item notify-item">
                                 <i class="mdi mdi-format-list-bulleted"></i>
                                 <span>Generate Purchase Order</span>
