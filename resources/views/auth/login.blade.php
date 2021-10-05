@@ -66,9 +66,9 @@
                 </script> &copy; Sozo Empire. All Rights Reserved
             </footer>
 
-        <script src="{{ url('public/assets') }}/js/vendor.min.js"></script>
-        <script src="{{ url('public/assets') }}/js/app.min.js"></script>
-        <script src="{{ url('public/assets') }}/libs/toastr/toastr.min.js"></script>
+        <script src="{{ url('/assets') }}/js/vendor.min.js"></script>
+        <script src="{{ url('/assets') }}/js/app.min.js"></script>
+        <script src="{{ url('/assets') }}/libs/toastr/toastr.min.js"></script>
         <script>
                // $("#password").password('toggle');
                 @if(Session::has('success'))

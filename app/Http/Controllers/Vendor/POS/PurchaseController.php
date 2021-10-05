@@ -207,16 +207,24 @@ class PurchaseController extends Controller{
                 $valid = true;
                 $message = "";
 
-                foreach($purchase->purchaseProduct as $product){
+                foreach($purchase->purchaseProduct as $purchase_product){
+                    Log::debug('$purchase');
+                    Log::debug($purchase_product->product->C_quantity());
+                    Log::debug('iin between');
 
-                    if($product->product->C_quantity() < $product->quantity){
+                    Log::debug($purchase_product->quantity);
+                    if($purchase_product->product->C_quantity() < $purchase_product->quantity){
+
+
                         $valid = false;
-                        $message = "Cant delete purchase, because some ".$product->product->name." has being sold already .";
+                        $message = "Cant delete purchase, because some ".$purchase_product->product->name." has being sold already .";
                     }else{
-                        $product->delete();
+                        $purchase_product->delete();
                     }
                 }
                 if($valid){
+                    Log::debug('disadkadkaldk');
+                    Log::debug($purchase);
                     $purchase->delete();
 
                     session()->flash('success', "Purchase deleted");
@@ -232,10 +240,6 @@ class PurchaseController extends Controller{
            session()->flash("error","Something went wrong");
        }
 
-       session('items')->flush();
-       session('purchase')->flush();
-       session('cart')->flush();
-       session('defect')->flush();
         return redirect()->to(route('user.shop.purchase.index'));
 
     }

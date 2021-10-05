@@ -1,8 +1,8 @@
 @extends('layout.vendor')
 
 @section('style')
-    <link href="{{ url('public/assets') }}/libs/dropzone/dropzone.min.css" rel="stylesheet" type="text/css" />
-    <link href="{{ url('public/assets') }}/libs/dropify/dropify.min.css" rel="stylesheet" type="text/css" />
+    <link href="{{ url('/assets') }}/libs/dropzone/dropzone.min.css" rel="stylesheet" type="text/css" />
+    <link href="{{ url('/assets') }}/libs/dropify/dropify.min.css" rel="stylesheet" type="text/css" />
 @endsection
 @section('section')
     <div class="row justify-content-center">
@@ -83,7 +83,7 @@
                             <div class="row mt-3">
                                 <div class="col-md-6 text-center">
                                     <div class="mt-3">
-                                        <img class="d-flex align-self-center mr-3 rounded-circle" src="{{route('image.render',$org->logo)}}" onerror="this.onerror=null; this.src='{{ url('public/assets') }}/images/avatar.png'"  height="150">
+                                        <img class="d-flex align-self-center mr-3 rounded-circle" src="{{route('image.render',$org->logo)}}" onerror="this.onerror=null; this.src='{{ url('/assets') }}/images/avatar.png'"  height="150">
                                     </div>
                                 </div>
 
@@ -109,7 +109,7 @@
 @endsection
 
 @section('script')
-    <script src="{{ url('public/assets') }}/libs/dropzone/dropzone.min.js"></script>
-    <script src="{{ url('public/assets') }}/libs/dropify/dropify.min.js"></script>
-    <script src="{{ url('public/assets') }}/js/pages/form-fileuploads.init.js"></script>
+    <script src="{{ url('/assets') }}/libs/dropzone/dropzone.min.js"></script>
+    <script src="{{ url('/assets') }}/libs/dropify/dropify.min.js"></script>
+    <script src="{{ url('/assets') }}/js/pages/form-fileuploads.init.js"></script>
 @endsection

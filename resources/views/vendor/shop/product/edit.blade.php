@@ -1,7 +1,7 @@
 @extends('layout.vendor')
 @section('style')
-    <link href="{{ url('public/assets') }}/libs/dropzone/dropzone.min.css" rel="stylesheet" type="text/css" />
-    <link href="{{ url('public/assets') }}/libs/dropify/dropify.min.css" rel="stylesheet" type="text/css" />
+    <link href="{{ url('/assets') }}/libs/dropzone/dropzone.min.css" rel="stylesheet" type="text/css" />
+    <link href="{{ url('/assets') }}/libs/dropify/dropify.min.css" rel="stylesheet" type="text/css" />
 @endsection
 @section('section')
     <x-bread stitle="Products" route="user.shop.products.index" :title="$title"/>
@@ -97,7 +97,7 @@
 @endsection
 
 @section('script')
-    <script src="{{ url('public/assets') }}/libs/dropzone/dropzone.min.js"></script>
-    <script src="{{ url('public/assets') }}/libs/dropify/dropify.min.js"></script>
-    <script src="{{ url('public/assets') }}/js/pages/form-fileuploads.init.js"></script>
+    <script src="{{ url('/assets') }}/libs/dropzone/dropzone.min.js"></script>
+    <script src="{{ url('/assets') }}/libs/dropify/dropify.min.js"></script>
+    <script src="{{ url('/assets') }}/js/pages/form-fileuploads.init.js"></script>
 @endsection

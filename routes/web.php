@@ -101,7 +101,7 @@
          Route::get('profile', ['as'=> 'profile', 'uses'=> 'Auth\ProfileController@index']);
          Route::post('profile', ['as'=> 'profile', 'uses'=> 'Auth\ProfileController@update']);
      });
-     Route::get('set_current/{slug}', function ($slug){
+     Route::get('/set_current/{slug}', function ($slug){
          Session::put('current_business', $slug);
        return redirect(route('user.dashboard'));
      })->name('set_current');

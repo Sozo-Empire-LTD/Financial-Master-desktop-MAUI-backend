@@ -8,13 +8,13 @@
     <meta content="Coderthemes" name="author" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <!-- App favicon -->
-    <link rel="shortcut icon" href="{{ url('public/assets') }}/images/favicon.png">
+    <link rel="shortcut icon" href="{{ url('/assets') }}/images/favicon.png">
 
     <!-- App css -->
-    <link href="{{ url('public/assets') }}/css/bootstrap.min.css" rel="stylesheet" type="text/css" />
-    <link href="{{ url('public/assets') }}/css/icons.min.css" rel="stylesheet" type="text/css" />
+    <link href="{{ url('/assets') }}/css/bootstrap.min.css" rel="stylesheet" type="text/css" />
+    <link href="{{ url('/assets') }}/css/icons.min.css" rel="stylesheet" type="text/css" />
 
-    <link href="{{ url('public/assets') }}/css/app.min.css" rel="stylesheet" type="text/css" />
+    <link href="{{ url('/assets') }}/css/app.min.css" rel="stylesheet" type="text/css" />
     <style>
         .footer {
             left: 0 !important;
@@ -34,7 +34,7 @@
 
                         <div class="text-center w-75 m-auto">
                             <a href="{{route('user.dashboard')}}">
-                                <span><img src="{{ url('public/assets') }}/images/logo-dark.png" alt="" height="22"></span>
+                                <span><img src="{{ url('/assets') }}/images/logo-dark.png" alt="" height="22"></span>
                             </a>
                         </div>
 
@@ -73,8 +73,8 @@
     </div>
 </footer>
 
-<script src="{{ url('public/assets') }}/js/vendor.min.js"></script>
-<script src="{{ url('public/assets') }}/js/app.min.js"></script>
+<script src="{{ url('/assets') }}/js/vendor.min.js"></script>
+<script src="{{ url('/assets') }}/js/app.min.js"></script>
 
 </body>
 </html>

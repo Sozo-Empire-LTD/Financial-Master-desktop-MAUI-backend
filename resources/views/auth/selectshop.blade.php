@@ -26,7 +26,7 @@
                                 <div class="row align-items-center">
                                     <div class="col-sm-4">
                                         <div class="media">
-                                            <img class="d-flex align-self-center mr-3 rounded-circle" src="{{route('image.render',$business->logo)}}" onerror="this.onerror=null; this.src='{{ url('public/assets') }}/images/avatar.png'"  height="64">
+                                            <img class="d-flex align-self-center mr-3 rounded-circle" src="{{route('image.render',$business->logo)}}" onerror="this.onerror=null; this.src='{{ url('/assets') }}/images/avatar.png'"  height="64">
                                             <div class="media-body">
                                                 <h4 class="mt-0 mb-2 font-16"><a class="text-dark"  href="{{route('set_current',$business->slug)}}" >{{$business->name}}</a> </h4>
                                                 <p class="mb-1"><b>Location:</b> {{$business->address}}</p>

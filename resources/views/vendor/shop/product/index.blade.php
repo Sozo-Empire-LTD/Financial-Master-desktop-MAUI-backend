@@ -176,14 +176,23 @@
     <script>
 
         function removeItem(id) {
+            console.log(id);
             cart = JSON.parse(sessionStorage.getItem('cart'));
-            let item_index = cart.map((product) => {return product.id}).indexOf(`${id}`);
-            cart.splice(item_index, 1)
+            console.log("we are heh")
+            console.dir(cart);
+
+            let item_index = cart.map((product) => {return product.id}).indexOf(id);
+            // cart.splice(item_index, 1);
+            cart = []
             sessionStorage.setItem('cart',JSON.stringify(cart));
 
             let purchase = JSON.parse(sessionStorage.getItem('purchase'));
-            item_index = cart.map((product) => {return product.id}).indexOf(`${id}`);
-            purchase.splice(item_index, 1)
+            console.log("we are heh")
+            console.dir(purchase);
+            item_index = cart.map((product) => {return product.id}).indexOf(id);
+            // purchase.splice(item_index, 1);
+            purchase = []
+
             sessionStorage.setItem('purchase',JSON.stringify(purchase));
         }
     </script>

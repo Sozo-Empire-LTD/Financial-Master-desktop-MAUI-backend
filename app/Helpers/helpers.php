@@ -150,8 +150,6 @@ if (!function_exists('getProfit')) {
             else
                 $new_purchase_array->prepend($purchase);
         }
-        Log::debug($new_purchase_array);
-        Log::debug($product_left);
 
         $purchase_sum_price = 0;
         $purchase_new_sum_quantity = 0;
@@ -180,12 +178,6 @@ if (!function_exists('getProfit')) {
                 $purchase_new_sum_quantity = $new_purchase_sum;
             }
         }
-        Log::debug($total_sales_price);
-        Log::debug($purchase_sum_price);
-        Log::debug('prices');
-        Log::debug($product->name);
-        Log::debug($total_sales_quantity);
-//        dd($new_purchase_array);
         return $total_sales_price - $purchase_sum_price - $defects;
     }
 

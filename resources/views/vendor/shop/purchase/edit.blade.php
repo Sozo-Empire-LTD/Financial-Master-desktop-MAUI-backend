@@ -6,7 +6,7 @@
 
             @csrf
             <input type="hidden" name="_method" value="put"/>
-            <div class="col-xl-6 order-xl-1 order-2x">
+            <div class="col-xl-5 order-xl-1 order-2x">
                 <div class="card-box mb-2">
                     <div class="row justify-content-ld-between">
                         <input type="hidden" name="data" id="dataV" readonly>
@@ -58,7 +58,7 @@
                     </div> <!-- end card body-->
                 </div>
             </div>
-            <div class="col-xl-6 order-xl-2 order-1x">
+            <div class="col-xl-7 order-xl-2 order-1x">
                 <div class="card-box">
                     <div class="row">
                         <div class="col-sm-6 align-content-center">

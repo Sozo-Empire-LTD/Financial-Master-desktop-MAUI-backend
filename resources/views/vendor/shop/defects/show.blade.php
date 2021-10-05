@@ -26,7 +26,7 @@
                     </div><!-- end col -->
                     <div class="col-md-4">
                         <div class="mt-3">
-                            <img class="d-flex align-self-center mr-3 rounded-circle" src="{{route('image.render',$defect->business->logo)}}" onerror="this.onerror=null; this.src='{{ url('public/assets') }}/images/avatar.png'"  height="150">
+                            <img class="d-flex align-self-center mr-3 rounded-circle" src="{{route('image.render',$defect->business->logo)}}" onerror="this.onerror=null; this.src='{{ url('/assets') }}/images/avatar.png'"  height="150">
                         </div>
                     </div><!-- end col -->
                     <div class="col-md-4">
@@ -109,8 +109,8 @@
         var printContents = $('#layout').html();
         w = window.open();
         w.document.write('<html><head>');
-        w.document.write('<link rel="stylesheet" href="{{ url('public/assets') }}/css/bootstrap.min.css" type="text/css" />');
-        w.document.write('<link rel="stylesheet" href="{{ url('public/assets') }}/css/app.min.css" type="text/css" />');
+        w.document.write('<link rel="stylesheet" href="{{ url('/assets') }}/css/bootstrap.min.css" type="text/css" />');
+        w.document.write('<link rel="stylesheet" href="{{ url('/assets') }}/css/app.min.css" type="text/css" />');
         w.document.write('<style> .btn,a,button{ display: none} </style>');
         w.document.write('</head><body>');
         w.document.write(printContents);
