@@ -73,6 +73,8 @@
                                 <th>Price</th>
                                 <th>Quantity</th>
                                 <th >Total (XAF)</th>
+                                <th >Date</th>
+                                <th >Total (XAF)</th>
 
                             </tr>
                             </thead>
@@ -116,11 +118,12 @@
                         '',
                         '{{$product->product->slug}}',
                         '{{$product->product->C_quantity()}}',
-                        '{{$product->quantity}}');
+                        '{{$product->quantity}}',
+                        '{{$product->expires_on}}');
         @endforeach
         refresh();
 
-        function addToCart(id, name, price,image,description,slug,max,quantity) {
+        function addToCart(id, name, price,image,description,slug,max,quantity,expires_on) {
             if(!hasItemOnCart(id)){
                 var cart = {};
                 cart.id = id;
@@ -129,11 +132,15 @@
                 cart.image = image;
                 cart.slug = slug;
                 cart.quantity = quantity;
+                cart.expires_on = expires_on;
                 cart.max = max;
                 cart.description = description;
+                console.dir( cart);
                 let items = JSON.parse(sessionStorage.getItem('purchase'));
                 items.push(cart);
                 sessionStorage.setItem('purchase',JSON.stringify(items));
+                // updateExpires(id, expires_on);
+
                 refresh();
             }else{
 
@@ -168,6 +175,31 @@
             sessionStorage.setItem('purchase',JSON.stringify(items));
             refresh();
         }
+        function updateExpires(item, input){
+            let items = JSON.parse(sessionStorage.getItem('purchase'));
+            const index = items.findIndex(x => x.id == item);
+            if(input <= 0){
+                if (index !== undefined){
+                    items.splice(index, 1);
+                }
+            }else{
+                if (index !== undefined){
+                    items[index].expires_on = input;
+                }
+            }
+            sessionStorage.setItem('purchase',JSON.stringify(items));
+            refresh();
+        }
+
+
+        function removeItem(id) {
+            let purchase = JSON.parse(sessionStorage.getItem('purchase'));
+            let item_index = cart.map((product) => {return product.id}).indexOf(`${id}`);
+            purchase.splice(item_index, 1)
+            sessionStorage.setItem('purchase',JSON.stringify(purchase));
+            refresh();
+
+        }
 
         function refresh(){
             let html = "";
@@ -180,6 +212,8 @@
                     "<td><input  type='number' min=0 value='"+item.price+"' onchange=upDatePrice('"+item.id+"',this.value) class='form-control'></td>" +
                     "<td><input  type='number' min=1 value='"+item.quantity+"' onchange=upDateQuantity('"+item.id+"',this.value) class='form-control'></td>" +
                     "<td>"+( item.quantity * item.price)+"</td>" +
+                    "<td><input onchange=updateExpires('"+item.id+"',this.value) type='date' value='"+item.expires_on+"' placeholder='Expires On 01/01/2014' class='form-control' name='expires_on' ></td>" +
+                    "<td><button onclick=removeItem('"+item.id +"') type='button' class='btn btn-outline-light action-icon text-red'><span>Delete</span> <i  class='mdi mdi-trash-can'></i></button>"+
                     "</tr>"
 
                 total += ( item.quantity * item.price);
@@ -209,7 +243,7 @@
                         '<td>'+item.price+'</td>' +
                         '<td>'+item.quantity+'</td>' +
                         '<td>' +
-                        '<span onclick=addToCart("'+item.id+'","'+item.name.replace(/ /g,"&nbsp;")+'","'+item.price+'","","","","'+item.quantity+'") class="btn btn-sm btn-primary rounded-circle">+</span>' +
+                        '<span onclick=addToCart("'+item.id+'","'+item.name.replace(/ /g,"&nbsp;")+'","'+item.price+'","","","","'+item.quantity+'",1,null) class="btn btn-sm btn-primary rounded-circle">+</span>' +
                         '</td>' +
                         '</tr>'
                 }

@@ -63,8 +63,8 @@ class ProductExpired extends Notification
             ->from('test@example.com', 'Financial Master')
             ->greeting('Hola Amigo!')
             ->line("{$this->product->name} expires ".
-                Carbon::createFromTimestamp(strtotime(Carbon::make($this->product->expires_on)))->diffForHumans().
-                " on the {$this->product->expires_on} belonging to {$this->business->name} POS")
+                Carbon::createFromTimestamp(strtotime(Carbon::make($this->purchaseProduct->expires_on)))->diffForHumans().
+                " on the {$this->purchaseProduct->expires_on} belonging to {$this->business->name} POS")
             ->action('Dashboard', $url)
             ->line('Thank you for using our application!');
     }
