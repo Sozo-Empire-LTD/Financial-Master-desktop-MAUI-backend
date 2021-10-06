@@ -178,6 +178,7 @@ class PurchaseController extends Controller{
                     $pProduct->purchase_id = $purchase->id;
                     $pProduct->product_id = $d->id;
                     $pProduct->quantity = $d->quantity;
+                    $pProduct->expires_on = $d->expires_on;
                     $pProduct->price = $d->price;
                     $pProduct->save();
                     $total += $d->quantity * $d->price;
