@@ -44,6 +44,7 @@
                                 <thead>
                                 <tr><th style="width: 10%">#</th>
                                     <th>Item</th>
+                                    <th style="width: 10%">Expires On</th>
                                     <th style="width: 10%">Quantity</th>
                                     <th style="width: 10%">Price</th>
                                     <th style="width: 10%" class="text-right">Total</th>
@@ -62,6 +63,7 @@
                                                 <b>{{$product->product->name}}</b>
                                             @endif
                                         </td>
+                                        <td>{{$product->expires_on}}</td>
                                         <td>{{$product->quantity}}</td>
                                         <td>XAF {{$product->price}}</td>
                                         <td class="text-right">XAF {{$product->price * $product->quantity}}</td>

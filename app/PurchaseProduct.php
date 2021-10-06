@@ -9,7 +9,7 @@ class PurchaseProduct extends Model
 {
     protected $table = "purchase_product";
     protected $fillable = [
-        'purchase_id','product_id','quantity','price'
+        'purchase_id','product_id','quantity','price', 'expires_on'
     ];
 
 

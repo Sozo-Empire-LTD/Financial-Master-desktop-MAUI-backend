@@ -14,5 +14,5 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::get('products/check_expire','Vendor\POS\ProductController@expiredProducts');
+Route::get('products/check_expire','Vendor\POS\PurchaseController@expiredPurchase');
 
