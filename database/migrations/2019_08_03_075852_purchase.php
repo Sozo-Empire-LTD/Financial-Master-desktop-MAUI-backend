@@ -19,9 +19,6 @@ class Purchase extends Migration
             $table->string('slug');
             $table->integer('amount');
             $table->integer('seller_id')->nullable();
-            $table->enum('signal', [21, 14, 5, 3, 1])->nullable();
-            $table->string('expires_on')->nullable();
-            $table->integer('min')->nullable();
             $table->string('supplier')->default('Default Supplier');
             $table->enum('status', config('constants.SALES_STATUS'))->default('paid');
             $table->timestamps();

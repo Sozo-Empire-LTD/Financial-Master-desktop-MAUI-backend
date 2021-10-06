@@ -28,6 +28,8 @@ class ShopProducts extends Migration
             $table->string('location')->nullable();
             $table->integer('shop_id');
             $table->integer('logged_by');
+            $table->enum('signal', [21, 14, 5, 3, 1])->nullable();
+            $table->integer('min')->nullable();
             $table->timestamps();
         });
     }

@@ -63,6 +63,7 @@
                                 <th>Price</th>
                                 <th>Quantity</th>
                                 <th >Total (XAF)</th>
+                                <th >Expires On</th>
                                 <th style="width: 125px;">Action</th>
 
                             </tr>
@@ -107,6 +108,7 @@
                 cart.image = image;
                 cart.slug = slug;
                 cart.quantity = 1;
+                cart.expires_on = null;
                 cart.max = max;
                 cart.description = description;
                 let items = JSON.parse(sessionStorage.getItem('purchase'));
@@ -128,6 +130,23 @@
             }else{
                 if (index !== undefined){
                     items[index].quantity = input;
+                }
+            }
+            sessionStorage.setItem('purchase',JSON.stringify(items));
+            refresh();
+        }
+
+
+        function updateExpires(item, input){
+            let items = JSON.parse(sessionStorage.getItem('purchase'));
+            const index = items.findIndex(x => x.id == item);
+            if(input <= 0){
+                if (index !== undefined){
+                    items.splice(index, 1);
+                }
+            }else{
+                if (index !== undefined){
+                    items[index].expires_on = input;
                 }
             }
             sessionStorage.setItem('purchase',JSON.stringify(items));
@@ -168,6 +187,8 @@
                     "<td><input  type='number' min=0 value='"+item.price+"' onchange=upDatePrice('"+item.id+"',this.value) class='form-control'></td>" +
                     "<td><input  type='number' min=1 value='"+item.quantity+"' onchange=upDateQuantity('"+item.id+"',this.value) class='form-control'></td>" +
                     "<td>"+( item.quantity * item.price)+"</td>" +
+                    "<td><input onchange=updateExpires('"+item.id+"',this.value) type='date' value='"+item.expires_on+"' placeholder='Expires On 01/01/2014' class='form-control' name='expires_on' ></td>" +
+
                     "<td><button onclick=removeItem('"+item.id +"') type='button' class='btn btn-outline-light action-icon text-red'><span>Delete</span> <i  class='mdi mdi-trash-can'></i></button>"+
 
                     "</tr>"

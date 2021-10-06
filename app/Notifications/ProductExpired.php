@@ -4,6 +4,8 @@ namespace App\Notifications;
 
 use App\Business;
 use App\Product;
+use App\Purchase;
+use App\PurchaseProduct;
 use App\User;
 use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
@@ -18,6 +20,8 @@ class ProductExpired extends Notification
     public $product;
     public $business;
     public $user;
+    public $purchase;
+    public $purchaseProduct;
 
     /**
      * Create a new notification instance.
@@ -26,11 +30,13 @@ class ProductExpired extends Notification
      * @param Business $business
      * @param User $user
      */
-    public function __construct(Product $product, Business $business, User $user)
+    public function __construct(Product $product, Business $business, User $user, Purchase $purchase, PurchaseProduct $purchaseProduct)
     {
         $this->product = $product;
         $this->business = $business;
         $this->user = $user;
+        $this->purchase = $purchase;
+        $this->purchaseProduct = $purchaseProduct;
     }
 
     /**
@@ -52,7 +58,7 @@ class ProductExpired extends Notification
      */
     public function toMail($notifiable)
     {
-        $url = env('APP_URL') . "/pos/products/{$this->product->slug}";
+        $url = env('APP_URL') . "/pos/purchase/{$this->purchase->slug}";
         return (new MailMessage)
             ->from('test@example.com', 'Financial Master')
             ->greeting('Hola Amigo!')
@@ -74,9 +80,9 @@ class ProductExpired extends Notification
         return [
             'notification_type' => 'expired',
             'message_content' => "{$this->product->name} expires ".
-                Carbon::createFromTimestamp(strtotime(Carbon::make($this->product->expires_on)))->diffForHumans().
-                " on the {$this->product->expires_on} belonging to {$this->business->name} POS",
-            'link' => env('APP_URL') . "/pos/products/{$this->product->slug}"
+                Carbon::createFromTimestamp(strtotime(Carbon::make($this->purchaseProduct->expires_on)))->diffForHumans().
+                " on the {$this->purchaseProduct->expires_on} belonging to {$this->business->name} POS",
+            'link' => env('APP_URL') . "/pos/purchase/{$this->purchase->slug}"
         ];
     }
 }
