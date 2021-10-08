@@ -97,6 +97,14 @@
                             @if($item->location != null)
                                 <h4 class="mb-2">Product Location : <span class="text-muted mr-2"></span> <b>{{$item->location}}</b></h4>
                             @endif
+                            @if(count($item->promotions) > 0)
+                                <h4 class="mb-2">Product Promotion : <span class="text-muted mr-2"></span>
+                                    @if($item->promotions[0]->percentage)
+                                        <b>{{$item->promotions[0]->percentage}}%</b>
+                                    @else
+                                        {{$item->promotions[0]->amount}}
+                                    @endif</h4>
+                            @endif
                             <p class="text-muted mb-4">
                                 {{$item->description}}
                             </p>

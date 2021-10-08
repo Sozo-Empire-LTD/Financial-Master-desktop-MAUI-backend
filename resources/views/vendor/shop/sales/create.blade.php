@@ -32,8 +32,9 @@
                         <table id="basic-datatable" class="table dt-responsive nowrap">
                             <thead>
                             <tr>
-                                <th>Name</th>
+                                <th style="width: 20%;">Name</th>
                                 <th>Price</th>
+                                <th>Promo Price</th>
                                 <th>Quantity</th>
                                 <th></th>
                             </tr>
@@ -58,7 +59,7 @@
                        <table class="table mb-0">
                            <thead class="thead-dark">
                            <tr>
-                               <th style="width: 20%;">Product Name</th>
+                               <th>Product Name</th>
                                <th>Price (XAF)</th>
                                <th>Quantity</th>
                                <th style="width: 20%;">Total (XAF)</th>
@@ -78,7 +79,7 @@
         <div class="row">
             <div class="col-12">
                 <div class="text-center mb-3">
-                    <a href="{{route('user.shop.sales.index')}}" type="button" class="btn w-sm btn-light waves-effect">Cancel</a>
+                    <a onclick="clearItems()" href="{{route('user.shop.sales.index')}}" type="button" class="btn w-sm btn-light waves-effect">Cancel</a>
                     <button id="submit" type="submit" class="btn w-sm btn-success waves-effect waves-light">Check out</button>
                 </div>
             </div> <!-- end col -->
@@ -96,12 +97,19 @@
         }
         refresh();
 
-        function addToCart(id, name, price,image,description,slug,max) {
+        function clearItems() {
+            sessionStorage.setItem('items',JSON.stringify([]));
+
+        }
+
+        function addToCart(id, name, price,image,description,slug,max,promotion) {
+            console.log('promo oo')
+            console.dir(promotion)
             if(!hasItemOnCart(id)){
                 var cart = {};
                 cart.id = id;
                 cart.name = name;
-                cart.price = price;
+                cart.price = promotion;
                 cart.image = image;
                 cart.slug = slug;
                 cart.quantity = 1;
@@ -115,6 +123,8 @@
 
             }
         }
+
+        // function checkPromo()
 
         function upDateQuantity(item, input){
             let items = JSON.parse(sessionStorage.getItem('cart'));
@@ -179,12 +189,15 @@
 
                 if(!hasItemOnCart(item.id)&& item.quantity > 0){
                     name = item.name;
+                    console.dir('item.promotions')
+                    console.dir(item.promotions)
                     html += '<tr>' +
-                        '<td><img class="rounded-circle mr-3" src="'+item.image+'" height="32" />'+item.name+'</td>' +
+                        '<td><img class="rounded-circle mr-3" src="'+item.image+'" width="32" height="32" />'+item.name+'</td>' +
                         '<td>'+item.price+'</td>' +
+                        '<td>'+promos(item)+'</td>' +
                         '<td>'+item.quantity+'</td>' +
                         '<td>' +
-                        '<span onclick=addToCart("'+item.id+'","'+item.name.replace(/ /g,"&nbsp;")+'","'+item.price+'","","","","'+item.quantity+'") class="btn btn-sm btn-primary rounded-circle">+</span>' +
+                        '<span onclick=addToCart("'+item.id+'","'+item.name.replace(/ /g,"&nbsp;")+'","'+item.price+'","","","","'+item.quantity+'","'+promos(item)+'") class="btn btn-sm btn-primary rounded-circle">+</span>' +
                         '</td>' +
                         '</tr>'
                 }
@@ -196,7 +209,33 @@
             }
             $('#product_body').html(html);
         }
+        function promos(item){
+            if(item.promotions && item.promotions.length > 0){
+                let promo = item.promotions[0];
+                return calculator(item.price, promo)
+            }
+            else {
+                return item.price;
+            }
+        }
+        function calculator(price, promo){
+            console.dir(promo)
+            if(promo){
+                if(promo.percentage && Number(promo.percentage) > 0){
 
+                    return price - (Math.ceil(promo.percentage/100 * price))
+                }
+                else{
+                    if(price-promo.amount <= 0)
+                        return 0
+                    else
+                        return price - promo.amount
+                }
+            }
+            else
+                return price
+            // refresh()
+        }
         function hasItemOnCart(item_id){
             let items = JSON.parse(sessionStorage.getItem('cart'));
             let exist = false;

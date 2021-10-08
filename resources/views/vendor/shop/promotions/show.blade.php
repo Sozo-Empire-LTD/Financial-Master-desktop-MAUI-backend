@@ -112,9 +112,9 @@
                 <div class="mt-4 mb-1">
                     <div class="text-right d-print-none">
                         @if(\Auth::user()->hasPermissions(get_b(),'update_purchases') && $promotion->created_at->isToday())
-                            <a href="/pos/stock/vendor/promotion_update/{{$promotion->id}}" class="btn btn-success waves-effect waves-light"><i class="fa fa-edit mr-1"></i> Edit</a>
+                            <a href="/pos/stock/vendor/promotion_update/{{$promotion->id}}" class="btn btn-success waves-effect waves-light"><i class="fa fa-edit mr-1"></i> Add Products</a>
                         @elseif( \App\Business::find(get_b())->isMine())
-                            <a href="/pos/stock/vendor/promotion_update/{{$promotion->id}}" class="btn btn-success waves-effect waves-light"><i class="fa fa-edit mr-1"></i> Edit</a>
+                            <a href="/pos/stock/vendor/promotion_update/{{$promotion->id}}" class="btn btn-success waves-effect waves-light"><i class="fa fa-edit mr-1"></i> Add Products</a>
                         @endif
 {{--                        <button onclick="print()" class="btn btn-primary waves-effect waves-light"><i class="mdi mdi-printer mr-1"></i> Print</button>--}}
                     </div>

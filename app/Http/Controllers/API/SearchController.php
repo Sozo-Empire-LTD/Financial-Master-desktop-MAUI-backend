@@ -15,7 +15,7 @@ class SearchController extends Controller
     public function products(Request $request){
         $param = $request->param;
 
-        $data = \App\Product::where('name', 'like', '%'.$param.'%')
+        $data = \App\Product::with(['promotions'])->where('name', 'like', '%'.$param.'%')
             ->where('shop_id',get_b())
             ->get();
 

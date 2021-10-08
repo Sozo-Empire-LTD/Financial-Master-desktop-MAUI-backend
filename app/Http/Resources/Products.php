@@ -15,6 +15,7 @@ class Products extends JsonResource
             'image' =>$this->image?route('image.render', $this->image): url('/image/product.png'),
             'quantity'=>$this->C_quantity(),
             'price' => $this->price,
+            'promotions' => $this->promotions,
         ];
     }
 }
