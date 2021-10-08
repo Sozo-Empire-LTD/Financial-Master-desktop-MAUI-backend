@@ -46,7 +46,8 @@
 
                     Route::post('stock/vendor/promotion_product', 'Vendor\POS\PromotionController@promotionProduct')->name('purchase_order');
                     Route::delete('stock/vendor/promotion_product/{product_id}/{promotion_id}', 'Vendor\POS\PromotionController@promotionProductDelete');
-                    Route::patch('stock/vendor/promotion_update/{promotion_id}', 'Vendor\POS\PromotionController@update');
+                    Route::post('stock/vendor/promotion_update/{promotion_id}', 'Vendor\POS\PromotionController@promotionProductAssign');
+                    Route::get('stock/vendor/promotion_update/{promotion_id}', 'Vendor\POS\PromotionController@promotionProductsShow');
 
                     Route::get('stock', 'Vendor\POS\StockController@stock')->name('stock');
                     Route::get('stock/vendor/purchase_order', 'Vendor\POS\StockController@purchaseOrder')->name('purchase_order');
@@ -114,3 +115,4 @@
      Route::get('', ['as'=> 'home', 'uses'=> 'WelcomeController@index']);
 
      Route::get('search/product', 'API\SearchController@products')->name('search.product');
+     Route::get('search/product_promotion', 'API\SearchController@productsPromo')->name('search.product_promotion');
