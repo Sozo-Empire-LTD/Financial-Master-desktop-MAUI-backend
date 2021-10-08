@@ -7,6 +7,11 @@
 @endif
 
 
+@if($type == 5)
+    <a href="{{route('user.shop.promotions.show',$slug)}}" class="action-icon"> <span>View</span>  <i class="fa fa-arrow-alt-circle-right"></i></a>
+@endif
+
+
 @if($type == 4)
     <a href="{{route('user.expenses.show',$slug)}}" class="action-icon"> <span>View</span>  <i class="fa fa-arrow-alt-circle-right"></i></a>
 @endif

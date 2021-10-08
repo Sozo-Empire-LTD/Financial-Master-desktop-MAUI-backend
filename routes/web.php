@@ -41,7 +41,12 @@
                     Route::resource('sales','Vendor\POS\SalesController');
                     Route::resource('defects','Vendor\POS\DefectController');
                     Route::resource('purchase','Vendor\POS\PurchaseController');
+                    Route::resource('promotions','Vendor\POS\PromotionController');
                     Route::get('/stocks/purchase/order', 'Vendor\POS\PurchaseController@purchaseOrder');
+
+                    Route::post('stock/vendor/promotion_product', 'Vendor\POS\PromotionController@promotionProduct')->name('purchase_order');
+                    Route::delete('stock/vendor/promotion_product/{product_id}/{promotion_id}', 'Vendor\POS\PromotionController@promotionProductDelete');
+                    Route::patch('stock/vendor/promotion_update/{promotion_id}', 'Vendor\POS\PromotionController@update');
 
                     Route::get('stock', 'Vendor\POS\StockController@stock')->name('stock');
                     Route::get('stock/vendor/purchase_order', 'Vendor\POS\StockController@purchaseOrder')->name('purchase_order');

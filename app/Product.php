@@ -15,6 +15,10 @@ class Product extends Model
         'name', 'price', 'category_id', 'shop_id', 'description', 'slug', 'logged_by', 'image', 'expires_on', 'min', 'signal',
     ];
 
+    public function promotions(){
+        return $this->belongsToMany(Promotion::class);
+    }
+
     public function C_quantity()
     {
         return ($this->purchases() - $this->sales() - $this->defects());

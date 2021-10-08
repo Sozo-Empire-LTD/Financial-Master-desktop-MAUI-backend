@@ -20,6 +20,7 @@ return [
                               ['id' => '9','name' => 'Income'],
                               ['id' => '10','name' => 'Purchases'],
                               ['id' => '11','name' => 'Defects'],
+                              ['id' => '12','name' => 'Promotion'],
                            ],
     'COMMON_PERMISSION' => ['See','Create','Update','Delete','Suspend','Activate'],
     'TRANSACTION_PERMISSION' => ['Validate','Activate'],
