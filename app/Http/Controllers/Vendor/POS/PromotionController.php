@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Vendor\POS;
 
 use App\Http\Controllers\Controller;
+use App\Product;
 use App\Promotion;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -87,6 +88,33 @@ class PromotionController extends Controller
         session()->flash('success', "Product Removed From Promotion ");
 
         return redirect()->back();
+
+    }
+
+    public function promotionProductsShow($promotion_id){
+        $promotion = $this->shows($promotion_id);
+        $data['title'] = "Assign Products" .$promotion->name;
+        $data['promotion'] = $promotion;
+        return view('vendor.shop.promotions.product_promotion')->with($data);
+    }
+
+    public function promotionProductAssign(Request $request){
+
+        $products= json_decode($request->data);
+        foreach ($products as $product_detail){
+            $product = Product::with(['promotions'])->findOrFail($product_detail->id);
+            if($product->promotions && count($product->promotions) == 0){
+                DB::table('product_promotion')->insert([
+                    'product_id' => $product->id,
+                    'promotion_id' => $request->promotion_id
+                ]);
+            }
+
+        }
+        $promotion = $this->shows($request->promotion_id);
+        $data['promotion'] = $promotion;
+        $data['title'] = "Promotion Details";
+        return view('vendor.shop.promotions.show')->with($data);
 
     }
 }

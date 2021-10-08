@@ -279,6 +279,13 @@ $unread = $user->unreadNotifications;
                                             <span>Purchases</span>
                                         </a>
                                     </li>
+
+                                    <li>
+                                        <a href="{{route('user.shop.promotions.index')}}">
+                                            <i class=" fa fa-gift "></i>
+                                            <span>Promotions</span>
+                                        </a>
+                                    </li>
                                     @if(\Auth::user()->hasPermissions(get_b(),'see_defects'))
                                         <li>
                                             <a href="{{route('user.shop.defects.index')}}">

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\API;
 
 use App\Http\Resources\Products;
+use App\Product;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 
@@ -21,6 +22,25 @@ class SearchController extends Controller
         return response()->json([
             'success' => '200',
             'data' => Products::collection($data)
+        ]);
+    }
+    public function productsPromo(Request $request){
+        $param = $request->param;
+        $final = [];
+
+        $data = \App\Product::with(['promotions'])->where('name', 'like', '%'.$param.'%')
+            ->where('shop_id',get_b())
+            ->get();
+
+        foreach ($data as $item) {
+            if(count($item->promotions)== 0){
+                array_push($final, $item);
+            }
+        }
+
+        return response()->json([
+            'success' => '200',
+            'data' => Products::collection($final)
         ]);
     }
 
@@ -52,6 +72,11 @@ class Product extends Model
     protected $fillable = [
         'name', 'price', 'category_id', 'shop_id', 'description', 'slug', 'logged_by', 'image',
     ];
+
+
+    public function promotions(){
+        return $this->belongsToMany(Promotion::class);
+    }
 
     public function C_quantity()
     {
