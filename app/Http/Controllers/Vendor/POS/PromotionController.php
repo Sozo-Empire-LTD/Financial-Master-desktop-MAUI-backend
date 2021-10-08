@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Session;
 class PromotionController extends Controller
 {
     public function index(){
-        $promotions =  Promotion::with(['products'])->paginate(10);
+        $promotions =  Promotion::with(['products'])->where('business_id', get_b())->paginate(10);
         $search  = [
             'q' => null,
             'limit' => 20,
@@ -41,7 +41,7 @@ class PromotionController extends Controller
         }
         $request->merge(['business_id' => get_b()]);
         $promotion = Promotion::create($request->all());
-        session()->flash('success', "Percentage Created ");
+        session()->flash('success', "Promotion Created ");
 
         return redirect()->to(route('user.shop.promotions.index'));
     }
@@ -81,6 +81,7 @@ class PromotionController extends Controller
         $promotion = $this->shows($promotion_id);
         $promotion->delete();
         // Delete all those on the other table
+        return redirect()->back();
     }
 
     public function promotionProductDelete($product_id, $promotion_id){

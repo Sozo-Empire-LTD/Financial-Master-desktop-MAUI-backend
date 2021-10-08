@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Vendor\POS;
 
 use App\Http\Controllers\Controller;
+use App\Product;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use App\Stores;
@@ -86,11 +87,27 @@ class StockController extends Controller{
 
     public function purchaseOrder(){
         $data['title'] = 'Purchase Order';
+        $products = Product::where('shop_id', get_b())->get();
+        if(count($products) == 0){
+            session()->flash('error', "Please Add Products to this business");
+
+            return redirect()->to(route('user.shop.products.index'));
+        }
+        $products = Session::get('purchase_order');
+        if(empty($products)){
+            return redirect()->to('/pos/stocks/purchase/order');
+        }
         return view('vendor.shop.purchase_order')->with($data);
     }
 
     public function createPurchaseOrder(){
         $data['title'] = 'Add & Update Purchase Order';
+        $products = Product::where('shop_id', get_b())->get();
+        if(count($products) == 0){
+            session()->flash('error', "Please Add Products to this business");
+
+            return redirect()->to(route('user.shop.products.index'));
+        }
         return view('vendor.shop.create_purchase_order')->with($data);
     }
 

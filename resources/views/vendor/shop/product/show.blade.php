@@ -94,6 +94,9 @@
                             @if($item->min != null)
                                 <h4 class="mb-2">Minimum Amount : <span class="text-muted mr-2"></span> <b>{{$item->min}}</b></h4>
                             @endif
+                            @if($item->location != null)
+                                <h4 class="mb-2">Product Location : <span class="text-muted mr-2"></span> <b>{{$item->location}}</b></h4>
+                            @endif
                             <p class="text-muted mb-4">
                                 {{$item->description}}
                             </p>

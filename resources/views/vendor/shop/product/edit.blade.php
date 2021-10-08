@@ -47,10 +47,8 @@
                     <h5 class="text-uppercase mt-0 mb-3 bg-light p-2">Extras</h5>
 
                     <div class="form-group mb-3">
-                        <label for="product-name">Expires On</label>
-                        <div class="input-group" data-date="01/01/2014" data-date-format="mm/dd/yyyy">
-                            <input type="text" value="{{old('expires_on')?old('expires_on'):$item->expires_on}}" placeholder="Expires On 01/01/2014" class="form-control dpd1" name="expires_on" >
-                        </div>
+                        <label for="product-price">Location <span class="text-danger"></span></label>
+                        <textarea class="form-control" name="location" id="product_location" rows="5" placeholder="Please enter product Location">{{old('location')?old('location'):$item->location}}</textarea>
                     </div>
 
                     <div class="form-group mb-3">

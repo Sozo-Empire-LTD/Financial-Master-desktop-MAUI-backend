@@ -19,7 +19,8 @@ class ShopProducts extends Migration
             $table->integer('price');
             $table->integer('category_id');
             $table->integer('quantity')->nullable();
-            $table->string('description')->nullable();
+            $table->text('description')->nullable();
+            $table->text('location')->nullable();
             $table->string('slug');
             $table->integer('requires_stock')->default(0);
             $table->string('image')->nullable();
