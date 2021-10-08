@@ -155,6 +155,7 @@ class ProductController extends Controller{
             $input['shop_id'] = get_b();
             $input['category_id'] = $request->category;
             $input['min'] = $request->min;
+            $input['location'] = $request->location;
             $input['signal'] = $request->signal;
             if($request->file('image')!=null){
                 $image = explode('/', $request->image->store('files'))[1];
@@ -240,6 +241,7 @@ class ProductController extends Controller{
         $item->description = $request->description;
         $item->category_id = $request->category;
         $item->min = $request->min;
+        $item->location = $request->location;
         $item->signal = $request->signal;
         if($request->file('image')!=null){
             $image = explode('/', $request->image->store('files'))[1];

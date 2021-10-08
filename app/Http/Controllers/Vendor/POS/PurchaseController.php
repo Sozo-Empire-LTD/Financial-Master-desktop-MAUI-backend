@@ -250,6 +250,11 @@ class PurchaseController extends Controller{
     public function purchaseOrder(){
         Log::debug(get_b());
         $products = Product::where('shop_id', get_b())->get();
+        if(count($products) == 0){
+            session()->flash('error', "Please Add Products to this business");
+
+            return redirect()->to(route('user.shop.products.index'));
+        }
         $final = [];
         foreach ($products as $product){
             $quantity = $product->C_quantity();

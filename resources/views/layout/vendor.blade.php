@@ -281,6 +281,13 @@ $unread = $user->unreadNotifications;
                                     </li>
 
                                     <li>
+                                        <a href="/pos/stock/vendor/purchase_order">
+                                            <i class=" fa fa-list "></i>
+                                            <span>Purchase Order</span>
+                                        </a>
+                                    </li>
+
+                                    <li>
                                         <a href="{{route('user.shop.promotions.index')}}">
                                             <i class=" fa fa-gift "></i>
                                             <span>Promotions</span>
