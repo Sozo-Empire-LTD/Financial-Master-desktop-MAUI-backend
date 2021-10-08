@@ -1,0 +1,92 @@
+<?php
+
+namespace App\Http\Controllers\Vendor\POS;
+
+use App\Http\Controllers\Controller;
+use App\Promotion;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Session;
+
+class PromotionController extends Controller
+{
+    public function index(){
+        $promotions =  Promotion::with(['products'])->paginate(10);
+        $search  = [
+            'q' => null,
+            'limit' => 20,
+            'to' => date('d/m/Y'),
+            'from' => Carbon::now()->subWeek()->format('d/m/Y')
+        ];
+        $title ="All Promotions from ".Carbon::createFromFormat('d/m/Y', $search['from'])->format('d, M Y')." to "
+            .Carbon::createFromFormat('d/m/Y', $search['to'])->format('d, M Y');
+        return view('vendor.shop.promotions.index', compact(['promotions', 'title', 'search']));
+    }
+
+
+
+    public function create(){
+        $data['title'] = "Create new Promotion";
+        return view('vendor.shop.promotions.create')->with($data);
+    }
+
+
+    public function store(Request $request){
+
+        if(empty($request->percentage) && empty($request->amount)){
+            Session::flash('error','Either Percentage or Amount must be filled.');
+            return back();
+        }
+        $request->merge(['business_id' => get_b()]);
+        $promotion = Promotion::create($request->all());
+        session()->flash('success', "Percentage Created ");
+
+        return redirect()->to(route('user.shop.promotions.index'));
+    }
+
+    public function shows($promotion_id){
+        $promotion = Promotion::with(['products'])->findOrFail($promotion_id);
+        return $promotion;
+    }
+    public function show($id){
+        $promotion = $this->shows($id);
+        $data['promotion'] = $promotion;
+        $data['title'] = "Promotion Details";
+        return view('vendor.shop.promotions.show')->with($data);
+    }
+
+    public function edit($promotion_id){
+        $promotion = $this->shows($promotion_id);
+        $data['title'] = "Edit " .$promotion->name;
+        $data['promotion'] = $promotion;
+        return view('vendor.shop.promotions.edit')->with($data);
+    }
+
+    public function update(Request $request, $promotion_id){
+
+        $promotion = $this->shows($promotion_id);
+        if(empty($request->percentage) && empty($request->amount)){
+            Session::flash('error','Either Percentage or Amount must be filled.');
+            return back();
+        }
+        $promotion->fill($request->all());
+        $promotion->save();
+        session()->flash('success', "Promotion Updated ");
+        return redirect()->back();
+    }
+
+    public function destroy($promotion_id){
+        $promotion = $this->shows($promotion_id);
+        $promotion->delete();
+        // Delete all those on the other table
+    }
+
+    public function promotionProductDelete($product_id, $promotion_id){
+        DB::table('product_promotion')->where('product_id', $product_id)->where('promotion_id', $promotion_id)->delete();
+        session()->flash('success', "Product Removed From Promotion ");
+
+        return redirect()->back();
+
+    }
+}
