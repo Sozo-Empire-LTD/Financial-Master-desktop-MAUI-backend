@@ -42,6 +42,9 @@
                     Route::resource('defects','Vendor\POS\DefectController');
                     Route::resource('purchase','Vendor\POS\PurchaseController');
                     Route::resource('promotions','Vendor\POS\PromotionController');
+
+                    Route::get('/purchase/purchase_order/table', 'Vendor\POS\SalesController@topPurchase')->name('purchase.purchaseTable');
+                    Route::get('/purchase/sales_order/table', 'Vendor\POS\SalesController@topSales')->name('sales.purchaseTable');
                     Route::get('/stocks/purchase/order', 'Vendor\POS\PurchaseController@purchaseOrder');
 
                     Route::post('stock/vendor/promotion_product', 'Vendor\POS\PromotionController@promotionProduct')->name('purchase_order');
@@ -116,3 +119,6 @@
 
      Route::get('search/product', 'API\SearchController@products')->name('search.product');
      Route::get('search/product_promotion', 'API\SearchController@productsPromo')->name('search.product_promotion');
+     Route::get('products/profits_month','TransactionController@oneMonth');
+     Route::get('products/profits_week','TransactionController@oneWeek');
+     Route::get('products/profits_day','TransactionController@oneDay');

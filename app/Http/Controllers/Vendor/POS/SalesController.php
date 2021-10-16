@@ -3,9 +3,13 @@
 namespace App\Http\Controllers\Vendor\POS;
 
 use App\Http\Controllers\Controller;
+use App\Product;
+use App\Purchase;
+use App\Sales;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Intervention\Image\ImageManagerStatic as Image;
 use DateTime;
@@ -230,6 +234,56 @@ class SalesController extends Controller {
         }
         return redirect()->to(route('user.shop.sales.index'));
 
+    }
+
+    public function topSales(){
+        $sales = Sales::where('shop_id', 4)->get();
+        $sales_id = $sales->pluck('id');
+        $finalSales =  DB::table('sales_product')
+            ->whereIn('sales_id', $sales_id)
+            ->groupBy('product_id')
+            ->orderBy('number', 'DESC')
+            ->get(array(
+                DB::raw('product_id as id'),
+                DB::raw('SUM(quantity) as quantity'),
+                DB::raw('COUNT(*) as "number"'),
+                DB::raw('SUM(price * quantity) as "amount"')));
+
+        foreach ($finalSales as $sale){
+            $product = Product::findOrFail($sale->id);
+            $sale->left = $product->C_quantity();
+            $sale->product = $product;
+        }
+
+        $title = "Sales Table";
+
+        return view('vendor.shop.sales.sales_table', compact('finalSales', 'title'));
+
+        return $sales_id;
+    }
+    public function topPurchase(){
+        $purchases = Purchase::where('shop_id', 4)->get();
+        $purchase_ids = $purchases->pluck('id');
+        $finalSales =  DB::table('purchase_product')
+            ->whereIn('purchase_id', $purchase_ids)
+            ->groupBy('product_id')
+            ->orderBy('number', 'DESC')
+            ->get(array(
+                DB::raw('product_id as id'),
+                DB::raw('SUM(quantity) as quantity'),
+                DB::raw('COUNT(*) as "number"'),
+                DB::raw('SUM(price * quantity) as "amount"')));
+
+        foreach ($finalSales as $sale){
+            $product = Product::findOrFail($sale->id);
+            $sale->left = $product->C_quantity();
+            $sale->product = $product;
+        }
+        $title = "Purchase Table";
+
+        return view('vendor.shop.purchase.purchase_table', compact('finalSales', 'title'));
+
+        return $sales_id;
     }
 
 

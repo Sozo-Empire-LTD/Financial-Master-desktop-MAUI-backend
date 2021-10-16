@@ -22,7 +22,7 @@
         </div> <!-- end widget-rounded-circle-->
     </div> <!-- end col-->
 
-    <div class="col-md-6 col-xl-3">
+    <div onclick="dated(7)" class="col-md-6 col-xl-3">
         <div class="widget-rounded-circle card-box">
             <div class="row">
                 <div class="col-6">
@@ -41,7 +41,7 @@
         </div> <!-- end widget-rounded-circle-->
     </div> <!-- end col-->
 
-    <div class="col-md-6 col-xl-3">
+    <div onclick="dated(30)" class="col-md-6 col-xl-3">
         <div class="widget-rounded-circle card-box">
             <div class="row">
                 <div class="col-6">
@@ -79,6 +79,16 @@
     </div> <!-- end col-->
     </div>
     <!-- end row -->
+
+ <div class="row">
+     <div class="col-xl-12">
+         <div class="card-box">
+             <canvas id="myChart" style="width:100%;max-width:100%"></canvas>
+
+
+         </div>
+     </div>
+ </div>
 
 
     <div class="row">
@@ -127,4 +137,241 @@
     </div> <!-- end col-->
     </div>
     <!-- end row-->
+@endsection
+@section('script')
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.5.0/Chart.min.js"></script>
+    <script>
+        var label = [];
+        var purchase = [];
+        var sales = [];
+        var profit = [];
+        var items = {};
+        dated(value);
+
+        function dated(value){
+            label = [];
+            purchase = [];
+            sales = [];
+            profit = [];
+            items = {};
+            if(value === 30){
+                return datedMonth(value)
+            }
+            else if(value === 7){
+                return datedWeek(value)
+
+            }
+        }
+
+        function datedWeek() {
+            $.ajax({
+                type: "GET",
+                url: "/products/profits_week",
+                dataType: 'JSON',
+                data: {
+                    'param':name
+                },
+                success: function (response) {
+                    let html = "";
+                    items = response;
+                    // purchase = items.purchases;
+                    // sales = items.sales;
+                    // profit = items.profit
+                    console.dir(items.purchases)
+                    calculate(7)
+                },
+                error: function(e){
+                    console.log(e);
+                }
+            });
+
+
+        }
+        function datedMonth(value) {
+            $.ajax({
+                type: "GET",
+                url: "/products/profits_month",
+                dataType: 'JSON',
+                data: {
+                    'param':value
+                },
+                success: function (response) {
+                    let html = "";
+                    items = response;
+                    // purchase = items.purchases;
+                    // sales = items.sales;
+                    // profit = items.profit
+                    console.dir(items.purchases)
+                    calculate(value)
+                },
+                error: function(e){
+                    console.log(e);
+                }
+            });
+
+
+        }
+
+        function calculate(value){
+
+            if(value === 7){
+                let weekdays = [ "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+                //Use the getDay() method to get the day.
+                let date = new Date();
+                let day = date.getDay();
+                console.log(day);
+                for(let i = day; i > day-7; i--){
+                    if(i < 0){
+                        label.push(weekdays[7+i]);
+                    }
+                    else
+                        label.push(weekdays[i]);
+                }
+                for(let i = 0; i < 7; i++){
+                    console.log(i);
+                    purchase.push(0);
+                    sales.push(0);
+                    profit.push(0);
+                }
+                console.log(items.purchases);
+                /**
+                 *
+                 * Success
+                 */
+                items.purchases.forEach((stats) => {
+                    let date = new Date(stats.date)
+                    let day = date.getDay();
+                    let index_of = weekdays[day]
+                    let day_index = label.indexOf(index_of);
+                    purchase[day_index] = stats.amount
+                    // if(stats.amount > this.max_value_height){
+                    //     this.max_value_height = stats.amount + 100
+                    // }
+                });
+                /**
+                 *
+                 * Pending
+                 */
+                items.sales.forEach((stats) => {
+                    let date = new Date(stats.date)
+                    let day = date.getDay();
+                    let index_of = weekdays[day]
+                    let day_index = label.indexOf(index_of);
+                    sales[day_index] = stats.amount
+                    // if(stats.amount > this.max_value_height){
+                    //     this.max_value_height = stats.amount + 100
+                    // }
+                });
+                /**
+                 *
+                 * Failed
+                 */
+                items.profits.forEach((stats) => {
+                    let date = new Date(stats.date)
+                    let day = date.getDay();
+                    let index_of = weekdays[day]
+                    let day_index = label.indexOf(index_of);
+                    profit[day_index] = stats.profit
+                    // if(stats.amount > this.max_value_height){
+                    //     this.max_value_height = stats.amount + 100
+                    // }
+                });
+
+                console.dir(purchase);
+                console.dir(sales);
+                console.dir(profit);
+                setGraph()
+            }
+            else if(value === 30){
+
+                let date = new Date();
+                let year = date.getFullYear();
+                let month = date.getMonth();
+                let day = date.getDate();
+                console.log(month);
+                if(month === 0){
+                    month = 12
+                }
+                let month_days = new Date(year, month, 0).getDate();
+                console.log(month_days)
+                for(let i = day; i > day-30; i--){
+                    if(i < 0){
+                        label.push(month_days + i);
+                    }
+                    else if(i === 0){
+                        label.push(month_days);
+
+                    }
+                    else
+                        label.push(i);
+                }
+                for(let i = 0; i < 30; i++){
+                    console.log(i);
+                    purchase.push(0);
+                    sales.push(0);
+                    profit.push(0);
+                }
+
+                items.purchases.forEach((stats) => {
+                    let day_index = label.indexOf(stats.date);
+                    purchase[day_index] = stats.amount
+                    // if(stats.amount > this.max_value_height){
+                    //     this.max_value_height = stats.amount + 100
+                    // }
+                });
+                items.sales.forEach((stats) => {
+                    let day_index = label.indexOf(stats.date);
+                    sales[day_index] = stats.amount
+                    // if(stats.amount > this.max_value_height){
+                    //     this.max_value_height = stats.amount + 100
+                    // }
+                });
+                items.profits.forEach((stats) => {
+                    let day_index = label.indexOf(stats.date);
+                    profit[day_index] = stats.profit
+                    // if(stats.amount > this.max_value_height){
+                    //     this.max_value_height = stats.amount + 100
+                    // }
+                });
+                console.dir(purchase);
+                console.dir(sales);
+                console.dir(profit);
+                setGraph()
+
+            }
+
+        }
+
+        function setGraph(){
+
+            new Chart("myChart", {
+                type: "line",
+                data: {
+                    labels: label,
+                    datasets: [{
+                        data: purchase,
+                        borderColor: "red",
+                        fill: false,
+                        label: "Purchase"
+                    }, {
+                        data: sales,
+                        borderColor: "green",
+                        fill: false,
+                        label: "Sales"
+                    }, {
+                        data: profit,
+                        borderColor: "blue",
+                        fill: false,
+                        label: "Profit"
+                    }]
+                },
+                options: {
+                    legend: {display: true}
+                }
+            });
+
+        }
+    </script>
+
+
 @endsection
