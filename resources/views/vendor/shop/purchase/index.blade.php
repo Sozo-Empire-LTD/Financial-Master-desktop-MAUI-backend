@@ -27,6 +27,7 @@
 
                         <div class="d-flex align-items-center">
                             <small>page {{ $purchases->currentPage() }} of {{ $purchases->total() }} result</small>
+                            <a href="{{route('user.shop.purchase.purchaseTable')}}" class="btn btn-info waves-effect waves-light mb-2 mx-2"><i class="mdi mdi-table mr-1"></i> Purchase Table</a>
                             <a href="{{route('user.shop.purchase.create')}}" class="btn btn-danger waves-effect waves-light mb-2 mx-2"><i class="mdi mdi-basket mr-1"></i> Add</a>
                             <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2">Print</button>
                         </div>
