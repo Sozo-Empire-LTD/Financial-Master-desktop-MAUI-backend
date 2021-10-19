@@ -237,7 +237,7 @@ class SalesController extends Controller {
     }
 
     public function topSales(){
-        $sales = Sales::where('shop_id', 4)->get();
+        $sales = Sales::where('shop_id', get_b())->get();
         $sales_id = $sales->pluck('id');
         $finalSales =  DB::table('sales_product')
             ->whereIn('sales_id', $sales_id)
@@ -262,7 +262,7 @@ class SalesController extends Controller {
         return $sales_id;
     }
     public function topPurchase(){
-        $purchases = Purchase::where('shop_id', 4)->get();
+        $purchases = Purchase::where('shop_id', get_b())->get();
         $purchase_ids = $purchases->pluck('id');
         $finalSales =  DB::table('purchase_product')
             ->whereIn('purchase_id', $purchase_ids)
