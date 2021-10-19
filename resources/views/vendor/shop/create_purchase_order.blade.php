@@ -84,14 +84,18 @@
         function addToCart(id, name, price,image,description,slug,max, sum_price) {
             if(!hasItemOnCart(id)){
                 var cart = {};
-                cart.id = id;
+                cart.id = Number(id);
                 cart.name = name;
                 cart.price = price;
                 cart.image = image;
                 cart.slug = slug;
                 cart.quantity = 1;
                 cart.max = max;
-                cart.sum_price = sum_price;
+                if(sum_price){
+                    cart.sum_price = sum_price;
+                }
+                else
+                    cart.sum_price= 0
                 cart.description = description;
                 let items = JSON.parse(sessionStorage.getItem('purchase_order'));
                 items.push(cart);
@@ -135,9 +139,12 @@
             event.preventDefault();
 
             let final = JSON.parse(sessionStorage.getItem('purchase_order'))
+            final.forEach((product) => {
+                if(isNaN(product.sum_price)){
+                    product.sum_price = product.quantity * product.price
+                }
+            })
              final = JSON.stringify(final);
-            console.log(final)
-            console.log('final')
             $.ajax({
                 type: "GET",
                 url: "/pos/stock/vendor/purchase_order/store",
@@ -148,8 +155,6 @@
                 success: function (response) {
                     let html = "";
                     items = response.data;
-                    console.log(items)
-                    console.log('kingsssss')
                     sessionStorage.setItem('items',JSON.stringify(items));
                     window.location.replace('/pos/stock/vendor/purchase_order');
                     refresh();
@@ -162,8 +167,9 @@
         }
 
         function removeItem(id) {
+            id = Number(id);
             let purchase = JSON.parse(sessionStorage.getItem('purchase_order'));
-            let item_index = cart.map((product) => {return product.id}).indexOf(`${id}`);
+            let item_index = purchase.map((product) => {return product.id}).indexOf(id);
             purchase.splice(item_index, 1)
             sessionStorage.setItem('purchase_order',JSON.stringify(purchase));
             refresh();
@@ -174,8 +180,6 @@
             let html = "";
             let total = 0;
             cart = JSON.parse(sessionStorage.getItem('purchase_order'));
-            console.log('lies');
-            console.log(cart)
             for (let i = 0; i < cart.length; i++) {
                 item = cart[i];
                 html += "<tr>" +
@@ -214,7 +218,7 @@
                         '<td>'+item.price+'</td>' +
                         '<td>'+item.quantity+'</td>' +
                         '<td>' +
-                        '<span onclick=addToCart("'+item.id+'","'+item.name.replace(/ /g,"&nbsp;")+'","'+item.price+'","'+item.image+'","","","'+item.quantity+'", "'+item.sum_price+'") class="btn btn-sm btn-primary rounded-circle">+</span>' +
+                        '<span onclick=addToCart("'+item.id+'","'+item.name.replace(/ /g,"&nbsp;")+'","'+item.price+'","'+item.image+'","","","'+item.quantity+'","'+item.sum_price+'") class="btn btn-sm btn-primary rounded-circle">+</span>' +
                         '</td>' +
                         '</tr>'
                 }
