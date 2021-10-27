@@ -1,7 +1,7 @@
 @extends('layout.vendor')
 @section('section')
     <x-bread stitle="New Sales" route="user.shop.sales.index" :title="$title"/>
-    <form method="post" action="{{route('user.shop.sales.store')}}">
+    <form onkeydown="return event.key != 'Enter';" method="post" action="{{route('user.shop.sales.store')}}">
         <div class="row" >
             @csrf
             <div class="col-xl-5 order-xl-1 order-2x">

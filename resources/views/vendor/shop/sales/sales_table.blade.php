@@ -10,7 +10,7 @@
                         <img src="{{ url('public/image/logo-clr.png') }}" alt="" height="35">
                     </div>
                     <div class="float-right">
-                        <h4 class="m-0 d-print-none">Purchase Invoice</h4>
+                        <h4 class="m-0 d-print-none">Sales Invoice</h4>
                     </div>
                 </div>
 
