@@ -28,6 +28,13 @@
                         <div class="col-md-6 form-group">
                             <input  onchange="search(this.value)" on onkeypress="search(this.value)" type="text" placeholder="Type to search"  class="form-control">
                         </div>
+
+                        <p class="col-md-6 text-muted font-13 mb-4">
+                            Scan Qr Code
+                        </p>
+                        <div class="col-md-6 form-group">
+                            <input id="qrcode" onchange="searchQr(this.value)" on onkeypress="searchQr(this.value)" type="text" placeholder="Scan Qr Code or Bar Code"  class="form-control">
+                        </div>
                         <div class="table-responsive">
                         <table id="basic-datatable" class="table dt-responsive nowrap">
                             <thead>
@@ -289,5 +296,37 @@
                 });
             }
         }
-     </script>
+        function searchQr(name) {
+            if(name!=''){
+                $.ajax({
+                    type: "GET",
+                    url: "{{route('search.product')}}",
+                    dataType: 'JSON',
+                    data: {
+                        'param':name
+                    },
+                    success: function (response) {
+                        let html = "";
+                        items = response.data;
+                        sessionStorage.setItem('items',JSON.stringify(items));
+                        console.log(response.data[0]);
+                        console.log(response.data[0].id);
+                        console.log(response.data[0].name);
+                        console.log(response.data[0].price);
+                        console.log(response.data[0].image);
+                        console.log('promos(response.data[0])');
+                        console.log(promos(response.data[0]));
+                        let final_price = promos(response.data[0]);
+                        refresh();
+                        addToCart(response.data[0].id, response.data[0].name, promos(response.data[0]), response.data[0].image, '', '', response.data[0].quantity, final_price);
+                        document.getElementById('qrcode').value = ''
+                    },
+                    error: function(e){
+                        console.log(e);
+                    }
+                });
+            }
+        }
+
+    </script>
 @endsection

@@ -1,7 +1,7 @@
 @extends('layout.vendor')
 @section('section')
     <x-bread stitle="New purchase" route="user.shop.purchase.index" :title="$title"/>
-    <form method="post" action="{{route('user.shop.purchase.store')}}">
+    <form onkeydown="return event.key != 'Enter';" method="post" action="{{route('user.shop.purchase.store')}}">
         <div class="row" >
             @csrf
             <div class="col-xl-5 order-xl-1 order-2x">
@@ -27,6 +27,12 @@
                         </p>
                         <div class="col-md-6 form-group">
                             <input  onchange="search(this.value)" on onkeypress="search(this.value)" type="text" placeholder="Type to search"  class="form-control">
+                        </div>
+                        <p class="col-md-6 text-muted font-13 mb-4">
+                            Scan Qr Code
+                        </p>
+                        <div class="col-md-6 form-group">
+                            <input id="qrcode" onchange="searchQr(this.value)" on onkeypress="searchQr(this.value)" type="text" placeholder="Scan Qr Code or Bar Code"  class="form-control">
                         </div>
                         <div class="table-responsive">
                             <table id="basic-datatable" class="table dt-responsive nowrap">
@@ -266,6 +272,31 @@
                         items = response.data;
                         sessionStorage.setItem('items',JSON.stringify(items));
                         refresh();
+                    },
+                    error: function(e){
+                        console.log(e);
+                    }
+                });
+            }
+        }
+        function searchQr(name) {
+            if(name!=''){
+                $.ajax({
+                    type: "GET",
+                    url: "{{route('search.product')}}",
+                    dataType: 'JSON',
+                    data: {
+                        'param':name
+                    },
+                    success: function (response) {
+                        let html = "";
+                        items = response.data;
+                        console.log(response.data[0]);
+                        console.log('response.data');
+                        sessionStorage.setItem('items',JSON.stringify(items));
+                        refresh();
+                        addToCart(response.data[0].id, response.data[0].name, response.data[0].price, response.data[0].image, '', '', response.data[0].quantity)
+                        document.getElementById('qrcode').value = ''
                     },
                     error: function(e){
                         console.log(e);

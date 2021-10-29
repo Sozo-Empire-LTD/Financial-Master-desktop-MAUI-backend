@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
 use Intervention\Image\ImageManagerStatic as Image;
 use DateTime;
@@ -156,6 +157,7 @@ class ProductController extends Controller{
             $input['category_id'] = $request->category;
             $input['min'] = $request->min;
             $input['location'] = $request->location;
+            $input['code'] = $request->code;
             $input['signal'] = $request->signal;
             if($request->file('image')!=null){
                 $image = explode('/', $request->image->store('files'))[1];
@@ -242,6 +244,7 @@ class ProductController extends Controller{
         $item->category_id = $request->category;
         $item->min = $request->min;
         $item->location = $request->location;
+        $item->code = $request->code;
         $item->signal = $request->signal;
         if($request->file('image')!=null){
             $image = explode('/', $request->image->store('files'))[1];

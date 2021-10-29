@@ -56,6 +56,11 @@
                     </div>
 
                     <div class="form-group mb-3">
+                        <label for="product-description">BarCode</label>
+                        <input class="form-control" value="{{old('code')}}" type="number" name="code" id="min-product" placeholder="Bar Code">
+                    </div>
+
+                    <div class="form-group mb-3">
                         <label for="product-category">Signal</label>
                         <select {{old('signal')}} class="form-control select2" name="signal" id="product-category">
                             <option>Select</option>
