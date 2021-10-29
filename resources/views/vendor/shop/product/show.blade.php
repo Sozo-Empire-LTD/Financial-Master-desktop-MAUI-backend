@@ -108,6 +108,9 @@
                             <p class="text-muted mb-4">
                                 {{$item->description}}
                             </p>
+
+                            <h4 class="mb-2">QR Code : <span class="text-muted mr-2"></span> <b>{{ \SimpleSoftwareIO\QrCode\Facades\QrCode::size(100)->generate($item->name) }}</b></h4>
+
                         </div>
                     </div> <!-- end col -->
                     <div class="col-xl-8">

@@ -1,2 +1,17 @@
-#,Name,Price,Category_id,Quantity,Description,Image
-1,Beans and rice,5000,Products,20,Hello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello ItemHello Item,vNGjojs8LXOjzPsedwLW89ZKvZnFUNba6Wv4gWxW.jpeg
+#,Name,Price,Category_id,Quantity,Description
+1,SC1,50000,Spraying Machine,7,category 1 spraying cans
+2,SC2,30000,Spraying Machine,9,category 2 spraying machine
+3,SC3,10000,Spraying Machine,13,category 3 spraying machine
+4,CT1,10000,Coats,14,
+5,CT2,5000,Coats,20,
+6,CT3,2500,Coats,31,
+7,PE1,5000,Pesticides,28,
+8,PE2,3000,Pesticides,33,
+9,PE3,1500,Pesticides,60,
+13,HE1,3000,Herbicides,11,
+14,HE2,2000,Herbicides,17,
+15,HE3,500,Herbicides,23,
+16,BT1,7500,Boots,9,
+17,BT2,5000,Boots,6,
+18,BT3,3500,Boots,7,
+19,de,4560,Boots,30,

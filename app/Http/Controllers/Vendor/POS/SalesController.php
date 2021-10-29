@@ -242,7 +242,7 @@ class SalesController extends Controller {
         $finalSales =  DB::table('sales_product')
             ->whereIn('sales_id', $sales_id)
             ->groupBy('product_id')
-            ->orderBy('number', 'DESC')
+            ->orderBy('quantity', 'DESC')
             ->get(array(
                 DB::raw('product_id as id'),
                 DB::raw('SUM(quantity) as quantity'),

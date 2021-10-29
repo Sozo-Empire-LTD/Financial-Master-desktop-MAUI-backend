@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Log;
 class Product extends Model
 {
     protected $fillable = [
-        'name', 'price', 'category_id', 'shop_id', 'description', 'location', 'slug', 'logged_by', 'image', 'expires_on', 'min', 'signal',
+        'name', 'price', 'category_id', 'shop_id', 'code', 'description', 'location', 'slug', 'logged_by', 'image', 'expires_on', 'min', 'signal',
     ];
 
     public function promotions(){

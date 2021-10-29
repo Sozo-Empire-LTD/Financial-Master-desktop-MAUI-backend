@@ -243,7 +243,7 @@
         }
         function totalQuantity(){
             let total = 0;
-            let items = JSON.parse(sessionStorage.getItem('purchase'));
+            let items = JSON.parse(sessionStorage.getItem('purchase_order'));
             for (let i = 0; i < items.length; i++) {
                 let item = items[i];
                 total += item.quantity;
