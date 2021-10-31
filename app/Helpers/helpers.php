@@ -153,29 +153,31 @@ if (!function_exists('getProfit')) {
 
         $purchase_sum_price = 0;
         $purchase_new_sum_quantity = 0;
-        foreach ($new_purchase_array as $index => $purchase){
-            $new_purchase_sum = $purchase_new_sum_quantity + $purchase->quantity;
-            if($new_purchase_sum > $total_sales_quantity){
-                if($index == 0){
-                    $price = $total_sales_quantity * $purchase->price;
-                    $purchase_sum_price += $price;
+        if(count($sales) > 0){
+            foreach ($new_purchase_array as $index => $purchase){
+                $new_purchase_sum = $purchase_new_sum_quantity + $purchase->quantity;
+                if($new_purchase_sum > $total_sales_quantity){
+                    if($index == 0){
+                        $price = $total_sales_quantity * $purchase->price;
+                        $purchase_sum_price += $price;
+                    }
+                    else{
+                        $quantity = $total_sales_quantity + $purchase->quantity - $new_purchase_sum ;
+                        $price = $quantity * $purchase->price;
+                        $purchase_sum_price += $price;
+                    }
+                    break;
                 }
-                else{
-                    $quantity = $new_purchase_sum - $total_sales_quantity;
-                    $price = $quantity * $purchase->price;
+                elseif($new_purchase_sum == $total_sales_quantity){
+                    $price = $purchase->quantity * $purchase->price;
                     $purchase_sum_price += $price;
+                    break;
                 }
-                break;
-            }
-            elseif($new_purchase_sum == $total_sales_quantity){
-                $price = $purchase->quantity * $purchase->price;
-                $purchase_sum_price += $price;
-                break;
-            }
-            else {
-                $price = $purchase->quantity * $purchase->price;
-                $purchase_sum_price += $price;
-                $purchase_new_sum_quantity = $new_purchase_sum;
+                else {
+                    $price = $purchase->quantity * $purchase->price;
+                    $purchase_sum_price += $price;
+                    $purchase_new_sum_quantity = $new_purchase_sum;
+                }
             }
         }
         return $total_sales_price - $purchase_sum_price - $defects;

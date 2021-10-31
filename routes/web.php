@@ -43,6 +43,14 @@
                     Route::resource('purchase','Vendor\POS\PurchaseController');
                     Route::resource('promotions','Vendor\POS\PromotionController');
 
+                    Route::get('transfers', 'Vendor\POS\TransferController@index')->name('transfers.index');
+                    Route::get('transfers/create', 'Vendor\POS\TransferController@create')->name('transfers.create');
+                    Route::post('transfers', 'Vendor\POS\TransferController@store')->name('transfers.store');
+                    Route::get('transfers/{transfer_id}', 'Vendor\POS\TransferController@show')->name('transfers.show');
+                    Route::put('transfers/{transfer_id}', 'Vendor\POS\TransferController@update')->name('transfers.update');
+                    Route::patch('transfers/{transfer_id}', 'Vendor\POS\TransferController@update')->name('transfers.update');
+                    Route::delete('transfers/{transfer_id}', 'Vendor\POS\TransferController@destroy')->name('transfers.delete');
+
                     Route::get('/purchase/purchase_order/table', 'Vendor\POS\SalesController@topPurchase')->name('purchase.purchaseTable');
                     Route::get('/purchase/sales_order/table', 'Vendor\POS\SalesController@topSales')->name('sales.purchaseTable');
                     Route::get('/stocks/purchase/order', 'Vendor\POS\PurchaseController@purchaseOrder');

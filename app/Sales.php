@@ -9,7 +9,7 @@ class Sales extends Model
 {
 
     protected $fillable = [
-        'slug','shop_id','agent_id','status','amount','client_name'
+        'slug','shop_id','agent_id','status','amount','client_name', 'type'
     ];
 
     public function products()
@@ -20,6 +20,10 @@ class Sales extends Model
     public function salesProduct()
     {
         return $this->hasMany(SalesProduct::class,'sales_id');
+    }
+
+    public function businessTransfer(){
+        return $this->belongsTo(Business::class, 'client_id');
     }
 
     public function total(){

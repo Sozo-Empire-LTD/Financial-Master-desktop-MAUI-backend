@@ -219,7 +219,6 @@ $unread = $user->unreadNotifications;
 
                             <?php
                             $notification =(object)$new_notification->data;
-                            \Illuminate\Support\Facades\Log::debug($notification->message_content);
                             ?>
                             <!-- item-->
                                 <a href="{{ $notification->link }}" onclick="markAsRead('{{ $new_notification->id }}')" class="dropdown-item notify-item">
