@@ -3,10 +3,15 @@
 namespace App\Http\Controllers\Vendor;
 
 use App\Business;
+use App\Expenses;
 use App\Http\Controllers\Controller;
+use App\Income;
+use App\Product;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+
 class ReportController extends Controller{
 
    public function __construct(){
@@ -21,8 +26,15 @@ class ReportController extends Controller{
             'to' => date('d/m/Y'),
             'from' => Carbon::now()->subWeek()->format('d/m/Y')
         ];
+        $data['business'] = [get_b()];
+        if(!empty($request->business)){
+            $data['business'] = [];
 
-        $expenses = \App\Business::find(get_b())->expenses();
+            foreach ($request->business as $id){
+                array_push($data['business'], $id);
+            }
+        }
+        $expenses = Expenses::whereIn('business_id', $data['business']);
 
         if ($request->get('category')) {
             $search['category'] = $request->get('category');
@@ -65,8 +77,15 @@ class ReportController extends Controller{
             'to' => date('d/m/Y'),
             'from' => Carbon::now()->subWeek()->format('d/m/Y')
         ];
+        $data['business'] = [get_b()];
+        if(!empty($request->business)){
+            $data['business'] = [];
 
-        $incomes = \App\Business::find(get_b())->incomes();
+            foreach ($request->business as $id){
+                array_push($data['business'], $id);
+            }
+        }
+        $incomes = Income::whereIn('business_id', $data['business']);
 
         if ($request->get('category')) {
             $search['category'] = $request->get('category');
@@ -120,10 +139,17 @@ class ReportController extends Controller{
         }
 
         $data['search'] = $search;
+        $data['business'] = [get_b()];
+        if(!empty($request->business)){
+            $data['business'] = [];
 
+            foreach ($request->business as $id){
+                array_push($data['business'], $id);
+            }
+        }
         $data['title'] = "Sales report from ".Carbon::createFromFormat('d/m/Y', $search['from'])->format('d/m/Y')." to "
             .Carbon::createFromFormat('d/m/Y', $search['to'])->format('d/m/Y');
-        $data['products'] = \App\Business::find(get_b())->products()->orderBy('name','ASC')->get();
+        $data['products'] = Product::whereIn('shop_id', $data['business'])->orderBy('name','ASC')->get();
         return view('vendor.report.sales_report')->with($data);
     }
 
@@ -183,6 +209,14 @@ class ReportController extends Controller{
             'to' => date('d/m/Y'),
             'from' => Carbon::now()->subWeek()->format('d/m/Y')
         ];
+        $data['business_a'] = [get_b()];
+        if(!empty($request->business)){
+            Log::debug($request->business);
+            $data['business_a'] = [];
+            foreach ($request->business as $id){
+                array_push($data['business_a'], $id);
+            }
+        }
         if ($request->get('from')) {
             $search['from'] = $request->get('from');
         }
@@ -236,9 +270,20 @@ class ReportController extends Controller{
         if($request->date){
             $data['date'] = $request->date;
         }
+        $data['business'] = [1,4];
+        if($request->date){
+            $data['date'] = $request->date;
+        }
+        $data['business'] = [get_b()];
+        if(!empty($request->business)){
+            $data['business'] = [];
 
+            foreach ($request->business as $id){
+                array_push($data['business'], $id);
+            }
+        }
         $data['title'] = "Valuation Report ".($request->sort?"sorted by ":'').$request->sort;
-        $products = \App\Business::find(get_b())->products()->leftJoin('sales_product','products.id','=','sales_product.product_id')
+        $products = $products = Product::whereIn('shop_id', $data['business'])->leftJoin('sales_product','products.id','=','sales_product.product_id')
             ->selectRaw('products.*, COALESCE(sum(sales_product.quantity),0) total')
             ->leftJoin('purchase_product','products.id','=','purchase_product.product_id')
             ->groupBy('products.id')

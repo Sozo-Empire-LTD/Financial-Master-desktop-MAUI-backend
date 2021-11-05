@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class Purchase extends Model
 {
     protected $fillable = [
-        'slug','shop_id','seller_id','status','amount','supplier'
+        'slug','shop_id','seller_id','status','amount','supplier','type'
     ];
 
     public function products()

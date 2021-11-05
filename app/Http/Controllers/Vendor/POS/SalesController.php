@@ -46,7 +46,7 @@ class SalesController extends Controller {
         $data['search'] = $search;
         $data['title'] = "All Sales from ".Carbon::createFromFormat('d/m/Y', $search['from'])->format('d, M Y')." to "
             .Carbon::createFromFormat('d/m/Y', $search['to'])->format('d, M Y');
-        $data['sales'] = $sales->orderBy('updated_at','DESC')->paginate($search['limit']);
+        $data['sales'] = $sales->where('type', 'NORMAL')->orderBy('updated_at','DESC')->paginate($search['limit']);
         return view('vendor.shop.sales.index')->with($data);
     }
 

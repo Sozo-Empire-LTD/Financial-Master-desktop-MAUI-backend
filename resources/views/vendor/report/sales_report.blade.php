@@ -72,6 +72,17 @@
                                         <button type="submit" class="btn btn-success waves-effect waves-light">Apply Filter</button>
                                     </div>
                                 </div>
+                                <div class="row">
+                                    <div class="form-group mx-sm-3 mb-2">
+                                        <select multiple name="business[]" id="business" class="form-control">
+                                            @foreach(\Auth::user()->business()->get() as $business)
+                                                @if($business->business_type == 2)
+                                                    <option value="{{$business->id}}">{{ $business->name }}</option>
+                                                @endif
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                </div>
                             </form>
                         </div>
 

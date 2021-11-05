@@ -280,6 +280,13 @@ $unread = $user->unreadNotifications;
                                     </li>
 
                                     <li>
+                                        <a href="{{route('user.shop.transfers.index')}}">
+                                            <i class=" mdi mdi-share "></i>
+                                            <span>Transfers</span>
+                                        </a>
+                                    </li>
+
+                                    <li>
                                         <a href="/pos/stock/vendor/purchase_order">
                                             <i class=" fa fa-list "></i>
                                             <span>Purchase Order</span>

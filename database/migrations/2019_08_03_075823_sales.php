@@ -19,7 +19,7 @@ class Sales extends Migration
             $table->integer('agent_id');
             $table->string('slug');
             $table->integer('client_id')->nullable();
-            $table->enum('type', ['NORMAL', 'TRANSFER'])->default('NORMAL')->nullable();
+            $table->enum('type', config('constants.TYPES'))->default('NORMAL')->nullable();
             $table->string('client_name')->default('Default Client');
             $table->integer('amount');
             $table->enum('status', config('constants.SALES_STATUS'))->default('paid');

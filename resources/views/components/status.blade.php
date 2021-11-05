@@ -27,3 +27,13 @@
     <span class="badge badge-warning">Pending</span>
 @endif
 
+
+@if($status == 'in')
+    <span class="badge badge-success">Transfer In</span>
+@endif
+
+
+@if($status == 'out')
+    <span class="badge badge-warning">Transfer Out</span>
+@endif
+

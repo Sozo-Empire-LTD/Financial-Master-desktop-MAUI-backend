@@ -27,7 +27,7 @@
 
                         <div class="d-flex align-items-center">
                             <small>page {{ $sales->currentPage() }} of {{ $sales->total() }} result</small>
-                            <a href="{{route('user.shop.sales.purchaseTable')}}" class="btn btn-info waves-effect waves-light mb-2 mx-2"><i class="mdi mdi-table mr-1"></i> Sales Table</a>
+{{--                            <a href="{{route('user.shop.sales.purchaseTable')}}" class="btn btn-info waves-effect waves-light mb-2 mx-2"><i class="mdi mdi-table mr-1"></i> Sales Table</a>--}}
                             <a href="{{route('user.shop.transfers.create')}}" class="btn btn-danger waves-effect waves-light mb-2 mx-2"><i class="mdi mdi-basket mr-1"></i> Add</a>
                             <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2">Print</button>
                         </div>
@@ -68,6 +68,7 @@
                                 <th>Products</th>
                                 <th>Actual Date</th>
                                 <th>Inserted Date</th>
+                                <th>Type</th>
                                 <th>Total</th>
                                 <th style="width: 125px;">Action</th>
                             </tr>
@@ -76,20 +77,45 @@
                         @php
                         $total = 0;
                         @endphp
-                            @foreach($sales as $k=>$sale)
+                            @foreach($sales as $k=>$salee)
+                                @if(array_key_exists('seller_id', $salee))
+                                    @php
+                                        $sale = \App\Purchase::findOrFail($salee['id']);
+                                    @endphp
+                                @else
+                                    @php
+                                        $sale = \App\Sales::findOrFail($salee['id']);
+                                    @endphp
+                                @endif
                                 <tr>
                                     <td>
                                         {{$k+1}}
                                     </td>
-                                    <td><a href="{{route('user.shop.sales.show',$sale->slug)}}" class="text-body font-weight-bold">{{$sale->client_name}}</a> </td>
+                                    @if(array_key_exists('seller_id', $salee))
+                                        <td><a href="{{route('user.shop.purchase.show',$sale->slug)}}" class="text-body font-weight-bold">{{$sale->supplier}}</a> </td>
+
+                                    @else
+                                        <td><a href="{{route('user.shop.sales.show',$sale->slug)}}" class="text-body font-weight-bold">{{$sale->client_name}}</a> </td>
+
+                                    @endif
                                     <td>
-                                        @foreach($sale->salesProduct()->paginate(5) as $product)
-                                            @if($product->product)
-                                                <a href="{{route('user.shop.products.show',$product->product->slug)}}">
-                                                    <img src="{{route('image.render',$product->product->image?$product->product->image:'')}}"  onerror="this.onerror=null; this.src='{{ url('public/') }}/image/product.png'" alt="product-img" height="32" />
-                                                </a>
-                                            @endif
-                                       @endforeach
+                                        @if(array_key_exists('seller_id', $salee))
+                                            @foreach($sale->purchaseProduct()->paginate(5) as $product)
+                                                @if($product->product)
+                                                    <a href="{{route('user.shop.products.show',$product->product->slug)}}">
+                                                        <img src="{{route('image.render',$product->product->image?$product->product->image:'')}}"  onerror="this.onerror=null; this.src='{{ url('public/') }}/image/product.png'" alt="product-img" height="32" />
+                                                    </a>
+                                                @endif
+                                            @endforeach
+                                        @else
+                                            @foreach($sale->salesProduct()->paginate(5) as $product)
+                                                @if($product->product)
+                                                    <a href="{{route('user.shop.products.show',$product->product->slug)}}">
+                                                        <img src="{{route('image.render',$product->product->image?$product->product->image:'')}}"  onerror="this.onerror=null; this.src='{{ url('public/') }}/image/product.png'" alt="product-img" height="32" />
+                                                    </a>
+                                                @endif
+                                            @endforeach
+                                        @endif
                                     </td>
                                     <td>
                                         {{$sale->created_at->format('d/m/Y')}}
@@ -97,9 +123,14 @@
                                     <td>
                                         {{$sale->updated_at->format('d/m/Y')}}
                                     </td>
-{{--                                    <td>--}}
-{{--                                        <x-status :status="$sale->status"/>--}}
-{{--                                    </td>--}}
+                                    <td>
+                                        @if(array_key_exists('seller_id', $salee))
+                                            <x-status status="in"/>
+                                        @else
+                                            <x-status status="out"/>
+
+                                        @endif
+                                    </td>
                                     <td>
                                         @php
                                             $total += $sale->total();
@@ -132,9 +163,13 @@
                                                 </div>
                                             </div>
                                         </div>
+                                    @if(array_key_exists('seller_id', $salee))
+                                            <a href="{{route('user.shop.purchase.show',$sale->slug)}}" class="btn btn-outline-light action-icon">
+                                                <span>View</span> <i  class="mdi mdi-arrow-right-bold-circle"></i></a>
+                                    @else
                                         <a href="{{route('user.shop.sales.show',$sale->slug)}}" class="btn btn-outline-light action-icon">
                                             <span>View</span> <i  class="mdi mdi-arrow-right-bold-circle"></i></a>
-
+                                        @endif
                                     </td>
                                 </tr>
                             @endforeach
@@ -144,7 +179,7 @@
                                    <th></th>
                                    <th></th>
                                    <th></th>
-                                   {{--                                <th>Payment Status</th>--}}
+                                                                   <th></th>
                                    <th>XAF {{$total}}</th>
                                    <th style="width: 125px;"></th>
                                </tr>
@@ -174,16 +209,38 @@
             @php
                 $total = 0;
             @endphp
-            @foreach($sales as $k=>$sale)
+            @foreach($sales as $k=>$salee)
+                @if(array_key_exists('seller_id', $salee))
+                    @php
+                        $sale = \App\Purchase::findOrFail($salee['id']);
+                    @endphp
+                @else
+                    @php
+                        $sale = \App\Sales::findOrFail($salee['id']);
+                    @endphp
+                @endif
                 <tr>
                     <td>
                         {{$k+1}}
                     </td>
-                    <td>{{$sale->client_name}} </td>
+
+                    @if(array_key_exists('seller_id', $salee))
+                        <td>{{$sale->supplier}} </td>
+
+                    @else
+                        <td>{{$sale->client_name}} </td>
+
+                    @endif
                     <td>
-                        @foreach($sale->salesProduct as $product)
-                            {{ $product->product->name }} ,
-                        @endforeach
+                        @if(array_key_exists('seller_id', $salee))
+                            @foreach($sale->purchaseProduct as $product)
+                                {{ $product->product->name }} ,
+                            @endforeach
+                        @else
+                            @foreach($sale->salesProduct as $product)
+                                {{ $product->product->name }} ,
+                            @endforeach
+                        @endif
                     </td>
                     <td>
                         {{$sale->created_at->format('d/m/Y')}}

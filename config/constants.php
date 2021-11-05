@@ -2,8 +2,9 @@
 
 return [
     'USER_STATUS' => ['active','suspended','unconfirmed'],
-    'TRANSACTION_TYPE' => ['Sales','Purchase','Expense','Income','Defect'],
+    'TRANSACTION_TYPE' => ['Sales','Purchase','Expense','Income','Defect', 'TransferOut', 'TransferIn'],
     'STATUS' => ['active','suspended','pending'],
+    'TYPES' => ['NORMAL', 'TRANSFER'],
     'SALES_STATUS' => ['Paid','Awaiting Authorization','Payment failed','Cash On Delivery','Fulfilled','Unfulfilled'],
     'EXPENSES_STATUS' => ['spent','cancelled','pending','suspended'],
     'BUSINESS_TYPE' => ['Organisation','Shop'],

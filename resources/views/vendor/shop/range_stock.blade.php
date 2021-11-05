@@ -6,9 +6,9 @@
     <div class="col-12">
         <div class="card">
             <div class="card-body">
-                <div class="row mb-2">
+                <form action="{{route('user.shop.stock_range')}}" class="row mb-2">
                     <div class="col-lg-8">
-                        <form action="{{route('user.shop.stock_range')}}"  class="d-flex justify-content-start align-items-center flex-sm-nowrap">
+                        <div class="d-flex justify-content-start align-items-center flex-sm-nowrap">
                             <div class="form-group mx-sm-3 mb-2">
                                 <input type="date" name="start" value="{{$start}}" id="basic-datepicker" class="form-control" placeholder="yyyy-mm-dd">
                             </div>
@@ -28,7 +28,7 @@
 
                             <button class="btn btn-success waves-effect text-nowrap waves-light mb-2">Get</button>
 
-                        </form>
+                        </div>
                     </div>
                     <div class="col-lg-4">
                         <div class="text-lg-right">
@@ -36,7 +36,19 @@
                             <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2">Print</button>
                         </div>
                     </div>
-                </div>
+                    <div class="col-lg-3">
+                        <div class="form-group mx-sm-3 mb-2">
+                            <select multiple="multiple" name="business[]" id="business" class="form-control">
+                                @foreach(\Auth::user()->business()->get() as $business)
+                                    @if($business->business_type == 2)
+                                        <option value="{{$business->id}}">{{ $business->name }}</option>
+                                    @endif
+                                @endforeach
+                            </select>
+                        </div>
+
+                    </div>
+                </form>
 
                 <div id="layout" class="table-responsive">
                     <table class="table table-centered mb-0">
@@ -70,7 +82,7 @@
 
                             @foreach($products as $k=>$product)
                                 <?php
-                                        $sales = $product->total_sales_range($start, $end);
+                                        $sales = $product->total_sales_rangeWT($start, $end);
                                         $purchase = $product->total_purchases_range($start, $end);
                                         $defect = $product->total_defects_range($start, $end);
                                         $loss = 0;

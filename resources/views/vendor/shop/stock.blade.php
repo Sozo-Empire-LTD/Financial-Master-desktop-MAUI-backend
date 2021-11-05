@@ -7,10 +7,19 @@
         <div class="card">
             <div class="card-body">
                 <div class="row mb-2">
-                    <div class="col-lg-6">
+                    <div class="col-lg-9">
                         <form action="{{route('user.shop.stock')}}"  class="d-flex justify-content-start flex-sm-nowrap">
                             <div class="form-group mx-sm-3 mb-2">
                                 <input type="date" name="date" value="{{$date}}" id="basic-datepicker" class="form-control" placeholder="yyyy-mm-dd">
+                            </div>
+                            <div class="form-group mx-sm-3 mb-2">
+                                <select multiple name="business[]" id="business" class="form-control">
+                                    @foreach(\Auth::user()->business()->get() as $business)
+                                        @if($business->business_type == 2)
+                                            <option value="{{$business->id}}">{{ $business->name }}</option>
+                                        @endif
+                                    @endforeach
+                                </select>
                             </div>
                             <div class="form-group mx-sm-3 mb-2">
                                 <select class="custom-select" name="sort" id="status-select">
@@ -22,11 +31,11 @@
                                 </select>
                             </div>
 
-                            <button class="btn btn-success waves-effect text-nowrap waves-light mb-2">Get</button>
+                            <button class="btn btn-success waves-effect text-nowrap waves-light">Get</button>
 
                         </form>
                     </div>
-                    <div class="col-lg-6">
+                    <div class="col-lg-3">
                         <div class="text-lg-right">
                             <a href="{{route('user.shop.export_product')}}" class="btn btn-danger waves-effect waves-light mb-2 mr-2"><i class="mdi mdi-printer mr-1"></i> Export</a>
                             <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2">Print</button>

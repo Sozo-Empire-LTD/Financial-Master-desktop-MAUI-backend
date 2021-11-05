@@ -144,6 +144,17 @@
                                     @endforeach
                                 </select>
                             </div>
+
+                            <div class="form-group">
+                                <label for="example-select">Select Businesses</label>
+                                <select multiple name="business[]" id="business" class="form-control">
+                                    @foreach(\Auth::user()->business()->get() as $business)
+                                        @if($business->business_type == 2)
+                                            <option value="{{$business->id}}">{{ $business->name }}</option>
+                                        @endif
+                                    @endforeach
+                                </select>
+                            </div>
                             <div class="form-row">
                                 <div class="form-group col-md-12">
                                     <div class="input-group" data-date="01/01/2014" data-date-format="mm/dd/yyyy">
