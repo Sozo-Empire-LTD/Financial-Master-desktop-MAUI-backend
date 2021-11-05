@@ -12,7 +12,16 @@
                             <div class="form-group mx-sm-3 mb-2">
                                 <input type="date" name="date" value="{{$date}}" id="basic-datepicker" class="form-control" placeholder="yyyy-mm-dd">
                             </div>
-                            <button class="btn btn-success waves-effect text-nowrap waves-light mb-2">Get</button>
+                            <div class="form-group mx-sm-3 mb-2">
+                                <select multiple name="business[]" id="business" class="form-control">
+                                    @foreach(\Auth::user()->business()->get() as $business)
+                                        @if($business->business_type == 2)
+                                            <option value="{{$business->id}}">{{ $business->name }}</option>
+                                        @endif
+                                    @endforeach
+                                </select>
+                            </div>
+                            <button class="btn btn-success waves-effect text-nowrap waves-light form-control-sm">Get</button>
                         </form>
                     </div>
                     <div class="col-lg-6">

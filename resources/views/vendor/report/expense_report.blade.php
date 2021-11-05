@@ -136,11 +136,12 @@
                             </div>
 
                             <div class="form-group">
-                                <label for="example-select">Select Category</label>
-                                <select class="form-control" name="category" id="example-select">
-                                    <option selected disabled>All Categories</option>
-                                    @foreach(\App\Business::find(get_b())->x_categories  as $expenseCat)
-                                        <option {{$search['category'] == $expenseCat->id?'selected':''}}  value="{{$expenseCat->id}}">{{$expenseCat->name}}</option>
+                                <label for="example-select">Select Businesses</label>
+                                <select multiple name="business[]" id="business" class="form-control">
+                                    @foreach(\Auth::user()->business()->get() as $business)
+                                        @if($business->business_type == 2)
+                                            <option value="{{$business->id}}">{{ $business->name }}</option>
+                                        @endif
                                     @endforeach
                                 </select>
                             </div>

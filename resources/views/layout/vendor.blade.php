@@ -219,7 +219,6 @@ $unread = $user->unreadNotifications;
 
                             <?php
                             $notification =(object)$new_notification->data;
-                            \Illuminate\Support\Facades\Log::debug($notification->message_content);
                             ?>
                             <!-- item-->
                                 <a href="{{ $notification->link }}" onclick="markAsRead('{{ $new_notification->id }}')" class="dropdown-item notify-item">
@@ -277,6 +276,13 @@ $unread = $user->unreadNotifications;
                                         <a href="{{route('user.shop.purchase.index')}}">
                                             <i class=" far fa-credit-card "></i>
                                             <span>Purchases</span>
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a href="{{route('user.shop.transfers.index')}}">
+                                            <i class=" mdi mdi-share "></i>
+                                            <span>Transfers</span>
                                         </a>
                                     </li>
 

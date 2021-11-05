@@ -6,22 +6,27 @@
             <div class="card">
                 <div class="card-body">
                     <div class="row mb-2">
-                        <div class="col-lg-6">
-{{--                            <form class="form-row">--}}
-{{--                                <div class="form-group col-md-12">--}}
-{{--                                    <div class="input-group">--}}
-{{--                                        <input type="text" placeholder="From..."  value="{{\Carbon\Carbon::createFromFormat('d/m/Y', $search['from'])->format('d/m/Y')}}" class="form-control dpd1" data-date-format="dd/mm/yyyy" name="from">--}}
-{{--                                        <span class="d-flex align-items-center justify-content-center input-group-addon">To</span>--}}
-{{--                                        <input type="text" placeholder="To..."  value="{{\Carbon\Carbon::createFromFormat('d/m/Y', $search['to'])->format('d/m/Y')}}" class="form-control dpd2" data-date-format="dd/mm/yyyy" name="to">--}}
-{{--                                        <button type="submit" class="btn btn-success waves-effect waves-light">Apply Filter</button>--}}
-{{--                                    </div>--}}
-{{--                                </div>--}}
-{{--                            </form>--}}
-                        </div>
+                        <div class="col-lg-9">
+                            <form action=""  class="d-flex justify-content-start flex-sm-nowrap">
+                                <div class="form-group mx-sm-3 mb-2">
+                                    <select multiple name="business[]" id="business" class="form-control">
+                                        @foreach(\Auth::user()->business()->get() as $business)
+                                            @if($business->business_type == 2)
+                                                <option value="{{$business->id}}">{{ $business->name }}</option>
+                                            @endif
+                                        @endforeach
+                                    </select>
+                                </div>
 
-                        <div class="col-lg-6">
+                                <div class="form-group">
+                                    <button class="btn btn-success waves-effect text-nowrap waves-light btn-sm">Get</button>
+
+                                </div>
+                            </form>
+                        </div>
+                        <div class="col-lg-3">
                             <div class="text-lg-right">
-                                <button type="button" onclick="print()" class="btn btn-light waves-effect">Print</button>
+                                <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2">Print</button>
                             </div>
                         </div>
                     </div>
@@ -43,26 +48,27 @@
 
                                 @foreach($results as $k=>$result)
                                     @php
+
                                         if($result->id == 1){
-                                            $total += $result->amount();
+                                            $total += $result->amount($business_a);
                                         }elseif($result->id == 2){
-                                            $total -= $result->amount();
+                                            $total -= $result->amount($business_a);
                                         }elseif($result->id == 3){
-                                            $total -= $result->amount();
+                                            $total -= $result->amount($business_a);
                                         }elseif($result->id == 4){
-$total += $result->amount();
+$total += $result->amount($business_a);
                                         }elseif($result->id == 5){
-$total -= $result->amount();
+$total -= $result->amount($business_a);
                                         }
                                     @endphp
 
 
 
-                                    @if($result->amount() > 0)
+                                    @if($result->amount($business_a) > 0)
                                         <tr>
                                             <td>{{$k+1}}</td>
                                             <td>Total {{$result->name}}</td>
-                                            <td class="pull-right"><b>{{$result->amount()}}</b></td>
+                                            <td class="pull-right"><b>{{$result->amount($business_a)}}</b></td>
                                         </tr>
                                     @endif
                                 @endforeach

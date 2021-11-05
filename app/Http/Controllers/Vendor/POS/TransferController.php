@@ -1,0 +1,487 @@
+<?php
+
+namespace App\Http\Controllers\Vendor\POS;
+
+use App\Business;
+use App\Category;
+use App\Http\Controllers\Controller;
+use App\Product;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Session;
+
+class TransferController extends Controller
+{
+    public function index(Request $request){
+        $search  = [
+            'q' => null,
+            'limit' => 20,
+            'to' => date('d/m/Y'),
+            'from' => Carbon::now()->subWeek()->format('d/m/Y')
+        ];
+        $sales = \App\Business::find(get_b())->sales()->where('type', 'TRANSFER');
+        $purchases = \App\Business::find(get_b())->purchases()->where('type', 'TRANSFER');
+//        $sales = new Collection($sales);
+//        $sales = (object)$sales;
+
+        if ($request->get('q')) {
+            $search['q'] = $request->get('q');
+            $sales  = $sales->where('client_name', 'like', '%' . $search['q'] . '%');
+            $purchases  = $purchases->where('client_name', 'like', '%' . $search['q'] . '%');
+        }
+        if ($request->get('from')) {
+            $search['from'] = $request->get('from');
+            $sales  = $sales->where('updated_at', '>=', Carbon::createFromFormat('d/m/Y', $search['from'])->format('Y-m-d'));
+            $purchases  = $purchases->where('updated_at', '>=', Carbon::createFromFormat('d/m/Y', $search['from'])->format('Y-m-d'));
+        }
+
+
+        if ($request->get('to')) {
+            $search['to'] = $request->get('to');
+            $sales  = $sales->where('updated_at', '<=', Carbon::createFromFormat('d/m/Y', $search['to'])->addDay()->format('Y-m-d'));
+            $purchases  = $purchases->where('updated_at', '<=', Carbon::createFromFormat('d/m/Y', $search['to'])->addDay()->format('Y-m-d'));
+        }
+
+        if ($request->get('limit')) {
+            $search['limit'] = $request->get('limit');
+        }
+        $data['search'] = $search;
+        $data['title'] = "All Transfers from ".Carbon::createFromFormat('d/m/Y', $search['from'])->format('d, M Y')." to "
+            .Carbon::createFromFormat('d/m/Y', $search['to'])->format('d, M Y');
+        $sales = $sales->where('type', 'TRANSFER')->orderBy('updated_at', 'DESC')->get();
+        $purchases = $purchases->where('type', 'TRANSFER')->orderBy('updated_at', 'DESC')->get();
+
+        $good = [];
+        foreach ($sales as $sale){
+            array_push($good, $sale);
+        }
+        foreach ($purchases as $sale){
+            array_push($good, $sale);
+        }
+        $final =  collect($good);
+        $good = $final->sortBy('created_by');
+        $chunks = $good->toArray();
+        $page = $request->page_number; // Get the ?page=1 from the url
+        $perPage = 20; // Number of items per page
+        $offset = ($page * $perPage) - $perPage;
+
+        $data['sales'] =  new LengthAwarePaginator(
+            array_slice($chunks, $offset, $search['limit'], false), // Only grab the items we need
+            count($chunks), // Total items
+            $perPage, // Items per page
+            $page, // Current page
+            ['path' => $request->url(), 'query' => $request->query()] // We need this so we can keep all old query parameters from the url
+        );
+        Log::debug(json_decode($data['sales']));
+        return view('vendor.shop.transfers.index')->with($data);
+    }
+
+    public function paginate($items, $perPage = 5, $page = null, $options = [])
+    {
+        $page = $page ?: (Paginator::resolveCurrentPage() ?: 1);
+        $items = $items instanceof Collection ? $items : Collection::make($items);
+        return new LengthAwarePaginator($items->forPage($page, $perPage), $items->count(), $perPage, $page, $options);
+    }
+
+    public function create(){
+        $data['title'] = "Create new Transfer";
+        return view('vendor.shop.transfers.create')->with($data);
+    }
+
+    public function store(Request $request){
+        $this->validate($request, [
+            'date' => 'nullable',
+            'name' => 'required',
+            'data' => 'required',
+        ]);
+
+        if(count(json_decode($request->data)) == 0){
+            return redirect()->back()->with('error', "Add at list one product to cart");
+        }
+
+        $new_data = [];
+        $receiver = Business::findOrFail($request->name);
+        try{
+            \DB::beginTransaction();
+            $date = new \DateTime();
+            $slug = \Hash::make($request->name.$date->format('Y-m-d H:i:s'));
+            $sale = new \App\Sales();
+            $sale->slug = str_replace("/","",$slug);
+            $sale->shop_id = get_b();
+            $sale->agent_id= \Auth::user()->id;
+            $sale->amount = 0;
+            $sale->type = 'TRANSFER';
+            if($request->name){
+                $sale->client_id = $receiver->id;
+                $sale->client_name = $receiver->name;
+            }
+
+            if($request->date){
+                $sale->created_at = $request->date." 00:00:00";
+            }
+
+            $sale->save();
+            $data = json_decode($request->data);
+            $total = 0;
+            $new_purchase = [];
+            foreach($data as $d){
+                $pProduct = new \App\SalesProduct();
+                $pProduct->sales_id = $sale->id;
+                $pProduct->product_id = $d->id;
+
+                $tTheProduct = Product::findOrFail($pProduct->product_id);
+                $costPrice = $this->getCostPrice($date, $tTheProduct, $d->quantity );
+                if($costPrice['quantity'] == 0){
+                    $pProduct->quantity = $d->quantity;
+                }
+                else{
+                    $pProduct->quantity = $costPrice['quantity'];
+                    $tTheProduct->quantity = $d->quantity - $costPrice['quantity'];
+                    array_push($new_data, $tTheProduct);
+                }
+                if($d->quantity > \App\Product::find($d->id)->C_quantity()){
+                    return redirect()->back()->with('error', 'Something Went wrong, refresh page and try again');
+                }
+                $pProduct->price = $costPrice['price'];
+                $pProduct->save();
+                $pProduct->expires_on = $costPrice['expires_on'];
+                array_push($new_purchase, $pProduct);
+                $total += $pProduct->quantity * $costPrice['price'];
+            }
+
+            $purchaseRequest = $request;
+            $business = Business::findOrFail(get_b());
+            $purchaseRequest->merge([
+                'data' => json_encode($new_purchase),
+                'seller_id' => $business->id,
+                'supplier' => $business->name,
+                'shop_id' => $receiver->id,
+                'name' => $business->name
+            ]);
+
+            Log::debug($purchaseRequest);
+            Log::debug('$purchaseRequest');
+            $this->storePurchase($purchaseRequest);
+
+            $sale->amount = $total;
+            $sale->save();
+
+            $transaction = [];
+            $transaction['amount'] = $total;
+            $transaction['business_id'] = get_b();
+            $transaction['logged_by'] = \Auth::user()->id;
+            $transaction['type_id'] = 1;
+            $transaction['slug'] =$sale->slug;
+            \App\Transactions::create($transaction);
+            \DB::commit();
+        }catch(\Exception $e){
+            \DB::rollback();
+            echo ($e);
+        }
+
+        if(count($new_data) != 0){
+            $request->merge([
+                'data' => json_encode($new_data),
+                'name' => $receiver->id
+            ]);
+
+            Log::debug('loging new men');
+            Log::debug($request);
+            return $this->store($request);
+        }
+
+        return redirect()->to(route('user.shop.transfers.index'))->with('success', "Sales saved successfully");
+
+    }
+
+    public function getCostPrice($date, $product, $quantity){
+        $now = Carbon::make($date);
+        $date = Carbon::make($date);
+        $yesterday = $now->subDay();
+        $purchases = $product->purchase()->latest()->get();
+        $sales = $product->sale()->whereDate('updated_at','=', $date)->get();
+        $defects = $product->total_defects($date)->price;
+        $purchase_quantity = $product->total_purchases($date)->quantity;
+        $profit = 0;
+        $purchase_last_index = null;
+        $purchase_quantity_sum = 0;
+        $product_left = $product->C_quantityDated($yesterday) + $purchase_quantity;
+        $new_purchase_array = collect([]);
+        $total_sales_quantity = $sales->pluck('quantity')->sum();
+        $total_sales_array = $sales->map(function ($item, $key) {
+            return $item->quantity * $item->price;
+        });
+        $total_sales_price = collect($total_sales_array)->sum();
+        foreach ($purchases as $index => $purchase){
+            $purchase_quantity_sum += $purchase->quantity;
+            if($purchase_quantity_sum >= $product_left){
+                $purchase_last_index = $index;
+                if($index != 0){
+                    $purchase->quantity = ($purchase->quantity + $product_left) - $purchase_quantity_sum;
+                    $new_purchase_array->prepend($purchase);
+                    break;
+                }
+                else{
+                    $purchase->quantity = $total_sales_quantity;
+                    $new_purchase_array->prepend($purchase);
+                    break;
+                }
+            }
+            else
+                $new_purchase_array->prepend($purchase);
+        }
+
+        $purchase_sum_price = 0;
+        $purchase_new_sum_quantity = 0;
+        foreach ($new_purchase_array as $index => $purchase){
+            $new_purchase_sum = $purchase_new_sum_quantity + $purchase->quantity;
+            if($new_purchase_sum >= $quantity){
+                return ['price' => $purchase->price, 'quantity' => 0, 'expires_on' => $purchase->expires_on];
+                break;
+            }
+            else {
+                return ['price' => $purchase->price, 'quantity' => $purchase->quantity, 'expires_on' => $purchase->expires_on];
+                $price = $purchase->quantity * $purchase->price;
+                $purchase_sum_price += $price;
+                $purchase_new_sum_quantity = $new_purchase_sum;
+            }
+        }
+        return $total_sales_price - $purchase_sum_price - $defects;
+    }
+
+    public function storePurchase(Request $request){
+        $this->validate($request, [
+            'date' => 'nullable',
+            'name' => 'nullable',
+            'data' => 'required',
+        ]);
+
+        if(count(json_decode($request->data)) == 0){
+            return redirect()->back()->with('error', "Add at list one product to cart");
+        }
+        try{
+            \DB::beginTransaction();
+            $date = new \DateTime();
+            $slug = \Hash::make($request->name.$date->format('Y-m-d H:i:s'));
+
+            $purchase = new \App\Purchase();
+            $purchase->slug = str_replace("/","",$slug);
+            $purchase->shop_id = $request->shop_id;
+            $purchase->seller_id= get_b();
+            $purchase->amount = 0;
+            $purchase->type = 'TRANSFER';
+            if($request->name){
+                $purchase->supplier = $request->name;
+            }
+
+            if($request->date){
+                $purchase->created_at = $request->date." 00:00:00";
+            }
+
+            if($request->date){
+                $purchase->updated_at = $request->date." 00:00:00";
+            }
+            $purchase->save();
+
+            $data = json_decode($request->data);
+            $total = 0;
+            foreach($data as $d){
+                $old_product = Product::findOrFail($d->product_id);
+                $product = Product::where('name', $old_product->name)->where('shop_id', $request->shop_id)->first();
+                if(empty($product)){
+                    $old_category = Category::findOrFail($old_product->category_id);
+                    $category = Category::where('name', $old_category->name)->where('business_id', $request->shop_id)->first();
+                    if (empty($category)){
+                        $categoryRequest = new Request([
+                            'name' => $old_category->name,
+                            'business_id' => $request->shop_id,
+                            'description' => $old_category->description,
+                            'type' => $old_category->type
+                        ]);
+                        $category = $this->createCategory($categoryRequest);
+                    }
+
+                    $productRequest = new Request([
+                        'name' => $old_product->name,
+                        'description' => $old_product->description,
+                        'category' => $category->id,
+                        'price' => $old_product->price,
+                        'location' => $old_product->location,
+                        'min' => $old_product->min,
+                        'code' => $old_product->code,
+                        'signal' => $old_product->signal,
+                        'shop_id' => $request->shop_id
+                    ]);
+                    $product = $this->createProduct($productRequest);
+                }
+                $pProduct = new \App\PurchaseProduct();
+                $pProduct->purchase_id = $purchase->id;
+                $pProduct->product_id = $product->id;
+                $pProduct->quantity = $d->quantity;
+                $pProduct->expires_on = $d->expires_on;
+                $pProduct->price = $d->price;
+                $pProduct->save();
+                $total += $d->quantity * $d->price;
+            }
+            $purchase->amount = $total;
+            $purchase->save();
+
+
+            $transaction = [];
+            $transaction['amount'] = $total;
+            $transaction['business_id'] = get_b();
+            $transaction['logged_by'] = \Auth::user()->id;
+            $transaction['type_id'] = 2;
+            $transaction['slug'] = $purchase->slug;
+            \App\Transactions::create($transaction);
+            \DB::commit();
+            return $purchase;
+        }catch(\Exception $e){
+            \DB::rollback();
+            echo ($e);
+        }
+    }
+    public function createProduct(Request $request){
+        Log::debug('createing product');
+        if($request->action == 1){
+            $file = $request->file('file');
+            // File Details
+
+            $extension = $file->getClientOriginalExtension();
+            $filename = "Products.".$extension;
+            // Valid File Extensions;
+            $valid_extension = array("csv","xls");
+            if(in_array(strtolower($extension),$valid_extension)){
+                // File upload location
+                $location = public_path().'/files/';
+                // Upload file
+                $file->move($location, $filename);
+                $filepath = public_path('/files/'.$filename);
+
+                $file = fopen($filepath,"r");
+
+                $importData_arr = array();
+                $i = 0;
+
+                while (($filedata = fgetcsv($file, 1000, ",")) !== FALSE) {
+                    $num = count($filedata );
+
+                    for ($c=0; $c < $num; $c++) {
+                        $importData_arr[$i][] = $filedata [$c];
+                    }
+                    $i++;
+                }
+                fclose($file);
+                \DB::beginTransaction();
+                try{
+                    $i = 0;
+                    foreach($importData_arr as $importData){
+                        if($i > 0){
+                            $date = new \DateTime();
+                            $slug = \Hash::make($request->name.$date->format('Y-m-d H:i:s'));
+                            $product = \App\Product::create([
+                                'name' => $importData[1],
+                                'price' => $importData[2],
+                                'category_id' => getCategory($importData[3]),
+                                'shop_id' => get_b(),
+                                'description' => $importData[5],
+                                'slug' => str_replace("/","",$slug),
+                                'logged_by' => \Auth::user()->id,
+                                'image' => $importData[6]
+                            ]);
+
+                            if($importData[4] > 0){
+                                $purchase = new \App\Purchase();
+                                $purchase->slug = str_replace("/","", \Hash::make($request->name.$date->format('Y-m-d H:i:s')));
+                                $purchase->shop_id = get_b();
+                                $purchase->seller_id= \Auth::user()->id;
+                                $purchase->amount = 0;
+                                if($request->name){
+                                    $purchase->supplier = "Import Products from Template";
+                                }
+
+                                if($request->date){
+                                    $purchase->created_at = $request->date." 00:00:00";
+                                }
+                                $purchase->save();
+
+                                \App\PurchaseProduct::create([
+                                    'purchase_id' => $purchase->id,
+                                    'product_id' =>$product->id,
+                                    'quantity' =>$importData[4],
+                                    'price'=> $importData[2],
+                                ]);
+                            }
+                        }
+                        $i++;
+                    }
+
+                    \DB::commit();
+                    Session::flash('success','Import process successful');
+                    return redirect()->to(route('user.shop.products.index'));
+                }catch(\Exception $e){
+                    \DB::rollback();
+                    echo ($e);
+                }
+            }else{
+                Session::flash('error','Invalid File Extension.');
+            }
+
+        }else{
+            Log::debug('invalide');
+            Log::debug($request);
+            $this->validate($request, [
+                'name' => 'required',
+                'price' => 'required',
+                'category' => 'required',
+                'description' => 'nullable',
+//                'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,jpg|max:1024',
+            ]);
+
+            $date = new \DateTime();
+            $slug = \Hash::make($request->name.$date->format('Y-m-d H:i:s'));
+            $input = $request->all();
+            $input['slug'] = str_replace("/","",$slug);
+            $input['logged_by'] = \Auth::user()->id;
+            $input['shop_id'] = $request->shop_id;
+            $input['category_id'] = $request->category;
+            $input['min'] = $request->min;
+            $input['location'] = $request->location;
+            $input['code'] = $request->code;
+            $input['signal'] = $request->signal;
+            if($request->file('image')!=null){
+                $image = explode('/', $request->image->store('files'))[1];
+                $input['image'] = $image;
+            }
+            $product = \App\Product::create($input);
+            return $product;
+        }
+    }
+    public function createCategory(Request $request){
+        $this->validate($request, [
+            'name' => 'required',
+            'description'=>'nullable',
+            'type'=>'nullable'
+        ]);
+
+        $date = new \DateTime();
+        $slug = \Hash::make($request->name.$date->format('Y-m-d H:i:s'));
+
+        $category= \App\Category::create([
+            'name' => $request->name,
+            'business_id' => $request->business_id,
+            'description' =>$request->description,
+            'slug' => str_replace("/","",$slug),
+            'type' => \request('type')?\request('type'):'product',
+            'logged_by' => \Auth::user()->id
+        ]);
+
+        return $category;
+    }
+
+
+}

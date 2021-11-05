@@ -13,20 +13,31 @@ use Illuminate\Support\Facades\Session;
 class StockController extends Controller{
 
     public function stock(Request $request){
+//        return $request;
+        Log::debug($request);
         $data['date'] = date('Y-m-d');
+        $data['business'] = [get_b()];
         if($request->date){
             $data['date'] = $request->date;
         }
 
         $data['title'] = "Daily profit report ".($request->sort?"sorted by ":'').$request->sort;
-        $products = \App\Business::find(get_b())->products();
+        if(!empty($request->business)){
+            $data['business'] = [];
+
+            foreach ($request->business as $id){
+                array_push($data['business'], $id);
+            }
+        }
+        $products = Product::whereIn('shop_id', $data['business']);
+
 
         if($request->sort == 'name'){
-            $products  = $products->orderBy('name','ASC')->where('shop_id',get_b())->get();
+            $products  = $products->orderBy('name','ASC')->whereIn('shop_id', $data['business'])->get();
         }elseif($request->sort == 'quantity'){
-            $products  = $products->orderBy('name','ASC')->where('shop_id',get_b())->get();
+            $products  = $products->orderBy('name','ASC')->whereIn('shop_id', $data['business'])->get();
         }elseif($request->sort == 'sold'){
-            $products = \App\Business::find(get_b())->products()->leftJoin('sales_product','products.id','=','sales_product.product_id')
+            $products = $products = Product::whereIn('shop_id', $data['business'])->leftJoin('sales_product','products.id','=','sales_product.product_id')
                 ->selectRaw('products.*, COALESCE(sum(sales_product.quantity),0) total')
                 ->groupBy('products.id')
                 ->orderBy('total','desc')->get();
@@ -35,10 +46,10 @@ class StockController extends Controller{
                 ->selectRaw('products.*, COALESCE(sum(purchase_product.quantity),0) total')
                 ->groupBy('products.id')
                 ->orderBy('total','desc')
-                ->where('shop_id',get_b())
+                ->whereIn('shop_id', $data['business'])
                 ->get();
         }else{
-            $products  = $products->orderBy('name','ASC')->where('shop_id',get_b())->get();
+            $products  = $products->orderBy('name','ASC')->whereIn('shop_id', $data['business'])->get();
         }
 
         $data['sort'] = $request->sort;
@@ -49,6 +60,7 @@ class StockController extends Controller{
     public function stock_range(Request $request){
         $data['start'] = date('Y-m-d');
         $data['end'] = date('Y-m-d');
+        $data['business'] = [get_b()];
         if($request->start){
             $data['start'] = $request->start;
         }
@@ -58,14 +70,21 @@ class StockController extends Controller{
         }
 
         $data['title'] = "Date Range Report ".($request->sort?"sorted by ":'').$request->sort;
-        $products = \App\Business::find(get_b())->products();
+        if(!empty($request->business)){
+            $data['business'] = [];
+
+            foreach ($request->business as $id){
+                array_push($data['business'], $id);
+            }
+        }
+        $products = Product::whereIn('shop_id', $data['business']);
 
         if($request->sort == 'name'){
-            $products  = $products->orderBy('name','ASC')->where('shop_id',get_b())->get();
+            $products  = $products->orderBy('name','ASC')->whereIn('shop_id', $data['business'])->get();
         }elseif($request->sort == 'quantity'){
-            $products  = $products->orderBy('name','ASC')->where('shop_id',get_b())->get();
+            $products  = $products->orderBy('name','ASC')->whereIn('shop_id', $data['business'])->get();
         }elseif($request->sort == 'sold'){
-            $products = \App\Business::find(get_b())->products()->leftJoin('sales_product','products.id','=','sales_product.product_id')
+            $products = Product::whereIn('shop_id', $data['business'])->leftJoin('sales_product','products.id','=','sales_product.product_id')
                 ->selectRaw('products.*, COALESCE(sum(sales_product.quantity),0) total')
                 ->groupBy('products.id')
                 ->orderBy('total','desc')->get();
@@ -74,10 +93,10 @@ class StockController extends Controller{
                 ->selectRaw('products.*, COALESCE(sum(purchase_product.quantity),0) total')
                 ->groupBy('products.id')
                 ->orderBy('total','desc')
-                ->where('shop_id',get_b())
+                ->whereIn('shop_id', $data['business'])
                 ->get();
         }else{
-            $products  = $products->orderBy('name','ASC')->where('shop_id',get_b())->get();
+            $products  = $products->orderBy('name','ASC')->whereIn('shop_id', $data['business'])->get();
         }
 
         $data['sort'] = $request->sort;

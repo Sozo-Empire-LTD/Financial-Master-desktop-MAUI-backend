@@ -56,11 +56,30 @@ if (!function_exists('net_sales')) {
 
 if (!function_exists('sales')) {
     function sales($id, $from, $to){
-        $sales = \App\SalesProduct::where('product_id',$id)
-            ->where('updated_at', '>=', Carbon::createFromFormat('d/m/Y', $from))
-            ->where('updated_at', '<=', Carbon::createFromFormat('d/m/Y', $to)->addDay()->format('Y-m-d'))
-            ->selectRaw('COALESCE(sum(quantity),0) quantity, COALESCE(sum(quantity*price),0) total')
-            ->get();
+        $all = [];
+        $sales = \App\SalesProduct::with(['sale'])->where('product_id',$id);
+//            ->where('updated_at', '>=', Carbon::createFromFormat('d/m/Y', $from))
+//            ->where('updated_at', '<=', Carbon::createFromFormat('d/m/Y', $to)->addDay()->format('Y-m-d'))
+//            ->get();
+        Log::debug('adslk');
+//        Log::debug($sales);
+
+//        $sales = collect($sales);
+//        foreach ($sales as $index => $sale){
+//            if($sale->sale->type == 'NORMAL'){
+//                return $sale;
+//            }
+//        }
+//        return ['quantity' => 0, 'total' => 0];
+
+        $sales = $sales->selectRaw('COALESCE(sum(quantity),0) quantity, COALESCE(sum(quantity*price),0) total')
+        ->get();
+//        foreach ($sales as $index => $sale){
+//            Log::debug('$sale');
+//            if($sale->sale->type != 'NORMAL'){
+//                $sales = $sales->forget($index);
+//            }
+//        }
         return $sales->first();
     }
 }
@@ -153,29 +172,31 @@ if (!function_exists('getProfit')) {
 
         $purchase_sum_price = 0;
         $purchase_new_sum_quantity = 0;
-        foreach ($new_purchase_array as $index => $purchase){
-            $new_purchase_sum = $purchase_new_sum_quantity + $purchase->quantity;
-            if($new_purchase_sum > $total_sales_quantity){
-                if($index == 0){
-                    $price = $total_sales_quantity * $purchase->price;
-                    $purchase_sum_price += $price;
+        if(count($sales) > 0){
+            foreach ($new_purchase_array as $index => $purchase){
+                $new_purchase_sum = $purchase_new_sum_quantity + $purchase->quantity;
+                if($new_purchase_sum > $total_sales_quantity){
+                    if($index == 0){
+                        $price = $total_sales_quantity * $purchase->price;
+                        $purchase_sum_price += $price;
+                    }
+                    else{
+                        $quantity = $total_sales_quantity + $purchase->quantity - $new_purchase_sum ;
+                        $price = $quantity * $purchase->price;
+                        $purchase_sum_price += $price;
+                    }
+                    break;
                 }
-                else{
-                    $quantity = $new_purchase_sum - $total_sales_quantity;
-                    $price = $quantity * $purchase->price;
+                elseif($new_purchase_sum == $total_sales_quantity){
+                    $price = $purchase->quantity * $purchase->price;
                     $purchase_sum_price += $price;
+                    break;
                 }
-                break;
-            }
-            elseif($new_purchase_sum == $total_sales_quantity){
-                $price = $purchase->quantity * $purchase->price;
-                $purchase_sum_price += $price;
-                break;
-            }
-            else {
-                $price = $purchase->quantity * $purchase->price;
-                $purchase_sum_price += $price;
-                $purchase_new_sum_quantity = $new_purchase_sum;
+                else {
+                    $price = $purchase->quantity * $purchase->price;
+                    $purchase_sum_price += $price;
+                    $purchase_new_sum_quantity = $new_purchase_sum;
+                }
             }
         }
         return $total_sales_price - $purchase_sum_price - $defects;
