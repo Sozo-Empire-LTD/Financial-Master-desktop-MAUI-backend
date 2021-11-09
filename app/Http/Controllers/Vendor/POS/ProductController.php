@@ -62,13 +62,15 @@ class ProductController extends Controller{
             $extension = $file->getClientOriginalExtension();
             $filename = "Products.".$extension;
             // Valid File Extensions;
-            $valid_extension = array("csv","xls");
+            $valid_extension = array("csv","xls", "xlsx");
+            $objPHPExcel = PHPExcel_IOFactory::load("05featuredemo.xlsx");
             if(in_array(strtolower($extension),$valid_extension)){
                 // File upload location
                 $location = public_path().'/files/';
                 // Upload file
                 $file->move($location, $filename);
                 $filepath = public_path('/files/'.$filename);
+                $objPHPExcel = PHPExcel_IOFactory::load("05featuredemo.xlsx");
 
                 $file = fopen($filepath,"r");
 
@@ -91,6 +93,7 @@ class ProductController extends Controller{
                         if($i > 0){
                             $date = new \DateTime();
                             $slug = \Hash::make($request->name.$date->format('Y-m-d H:i:s'));
+                            Log::debug($importData[0]);
                             $product = \App\Product::create([
                                 'name' => $importData[1],
                                 'price' => $importData[2],
@@ -107,7 +110,7 @@ class ProductController extends Controller{
                                 $purchase->slug = str_replace("/","", \Hash::make($request->name.$date->format('Y-m-d H:i:s')));
                                 $purchase->shop_id = get_b();
                                 $purchase->seller_id= \Auth::user()->id;
-                                $purchase->amount = 0;
+                                $purchase->amount = $importData[4] *$importData[2];
                                 if($request->name){
                                     $purchase->supplier = "Import Products from Template";
                                 }
@@ -135,7 +138,8 @@ class ProductController extends Controller{
                     \DB::rollback();
                     echo ($e);
                 }
-            }else{
+            }
+            else{
                 Session::flash('error','Invalid File Extension.');
             }
 

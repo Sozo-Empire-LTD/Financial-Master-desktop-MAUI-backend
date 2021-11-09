@@ -126,6 +126,7 @@
      Route::get('', ['as'=> 'home', 'uses'=> 'WelcomeController@index']);
 
      Route::get('search/product', 'API\SearchController@products')->name('search.product');
+     Route::get('search/product_q', 'API\SearchController@productsQ')->name('search.productQ');
      Route::get('search/product_promotion', 'API\SearchController@productsPromo')->name('search.product_promotion');
      Route::get('products/profits_month','TransactionController@oneMonth');
      Route::get('products/profits_week','TransactionController@oneWeek');

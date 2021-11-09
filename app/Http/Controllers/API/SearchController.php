@@ -6,6 +6,7 @@ use App\Http\Resources\Products;
 use App\Product;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Log;
 
 class SearchController extends Controller
 {
@@ -15,11 +16,15 @@ class SearchController extends Controller
     public function products(Request $request){
         $param = $request->param;
 
-        $data = \App\Product::with(['promotions'])->orWhere('name', 'like', '%'.$param.'%')
-            ->orWhere('code', 'like', '%'.$param.'%')
+        $data = \App\Product::with(['promotions'])->where('code', $param)
             ->where('shop_id',get_b())
             ->get();
 
+        if(count($data) == 0){
+            $data = \App\Product::with(['promotions'])->where('name', 'like', '%'.$param.'%')
+                ->where('shop_id',get_b())
+                ->get();
+        }
         return response()->json([
             'success' => '200',
             'data' => Products::collection($data)
