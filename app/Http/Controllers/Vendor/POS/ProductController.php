@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Vendor\POS;
 use App\Business;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\User;
+use App\Imports\ProductImport;
 use App\Notifications\ProductExpired;
 use App\Notifications\ProductFinish;
 use App\Product;
@@ -18,6 +19,8 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
 use Intervention\Image\ImageManagerStatic as Image;
 use DateTime;
+use Maatwebsite\Excel\Facades\Excel;
+
 class ProductController extends Controller{
     protected $search = [
         'q' => null,
@@ -63,81 +66,51 @@ class ProductController extends Controller{
             $filename = "Products.".$extension;
             // Valid File Extensions;
             $valid_extension = array("csv","xls", "xlsx");
-            $objPHPExcel = PHPExcel_IOFactory::load("05featuredemo.xlsx");
+
             if(in_array(strtolower($extension),$valid_extension)){
-                // File upload location
-                $location = public_path().'/files/';
-                // Upload file
-                $file->move($location, $filename);
-                $filepath = public_path('/files/'.$filename);
-                $objPHPExcel = PHPExcel_IOFactory::load("05featuredemo.xlsx");
+                $collection = Excel::toArray(new ProductImport, $file);
+                foreach ($collection[0] as $product) {
+                    Log::debug($product);
+                    $date = new \DateTime();
+                    $slug = \Hash::make($product['name'] .$date->format('Y-m-d H:i:s'));
+                    $products = \App\Product::create([
+                        'name' => $product['name'],
+                        'price' => $product['price'],
+                        'category_id' => getCategory($product['category_id']),
+                        'shop_id' => get_b(),
+                        'description' => $product['description'],
+                        'slug' => str_replace("/","",$slug),
+                        'logged_by' => \Auth::user()->id,
+                        'image' => $product['image'],
+                        'created_at' => $request->date." 00:00:00"
+                    ]);
 
-                $file = fopen($filepath,"r");
-
-                $importData_arr = array();
-                $i = 0;
-
-                while (($filedata = fgetcsv($file, 1000, ",")) !== FALSE) {
-                    $num = count($filedata );
-
-                    for ($c=0; $c < $num; $c++) {
-                        $importData_arr[$i][] = $filedata [$c];
-                    }
-                    $i++;
-                }
-                fclose($file);
-                \DB::beginTransaction();
-                try{
-                    $i = 0;
-                    foreach($importData_arr as $importData){
-                        if($i > 0){
-                            $date = new \DateTime();
-                            $slug = \Hash::make($request->name.$date->format('Y-m-d H:i:s'));
-                            Log::debug($importData[0]);
-                            $product = \App\Product::create([
-                                'name' => $importData[1],
-                                'price' => $importData[2],
-                                'category_id' => getCategory($importData[3]),
-                                'shop_id' => get_b(),
-                                'description' => $importData[5],
-                                'slug' => str_replace("/","",$slug),
-                                'logged_by' => \Auth::user()->id,
-                                'image' => $importData[6]
-                            ]);
-
-                            if($importData[4] > 0){
-                                $purchase = new \App\Purchase();
-                                $purchase->slug = str_replace("/","", \Hash::make($request->name.$date->format('Y-m-d H:i:s')));
-                                $purchase->shop_id = get_b();
-                                $purchase->seller_id= \Auth::user()->id;
-                                $purchase->amount = $importData[4] *$importData[2];
-                                if($request->name){
-                                    $purchase->supplier = "Import Products from Template";
-                                }
-
-                                if($request->date){
-                                    $purchase->created_at = $request->date." 00:00:00";
-                                }
-                                $purchase->save();
-
-                                \App\PurchaseProduct::create([
-                                    'purchase_id' => $purchase->id,
-                                    'product_id' =>$product->id,
-                                    'quantity' =>$importData[4],
-                                    'price'=> $importData[2],
-                                ]);
-                            }
+                    if($product['quantity'] > 0){
+                        $purchase = new \App\Purchase();
+                        $purchase->slug = str_replace("/","", \Hash::make($request->name.$date->format('Y-m-d H:i:s')));
+                        $purchase->shop_id = get_b();
+                        $purchase->seller_id= \Auth::user()->id;
+                        $purchase->amount = $product['price'] *$product['quantity'];
+                        if($request->name){
+                            $purchase->supplier = "Import Products from Template";
                         }
-                        $i++;
-                    }
 
-                    \DB::commit();
-                    Session::flash('success','Import process successful');
-                    return redirect()->to(route('user.shop.products.index'));
-                }catch(\Exception $e){
-                    \DB::rollback();
-                    echo ($e);
+                        if($request->date){
+                            $purchase->created_at = $request->date." 00:00:00";
+                        }
+                        $purchase->save();
+
+                        \App\PurchaseProduct::create([
+                            'purchase_id' => $purchase->id,
+                            'product_id' =>$products->id,
+                            'quantity' =>$product['quantity'],
+                            'price'=> $products->price,
+                            'created_at' => $request->date." 00:00:00"
+                        ]);
+                    }
                 }
+                return redirect()->to(route('user.shop.products.index'));
+
             }
             else{
                 Session::flash('error','Invalid File Extension.');
