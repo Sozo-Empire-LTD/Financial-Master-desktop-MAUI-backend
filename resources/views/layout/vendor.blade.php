@@ -12,6 +12,7 @@
     <link rel="stylesheet" type="text/css" href="{{ url('/assets') }}/libs/bootstrap-datepicker/bootstrap-datepicker.min.css" />
     <link rel="stylesheet" type="text/css" href="{{ url('/assets') }}/libs/bootstrap-daterangepicker/daterangepicker.css" />
     <link href="{{ url('/assets') }}/css/app.min.css" rel="stylesheet" type="text/css" />
+    <link href="{{ url('/assets') }}/css/xeus.css" rel="stylesheet" type="text/css" />
     @yield('style')
 </head>
     <?php

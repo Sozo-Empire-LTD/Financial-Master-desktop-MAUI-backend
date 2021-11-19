@@ -1,0 +1,22 @@
+th, td {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.first-col {
+    /*background: red;*/
+    position: absolute;
+    /*width: 5em;*/
+    /*margin-left: -5em;*/
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.table-wrapper {
+    overflow-x: scroll;
+    width: 600px;
+    /*margin: 0 auto;*/
+}
+

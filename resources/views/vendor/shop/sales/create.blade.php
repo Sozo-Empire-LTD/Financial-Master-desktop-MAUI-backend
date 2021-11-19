@@ -63,20 +63,22 @@
                         </div>
                     </div>
                    <div class="table-responsive">
-                       <table class="table mb-0">
-                           <thead class="thead-dark">
-                           <tr>
-                               <th>Product Name</th>
-                               <th>Price (XAF)</th>
-                               <th>Quantity</th>
-                               <th style="width: 20%;">Total (XAF)</th>
-                               <th style="width: 125px;">Action</th>
-                           </tr>
-                           </thead>
-                           <tbody id="sales_body">
+                       <div class="table-wrapper">
+                           <table class="table mble mb-0">
+                               <thead class="thead-dark">
+                               <tr>
+                                   <th class="first-col">Product Name</th>
+                                   <th>Price (XAF)</th>
+                                   <th>Quantity</th>
+                                   <th style="width: 20%;">Total (XAF)</th>
+                                   <th class="first-col" style="width: 125px;">Action</th>
+                               </tr>
+                               </thead>
+                               <tbody id="sales_body">
 
-                           </tbody>
-                       </table>
+                               </tbody>
+                           </table>
+                       </div>
                    </div>
 
                 </div> <!-- end card-box-->
@@ -165,7 +167,7 @@
             for (let i = 0; i < cart.length; i++) {
                 item = cart[i];
                 html += "<tr>" +
-                    "<td>"+item.name+"</td>" +
+                    "<td class='first-col'>"+item.name+"</td>" +
                     "<td><input type='number' min=0 value='"+item.price+"' onchange=upDatePrice('"+item.id+"',this.value) class='form-control'></td>" +
                     "<td><input  type='number' max="+item.max+" value='"+item.quantity+"' onchange=upDateQuantity('"+item.id+"',this.value) class='form-control'></td>" +
                     "<td>"+( item.quantity * item.price)+"</td>" +

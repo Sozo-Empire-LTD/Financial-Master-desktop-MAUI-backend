@@ -246,7 +246,7 @@ if (!function_exists('getProfit')) {
 }
 
 if (!function_exists('getRangeProfit')) {
-    function getRangeProfit($start,$end, $product){
+    function getRangeProfits($start,$end, $product){
         $purchases = $product->purchase()->whereDate('updated_at','<=', $end)->whereDate('updated_at','>=', $start)->get();
         $sales = $product->sale()->whereDate('updated_at','<=', $end)->whereDate('updated_at','>=', $start)->get();
         $defects = $product->total_defects_range($start, $end)->price;
@@ -285,6 +285,74 @@ if (!function_exists('getRangeProfit')) {
         }
         return $profit - $defects;
     }
+    function getRangeProfit($start,$end, $product){
+//        $now = Carbon::make($date);
+//        $yesterday = $now->subDay();
+        $purchases = $product->purchase()->latest()->get();
+        $sales = $product->sale()->whereDate('updated_at','<=', $end)->whereDate('updated_at','>=', $start)->get();
+        $defects = $product->total_defects_range($start,$end)->price;
+        $purchase_quantity = $product->total_purchases_range($start,$end)->quantity;
+        $profit = 0;
+        $purchase_last_index = null;
+        $purchase_quantity_sum = 0;
+        $product_left = $product->C_quantityDatedRange($start,$end) + $purchase_quantity;
+        $new_purchase_array = collect([]);
+        $total_sales_quantity = $sales->pluck('quantity')->sum();
+        $total_sales_array = $sales->map(function ($item, $key) {
+            return $item->quantity * $item->price;
+        });
+        $total_sales_price = collect($total_sales_array)->sum();
+        foreach ($purchases as $index => $purchase){
+            $purchase_quantity_sum += $purchase->quantity;
+            if($purchase_quantity_sum >= $product_left){
+                $purchase_last_index = $index;
+                if($index != 0){
+                    $purchase->quantity = ($purchase->quantity + $product_left) - $purchase_quantity_sum;
+                    $new_purchase_array->prepend($purchase);
+                    break;
+                }
+                else{
+                    $purchase->quantity = $total_sales_quantity;
+                    $new_purchase_array->prepend($purchase);
+                    break;
+                }
+            }
+            else
+                $new_purchase_array->prepend($purchase);
+        }
+
+        $purchase_sum_price = 0;
+        $purchase_new_sum_quantity = 0;
+        if(count($sales) > 0){
+            foreach ($new_purchase_array as $index => $purchase){
+                $new_purchase_sum = $purchase_new_sum_quantity + $purchase->quantity;
+                if($new_purchase_sum > $total_sales_quantity){
+                    if($index == 0){
+                        $price = $total_sales_quantity * $purchase->price;
+                        $purchase_sum_price += $price;
+                    }
+                    else{
+                        $quantity = $total_sales_quantity + $purchase->quantity - $new_purchase_sum ;
+                        $price = $quantity * $purchase->price;
+                        $purchase_sum_price += $price;
+                    }
+                    break;
+                }
+                elseif($new_purchase_sum == $total_sales_quantity){
+                    $price = $purchase->quantity * $purchase->price;
+                    $purchase_sum_price += $price;
+                    break;
+                }
+                else {
+                    $price = $purchase->quantity * $purchase->price;
+                    $purchase_sum_price += $price;
+                    $purchase_new_sum_quantity = $new_purchase_sum;
+                }
+            }
+        }
+        return $total_sales_price - $purchase_sum_price - $defects;
+    }
+
 }
 
 

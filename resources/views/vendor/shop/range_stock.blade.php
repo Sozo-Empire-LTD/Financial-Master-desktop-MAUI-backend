@@ -38,7 +38,10 @@
                     </div>
                     <div class="col-lg-3">
                         <div class="form-group mx-sm-3 mb-2">
-                            <select multiple="multiple" name="business[]" id="business" class="form-control">
+                            <select multiple name="business[]" value="[4,1]" id="business" class="form-control">
+                                @php
+                                    $business_ids = $business
+                                @endphp
                                 @foreach(\Auth::user()->business()->get() as $business)
                                     @if($business->business_type == 2)
                                         <option value="{{$business->id}}">{{ $business->name }}</option>
@@ -82,7 +85,7 @@
 
                             @foreach($products as $k=>$product)
                                 <?php
-                                        $sales = $product->total_sales_rangeWT($start, $end);
+                                        $sales = $product->total_sales_range($start, $end);
                                         $purchase = $product->total_purchases_range($start, $end);
                                         $defect = $product->total_defects_range($start, $end);
                                         $loss = 0;
@@ -142,6 +145,9 @@
 
 @section('script')
     <script>
+        let business_ids = {!! json_encode($business_ids) !!};
+        console.log(business_ids);
+        $("#business").val(business_ids);
         function print() {
             var printContents = $('#layout').html();
             w = window.open();

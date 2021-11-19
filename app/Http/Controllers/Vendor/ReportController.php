@@ -10,6 +10,7 @@ use App\Product;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class ReportController extends Controller{
@@ -171,6 +172,14 @@ class ReportController extends Controller{
             'to' => date('d/m/Y'),
             'from' => Carbon::now()->subWeek()->format('d/m/Y')
         ];
+        $data['business'] = [get_b()];
+        if(!empty($request->business)){
+            $data['business'] = [];
+
+            foreach ($request->business as $id){
+                array_push($data['business'], $id);
+            }
+        }
         if ($request->get('from')) {
             $search['from'] = $request->get('from');
         }
@@ -185,7 +194,21 @@ class ReportController extends Controller{
 
         $data['title'] = "Purchase report from ".Carbon::createFromFormat('d/m/Y', $search['from'])->format('d, M Y')." to "
             .Carbon::createFromFormat('d/m/Y', $search['to'])->format('d, M Y');
-        $data['products'] = \App\Business::find(get_b())->products()->orderBy('name','ASC')->get();;
+        $data['products'] = Product::whereIn('shop_id', $data['business'])
+
+//            ->groupBy('name')
+            ->orderBy('name', 'ASC')
+            ->get();
+//            ->get(array(
+//                DB::raw('name as name'),
+//                DB::raw('date(created_at) as date'),
+//                DB::raw('CONCAT(id, ",") as id'),
+//                DB::raw('COUNT(*) as "number"'),
+//                DB::raw('SUM(quantity) as "quantity"'),
+//                DB::raw('SUM(price) as "price"')));
+
+//        return $data['products'];
+//        dd($data['products']);
         return view('vendor.report.purchase_report')->with($data);
     }
 
@@ -217,6 +240,14 @@ class ReportController extends Controller{
                 array_push($data['business_a'], $id);
             }
         }
+        $data['business'] = [get_b()];
+        if(!empty($request->business)){
+            $data['business'] = [];
+
+            foreach ($request->business as $id){
+                array_push($data['business'], $id);
+            }
+        }
         if ($request->get('from')) {
             $search['from'] = $request->get('from');
         }
@@ -235,6 +266,15 @@ class ReportController extends Controller{
             'type'=>'income',
             'from' => Carbon::now()->subWeek()->format('d/m/Y')
         ];
+
+        $data['business'] = [get_b()];
+        if(!empty($request->business)){
+            $data['business'] = [];
+
+            foreach ($request->business as $id){
+                array_push($data['business'], $id);
+            }
+        }
 
         if ($request->get('from')) {
             $search['from'] = $request->get('from');

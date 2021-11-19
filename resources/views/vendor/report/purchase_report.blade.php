@@ -59,20 +59,30 @@
             <div class="card">
                 <div class="card-body">
                     <div class="row mb-2">
-                        <div class="col-lg-6">
+                        <div class="col-lg-9">
                             <form class="form-row">
                                 <div class="form-group col-md-12">
                                     <div class="input-group  " >
                                         <input type="text" placeholder="From..."  value="{{ $search['from'] }}" class="form-control dpd1" data-date-format="dd/mm/yyyy" name="from">
                                         <span class="d-flex align-items-center justify-content-center input-group-addon">To</span>
                                         <input type="text" placeholder="To..."  value="{{ $search['to'] }}" class="form-control dpd2" data-date-format="dd/mm/yyyy" name="to">
+                                        <select multiple name="business[]" value="[4,1]" id="business" class="form-control">
+                                            @php
+                                                $business_ids = $business
+                                            @endphp
+                                            @foreach(\Auth::user()->business()->get() as $business)
+                                                @if($business->business_type == 2)
+                                                    <option value="{{$business->id}}">{{ $business->name }}</option>
+                                                @endif
+                                            @endforeach
+                                        </select>
                                         <button type="submit" class="btn btn-success waves-effect waves-light">Apply Filter</button>
                                     </div>
                                 </div>
                             </form>
                         </div>
 
-                        <div class="col-lg-6">
+                        <div class="col-lg-3">
                             <div class="text-lg-right">
                                 <button type="button" onclick="print()" class="btn btn-light waves-effect">Print</button>
                             </div>
@@ -96,16 +106,27 @@
                             @php
                                 $total = 0;
                                 $i = 0;
+                                $names = [];
+
                             @endphp
 
                             @foreach($products as $k=>$product)
                                 @php
+
+                                    if(in_array($product->name, $names)){
+
+
+                                        }
+                                    array_push($names, $product->name);
                                     $purchase = purchase($product->id, $search['from'], $search['to']);
+                                    \Illuminate\Support\Facades\Log::debug($purchase);
+
                                     $total += $purchase->total;
                                 @endphp
                                 @if($purchase->quantity > 0)
                                     @php
                                         $i = $i+1;
+
                                     @endphp
                                     <tr>
                                         <td>{{$i}}</td>
@@ -135,6 +156,9 @@
 
 @section('script')
     <script>
+        let business_ids = {!! json_encode($business_ids) !!};
+        console.log(business_ids);
+        $("#business").val(business_ids);
         function print() {
             var printContents = $('#layout').html();
             w = window.open();

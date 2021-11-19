@@ -74,7 +74,10 @@
                                 </div>
                                 <div class="row">
                                     <div class="form-group mx-sm-3 mb-2">
-                                        <select multiple name="business[]" id="business" class="form-control">
+                                        <select multiple name="business[]" value="[4,1]" id="business" class="form-control">
+                                            @php
+                                                $business_ids = $business
+                                            @endphp
                                             @foreach(\Auth::user()->business()->get() as $business)
                                                 @if($business->business_type == 2)
                                                     <option value="{{$business->id}}">{{ $business->name }}</option>
@@ -154,6 +157,9 @@
 
 @section('script')
     <script>
+        let business_ids = {!! json_encode($business_ids) !!};
+        console.log(business_ids);
+        $("#business").val(business_ids);
         function print() {
             var printContents = $('#layout').html();
             w = window.open();
