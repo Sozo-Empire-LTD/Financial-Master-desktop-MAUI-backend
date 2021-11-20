@@ -117,6 +117,14 @@ class ProductController extends Controller{
             }
 
         }else{
+
+            if($request->code){
+                $product = Product::where('code', $request->code)->where('shop_id', get_b())->first();
+                if(!empty($product)){
+                    $request->session()->flash('error',"Bar Code Belongs to {$product->name}");
+                    return redirect()->back()->withInput();
+                }
+            }
             $this->validate($request, [
                 'name' => 'required',
                 'price' => 'required',
@@ -210,7 +218,13 @@ class ProductController extends Controller{
             'description' => 'nullable',
             'category'=>'required'
         ]);
-
+        if($request->code){
+            $product = Product::where('code', $request->code)->where('shop_id', get_b())->first();
+            if(!empty($product)){
+                $request->session()->flash('error',"Bar Code Belongs to {$product->name}");
+                return redirect()->back()->withInput();
+            }
+        }
         $item =\App\Product::whereSlug($slug)->first();
         if($item == null){
            return  redirect()->back();
