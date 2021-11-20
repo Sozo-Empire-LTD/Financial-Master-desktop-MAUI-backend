@@ -116,12 +116,21 @@
 
                             @foreach($products as $k=>$product)
                                 @php
-                                    $sales = sales($product->id, $search['from'], $search['to']);
+                                    $sales_id = explode(',', $product->ids);
+                                    $sales = ['quantity' => 0, 'total' => 0];
+                                    $sales = (object)$sales;
+
+                                    foreach ($sales_id as $id){
+                                        $salesS = sales($id, $search['from'], $search['to']);
+                                        $sales->quantity += $salesS->quantity;
+                                        $sales->total += $salesS->total;
+                                    }
                                     $total += $sales->total;
                                 @endphp
 
                                 @if($sales->quantity > 0)
                                     @php
+
                                         $i = $i+1;
                                     @endphp
                                     <tr>

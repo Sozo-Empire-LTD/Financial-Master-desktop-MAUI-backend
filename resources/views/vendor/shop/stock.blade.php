@@ -80,11 +80,37 @@
                             @foreach($products as $k=>$product)
 
                                    <?php
-                                   $sales = $product->t_sales($date);
-                                   $purchase = $product->t_purchase($date);
-                                   $defect = $product->t_defect($date);
-                                   $loss = 0;
-                                   $profit = getProfit($date, $product);
+                                       $sales = ['quantity' => 0, 'price' => 0];
+                                       $purchase = ['quantity' => 0, 'price' => 0];
+                                       $defect = ['quantity' => 0, 'price' => 0];
+                                       $totalPQuantity = 0;
+                                        $loss = 0;
+                                        $profit = 0;
+                                       $sales = (object)$sales;
+                                       $purchase = (object)$purchase;
+                                       $defect = (object)$defect;
+
+                                       $ids = collect(explode(',', $product->ids));
+                                       $ids = $ids->unique()->all();
+                                       foreach ($ids as $id){
+                                           $product = \App\Product::find($id);
+                                           $salesW = $product->t_sales($date);
+                                           $sales->quantity += $salesW->quantity;
+                                           $sales->price += $salesW->price;
+
+
+                                           $purchaseW = $product->t_purchase($date);
+                                           $purchase->quantity += $purchaseW->quantity;
+                                           $purchase->price +=  $purchaseW->price;
+
+                                           $defectW = $product->t_defect($date);
+                                           $defect->quantity += $defectW->quantity;
+                                           $defect->price += $defectW->price;
+
+                                           $profit += getProfit($date, $product);
+                                           $totalPQuantity += $product->C_quantityDated($date);
+                                       }
+
                                    if($profit < 0){
                                        $loss = -$profit;
                                        $totalLoss += -$profit;
@@ -94,12 +120,12 @@
                                    }
                                    ?>
 
-                                   @if($sales->quantity > 0 || $purchase->quantity > 0 || $defect->quantity > 0 || $product->C_quantityDated($date) > 0)
+                                   @if($sales->quantity > 0 || $purchase->quantity > 0 || $defect->quantity > 0 || $totalPQuantity > 0)
                                        <tr>
                                            <td>{{$i + 1}}</td>
                                            <td>{{$product->name}}</td>
                                            <td>{{$product->price}}</td>
-                                           <td>{{$product->C_quantityDated($date)}}</td>
+                                           <td>{{$totalPQuantity}}</td>
                                            <td><b>{{$sales->quantity}}</b> <div> {{$sales->price}}</div></td>
                                            <td><b>{{$purchase->quantity}}</b> <div> {{$purchase->price}}</div></td>
                                            <td><b>{{$defect->quantity}}</b> <div> {{$defect->price}}</div></td>
@@ -110,7 +136,7 @@
                                    @endif
 
                                    <?php
-                                   $totalQuantity +=  $product->C_quantityDated($date);
+                                   $totalQuantity +=  $totalPQuantity;
                                    $totalQuantitySoled += $sales->quantity;
                                    $totalQuantityPurchased += $purchase->quantity;
                                    $totalQuantityDefected += $defect->quantity;

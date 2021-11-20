@@ -2,10 +2,12 @@ th, td {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    background: white;
+
 }
 
 .first-col {
-    /*background: red;*/
+    background: white;
     position: absolute;
     /*width: 5em;*/
     /*margin-left: -5em;*/

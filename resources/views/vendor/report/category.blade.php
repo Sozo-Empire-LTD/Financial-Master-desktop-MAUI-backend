@@ -63,6 +63,19 @@
                     <div class="row">
                         <div class="col-lg-12">
                             <div class="form-group">
+                                <label for="example-select">Select Businesses</label>
+                                <select multiple name="business[]" value="[4,1]" id="business" class="form-control">
+                                    @php
+                                        $business_ids = $business
+                                    @endphp
+                                    @foreach(\Auth::user()->business()->get() as $business)
+                                        @if($business->business_type == 2)
+                                            <option value="{{$business->id}}">{{ $business->name }}</option>
+                                        @endif
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="form-group">
                                 <label for="example-select">Select Category</label>
                                 <select class="form-control" name="type" id="example-select">
                                     <option value="expense" {{(request('type','income') == "expense")?'selected':''}} >Expenses Category Report</option>
@@ -95,6 +108,9 @@
 
 @section('script')
     <script>
+        let business_ids = {!! json_encode($business_ids) !!};
+        console.log(business_ids);
+        $("#business").val(business_ids);
         function print() {
             var printContents = $('#layout').html();
             w = window.open();

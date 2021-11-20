@@ -33,27 +33,49 @@ class StockController extends Controller{
 
 
         if($request->sort == 'name'){
-            $products  = $products->orderBy('name','ASC')->whereIn('shop_id', $data['business'])->get();
+            $products  = $products->orderBy('name','ASC')
+                ->groupBy('products.name')
+                ->whereIn('shop_id', $data['business'])
+                ->selectRaw('name as name')
+                ->selectRaw('group_concat(id) as ids')
+                ->get();
         }elseif($request->sort == 'quantity'){
-            $products  = $products->orderBy('name','ASC')->whereIn('shop_id', $data['business'])->get();
+            $products  = $products->orderBy('name','ASC')
+                ->whereIn('shop_id', $data['business'])
+                ->selectRaw('group_concat(id) as ids')
+                ->groupBy('products.name')
+                ->selectRaw('name as name')
+                ->whereIn('shop_id', $data['business'])
+                ->get();
         }elseif($request->sort == 'sold'){
-            $products = $products = Product::whereIn('shop_id', $data['business'])->leftJoin('sales_product','products.id','=','sales_product.product_id')
+            $products = $products = Product::whereIn('shop_id', $data['business'])
+                ->groupBy('products.name')
+                ->leftJoin('sales_product','products.id','=','sales_product.product_id')
                 ->selectRaw('products.*, COALESCE(sum(sales_product.quantity),0) total')
-                ->groupBy('products.id')
+                ->selectRaw('name as names')
+                ->selectRaw('group_concat(products.id) as ids')
                 ->orderBy('total','desc')->get();
         }elseif($request->sort == 'purchase'){
             $products  = $products->leftJoin('purchase_product','products.id','=','purchase_product.product_id')
                 ->selectRaw('products.*, COALESCE(sum(purchase_product.quantity),0) total')
-                ->groupBy('products.id')
+                ->selectRaw('group_concat(products.id) as ids')
+                ->groupBy('products.name')
                 ->orderBy('total','desc')
+                ->selectRaw('name as name')
                 ->whereIn('shop_id', $data['business'])
                 ->get();
         }else{
-            $products  = $products->orderBy('name','ASC')->whereIn('shop_id', $data['business'])->get();
+            $products  = $products->orderBy('name','ASC')
+                ->selectRaw('group_concat(id) as ids')
+                ->selectRaw('name as name')
+                ->groupBy('products.name')
+                ->whereIn('shop_id', $data['business'])
+                ->get();
         }
 
         $data['sort'] = $request->sort;
         $data['products'] =  $products;
+//        return $data['products'];
         return view('vendor.shop.stock')->with($data);
     }
 
@@ -80,24 +102,46 @@ class StockController extends Controller{
         $products = Product::whereIn('shop_id', $data['business']);
 
         if($request->sort == 'name'){
-            $products  = $products->orderBy('name','ASC')->whereIn('shop_id', $data['business'])->get();
+            $products  = $products->orderBy('name','ASC')
+                ->groupBy('products.name')
+                ->whereIn('shop_id', $data['business'])
+                ->selectRaw('name as name')
+                ->selectRaw('group_concat(id) as ids')
+                ->get();
         }elseif($request->sort == 'quantity'){
-            $products  = $products->orderBy('name','ASC')->whereIn('shop_id', $data['business'])->get();
+            $products  = $products->orderBy('name','ASC')
+                ->whereIn('shop_id', $data['business'])
+                ->selectRaw('group_concat(id) as ids')
+                ->groupBy('products.name')
+                ->selectRaw('name as name')
+                ->whereIn('shop_id', $data['business'])
+                ->get();
         }elseif($request->sort == 'sold'){
-            $products = Product::whereIn('shop_id', $data['business'])->leftJoin('sales_product','products.id','=','sales_product.product_id')
+            $products = $products = Product::whereIn('shop_id', $data['business'])
+                ->groupBy('products.name')
+                ->leftJoin('sales_product','products.id','=','sales_product.product_id')
                 ->selectRaw('products.*, COALESCE(sum(sales_product.quantity),0) total')
-                ->groupBy('products.id')
+                ->selectRaw('name as names')
+                ->selectRaw('group_concat(products.id) as ids')
                 ->orderBy('total','desc')->get();
         }elseif($request->sort == 'purchase'){
             $products  = $products->leftJoin('purchase_product','products.id','=','purchase_product.product_id')
                 ->selectRaw('products.*, COALESCE(sum(purchase_product.quantity),0) total')
-                ->groupBy('products.id')
+                ->selectRaw('group_concat(products.id) as ids')
+                ->groupBy('products.name')
                 ->orderBy('total','desc')
+                ->selectRaw('name as name')
                 ->whereIn('shop_id', $data['business'])
                 ->get();
         }else{
-            $products  = $products->orderBy('name','ASC')->whereIn('shop_id', $data['business'])->get();
+            $products  = $products->orderBy('name','ASC')
+                ->selectRaw('group_concat(id) as ids')
+                ->selectRaw('name as name')
+                ->groupBy('products.name')
+                ->whereIn('shop_id', $data['business'])
+                ->get();
         }
+
 
         $data['sort'] = $request->sort;
         $data['products'] =  $products;

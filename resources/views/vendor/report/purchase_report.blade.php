@@ -106,20 +106,20 @@
                             @php
                                 $total = 0;
                                 $i = 0;
-                                $names = [];
 
                             @endphp
 
                             @foreach($products as $k=>$product)
                                 @php
+                                    $product_ids = explode(',', $product->ids);
+                                    $purchase = ['quantity' => 0, 'total' => 0];
+                                    $purchase = (object)$purchase;
 
-                                    if(in_array($product->name, $names)){
-
-
-                                        }
-                                    array_push($names, $product->name);
-                                    $purchase = purchase($product->id, $search['from'], $search['to']);
-                                    \Illuminate\Support\Facades\Log::debug($purchase);
+                                    foreach ($product_ids as $id){
+                                        $purchaseS = purchase($id, $search['from'], $search['to']);
+                                        $purchase->quantity += $purchaseS->quantity;
+                                        $purchase->total += $purchaseS->total;
+                                    }
 
                                     $total += $purchase->total;
                                 @endphp

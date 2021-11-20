@@ -1,6 +1,7 @@
 <?php
 
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 if (!function_exists('get_b')) {
@@ -57,13 +58,19 @@ if (!function_exists('net_sales')) {
 if (!function_exists('sales')) {
     function sales($id, $from, $to){
         $all = [];
-        $sales = \App\SalesProduct::with(['sale'])->where('product_id',$id);
-//            ->where('updated_at', '>=', Carbon::createFromFormat('d/m/Y', $from))
-//            ->where('updated_at', '<=', Carbon::createFromFormat('d/m/Y', $to)->addDay()->format('Y-m-d'))
-//            ->get();
+        Log::debug(Carbon::createFromFormat('d/m/Y', $from));
+        Log::debug(Carbon::createFromFormat('d/m/Y', $to)->addDay()->format('Y-m-d'));
+        $sales = \App\SalesProduct::with(['sale'])->where('product_id',$id)
+            ->whereDate('updated_at', '>=', Carbon::createFromFormat('d/m/Y', $from))
+            ->whereDate('updated_at', '<=', Carbon::createFromFormat('d/m/Y', $to)->addDay()->format('Y-m-d'))
+            ->get(array(
+                DB::raw('sales_id as sales'),
+                DB::raw('SUM(quantity) as "quantity"'),
+                DB::raw('SUM(quantity*price) as "total"')));
         Log::debug('adslk');
-//        Log::debug($sales);
+        Log::debug($sales);
 
+        return $sales[0];
 //        $sales = collect($sales);
 //        foreach ($sales as $index => $sale){
 //            if($sale->sale->type == 'NORMAL'){

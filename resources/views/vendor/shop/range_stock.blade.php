@@ -85,11 +85,37 @@
 
                             @foreach($products as $k=>$product)
                                 <?php
-                                        $sales = $product->total_sales_range($start, $end);
-                                        $purchase = $product->total_purchases_range($start, $end);
-                                        $defect = $product->total_defects_range($start, $end);
                                         $loss = 0;
-                                        $profit = getRangeProfit($start, $end, $product);
+                                $sales = ['quantity' => 0, 'price' => 0];
+                                $purchase = ['quantity' => 0, 'price' => 0];
+                                $defect = ['quantity' => 0, 'price' => 0];
+                                $totalPQuantity = 0;
+                                $loss = 0;
+                                $profit = 0;
+                                $sales = (object)$sales;
+                                $purchase = (object)$purchase;
+                                $defect = (object)$defect;
+
+                                $ids = collect(explode(',', $product->ids));
+                                $ids = $ids->unique()->all();
+                                foreach ($ids as $id){
+                                    $product = \App\Product::find($id);
+                                    $salesW = $product->total_sales_range($start, $end);
+                                    $sales->quantity += $salesW->quantity;
+                                    $sales->price += $salesW->price;
+
+
+                                    $purchaseW = $product->total_purchases_range($start, $end);
+                                    $purchase->quantity += $purchaseW->quantity;
+                                    $purchase->price +=  $purchaseW->price;
+
+                                    $defectW = $product->total_defects_range($start, $end);
+                                    $defect->quantity += $defectW->quantity;
+                                    $defect->price += $defectW->price;
+
+                                    $profit += getRangeProfit($start, $end, $product);
+                                    $totalPQuantity += $product->C_quantityDatedRange($start, $end);
+                                }
                                        if($profit < 0){
                                            $loss = -$profit;
                                            $totalLoss += -$profit;
@@ -103,7 +129,7 @@
                                     <td>{{$k + 1}}</td>
                                     <td>{{$product->name}}</td>
                                     <td>{{$product->price}}</td>
-                                    <td>{{$product->C_quantityDatedRange($start, $end)}}</td>
+                                    <td>{{$totalPQuantity}}</td>
                                     <td><b>{{$sales->quantity}}</b> <div> {{$sales->price}}</div></td>
                                     <td><b>{{$purchase->quantity}}</b> <div> {{$purchase->price}}</div></td>
                                     <td><b>{{$defect->quantity}}</b> <div> {{$defect->price}}</div></td>
@@ -112,7 +138,7 @@
                                 </tr>
 
                                 <?php
-                                    $totalQuantity +=  $product->C_quantityDatedRange($start, $end);
+                                    $totalQuantity +=  $totalPQuantity;
                                     $totalQuantitySoled += $sales->quantity;
                                     $totalQuantityPurchased += $purchase->quantity;
                                     $totalQuantityDefected += $defect->quantity;
