@@ -141,6 +141,15 @@
 @section('script')
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.5.0/Chart.min.js"></script>
     <script>
+        clearItems();
+        function clearItems() {
+            sessionStorage.setItem('items',JSON.stringify([]));
+            sessionStorage.setItem('purchase',JSON.stringify([]));
+            sessionStorage.setItem('cart',JSON.stringify([]));
+            sessionStorage.setItem('defect',JSON.stringify([]));
+            sessionStorage.setItem('promotion',JSON.stringify([]));
+
+        }
         var label = [];
         var purchase = [];
         var sales = [];

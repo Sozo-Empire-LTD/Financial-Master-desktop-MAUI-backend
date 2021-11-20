@@ -105,6 +105,7 @@
             sessionStorage.setItem('items',JSON.stringify(cart));
         }
         refresh();
+        topProducts();
 
         function clearItems() {
             sessionStorage.setItem('items',JSON.stringify([]));
@@ -328,6 +329,26 @@
                     }
                 });
             }
+        }
+        function topProducts() {
+            clearItems()
+            $.ajax({
+                type: "GET",
+                url: "{{route('top.product')}}",
+                dataType: 'JSON',
+                data: {
+                    'param':name
+                },
+                success: function (response) {
+                    let html = "";
+                    items = response.data;
+                    sessionStorage.setItem('items',JSON.stringify(items));
+                    refresh();
+                },
+                error: function(e){
+                    console.log(e);
+                }
+            });
         }
 
     </script>

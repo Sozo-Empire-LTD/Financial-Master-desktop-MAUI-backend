@@ -29,8 +29,8 @@
                                     <option value="">Sort By</option>
                                     <option {{$sort == 'name'?'selected':''}} value="name">Name</option>
                                     <option {{$sort == 'quantity'?'selected':''}} value="quantity">Quantity Available</option>
-                                    <option {{$sort == 'sold'?'selected':''}} value="sold">Quantity Sold</option>
-                                    <option {{$sort == 'purchase'?'selected':''}} value="purchase">Quantity Purchased</option>
+                                    <option {{$sort == 'sold'?'selected':''}} value="sold">Quantity Sold/ T.Out </option>
+                                    <option {{$sort == 'purchase'?'selected':''}} value="purchase">Quantity Purchased/T.In</option>
                                 </select>
                             </div>
 
@@ -55,8 +55,8 @@
                                 <th>Average Cost</th>
                                 <th>Quantity Available</th>
 
-                                <th>Sold</th>
-                                <th>Purchased</th>
+                                <th>Sold/T.Out</th>
+                                <th>Purchased/T.In</th>
                                 <th>Defect</th>
 
                                 <th>Profit (XAF)</th>
@@ -120,7 +120,8 @@
                                    }
                                    ?>
 
-                                   @if($sales->quantity > 0 || $purchase->quantity > 0 || $defect->quantity > 0 || $totalPQuantity > 0)
+{{--                                   @if($sales->quantity > 0 || $purchase->quantity > 0 || $defect->quantity > 0 || $totalPQuantity > 0)--}}
+                                   @if($sales->quantity > 0)
                                        <tr>
                                            <td>{{$i + 1}}</td>
                                            <td>{{$product->name}}</td>

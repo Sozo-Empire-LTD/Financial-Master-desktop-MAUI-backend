@@ -13,6 +13,23 @@ class SearchController extends Controller
    public function users(){
 
    }
+   public function topProducts(Request $request){
+       $data = \App\Product::with(['promotions'])
+           ->groupBy('products.name')
+           ->leftJoin('sales_product','products.id','=','sales_product.product_id')
+           ->selectRaw('products.*, COALESCE(sum(sales_product.quantity),0) total')
+           ->selectRaw('name as names')
+           ->selectRaw('group_concat(products.id) as ids')
+           ->orderBy('total','desc')
+           ->where('shop_id',get_b())
+           ->take(5)->get();
+
+
+       return response()->json([
+           'success' => '200',
+           'data' => Products::collection($data)
+       ]);
+   }
     public function products(Request $request){
         $param = $request->param;
 

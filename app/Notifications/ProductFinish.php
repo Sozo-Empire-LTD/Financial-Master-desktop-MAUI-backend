@@ -55,7 +55,7 @@ class ProductFinish extends Notification
         $url = env('APP_URL');
         return (new MailMessage)
             ->from('test@example.com', 'Financial Master')
-            ->greeting('Hola Amigo!')
+            ->greeting('Hello!')
             ->line("{$this->product->name} from {$this->business->name} is left with {$this->quantity} Please Re-Purchase")
             ->action('Dashboard', $url)
             ->line('Thank you for using our application!');

@@ -14,15 +14,6 @@
                                     data-target="#collapseFilter" aria-expanded="false" aria-controls="collapseFilter">
                                 <i class="fa fa-search"></i>
                             </button>
-                            <div class="dropdown">
-                                <button class="btn btn-outline-danger px-2 btn-sm" id="resultCount" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> {{ $search['limit'] ?: 20 }} <i class=" ml-2 fa fa-angle-down"></i></button>
-                                <div class="dropdown-menu w-25" aria-labelledby="resultCount">
-                                    <a class="dropdown-item" href="{{ route('user.shop.promotions.index', ['q'=>$search['q'], 'limit' => 10]) }}">10</a>
-                                    <a class="dropdown-item" href="{{ route('user.shop.promotions.index', ['q'=>$search['q'], 'limit' => 20]) }}">20</a>
-                                    <a class="dropdown-item" href="{{ route('user.shop.promotions.index', ['q'=>$search['q'], 'limit' => 50]) }}">50</a>
-                                    <a class="dropdown-item" href="{{ route('user.shop.promotions.index', ['q'=>$search['q'], 'limit' => 100]) }}">100</a>
-                                </div>
-                            </div>
                         </div>
 
                         <div class="d-flex align-items-center">
@@ -41,15 +32,15 @@
                                            placeholder="Type here to search...">
                                 </div>
 
-                                <div class="col-md-5">
-                                    <div class="form-group mx-sm-3 mb-2">
-                                        <div class="input-group" data-date="01/01/2014" data-date-format="mm/dd/yyyy">
-                                            <input type="text" placeholder="From..." value="{{ $search['from'] }}" class="form-control dpd1" name="from">
-                                            <span class="input-group-addon">To</span>
-                                            <input type="text" placeholder="To..." value="{{ $search['to'] }}"  class="form-control dpd2" name="to">
-                                        </div>
-                                    </div>
-                                </div>
+{{--                                <div class="col-md-5">--}}
+{{--                                    <div class="form-group mx-sm-3 mb-2">--}}
+{{--                                        <div class="input-group" data-date="01/01/2014" data-date-format="mm/dd/yyyy">--}}
+{{--                                            <input type="text" placeholder="From..." value="{{ $search['from'] }}" class="form-control dpd1" name="from">--}}
+{{--                                            <span class="input-group-addon">To</span>--}}
+{{--                                            <input type="text" placeholder="To..." value="{{ $search['to'] }}"  class="form-control dpd2" name="to">--}}
+{{--                                        </div>--}}
+{{--                                    </div>--}}
+{{--                                </div>--}}
                                 <div class="col-md-2 text-right d-flex align-items-start justify-content-end">
                                     <button class="btn btn-danger btn-md" type="submit">Filter</button>
                                 </div>

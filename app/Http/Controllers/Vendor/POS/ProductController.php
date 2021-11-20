@@ -218,14 +218,15 @@ class ProductController extends Controller{
             'description' => 'nullable',
             'category'=>'required'
         ]);
+
+        $item =\App\Product::whereSlug($slug)->first();
         if($request->code){
             $product = Product::where('code', $request->code)->where('shop_id', get_b())->first();
-            if(!empty($product)){
+            if(!empty($product) && $product->id != $item->id){
                 $request->session()->flash('error',"Bar Code Belongs to {$product->name}");
                 return redirect()->back()->withInput();
             }
         }
-        $item =\App\Product::whereSlug($slug)->first();
         if($item == null){
            return  redirect()->back();
         }

@@ -16,5 +16,5 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('products/check_expire','Vendor\POS\PurchaseController@expiredPurchase');
 Route::get('products/profits','TransactionController@oneMonth');
-Route::get('products/topsales','Vendor\POS\SalesController@topSales');
+Route::get('products/topsales','API\SearchController@topProducts');
 
