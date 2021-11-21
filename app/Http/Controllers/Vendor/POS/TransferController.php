@@ -104,7 +104,11 @@ class TransferController extends Controller
         }
 
         $new_data = [];
-        $receiver = Business::findOrFail($request->name);
+        $receiver = Business::find($request->name);
+
+        if(empty($receiver)){
+            return redirect()->back()->with('error', 'Please Select A Shop');
+        }
         try{
             \DB::beginTransaction();
             $date = new \DateTime();

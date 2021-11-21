@@ -12,16 +12,28 @@ use Illuminate\Support\Facades\Session;
 
 class PromotionController extends Controller
 {
-    public function index(){
-        $promotions =  Promotion::with(['products'])->where('business_id', get_b())->paginate(10);
+    public function index(Request $request){
         $search  = [
             'q' => null,
             'limit' => 20,
             'to' => date('d/m/Y'),
             'from' => Carbon::now()->subWeek()->format('d/m/Y')
         ];
-        $title ="All Promotions from ".Carbon::createFromFormat('d/m/Y', $search['from'])->format('d, M Y')." to "
-            .Carbon::createFromFormat('d/m/Y', $search['to'])->format('d, M Y');
+
+
+        if ($request->get('q')) {
+            $search['q'] = $request->get('q');
+            $promotions =  Promotion::with(['products'])->where('business_id', get_b())->where('name', 'like', '%' . $search['q'] . '%')
+                ->orWhere('description', 'like', '%' . $search['q'] . '%')->paginate(10);
+        }
+        else{
+            $promotions = Promotion::with(['products'])->where('business_id', get_b())->paginate(10);
+
+        }
+////        return $promotions->paginate(10);
+//        $title ="All Promotions from ".Carbon::createFromFormat('d/m/Y', $search['from'])->format('d, M Y')." to "
+//            .Carbon::createFromFormat('d/m/Y', $search['to'])->format('d, M Y');
+        $title ="All Promotions";
         return view('vendor.shop.promotions.index', compact(['promotions', 'title', 'search']));
     }
 

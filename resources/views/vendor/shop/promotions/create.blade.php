@@ -20,7 +20,7 @@
                     </div>
 
                     <div class="form-group mb-3">
-                        <label for="product-description">Product Description</label>
+                        <label for="product-description">Promotion Description</label>
                         <textarea class="form-control" name="description" id="product-description" rows="5" placeholder="Please enter description">{{old('description')}}</textarea>
                     </div>
 
@@ -88,7 +88,7 @@
                         '</div>'+
                         '<div class="form-group mb-3">'+
                             '<label for="product-description">Promotion Amount</label>'+
-                            '<input onchange="amountChange(this.value)" class="form-control" value="'+promotion.amount+'" type="number" name="amount" id="amount" placeholder="Amount to reduce from Product">'+
+                            '<input onchange="amountChange(this.value)" class="form-control" value="'+promotion.amount+'" min="1" type="number" name="amount" id="amount" placeholder="Amount to reduce from Product">'+
                         '</div>';
             $('#pricing').html(html);
 

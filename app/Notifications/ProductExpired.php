@@ -61,10 +61,10 @@ class ProductExpired extends Notification
         $url = env('APP_URL') . "/pos/purchase/{$this->purchase->slug}";
         return (new MailMessage)
             ->from('test@example.com', 'Financial Master')
-            ->greeting('Hola Amigo!')
-            ->line("{$this->product->name} expires ".
+            ->greeting('Hello!')
+            ->line( "{$this->product->name} expiry date is ".
                 Carbon::createFromTimestamp(strtotime(Carbon::make($this->purchaseProduct->expires_on)))->diffForHumans().
-                " on the {$this->purchaseProduct->expires_on} belonging to {$this->business->name} POS")
+                " {$this->purchaseProduct->expires_on} belonging to {$this->business->name} POS")
             ->action('Dashboard', $url)
             ->line('Thank you for using our application!');
     }
@@ -79,9 +79,9 @@ class ProductExpired extends Notification
     {
         return [
             'notification_type' => 'expired',
-            'message_content' => "{$this->product->name} expires ".
+            'message_content' => "{$this->product->name} expiry date is ".
                 Carbon::createFromTimestamp(strtotime(Carbon::make($this->purchaseProduct->expires_on)))->diffForHumans().
-                " on the {$this->purchaseProduct->expires_on} belonging to {$this->business->name} POS",
+                " {$this->purchaseProduct->expires_on} belonging to {$this->business->name} POS",
             'link' => env('APP_URL') . "/pos/purchase/{$this->purchase->slug}"
         ];
     }

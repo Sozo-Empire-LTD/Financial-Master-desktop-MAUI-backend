@@ -236,11 +236,25 @@ class SalesController extends Controller {
 
     }
 
-    public function topSales(){
+    public function topSales(Request $request){
+        $now = Carbon::now();
+        $today = Carbon::now()->format('Y-m-d');
+        $end = $now->format('Y-m-d');
+        $start = $now->subMonth();
+        $start = $start->format('Y-m-d');
         $sales = Sales::where('shop_id', get_b())->get();
         $sales_id = $sales->pluck('id');
+        if($request->start){
+            $start = $request->start;
+        }
+        if($request->end){
+            $end = $request->end;
+        }
+        $search['from'] = $request->get('from');
         $finalSales =  DB::table('sales_product')
             ->whereIn('sales_id', $sales_id)
+            ->whereDate('updated_at', '>=', Carbon::make($start))
+            ->whereDate('updated_at', '<=', Carbon::make($end))
             ->groupBy('product_id')
             ->orderBy('quantity', 'DESC')
             ->get(array(
@@ -248,7 +262,6 @@ class SalesController extends Controller {
                 DB::raw('SUM(quantity) as quantity'),
                 DB::raw('COUNT(*) as "number"'),
                 DB::raw('SUM(price * quantity) as "amount"')));
-
         foreach ($finalSales as $sale){
             $product = Product::findOrFail($sale->id);
             $sale->left = $product->C_quantity();
@@ -257,7 +270,7 @@ class SalesController extends Controller {
 
         $title = "Sales Table";
 
-        return view('vendor.shop.sales.sales_table', compact('finalSales', 'title'));
+        return view('vendor.shop.sales.sales_table', compact(['finalSales', 'start', 'end'], 'title'));
 
         return $sales_id;
     }

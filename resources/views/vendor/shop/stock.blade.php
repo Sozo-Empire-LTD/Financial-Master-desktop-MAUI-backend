@@ -13,7 +13,10 @@
                                 <input type="date" name="date" value="{{$date}}" id="basic-datepicker" class="form-control" placeholder="yyyy-mm-dd">
                             </div>
                             <div class="form-group mx-sm-3 mb-2">
-                                <select multiple name="business[]" id="business" class="form-control">
+                                <select multiple name="business[]" value="[4,1]" id="business" class="form-control">
+                                    @php
+                                        $business_ids = $business
+                                        @endphp
                                     @foreach(\Auth::user()->business()->get() as $business)
                                         @if($business->business_type == 2)
                                             <option value="{{$business->id}}">{{ $business->name }}</option>
@@ -26,8 +29,8 @@
                                     <option value="">Sort By</option>
                                     <option {{$sort == 'name'?'selected':''}} value="name">Name</option>
                                     <option {{$sort == 'quantity'?'selected':''}} value="quantity">Quantity Available</option>
-                                    <option {{$sort == 'sold'?'selected':''}} value="sold">Quantity Sold</option>
-                                    <option {{$sort == 'purchase'?'selected':''}} value="purchase">Quantity Purchased</option>
+                                    <option {{$sort == 'sold'?'selected':''}} value="sold">Quantity Sold/ T.Out </option>
+                                    <option {{$sort == 'purchase'?'selected':''}} value="purchase">Quantity Purchased/T.In</option>
                                 </select>
                             </div>
 
@@ -52,8 +55,8 @@
                                 <th>Average Cost</th>
                                 <th>Quantity Available</th>
 
-                                <th>Sold</th>
-                                <th>Purchased</th>
+                                <th>Sold/T.Out</th>
+                                <th>Purchased/T.In</th>
                                 <th>Defect</th>
 
                                 <th>Profit (XAF)</th>
@@ -77,11 +80,37 @@
                             @foreach($products as $k=>$product)
 
                                    <?php
-                                   $sales = $product->t_sales($date);
-                                   $purchase = $product->t_purchase($date);
-                                   $defect = $product->t_defect($date);
-                                   $loss = 0;
-                                   $profit = getProfit($date, $product);
+                                       $sales = ['quantity' => 0, 'price' => 0];
+                                       $purchase = ['quantity' => 0, 'price' => 0];
+                                       $defect = ['quantity' => 0, 'price' => 0];
+                                       $totalPQuantity = 0;
+                                        $loss = 0;
+                                        $profit = 0;
+                                       $sales = (object)$sales;
+                                       $purchase = (object)$purchase;
+                                       $defect = (object)$defect;
+
+                                       $ids = collect(explode(',', $product->ids));
+                                       $ids = $ids->unique()->all();
+                                       foreach ($ids as $id){
+                                           $product = \App\Product::find($id);
+                                           $salesW = $product->t_sales($date);
+                                           $sales->quantity += $salesW->quantity;
+                                           $sales->price += $salesW->price;
+
+
+                                           $purchaseW = $product->t_purchase($date);
+                                           $purchase->quantity += $purchaseW->quantity;
+                                           $purchase->price +=  $purchaseW->price;
+
+                                           $defectW = $product->t_defect($date);
+                                           $defect->quantity += $defectW->quantity;
+                                           $defect->price += $defectW->price;
+
+                                           $profit += getProfit($date, $product);
+                                           $totalPQuantity += $product->C_quantityDated($date);
+                                       }
+
                                    if($profit < 0){
                                        $loss = -$profit;
                                        $totalLoss += -$profit;
@@ -91,12 +120,13 @@
                                    }
                                    ?>
 
-                                   @if($sales->quantity > 0 || $purchase->quantity > 0 || $defect->quantity > 0 || $product->C_quantityDated($date) > 0)
+{{--                                   @if($sales->quantity > 0 || $purchase->quantity > 0 || $defect->quantity > 0 || $totalPQuantity > 0)--}}
+                                   @if($sales->quantity > 0)
                                        <tr>
                                            <td>{{$i + 1}}</td>
                                            <td>{{$product->name}}</td>
                                            <td>{{$product->price}}</td>
-                                           <td>{{$product->C_quantityDated($date)}}</td>
+                                           <td>{{$totalPQuantity}}</td>
                                            <td><b>{{$sales->quantity}}</b> <div> {{$sales->price}}</div></td>
                                            <td><b>{{$purchase->quantity}}</b> <div> {{$purchase->price}}</div></td>
                                            <td><b>{{$defect->quantity}}</b> <div> {{$defect->price}}</div></td>
@@ -107,7 +137,7 @@
                                    @endif
 
                                    <?php
-                                   $totalQuantity +=  $product->C_quantityDated($date);
+                                   $totalQuantity +=  $totalPQuantity;
                                    $totalQuantitySoled += $sales->quantity;
                                    $totalQuantityPurchased += $purchase->quantity;
                                    $totalQuantityDefected += $defect->quantity;
@@ -140,6 +170,9 @@
 
 @section('script')
     <script>
+        let business_ids = {!! json_encode($business_ids) !!};
+        console.log(business_ids);
+        $("#business").val(business_ids);
         function print() {
             var printContents = $('#layout').html();
             w = window.open();

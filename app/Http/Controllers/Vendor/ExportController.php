@@ -56,9 +56,9 @@ class ExportController extends Controller{
                 $counter,
                 $product->name,
                 $product->price,
-                $product->category->name,
+                $product->category_id,
                 $request->quantity?$product->C_quantity():0,
-                $product->description,
+                $product->description ? $product->description : " ",
                 $product->image,
             );
             fputcsv($file_pointer, $lineData, $delimiter);

@@ -52,7 +52,7 @@ class PurchaseController extends Controller{
         $data['search'] = $search;
         $data['title'] = "All Purchases from ".Carbon::createFromFormat('d/m/Y', $search['from'])->format('d, M Y')." to "
             .Carbon::createFromFormat('d/m/Y', $search['to'])->format('d, M Y');
-        $data['purchases'] = $purchases->orderBy('updated_at','DESC')->where('shop_id',get_b())->paginate($search['limit']);
+        $data['purchases'] = $purchases->where('type', 'NORMAL')->orderBy('updated_at','DESC')->where('shop_id',get_b())->paginate($search['limit']);
         return view('vendor.shop.purchase.index')->with($data);
     }
 

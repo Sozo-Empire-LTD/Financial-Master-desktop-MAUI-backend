@@ -10,10 +10,13 @@
                             <input type="hidden" name="data" id="dataV" readonly>
                             <div class="form-group col-lg-4">
                                 <label for="phone-number-1" class="col-form-label">Select Shop</label>
-                                <select type="text" name="name" class="form-control" placeholder="Default Client">
-                                    <option>Select Option</option>
+                                <select type="text" required name="name" class="form-control" placeholder="Default Client">
+                                    <option value="null">Select Option</option>
                                     @foreach(\Auth::user()->business()->get() as $business)
-                                        @if($business->business_type == 2)
+                                        @php
+                                        $shop_id = get_b()
+                                            @endphp
+                                        @if($business->business_type == 2 && $shop_id !== $business->id)
                                             <option value="{{$business->id}}">{{ $business->name }}</option>
                                         @endif
                                     @endforeach
@@ -40,7 +43,7 @@
                             Scan Qr Code
                         </p>
                         <div class="col-md-6 form-group">
-                            <input id="qrcode" onchange="searchQr(this.value)" on onkeypress="searchQr(this.value)" type="text" placeholder="Scan Qr Code or Bar Code"  class="form-control">
+                            <input id="qrcode" onchange="searchQr(this.value)" onkeypress="searchQr(this.value)" type="text" placeholder="Scan Qr Code or Bar Code"  class="form-control">
                         </div>
                         <div class="table-responsive">
                         <table id="basic-datatable" class="table dt-responsive nowrap">

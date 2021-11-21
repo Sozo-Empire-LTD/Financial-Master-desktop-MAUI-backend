@@ -6,20 +6,42 @@ use App\Http\Resources\Products;
 use App\Product;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Log;
 
 class SearchController extends Controller
 {
    public function users(){
 
    }
+   public function topProducts(Request $request){
+       $data = \App\Product::with(['promotions'])
+           ->groupBy('products.name')
+           ->leftJoin('sales_product','products.id','=','sales_product.product_id')
+           ->selectRaw('products.*, COALESCE(sum(sales_product.quantity),0) total')
+           ->selectRaw('name as names')
+           ->selectRaw('group_concat(products.id) as ids')
+           ->orderBy('total','desc')
+           ->where('shop_id',get_b())
+           ->take(5)->get();
+
+
+       return response()->json([
+           'success' => '200',
+           'data' => Products::collection($data)
+       ]);
+   }
     public function products(Request $request){
         $param = $request->param;
 
-        $data = \App\Product::with(['promotions'])->orWhere('name', 'like', '%'.$param.'%')
-            ->orWhere('code', 'like', '%'.$param.'%')
+        $data = \App\Product::with(['promotions'])->where('code', $param)
             ->where('shop_id',get_b())
             ->get();
 
+        if(count($data) == 0){
+            $data = \App\Product::with(['promotions'])->where('name', 'like', '%'.$param.'%')
+                ->where('shop_id',get_b())
+                ->get();
+        }
         return response()->json([
             'success' => '200',
             'data' => Products::collection($data)

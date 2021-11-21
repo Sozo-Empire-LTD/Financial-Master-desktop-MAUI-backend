@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Vendor;
 
 use App\Business;
+use App\Category;
 use App\Expenses;
 use App\Http\Controllers\Controller;
 use App\Income;
@@ -10,6 +11,7 @@ use App\Product;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class ReportController extends Controller{
@@ -121,6 +123,8 @@ class ReportController extends Controller{
 
 
     public function sales(Request $request){
+
+//       return $request->get('business');
         $search  = [
             'to' => date('d/m/Y'),
             'from' => Carbon::now()->subWeek()->format('d/m/Y')
@@ -149,7 +153,20 @@ class ReportController extends Controller{
         }
         $data['title'] = "Sales report from ".Carbon::createFromFormat('d/m/Y', $search['from'])->format('d/m/Y')." to "
             .Carbon::createFromFormat('d/m/Y', $search['to'])->format('d/m/Y');
-        $data['products'] = Product::whereIn('shop_id', $data['business'])->orderBy('name','ASC')->get();
+        $data['products'] = Product::whereIn('shop_id', $data['business'])
+            ->groupBy('name')
+            ->orderBy('name', 'ASC')
+//            ->get();
+            ->get(array(
+                DB::raw('name as name'),
+                DB::raw('shop_id as shop_id'),
+                DB::raw('date(created_at) as date'),
+                DB::raw('group_concat(id) as ids'),
+                DB::raw('COUNT(*) as "number"'),
+                DB::raw('SUM(quantity) as "quantity"'),
+                DB::raw('SUM(price) as "price"')));
+
+//        return $data['products'];
         return view('vendor.report.sales_report')->with($data);
     }
 
@@ -171,6 +188,14 @@ class ReportController extends Controller{
             'to' => date('d/m/Y'),
             'from' => Carbon::now()->subWeek()->format('d/m/Y')
         ];
+        $data['business'] = [get_b()];
+        if(!empty($request->business)){
+            $data['business'] = [];
+
+            foreach ($request->business as $id){
+                array_push($data['business'], $id);
+            }
+        }
         if ($request->get('from')) {
             $search['from'] = $request->get('from');
         }
@@ -185,7 +210,21 @@ class ReportController extends Controller{
 
         $data['title'] = "Purchase report from ".Carbon::createFromFormat('d/m/Y', $search['from'])->format('d, M Y')." to "
             .Carbon::createFromFormat('d/m/Y', $search['to'])->format('d, M Y');
-        $data['products'] = \App\Business::find(get_b())->products()->orderBy('name','ASC')->get();;
+        $data['products'] = Product::whereIn('shop_id', $data['business'])
+
+            ->groupBy('name')
+            ->orderBy('name', 'ASC')
+//            ->get();
+            ->get(array(
+                DB::raw('name as name'),
+                DB::raw('date(created_at) as date'),
+                DB::raw('group_concat(id) as ids'),
+                DB::raw('COUNT(*) as "number"'),
+                DB::raw('SUM(quantity) as "quantity"'),
+                DB::raw('SUM(price) as "price"')));
+
+//        return $data['products'];
+//        dd($data['products']);
         return view('vendor.report.purchase_report')->with($data);
     }
 
@@ -217,6 +256,14 @@ class ReportController extends Controller{
                 array_push($data['business_a'], $id);
             }
         }
+        $data['business'] = [get_b()];
+        if(!empty($request->business)){
+            $data['business'] = [];
+
+            foreach ($request->business as $id){
+                array_push($data['business'], $id);
+            }
+        }
         if ($request->get('from')) {
             $search['from'] = $request->get('from');
         }
@@ -236,6 +283,15 @@ class ReportController extends Controller{
             'from' => Carbon::now()->subWeek()->format('d/m/Y')
         ];
 
+        $data['business'] = [get_b()];
+        if(!empty($request->business)){
+            $data['business'] = [];
+
+            foreach ($request->business as $id){
+                array_push($data['business'], $id);
+            }
+        }
+
         if ($request->get('from')) {
             $search['from'] = $request->get('from');
         }
@@ -247,13 +303,13 @@ class ReportController extends Controller{
 
         if ($request->get('type','income') == 'income') {
             $data['title'] = "Income category report";
-            $data['categories'] = \App\Business::find(get_b())->i_categories()->whereHas('incomes',
+            $data['categories'] = Category::whereIn('business_id', $data['business'])->where('type','income')->whereHas('incomes',
                 function($q) use ($search){
                 $q->whereDate('updated_at', '>=', Carbon::createFromFormat('d/m/Y', $search['from'])->format('Y-m-d'))->whereDate('updated_at', '<=', Carbon::createFromFormat('d/m/Y', $search['to'])->format('Y-m-d'));
             })->paginate(20);
         }else{
             $data['title'] = "Expense category report";
-            $data['categories'] = \App\Business::find(get_b())->x_categories()->whereHas('expenses',  function($q)  use ($search){
+            $data['categories'] = Category::whereIn('business_id', $data['business'])->where('type','income')->whereHas('expenses',  function($q)  use ($search){
                 $q->whereDate('updated_at', '>=', Carbon::createFromFormat('d/m/Y', $search['from'])->format('Y-m-d'))->whereDate('updated_at', '<=', Carbon::createFromFormat('d/m/Y', $search['to'])->format('Y-m-d'));
             })->paginate(20);
         }
@@ -286,10 +342,12 @@ class ReportController extends Controller{
         $products = $products = Product::whereIn('shop_id', $data['business'])->leftJoin('sales_product','products.id','=','sales_product.product_id')
             ->selectRaw('products.*, COALESCE(sum(sales_product.quantity),0) total')
             ->leftJoin('purchase_product','products.id','=','purchase_product.product_id')
-            ->groupBy('products.id')
+            ->groupBy('products.name')
+            ->selectRaw('group_concat(products.id) as ids')
             ->orderBy('products.name','ASC')->get();
 
         $data['products'] =  $products;
+//        return $data['products'];
         return view('vendor.report.valuation')->with($data);
     }
 
