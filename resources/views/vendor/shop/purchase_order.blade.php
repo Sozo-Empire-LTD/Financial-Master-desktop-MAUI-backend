@@ -139,7 +139,7 @@
 @section('script')
     <script>
         function print() {
-            var printContents = $('#print').html();
+            var printContents = $('#layout').html();
             w = window.open();
             w.document.write('<html><head>');
             w.document.write('<link rel="stylesheet" href="{{ url('/assets') }}/css/bootstrap.min.css" type="text/css" />');

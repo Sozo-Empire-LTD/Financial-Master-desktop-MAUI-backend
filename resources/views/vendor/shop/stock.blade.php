@@ -137,13 +137,15 @@
                                    @endif
 
                                    <?php
-                                   $totalQuantity +=  $totalPQuantity;
-                                   $totalQuantitySoled += $sales->quantity;
-                                   $totalQuantityPurchased += $purchase->quantity;
-                                   $totalQuantityDefected += $defect->quantity;
-                                   $totalSales += $sales->price;
-                                   $totalPurchases += $purchase->price;
-                                   $totalDefects += $defect->price;
+                                       if($sales->quantity > 0){
+                                           $totalQuantity +=  $totalPQuantity;
+                                           $totalQuantitySoled += $sales->quantity;
+                                           $totalQuantityPurchased += $purchase->quantity;
+                                           $totalQuantityDefected += $defect->quantity;
+                                           $totalSales += $sales->price;
+                                           $totalPurchases += $purchase->price;
+                                           $totalDefects += $defect->price;
+                                       }
                                    ?>
 
                             @endforeach

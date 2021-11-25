@@ -34,7 +34,7 @@
                     </div>
 
                     <div class="collapse {{ $search['q'] ? 'show' : ''}}" id="collapseFilter">
-                        <form action="{{ route('user.shop.sales.index') }}">
+                        <form action="{{ route('user.shop.transfers.index') }}">
                             <input type="hidden" name="limit" value="{{ $search['limit'] }}">
                             <div class="row">
                                 <div class="col-md-5">

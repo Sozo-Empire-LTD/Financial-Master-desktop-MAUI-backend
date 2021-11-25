@@ -361,12 +361,12 @@
                         data: purchase,
                         borderColor: "red",
                         fill: false,
-                        label: "Purchase"
+                        label: "Purchase/TransferIn"
                     }, {
                         data: sales,
                         borderColor: "green",
                         fill: false,
-                        label: "Sales"
+                        label: "Sales/TransferOut"
                     }, {
                         data: profit,
                         borderColor: "blue",
