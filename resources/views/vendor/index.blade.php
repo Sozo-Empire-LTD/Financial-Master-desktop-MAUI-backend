@@ -24,7 +24,7 @@
 
     <div onclick="dated(7)" class="col-md-6 col-xl-3">
         <div class="widget-rounded-circle card-box">
-            <div class="row">
+            <div data-toggle="tooltip" data-placement="bottom" title="Click to View Weekly Chart" class="row">
                 <div class="col-6">
                     <div class="avatar-lg rounded-circle bg-soft-success border">
                          <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
@@ -43,7 +43,7 @@
 
     <div onclick="dated(30)" class="col-md-6 col-xl-3">
         <div class="widget-rounded-circle card-box">
-            <div class="row">
+            <div data-toggle="tooltip" data-placement="bottom" title="Click to View Monthly Chart" class="row">
                 <div class="col-6">
                     <div class="avatar-lg rounded-circle bg-soft-info border">
                         <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
@@ -79,7 +79,7 @@
     </div> <!-- end col-->
     </div>
     <!-- end row -->
-
+ @if(\App\Business::find(get_b())->isShop())
  <div class="row">
      <div class="col-xl-12">
          <div class="card-box">
@@ -89,7 +89,7 @@
          </div>
      </div>
  </div>
-
+@endif
 
     <div class="row">
     <div class="col-xl-12">
@@ -141,7 +141,11 @@
 @section('script')
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.5.0/Chart.min.js"></script>
     <script>
+        $(document).ready(function(){
+            $('[data-toggle="tooltip"]').tooltip();
+        });
         clearItems();
+        datedWeek();
         function clearItems() {
             sessionStorage.setItem('items',JSON.stringify([]));
             sessionStorage.setItem('purchase',JSON.stringify([]));
@@ -361,12 +365,12 @@
                         data: purchase,
                         borderColor: "red",
                         fill: false,
-                        label: "Purchase"
+                        label: "Purchase/TransferIn"
                     }, {
                         data: sales,
                         borderColor: "green",
                         fill: false,
-                        label: "Sales"
+                        label: "Sales/TransferOut"
                     }, {
                         data: profit,
                         borderColor: "blue",

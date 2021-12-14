@@ -274,11 +274,27 @@ class SalesController extends Controller {
 
         return $sales_id;
     }
-    public function topPurchase(){
+    public function topPurchase(Request $request){
+        $now = Carbon::now();
+        $today = Carbon::now()->format('Y-m-d');
+        $end = $now->format('Y-m-d');
+        $start = $now->subMonth();
+        $start = $start->format('Y-m-d');
         $purchases = Purchase::where('shop_id', get_b())->get();
+        $sales_id = $purchases->pluck('id');
+        if($request->start){
+            $start = $request->start;
+        }
+        if($request->end){
+            $end = $request->end;
+        }
+        $search['from'] = $request->get('from');
+
         $purchase_ids = $purchases->pluck('id');
         $finalSales =  DB::table('purchase_product')
             ->whereIn('purchase_id', $purchase_ids)
+            ->whereDate('updated_at', '>=', Carbon::make($start))
+            ->whereDate('updated_at', '<=', Carbon::make($end))
             ->groupBy('product_id')
             ->orderBy('number', 'DESC')
             ->get(array(
@@ -294,7 +310,7 @@ class SalesController extends Controller {
         }
         $title = "Purchase Table";
 
-        return view('vendor.shop.purchase.purchase_table', compact('finalSales', 'title'));
+        return view('vendor.shop.purchase.purchase_table', compact(['finalSales', 'start', 'end'], 'title'));
 
         return $sales_id;
     }

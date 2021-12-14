@@ -5,6 +5,29 @@
     <div id="layout" class="row">
         <div class="col-12">
             <div  class="card-box">
+                <form action="{{route('user.shop.purchase.purchaseTable')}}" class="row mb-2">
+                    <div class="col-lg-8">
+                        <div class="d-flex justify-content-start align-items-center flex-sm-nowrap">
+                            <div class="form-group mx-sm-3 mb-2">
+                                <input type="date" name="start" value="{{$start}}" id="basic-datepicker" class="form-control" placeholder="yyyy-mm-dd">
+                            </div>
+                            <div>To</div>
+                            <div class="form-group mx-sm-3 mb-2">
+                                <input type="date" name="end" value="{{$end}}" id="basic-datepicker" class="form-control" placeholder="yyyy-mm-dd">
+                            </div>
+
+                            <button class="btn btn-success waves-effect text-nowrap waves-light mb-2">Get</button>
+
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="text-lg-right">
+                            <a href="{{route('user.shop.export_product')}}" class="btn btn-danger waves-effect waves-light mb-2 mr-2"><i class="mdi mdi-printer mr-1"></i> Export</a>
+                            <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2">Print</button>
+                        </div>
+                    </div>
+
+                </form>
                 <div class="clearfix">
                     <div class="float-left">
                         <img src="{{ url('public/image/logo-clr.png') }}" alt="" height="35">

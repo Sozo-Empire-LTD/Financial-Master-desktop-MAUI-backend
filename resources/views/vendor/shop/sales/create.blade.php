@@ -41,7 +41,7 @@
                             <tr>
                                 <th style="width: 20%;">Name</th>
                                 <th>Price</th>
-                                <th>Promo Price</th>
+{{--                                <th>Promo Price</th>--}}
                                 <th>Quantity</th>
                                 <th></th>
                             </tr>
@@ -67,8 +67,8 @@
                            <table class="table mble mb-0">
                                <thead class="thead-dark">
                                <tr>
-                                   <th class="first-col">Product Name</th>
-                                   <th>Price (XAF)</th>
+                                   <th style="width: 100%" class="first-col">Product Name</th>
+                                   <th style="width: 100%">Price (XAF)</th>
                                    <th>Quantity</th>
                                    <th style="width: 20%;">Total (XAF)</th>
                                    <th class="first-col" style="width: 125px;">Action</th>
@@ -99,6 +99,9 @@
 
 @section('script')
     <script>
+        $(document).ready(function(){
+            $('[data-toggle="tooltip"]').tooltip();
+        });
         if(sessionStorage.getItem('cart') === null){
             let cart = [];
             sessionStorage.setItem('cart',JSON.stringify(cart));
@@ -204,7 +207,7 @@
                     html += '<tr>' +
                         '<td><img class="rounded-circle mr-3" src="'+item.image+'" width="32" height="32" />'+item.name+'</td>' +
                         '<td>'+item.price+'</td>' +
-                        '<td>'+promos(item)+'</td>' +
+                        // '<td>'+promos(item)+'</td>' +
                         '<td>'+item.quantity+'</td>' +
                         '<td>' +
                         '<span onclick=addToCart("'+item.id+'","'+item.name.replace(/ /g,"&nbsp;")+'","'+item.price+'","","","","'+item.quantity+'","'+promos(item)+'") class="btn btn-sm btn-primary rounded-circle">+</span>' +

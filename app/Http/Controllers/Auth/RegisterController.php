@@ -22,7 +22,7 @@ class RegisterController extends Controller
             'last_name' => 'required',
             'phone' => 'required',
             'email' => 'required|email|unique:users,email',
-            'password' => 'required|min:8',
+            'password' => 'required|confirmed|min:8',
         ]);
 
         $date = new \DateTime();

@@ -11,7 +11,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class ProductFinish extends Notification
+class ProductFinished extends Notification
 {
     use Queueable;
 
@@ -56,9 +56,11 @@ class ProductFinish extends Notification
         return (new MailMessage)
             ->from('test@example.com', 'Financial Master')
             ->greeting('Hello!')
-            ->line("{$this->product->name} from {$this->business->name} is left with {$this->quantity} Please Re-Purchase")
+            ->line("{$this->product->name} from {$this->business->name} is left with {$this->quantity} Please Re-Purchase.")
             ->action('Dashboard', $url)
-            ->line('Thank you for using our application!');
+            ->line('Thank you for using Financial Master!');
+//            ->line('Regards,')
+//            ->line('Sozo Empire Ltd. All Rights Reserved');
     }
 
     /**

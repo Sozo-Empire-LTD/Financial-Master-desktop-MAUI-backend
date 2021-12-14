@@ -121,7 +121,7 @@
                                     $sales = (object)$sales;
 
                                     foreach ($sales_id as $id){
-                                        $salesS = sales($id, $search['from'], $search['to']);
+                                        $salesS = sales($id, $search['from'], $search['to'], $business_ids);
                                         $sales->quantity += $salesS->quantity;
                                         $sales->total += $salesS->total;
                                     }

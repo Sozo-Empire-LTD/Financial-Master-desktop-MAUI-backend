@@ -89,57 +89,8 @@
     <div class="row">
         <div class="col-12">
             <div class="card-box">
-                <h4 class="header-title mb-3">Revenue Analytics</h4>
-                <div class="row">
-                    <div class="col-lg-8" dir="ltr">
-                        <div class="text-center">
-                            <p class="text-muted font-15 font-family-secondary mb-0">
-                                <span class="mx-2"><i class="mdi mdi-checkbox-blank-circle text-light"></i> Desktops</span>
-                                <span class="mx-2"><i class="mdi mdi-checkbox-blank-circle text-danger"></i> Tablets</span>
-                                <span class="mx-2"><i class="mdi mdi-checkbox-blank-circle text-blue"></i> Mobiles</span>
-                            </p>
-                        </div>
-                        <div id="morris-area-with-dotted" style="height: 320px;" class="morris-chart my-3 mb-lg-0"></div>
-                    </div> <!-- end col -->
+                <canvas id="myChart" style="width:100%;max-width:100%"></canvas>
 
-                    <div class="col-lg-4">
-                        <h5 class="mt-0">iMacs <span class="text-muted float-right">70%</span></h5>
-                        <div class="progress progress-md">
-                            <div class="progress-bar bg-secondary" role="progressbar" style="width: 72%;" aria-valuenow="72" aria-valuemin="0" aria-valuemax="100"></div>
-                        </div>
-
-                        <h5 class="mt-3">iBooks <span class="text-muted float-right">39%</span></h5>
-                        <div class="progress progress-md">
-                            <div class="progress-bar bg-secondary" role="progressbar" style="width: 39%;" aria-valuenow="39" aria-valuemin="0" aria-valuemax="100"></div>
-                        </div>
-
-                        <h5 class="mt-3">iPhone 5s <span class="text-muted float-right">65%</span></h5>
-                        <div class="progress progress-md">
-                            <div class="progress-bar bg-secondary" role="progressbar" style="width: 65%;" aria-valuenow="65" aria-valuemin="0" aria-valuemax="100"></div>
-                        </div>
-
-                        <h5 class="mt-3">iPhone 6 <span class="text-muted float-right">92%</span></h5>
-                        <div class="progress progress-md">
-                            <div class="progress-bar bg-secondary" role="progressbar" style="width: 92%;" aria-valuenow="92" aria-valuemin="0" aria-valuemax="100"></div>
-                        </div>
-
-                        <h5 class="mt-3">iPhone X <span class="text-muted float-right">38%</span></h5>
-                        <div class="progress progress-md">
-                            <div class="progress-bar bg-secondary" role="progressbar" style="width: 38%;" aria-valuenow="38" aria-valuemin="0" aria-valuemax="100"></div>
-                        </div>
-
-                        <div class="row text-center">
-                            <div class="col-6 mt-3">
-                                <h3 class="font-weight-light"> <i class="mdi mdi-cloud-download text-info"></i> 79%</h3>
-                                <p class="text-muted text-overflow">Per min user</p>
-                            </div> <!-- end col -->
-                            <div class="col-6 mt-3">
-                                <h3 class="font-weight-light"> <i class="mdi mdi-cloud-upload text-danger"></i> 23%</h3>
-                                <p class="text-muted text-overflow">Bounce Rate</p>
-                            </div> <!-- end col -->
-                        </div>
-                    </div> <!-- end col -->
-                </div> <!-- end row-->
             </div>  <!-- end card-box-->
         </div> <!-- end col -->
     </div>
@@ -198,4 +149,250 @@
     <script src="{{ url('/assets') }}/libs/morris-js/morris.min.js"></script>
     <script src="{{ url('/assets') }}/libs/raphael/raphael.min.js"></script>
     <script src="{{ url('/assets') }}/js/pages/ecommerce-dashboard.init.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.5.0/Chart.min.js"></script>
+    <script>
+        $(document).ready(function(){
+            $('[data-toggle="tooltip"]').tooltip();
+        });
+        clearItems();
+        datedWeek();
+        function clearItems() {
+            sessionStorage.setItem('items',JSON.stringify([]));
+            sessionStorage.setItem('purchase',JSON.stringify([]));
+            sessionStorage.setItem('cart',JSON.stringify([]));
+            sessionStorage.setItem('defect',JSON.stringify([]));
+            sessionStorage.setItem('promotion',JSON.stringify([]));
+
+        }
+        var label = [];
+        var purchase = [];
+        var sales = [];
+        var profit = [];
+        var items = {};
+        dated(value);
+
+        function dated(value){
+            label = [];
+            purchase = [];
+            sales = [];
+            profit = [];
+            items = {};
+            if(value === 30){
+                return datedMonth(value)
+            }
+            else if(value === 7){
+                return datedWeek(value)
+
+            }
+        }
+
+        function datedWeek() {
+            $.ajax({
+                type: "GET",
+                url: "/products/profits_week",
+                dataType: 'JSON',
+                data: {
+                    'param':name
+                },
+                success: function (response) {
+                    let html = "";
+                    items = response;
+                    // purchase = items.purchases;
+                    // sales = items.sales;
+                    // profit = items.profit
+                    console.dir(items.purchases)
+                    calculate(7)
+                },
+                error: function(e){
+                    console.log(e);
+                }
+            });
+
+
+        }
+        function datedMonth(value) {
+            $.ajax({
+                type: "GET",
+                url: "/products/profits_month",
+                dataType: 'JSON',
+                data: {
+                    'param':value
+                },
+                success: function (response) {
+                    let html = "";
+                    items = response;
+                    // purchase = items.purchases;
+                    // sales = items.sales;
+                    // profit = items.profit
+                    console.dir(items.purchases)
+                    calculate(value)
+                },
+                error: function(e){
+                    console.log(e);
+                }
+            });
+
+
+        }
+
+        function calculate(value){
+
+            if(value === 7){
+                let weekdays = [ "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+                //Use the getDay() method to get the day.
+                let date = new Date();
+                let day = date.getDay();
+                console.log(day);
+                for(let i = day; i > day-7; i--){
+                    if(i < 0){
+                        label.push(weekdays[7+i]);
+                    }
+                    else
+                        label.push(weekdays[i]);
+                }
+                for(let i = 0; i < 7; i++){
+                    console.log(i);
+                    purchase.push(0);
+                    sales.push(0);
+                    profit.push(0);
+                }
+                console.log(items.purchases);
+                /**
+                 *
+                 * Success
+                 */
+                items.purchases.forEach((stats) => {
+                    let date = new Date(stats.date)
+                    let day = date.getDay();
+                    let index_of = weekdays[day]
+                    let day_index = label.indexOf(index_of);
+                    purchase[day_index] = stats.amount
+                    // if(stats.amount > this.max_value_height){
+                    //     this.max_value_height = stats.amount + 100
+                    // }
+                });
+                /**
+                 *
+                 * Pending
+                 */
+                items.sales.forEach((stats) => {
+                    let date = new Date(stats.date)
+                    let day = date.getDay();
+                    let index_of = weekdays[day]
+                    let day_index = label.indexOf(index_of);
+                    sales[day_index] = stats.amount
+                    // if(stats.amount > this.max_value_height){
+                    //     this.max_value_height = stats.amount + 100
+                    // }
+                });
+                /**
+                 *
+                 * Failed
+                 */
+                items.profits.forEach((stats) => {
+                    let date = new Date(stats.date)
+                    let day = date.getDay();
+                    let index_of = weekdays[day]
+                    let day_index = label.indexOf(index_of);
+                    profit[day_index] = stats.profit
+                    // if(stats.amount > this.max_value_height){
+                    //     this.max_value_height = stats.amount + 100
+                    // }
+                });
+
+                console.dir(purchase);
+                console.dir(sales);
+                console.dir(profit);
+                setGraph()
+            }
+            else if(value === 30){
+
+                let date = new Date();
+                let year = date.getFullYear();
+                let month = date.getMonth();
+                let day = date.getDate();
+                console.log(month);
+                if(month === 0){
+                    month = 12
+                }
+                let month_days = new Date(year, month, 0).getDate();
+                console.log(month_days)
+                for(let i = day; i > day-30; i--){
+                    if(i < 0){
+                        label.push(month_days + i);
+                    }
+                    else if(i === 0){
+                        label.push(month_days);
+
+                    }
+                    else
+                        label.push(i);
+                }
+                for(let i = 0; i < 30; i++){
+                    console.log(i);
+                    purchase.push(0);
+                    sales.push(0);
+                    profit.push(0);
+                }
+
+                items.purchases.forEach((stats) => {
+                    let day_index = label.indexOf(stats.date);
+                    purchase[day_index] = stats.amount
+                    // if(stats.amount > this.max_value_height){
+                    //     this.max_value_height = stats.amount + 100
+                    // }
+                });
+                items.sales.forEach((stats) => {
+                    let day_index = label.indexOf(stats.date);
+                    sales[day_index] = stats.amount
+                    // if(stats.amount > this.max_value_height){
+                    //     this.max_value_height = stats.amount + 100
+                    // }
+                });
+                items.profits.forEach((stats) => {
+                    let day_index = label.indexOf(stats.date);
+                    profit[day_index] = stats.profit
+                    // if(stats.amount > this.max_value_height){
+                    //     this.max_value_height = stats.amount + 100
+                    // }
+                });
+                console.dir(purchase);
+                console.dir(sales);
+                console.dir(profit);
+                setGraph()
+
+            }
+
+        }
+
+        function setGraph(){
+
+            new Chart("myChart", {
+                type: "line",
+                data: {
+                    labels: label,
+                    datasets: [{
+                        data: purchase,
+                        borderColor: "red",
+                        fill: false,
+                        label: "Purchase/TransferIn"
+                    }, {
+                        data: sales,
+                        borderColor: "green",
+                        fill: false,
+                        label: "Sales/TransferOut"
+                    }, {
+                        data: profit,
+                        borderColor: "blue",
+                        fill: false,
+                        label: "Profit"
+                    }]
+                },
+                options: {
+                    legend: {display: true}
+                }
+            });
+
+        }
+    </script>
 @endsection

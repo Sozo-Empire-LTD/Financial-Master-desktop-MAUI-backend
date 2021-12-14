@@ -4,7 +4,7 @@ namespace App\Console;
 
 use App\Business;
 use App\Notifications\ProductExpired;
-use App\Notifications\ProductFinish;
+use App\Notifications\ProductFinished;
 use App\Product;
 use App\Purchase;
 use Carbon\Carbon;
@@ -41,7 +41,7 @@ class Kernel extends ConsoleKernel
                     $business = Business::findOrFail($product->shop_id);
 
                     foreach ($users as $user){
-                        $user->notify(new ProductFinish($product, $business, $user, $quantity));
+                        $user->notify(new ProductFinished($product, $business, $user, $quantity));
                     }
                 }
             }

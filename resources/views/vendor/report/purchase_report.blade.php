@@ -116,7 +116,7 @@
                                     $purchase = (object)$purchase;
 
                                     foreach ($product_ids as $id){
-                                        $purchaseS = purchase($id, $search['from'], $search['to']);
+                                        $purchaseS = purchase($id, $search['from'], $search['to'], $business_ids);
                                         $purchase->quantity += $purchaseS->quantity;
                                         $purchase->total += $purchaseS->total;
                                     }

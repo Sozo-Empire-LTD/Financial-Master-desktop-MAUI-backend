@@ -84,7 +84,7 @@ return [
 
     'from' => [
         'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
-        'name' => env('MAIL_FROM_NAME', 'Financial Master'),
+        'name' => env('MAIL_FROM_NAME', 'Sozo Empire Ltd. All Rights Reserved'),
     ],
 
     /*
