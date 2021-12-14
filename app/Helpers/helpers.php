@@ -56,19 +56,18 @@ if (!function_exists('net_sales')) {
 }
 
 if (!function_exists('sales')) {
-    function sales($id, $from, $to){
+    function sales($id, $from, $to, $business){
         $all = [];
-        Log::debug(Carbon::createFromFormat('d/m/Y', $from));
-        Log::debug(Carbon::createFromFormat('d/m/Y', $to)->addDay()->format('Y-m-d'));
         $sales = \App\SalesProduct::with(['sale'])->where('product_id',$id)
+            ->whereHas('sale', function($query) {
+                $query->where('type','NORMAL');
+            })
             ->whereDate('updated_at', '>=', Carbon::createFromFormat('d/m/Y', $from))
             ->whereDate('updated_at', '<=', Carbon::createFromFormat('d/m/Y', $to)->addDay()->format('Y-m-d'))
             ->get(array(
                 DB::raw('sales_id as sales'),
                 DB::raw('SUM(quantity) as "quantity"'),
                 DB::raw('SUM(quantity*price) as "total"')));
-        Log::debug('adslk');
-        Log::debug($sales);
 
         return $sales[0];
 //        $sales = collect($sales);
@@ -92,8 +91,15 @@ if (!function_exists('sales')) {
 }
 
 if (!function_exists('purchase')) {
-    function purchase($id, $from, $to){
-        $sales = \App\PurchaseProduct::where('product_id',$id)
+    function purchase($id, $from, $to, $business){
+        if(count($business) > 1){
+        }
+        else{
+        }
+        $sales = \App\PurchaseProduct::with('purchase')->where('product_id',$id)
+            ->whereHas('purchase', function($query) {
+                $query->where('type','NORMAL');
+            })
             ->where('updated_at', '>=', Carbon::createFromFormat('d/m/Y', $from))
             ->where('updated_at', '<=', Carbon::createFromFormat('d/m/Y', $to)->addDay()->format('Y-m-d'))
             ->selectRaw('COALESCE(sum(quantity),0) quantity, COALESCE(sum(quantity*price),0) total')

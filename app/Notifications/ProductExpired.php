@@ -59,14 +59,31 @@ class ProductExpired extends Notification
     public function toMail($notifiable)
     {
         $url = env('APP_URL') . "/pos/purchase/{$this->purchase->slug}";
-        return (new MailMessage)
-            ->from('test@example.com', 'Financial Master')
-            ->greeting('Hello!')
-            ->line( "{$this->product->name} expiry date is ".
-                Carbon::createFromTimestamp(strtotime(Carbon::make($this->purchaseProduct->expires_on)))->diffForHumans().
-                " {$this->purchaseProduct->expires_on} belonging to {$this->business->name} POS")
-            ->action('Dashboard', $url)
-            ->line('Thank you for using our application!');
+        if(Carbon::make($this->purchaseProduct->expires_on)->gt(Carbon::now())){
+            return (new MailMessage)
+                ->from('test@example.com', 'Financial Master')
+                ->greeting('Hello!')
+                ->line( "{$this->product->name} expiry date is ".
+                    Carbon::createFromTimestamp(strtotime(Carbon::make($this->purchaseProduct->expires_on)))->diffForHumans().
+                    " {$this->purchaseProduct->expires_on} belonging to {$this->business->name} POS.")
+                ->action('Dashboard', $url)
+                ->line('Thank you for using Financial Master!');
+//                ->line('Regards,')
+//                ->line('Sozo Empire Ltd. All Rights Reserved');
+        }
+        else{
+            return (new MailMessage)
+                ->from('test@example.com', 'Financial Master')
+                ->greeting('Hello!')
+                ->line( "{$this->product->name} expiry date was ".
+                    Carbon::createFromTimestamp(strtotime(Carbon::make($this->purchaseProduct->expires_on)))->diffForHumans().
+                    " {$this->purchaseProduct->expires_on} belonging to {$this->business->name} POS.")
+                ->action('Dashboard', $url)
+                ->line('Thank you for using Financial Master!');
+//                ->line('Regards,')
+//                ->line('Sozo Empire Ltd. All Rights Reserved');
+        }
+
     }
 
     /**
@@ -77,12 +94,24 @@ class ProductExpired extends Notification
      */
     public function toArray($notifiable)
     {
-        return [
-            'notification_type' => 'expired',
-            'message_content' => "{$this->product->name} expiry date is ".
-                Carbon::createFromTimestamp(strtotime(Carbon::make($this->purchaseProduct->expires_on)))->diffForHumans().
-                " {$this->purchaseProduct->expires_on} belonging to {$this->business->name} POS",
-            'link' => env('APP_URL') . "/pos/purchase/{$this->purchase->slug}"
-        ];
+        if(Carbon::make($this->purchaseProduct->expires_on)->gt(Carbon::now())){
+            return [
+                'notification_type' => 'expired',
+                'message_content' => "{$this->product->name} expiry date is ".
+                    Carbon::createFromTimestamp(strtotime(Carbon::make($this->purchaseProduct->expires_on)))->diffForHumans().
+                    " {$this->purchaseProduct->expires_on} belonging to {$this->business->name} POS",
+                'link' => env('APP_URL') . "/pos/purchase/{$this->purchase->slug}"
+            ];
+        }
+        else{
+            return [
+                'notification_type' => 'expired',
+                'message_content' => "{$this->product->name} expiry date was ".
+                    Carbon::createFromTimestamp(strtotime(Carbon::make($this->purchaseProduct->expires_on)))->diffForHumans().
+                    " {$this->purchaseProduct->expires_on} belonging to {$this->business->name} POS",
+                'link' => env('APP_URL') . "/pos/purchase/{$this->purchase->slug}"
+            ];
+        }
+
     }
 }

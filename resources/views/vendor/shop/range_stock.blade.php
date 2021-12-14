@@ -124,27 +124,30 @@
                                            $totalProfit += $profit;
                                        }
                                 ?>
-
-                                <tr>
-                                    <td>{{$k + 1}}</td>
-                                    <td>{{$product->name}}</td>
-                                    <td>{{$product->price}}</td>
-                                    <td>{{$totalPQuantity}}</td>
-                                    <td><b>{{$sales->quantity}}</b> <div> {{$sales->price}}</div></td>
-                                    <td><b>{{$purchase->quantity}}</b> <div> {{$purchase->price}}</div></td>
-                                    <td><b>{{$defect->quantity}}</b> <div> {{$defect->price}}</div></td>
-                                    <td>{{$profit}}</td>
-                                    <td>{{$loss}}</td>
-                                </tr>
+                                @if($sales->quantity > 0)
+                                    <tr>
+                                        <td>{{$k + 1}}</td>
+                                        <td>{{$product->name}}</td>
+                                        <td>{{$product->price}}</td>
+                                        <td>{{$totalPQuantity}}</td>
+                                        <td><b>{{$sales->quantity}}</b> <div> {{$sales->price}}</div></td>
+                                        <td><b>{{$purchase->quantity}}</b> <div> {{$purchase->price}}</div></td>
+                                        <td><b>{{$defect->quantity}}</b> <div> {{$defect->price}}</div></td>
+                                        <td>{{$profit}}</td>
+                                        <td>{{$loss}}</td>
+                                    </tr>
+                                @endif
 
                                 <?php
-                                    $totalQuantity +=  $totalPQuantity;
-                                    $totalQuantitySoled += $sales->quantity;
-                                    $totalQuantityPurchased += $purchase->quantity;
-                                    $totalQuantityDefected += $defect->quantity;
-                                    $totalSales += $sales->price;
-                                    $totalPurchases += $purchase->price;
-                                    $totalDefects += $defect->price;
+                                    if($sales->quantity > 0){
+                                        $totalQuantity +=  $totalPQuantity;
+                                        $totalQuantitySoled += $sales->quantity;
+                                        $totalQuantityPurchased += $purchase->quantity;
+                                        $totalQuantityDefected += $defect->quantity;
+                                        $totalSales += $sales->price;
+                                        $totalPurchases += $purchase->price;
+                                        $totalDefects += $defect->price;
+                                    }
                                 ?>
 
                             @endforeach

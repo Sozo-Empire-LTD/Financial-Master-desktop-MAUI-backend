@@ -249,186 +249,220 @@ $unread = $user->unreadNotifications;
                 <div class="slimscroll-menu">
                     <div id="sidebar-menu">
                         <ul class="metismenu" id="side-menu">
-                            <li>
-                                <a href="{{ \Auth::user()->isAdmin()?route('admin.dashboard'):route('user.dashboard')}}">
-                                    <i class="fe-airplay"></i>
-                                    <span> Dashboards </span>
-                                </a>
-                            </li>
-
-
-                            @if(get_b() !=null && \App\Business::find(get_b()) != null)
-                                @if(\App\Business::find(get_b())->isShop())
+                            <li class="mm-active" id="sidebar-menu">
+                                <a href="#" aria-expanded="true">Main</a>
+                                <ul >
                                     <li>
-                                        <a href="{{route('user.shop.products.index')}}">
-                                            <i class="fas fa-shopping-cart"></i>
-                                            <span>Products</span>
-                                        </a>
-                                    </li>
-
-                                    <li>
-                                        <a href="{{route('user.shop.sales.index')}}">
-                                            <i class="fas fa-cart-plus "></i>
-                                            <span>Sales</span>
-                                        </a>
-                                    </li>
-
-                                    <li>
-                                        <a href="{{route('user.shop.purchase.index')}}">
-                                            <i class=" far fa-credit-card "></i>
-                                            <span>Purchases</span>
-                                        </a>
-                                    </li>
-
-                                    <li>
-                                        <a href="{{route('user.shop.transfers.index')}}">
-                                            <i class=" mdi mdi-share "></i>
-                                            <span>Transfers</span>
-                                        </a>
-                                    </li>
-
-                                    <li>
-                                        <a href="/pos/stock/vendor/purchase_order">
-                                            <i class=" fa fa-list "></i>
-                                            <span>Purchase Order</span>
-                                        </a>
-                                    </li>
-
-                                    <li>
-                                        <a href="{{route('user.shop.promotions.index')}}">
-                                            <i class=" fa fa-gift "></i>
-                                            <span>Promotions</span>
-                                        </a>
-                                    </li>
-                                    @if(\Auth::user()->hasPermissions(get_b(),'see_defects'))
-                                        <li>
-                                            <a href="{{route('user.shop.defects.index')}}">
-                                                <i class=" fa fa-trash "></i>
-                                                <span>Defects</span>
-                                            </a>
-                                        </li>
-                                    @endif
-                                @endif
-
-                                @if(\Auth::user()->hasPermissions(get_b(),'see_expenses','see_income'))
-                                        <li class="menu-title">Income & Expenses</li>
-
-                                    @if(\Auth::user()->hasPermissions(get_b(),'see_income'))
-                                        <li>
-                                            <a href="{{route('user.income.index')}}">
-                                                <i class="fe-briefcase"></i>
-                                                <span>Income</span>
-                                            </a>
-                                        </li>
-                                    @endif
-
-                                    @if(\Auth::user()->hasPermissions(get_b(),'see_expenses'))
-                                        <li>
-                                            <a href="{{route('user.expenses.index')}}">
-                                                <i class="fe-corner-up-right"></i>
-                                                <span>Expenses</span>
-                                            </a>
-                                        </li>
-                                    @endif
-
-                                @endif
-
-                                <li class="menu-title">Categories</li>
-                                @if(\App\Business::find(get_b())->isShop())
-                                <li>
-                                    <a href="{{route('user.shop.categories.index')}}">
-                                        <i class="fas fa-shopping-cart "></i>
-                                        <span>Product Categories</span>
-                                    </a>
-                               @endif
-
-                                <li>
-                                    <a href="{{route('user.shop.categories.index')}}?type=income">
-                                        <i class="fe-airplay"></i>
-                                        <span> Income Categories</span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="{{route('user.shop.categories.index')}}?type=expense">
-                                        <i class="fe-airplay"></i>
-                                        <span> Expense Categories </span>
-                                    </a>
-                                </li>
-
-                                <li class="menu-title">Reports</li>
-                                    @if(\App\Business::find(get_b())->isShop())
-                                        <li>
-                                            <a href="{{route('user.shop.stock')}}">
-                                                <i class="fas fa-receipt "></i>
-                                                <span>Daily Profit Report</span>
-                                            </a>
-                                        </li>
-
-                                        <li>
-                                            <a href="{{route('user.shop.stock_range')}}">
-                                                <i class="fas fa-receipt "></i>
-                                                <span>Date Range Report</span>
-                                            </a>
-                                        </li>
-
-                                        <li>
-                                            <a href="{{route('user.valuation_report')}}">
-                                                <i class="fas fa-receipt "></i>
-                                                <span>Valuation Report</span>
-                                            </a>
-                                        </li>
-                                    @endif
-                                <li>
-                                    <a href="{{route('user.income_report')}}">
-                                        <i class="fe-briefcase"></i>
-                                        <span> Income Report</span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="{{route('user.expense_report')}}">
-                                        <i class="fe-corner-up-right"></i>
-                                        <span> Expense Report </span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="{{route('user.sales_report')}}">
-                                        <i class="fe-shopping-cart"></i>
-                                        <span> Sales Report</span>
-                                    </a>
-                                </li>
-                                    <li>
-                                        <a href="{{route('user.category_report')}}">
-                                            <i class="fe-shopping-cart"></i>
-                                            <span> Category Report</span>
-                                        </a>
-                                    </li>
-                                <li>
-                                    <a href="{{route('user.purchase_report')}}">
-                                        <i class="fe-shopping-bag"></i>
-                                        <span> Purchase Report</span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="{{route('user.general_report')}}">
-                                        <i class="mdi mdi-monitor-dashboard"></i>
-                                        <span> General Report </span>
-                                    </a>
-                                </li>
-                                @if(\Auth::user()->hasRole(get_b(), 'admin'))
-                                    <li class="menu-title">Users, Roles & Pemission</li>
-                                    <li>
-                                        <a href="{{route('user.users.index')}}">
-                                            <i class="fe-users"></i>
-                                            <span>Users</span>
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a href="{{route('user.roles')}}">
+                                        <a href="{{ \Auth::user()->isAdmin()?route('admin.dashboard'):route('user.dashboard')}}">
                                             <i class="fe-airplay"></i>
-                                            <span>Roles</span>
+                                            <span> Dashboards </span>
                                         </a>
                                     </li>
+                                    @if(get_b() !=null && \App\Business::find(get_b()) != null)
+                                        @if(\App\Business::find(get_b())->isShop())
+
+                                            <li>
+                                                <a href="{{route('user.shop.products.index')}}">
+                                                    <i class="fas fa-shopping-cart"></i>
+                                                    <span>Products</span>
+                                                </a>
+                                            </li>
+
+                                            <li>
+                                                <a href="{{route('user.shop.sales.index')}}">
+                                                    <i class="fas fa-cart-plus "></i>
+                                                    <span>Sales</span>
+                                                </a>
+                                            </li>
+
+                                            <li>
+                                                <a href="{{route('user.shop.purchase.index')}}">
+                                                    <i class=" far fa-credit-card "></i>
+                                                    <span>Purchases</span>
+                                                </a>
+                                            </li>
+
+                                            <li>
+                                                <a href="{{route('user.shop.transfers.index')}}">
+                                                    <i class=" mdi mdi-share "></i>
+                                                    <span>Transfers</span>
+                                                </a>
+                                            </li>
+
+                                            <li>
+                                                <a href="/pos/stock/vendor/purchase_order">
+                                                    <i class=" fa fa-list "></i>
+                                                    <span>Purchase Order</span>
+                                                </a>
+                                            </li>
+
+                                            <li>
+                                                <a href="{{route('user.shop.promotions.index')}}">
+                                                    <i class=" fa fa-gift "></i>
+                                                    <span>Promotions</span>
+                                                </a>
+                                            </li>
+                                            @if(\Auth::user()->hasPermissions(get_b(),'see_defects'))
+                                                <li>
+                                                    <a href="{{route('user.shop.defects.index')}}">
+                                                        <i class=" fa fa-trash "></i>
+                                                        <span>Defects</span>
+                                                    </a>
+                                                </li>
+                                            @endif
+                                        @endif
+                                    @endif
+
+                                </ul>
+                            </li>
+                            <li id="sidebar-menu">
+                                @if(get_b() !=null && \App\Business::find(get_b()) != null)
+
+                                    @if(\Auth::user()->hasPermissions(get_b(),'see_expenses','see_income'))
+                                        <a href="#" aria-expanded="false">Income & Expenses</a>
+                                        <ul>
+                                            @if(\Auth::user()->hasPermissions(get_b(),'see_income'))
+                                                <li>
+                                                    <a href="{{route('user.income.index')}}">
+                                                        <i class="fe-briefcase"></i>
+                                                        <span>Income</span>
+                                                    </a>
+                                                </li>
+                                            @endif
+
+                                            @if(\Auth::user()->hasPermissions(get_b(),'see_expenses'))
+                                                <li>
+                                                    <a href="{{route('user.expenses.index')}}">
+                                                        <i class="fe-corner-up-right"></i>
+                                                        <span>Expenses</span>
+                                                    </a>
+                                                </li>
+                                            @endif
+                                        </ul>
+
+                                    @endif
                                 @endif
+
+                            </li>
+                            <li id="sidebar-menu">
+                                @if(get_b() !=null && \App\Business::find(get_b()) != null)
+                                    <a href="#" aria-expanded="false">Categories</a>
+                                    <ul>
+                                        @if(\App\Business::find(get_b())->isShop())
+                                            <li>
+                                                <a href="{{route('user.shop.categories.index')}}">
+                                                    <i class="fas fa-shopping-cart "></i>
+                                                    <span>Product Categories</span>
+                                                </a>
+                                        @endif
+
+                                        <li>
+                                            <a href="{{route('user.shop.categories.index')}}?type=income">
+                                                <i class="fe-airplay"></i>
+                                                <span> Income Categories</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="{{route('user.shop.categories.index')}}?type=expense">
+                                                <i class="fe-airplay"></i>
+                                                <span> Expense Categories </span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                @endif
+
+                            </li>
+                            <li id="sidebar-menu">
+                                @if(get_b() !=null && \App\Business::find(get_b()) != null)
+                                    <a href="#" aria-expanded="false">Reports</a>
+                                    <ul>
+                                        @if(\App\Business::find(get_b())->isShop())
+                                            <li>
+                                                <a href="{{route('user.shop.stock')}}">
+                                                    <i class="fas fa-receipt "></i>
+                                                    <span>Daily Profit Report</span>
+                                                </a>
+                                            </li>
+
+                                            <li>
+                                                <a href="{{route('user.shop.stock_range')}}">
+                                                    <i class="fas fa-receipt "></i>
+                                                    <span>Date Range Report</span>
+                                                </a>
+                                            </li>
+
+                                            <li>
+                                                <a href="{{route('user.valuation_report')}}">
+                                                    <i class="fas fa-receipt "></i>
+                                                    <span>Valuation Report</span>
+                                                </a>
+                                            </li>
+                                        @endif
+                                        <li>
+                                            <a href="{{route('user.income_report')}}">
+                                                <i class="fe-briefcase"></i>
+                                                <span> Income Report</span>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a href="{{route('user.expense_report')}}">
+                                                <i class="fe-corner-up-right"></i>
+                                                <span> Expense Report </span>
+                                            </a>
+                                        </li>
+                                            @if(\App\Business::find(get_b())->isShop())
+                                        <li>
+                                            <a href="{{route('user.sales_report')}}">
+                                                <i class="fe-shopping-cart"></i>
+                                                <span> Sales Report</span>
+                                            </a>
+                                        </li>
+                                            @endif
+                                        <li>
+                                            <a href="{{route('user.category_report')}}">
+                                                <i class="fe-shopping-cart"></i>
+                                                <span> Category Report</span>
+                                            </a>
+                                        </li>
+                                            @if(\App\Business::find(get_b())->isShop())
+                                        <li>
+                                            <a href="{{route('user.purchase_report')}}">
+                                                <i class="fe-shopping-bag"></i>
+                                                <span> Purchase Report</span>
+                                            </a>
+                                        </li>
+                                            @endif
+                                        <li>
+                                            <a href="{{route('user.general_report')}}">
+                                                <i class="mdi mdi-monitor-dashboard"></i>
+                                                <span> General Report </span>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                @endif
+
+                            </li>
+                            @if(\Auth::user()->hasRole(get_b(), 'admin'))
+                                <li id="sidebar-menu">
+                                    @if(get_b() !=null && \App\Business::find(get_b()) != null)
+                                        <a href="#" aria-expanded="false">Users, Roles & Pemission</a>
+                                        <ul>
+                                            <li>
+                                                <a href="{{route('user.users.index')}}">
+                                                    <i class="fe-users"></i>
+                                                    <span>Users</span>
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="{{route('user.roles')}}">
+                                                    <i class="fe-airplay"></i>
+                                                    <span>Roles</span>
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    @endif
+
+                                </li>
                             @endif
                         </ul>
                     </div>
@@ -473,6 +507,7 @@ $unread = $user->unreadNotifications;
     <script src="{{ url('/assets') }}/js/app.min.js"></script>
     <script src="{{ url('/assets') }}/libs/toastr/toastr.min.js"></script>
     <script>
+
         @if(Session::has('success'))
                     toastr.success('{{Session::get('success')}}');
                 @endif

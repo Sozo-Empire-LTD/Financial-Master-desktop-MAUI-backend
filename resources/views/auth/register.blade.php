@@ -40,6 +40,10 @@
                                             <input class="form-control" type="password" required id="password" name="password" placeholder="Enter your password">
                                         </div>
                                         <div class="form-group">
+                                            <label for="password">Password Confirmation</label>
+                                            <input class="form-control" type="password" required id="password_confirmation" name="password_confirmation" placeholder="Re-Enter your password">
+                                        </div>
+                                        <div class="form-group">
                                             <div class="custom-control custom-checkbox">
                                                 <input type="checkbox" class="custom-control-input" id="checkbox-signup">
                                                 <label class="custom-control-label" for="checkbox-signup">I accept <a href="javascript: void(0);" class="text-dark">Terms and Conditions</a></label>

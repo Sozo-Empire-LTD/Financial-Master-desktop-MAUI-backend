@@ -62,22 +62,24 @@
                         </div>
                     </div>
                     <div class="table-responsive">
-                        <table class="table mb-0">
-                            <thead class="thead-dark">
-                            <tr>
-                                <th >Name</th>
-                                <th>Price</th>
-                                <th>Quantity</th>
-                                <th >Total (XAF)</th>
-                                <th >Expires On</th>
-                                <th style="width: 125px;">Action</th>
+                        <div class="table-wrapper">
+                            <table class="table mb-0">
+                                <thead class="thead-dark">
+                                <tr>
+                                    <th data-toggle="tooltip" data-placement="bottom" title="Click to View Weekly Chart" class="first-col">Name</th>
+                                    <th>Price</th>
+                                    <th>Quantity</th>
+                                    <th >Total (XAF)</th>
+                                    <th >Expires On</th>
+                                    <th style="width: 125px;">Action</th>
 
-                            </tr>
-                            </thead>
-                            <tbody id="purchase_body">
+                                </tr>
+                                </thead>
+                                <tbody id="purchase_body">
 
-                            </tbody>
-                        </table>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
 
                 </div> <!-- end card-box-->
@@ -98,6 +100,9 @@
 
 @section('script')
     <script>
+        $(document).ready(function(){
+            $('[data-toggle="tooltip"]').tooltip();
+        });
         let cart = [];
         if(sessionStorage.getItem('purchase') === null){
             sessionStorage.setItem('purchase',JSON.stringify(cart));
@@ -189,13 +194,13 @@
             for (let i = 0; i < cart.length; i++) {
                 item = cart[i];
                 html += "<tr>" +
-                    "<td>"+item.name.replace(/ /g,"&nbsp;")+"</td>" +
+                    "<td class='first-col'>"+item.name.replace(/ /g,"&nbsp;")+"</td>" +
                     "<td><input  type='number' min=0 value='"+item.price+"' onchange=upDatePrice('"+item.id+"',this.value) class='form-control'></td>" +
                     "<td><input  type='number' min=1 value='"+item.quantity+"' onchange=upDateQuantity('"+item.id+"',this.value) class='form-control'></td>" +
                     "<td>"+( item.quantity * item.price)+"</td>" +
                     "<td><input onchange=updateExpires('"+item.id+"',this.value) type='date' value='"+item.expires_on+"' placeholder='Expires On 01/01/2014' class='form-control' name='expires_on' ></td>" +
 
-                    "<td><button onclick=removeItem('"+item.id +"') type='button' class='btn btn-outline-light action-icon text-red'><span>Delete</span> <i  class='mdi mdi-trash-can'></i></button>"+
+                    "<td ><button onclick=removeItem('"+item.id +"') class='btn btn-outline-light text-red'><span>Delete</span> <i  class='mdi mdi-trash-can'></i></button>"+
 
                     "</tr>"
 

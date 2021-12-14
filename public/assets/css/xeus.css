@@ -9,16 +9,34 @@ th, td {
 .first-col {
     background: white;
     position: absolute;
-    /*width: 5em;*/
+    width: 10em;
     /*margin-left: -5em;*/
     white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis;
+    /*text-overflow: ellipsis;*/
 }
 
 .table-wrapper {
     overflow-x: scroll;
-    width: 600px;
+    width: 200%;
     /*margin: 0 auto;*/
 }
 
+.navbar-light .navbar-nav .nav-link {
+    color: rgb(64, 64, 64);
+}
+.btco-menu li > a {
+    padding: 10px 15px;
+    color: #000;
+}
+
+.btco-menu .active a:focus,
+.btco-menu li a:focus ,
+.navbar > .show > a:focus{
+    background: transparent;
+    outline: 0;
+}
+
+.dropdown-menu .show > .dropdown-toggle::after{
+    transform: rotate(-90deg);
+}
