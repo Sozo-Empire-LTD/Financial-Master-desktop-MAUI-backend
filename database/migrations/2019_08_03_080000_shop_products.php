@@ -26,7 +26,6 @@ class ShopProducts extends Migration
             $table->string('image')->nullable();
             $table->string('whole_sale_qty')->nullable();
             $table->string('whole_sale_price')->nullable();
-            $table->string('location')->nullable();
             $table->integer('shop_id');
             $table->integer('logged_by');
             $table->enum('signal', [21, 14, 5, 3, 1])->nullable();
