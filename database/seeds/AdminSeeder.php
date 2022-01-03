@@ -15,7 +15,7 @@ class AdminSeeder extends Seeder{
           DB::table('users')->insert([
              'first_name' => 'John',
              'last_name' => 'Doe',
-             'email' => 'admin@gmail.com',
+             'email' => 'nsaghakingsly@gmail.com',
              'phone' => '67777777',
              'photo' => 'default.png',
              'address' => 'NY 12345, Street 7',

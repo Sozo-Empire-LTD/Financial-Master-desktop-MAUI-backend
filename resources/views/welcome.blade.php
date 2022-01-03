@@ -92,50 +92,50 @@
 <!-- End header -->
 
 <!-- count -->
-<section class="counter-section">
-    <div class="container">
-        <div class="row">
-            <div class="items sec-pad-sm row brdr-btm grad-yellow right-dir-col res-center-sm wow animated fadeInUp" data-wow-duration="2s" data-wow-delay=".2s">
-                <div class="col-sm-3 res-margin-sm">
-                    <div class="icon-md">
-                        <span class="ti-comments-smiley clip-txt" aria-hidden="true"></span>
-                    </div>
-                    <div class="text">
-                        <h4 class="counter mg-0">367</h4>
-                        <p>happy Users</p>
-                    </div>
-                </div>
-                <div class="col-sm-3 res-margin-sm">
-                    <div class="icon-md">
-                        <span class="ti-import  clip-txt" aria-hidden="true"></span>
-                    </div>
-                    <div class="text">
-                        <h4 class="counter mg-0">736</h4>
-                        <p>Business</p>
-                    </div>
-                </div>
-                <div class="col-sm-3">
-                    <div class="icon-md">
-                        <span class="ti-power-off clip-txt" aria-hidden="true"></span>
-                    </div>
-                    <div class="text">
-                        <h4 class="counter mg-0">279</h4>
-                        <p>Organizations</p>
-                    </div>
-                </div>
-                <div class="col-sm-3">
-                    <div class="icon-md">
-                        <span class="ti-comments clip-txt" aria-hidden="true"></span>
-                    </div>
-                    <div class="text">
-                        <h4 class="counter mg-0">189</h4>
-                        <p>Positive Reviews</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
+{{--<section class="counter-section">--}}
+{{--    <div class="container">--}}
+{{--        <div class="row">--}}
+{{--            <div class="items sec-pad-sm row brdr-btm grad-yellow right-dir-col res-center-sm wow animated fadeInUp" data-wow-duration="2s" data-wow-delay=".2s">--}}
+{{--                <div class="col-sm-3 res-margin-sm">--}}
+{{--                    <div class="icon-md">--}}
+{{--                        <span class="ti-comments-smiley clip-txt" aria-hidden="true"></span>--}}
+{{--                    </div>--}}
+{{--                    <div class="text">--}}
+{{--                        <h4 class="counter mg-0">367</h4>--}}
+{{--                        <p>happy Users</p>--}}
+{{--                    </div>--}}
+{{--                </div>--}}
+{{--                <div class="col-sm-3 res-margin-sm">--}}
+{{--                    <div class="icon-md">--}}
+{{--                        <span class="ti-import  clip-txt" aria-hidden="true"></span>--}}
+{{--                    </div>--}}
+{{--                    <div class="text">--}}
+{{--                        <h4 class="counter mg-0">736</h4>--}}
+{{--                        <p>Business</p>--}}
+{{--                    </div>--}}
+{{--                </div>--}}
+{{--                <div class="col-sm-3">--}}
+{{--                    <div class="icon-md">--}}
+{{--                        <span class="ti-power-off clip-txt" aria-hidden="true"></span>--}}
+{{--                    </div>--}}
+{{--                    <div class="text">--}}
+{{--                        <h4 class="counter mg-0">279</h4>--}}
+{{--                        <p>Organizations</p>--}}
+{{--                    </div>--}}
+{{--                </div>--}}
+{{--                <div class="col-sm-3">--}}
+{{--                    <div class="icon-md">--}}
+{{--                        <span class="ti-comments clip-txt" aria-hidden="true"></span>--}}
+{{--                    </div>--}}
+{{--                    <div class="text">--}}
+{{--                        <h4 class="counter mg-0">189</h4>--}}
+{{--                        <p>Positive Reviews</p>--}}
+{{--                    </div>--}}
+{{--                </div>--}}
+{{--            </div>--}}
+{{--        </div>--}}
+{{--    </div>--}}
+{{--</section>--}}
 <!-- End counter -->
 
 <!-- Feature -->
@@ -155,7 +155,7 @@
                             </div>
                             <div class="spce"></div>
                             <h5>Access anytime, on any device</h5>
-                            <p>Exchange ideas within a transparent community of friends think.</p>
+                            <p>Access your business/organisation data from any location and device that can browse the web.</p>
                         </div>
                     </div>
                     <div class="col-md-3 col-sm-6 res-margin wow animated fadeInUp" data-wow-duration="1.4s" data-wow-delay=".2s">
@@ -165,7 +165,7 @@
                             </div>
                             <div class="spce"></div>
                             <h5>Easily track your cash flow</h5>
-                            <p>Exchange ideas within a transparent community of friends think.</p>
+                            <p>Keep yourself up to date with the financial and cash flow situation of your business/organisation</p>
                         </div>
                     </div>
                     <div class="col-md-3 col-sm-6 res-margin wow animated fadeInUp" data-wow-duration="1.6s" data-wow-delay=".2s">
@@ -175,7 +175,7 @@
                             </div>
                             <div class="spce"></div>
                             <h5>Build better business insights</h5>
-                            <p>Exchange ideas within a transparent community of friends think.</p>
+                            <p>Get and overall sight of your business/ organisation interns of income and expenditure which will help you make better managerial decisions.</p>
                         </div>
                     </div>
                     <div class="col-md-3 col-sm-6 res-margin wow animated fadeInUp" data-wow-duration="1.8s" data-wow-delay=".2s">
@@ -185,7 +185,7 @@
                             </div>
                             <div class="spce"></div>
                             <h5>Easy Dashboard</h5>
-                            <p>Exchange ideas within a transparent community of friends think.</p>
+                            <p>at a glance, view business in graphs, figures and more.</p>
                         </div>
                     </div>
                 </div>
