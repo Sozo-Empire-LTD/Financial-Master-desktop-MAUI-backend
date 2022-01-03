@@ -79,7 +79,7 @@
     </div> <!-- end col-->
     </div>
     <!-- end row -->
- @if(\App\Business::find(get_b())->isShop())
+ @if(\App\Business::find(get_b()) && \App\Business::find(get_b())->isShop())
  <div class="row">
      <div class="col-xl-12">
          <div class="card-box">
