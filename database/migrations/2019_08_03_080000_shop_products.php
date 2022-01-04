@@ -16,6 +16,7 @@ class ShopProducts extends Migration
         Schema::create('products', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->string('name');
+            $table->string('code')->nullable();
             $table->integer('price');
             $table->integer('category_id');
             $table->integer('quantity')->nullable();
