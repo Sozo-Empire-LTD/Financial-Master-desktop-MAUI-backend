@@ -18,6 +18,7 @@ class CreateExpensesTable extends Migration
             $table->integer('expenses_category');
             $table->integer('amount');
             $table->string('comment');
+            $table->string('title')->nullable();
             $table->integer('business_id');
             $table->integer('logged_by');
             $table->string('slug');
