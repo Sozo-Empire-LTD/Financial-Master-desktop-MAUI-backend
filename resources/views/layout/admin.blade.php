@@ -257,7 +257,7 @@
                             &copy;  <script>
                                 var CurrentYear = new Date().getFullYear();
                                 document.write(CurrentYear)
-                            </script>  Sozo Empire. All Rights Reserved
+                            </script>  Sozo Empire Ltd. All Rights Reserved.
                         </div>
 
                     </div>

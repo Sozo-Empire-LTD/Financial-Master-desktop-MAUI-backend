@@ -117,7 +117,7 @@ $unread = $user->unreadNotifications;
                 @endif
                 <li class="dropdown notification-list">
                     <a class="nav-link dropdown-toggle nav-user mr-0 waves-effect waves-light" data-toggle="dropdown" href="#" role="button" aria-haspopup="false" aria-expanded="false">
-                        <img src="{{route('image.render',\Auth::user()->photo)}}" alt="user-image" class="rounded-circle">
+                        <img src="{{route('image.render',\Auth::user()->photo)}}" alt="" class="rounded-circle">
                         <span class="pro-user-name ml-1">
                             {{explode(' ',\Auth::user()->first_name)[0]}}<i class="mdi mdi-chevron-down"></i>
                         </span>
@@ -486,7 +486,7 @@ $unread = $user->unreadNotifications;
                             &copy;  <script>
                                 var CurrentYear = new Date().getFullYear();
                                 document.write(CurrentYear)
-                            </script>  Sozo Empire. All Rights Reserved
+                            </script>  Sozo Empire Ltd. All Rights Reserved.
                         </div>
 
                     </div>

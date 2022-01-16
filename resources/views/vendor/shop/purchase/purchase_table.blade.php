@@ -6,25 +6,26 @@
         <div class="col-12">
             <div  class="card-box">
                 <form action="{{route('user.shop.purchase.purchaseTable')}}" class="row mb-2">
-                    <div class="col-lg-8">
-                        <div class="d-flex justify-content-start align-items-center flex-sm-nowrap">
-                            <div class="form-group mx-sm-3 mb-2">
+                    <div class="col-lg-8 col-md-12 col-sm-12 col-xs-12">
+                        <div class="d-flex justify-content-start align-items-center flex-sm-nowrap row">
+                            <div class="form-group mx-sm-3 mb-2 col-lg-6 col-md-12 col-sm-12 col-xs-12">
                                 <input type="date" name="start" value="{{$start}}" id="basic-datepicker" class="form-control" placeholder="yyyy-mm-dd">
                             </div>
                             <div>To</div>
-                            <div class="form-group mx-sm-3 mb-2">
+                            <div class="form-group mx-sm-3 mb-2 col-lg-6 col-md-12 col-sm-12 col-xs-12">
                                 <input type="date" name="end" value="{{$end}}" id="basic-datepicker" class="form-control" placeholder="yyyy-mm-dd">
                             </div>
 
-                            <button class="btn btn-success waves-effect text-nowrap waves-light mb-2">Get</button>
 
                         </div>
                     </div>
-                    <div class="col-lg-4">
+                    <div class="col-lg-4 col-md-12 col-sm-12 col-xs-12">
                         <div class="text-lg-right">
+                            <button class="btn btn-success waves-effect text-nowrap waves-light mb-2">Get</button>
                             <a href="{{route('user.shop.export_product')}}" class="btn btn-danger waves-effect waves-light mb-2 mr-2"><i class="mdi mdi-printer mr-1"></i> Export</a>
                             <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2">Print</button>
                         </div>
+
                     </div>
 
                 </form>

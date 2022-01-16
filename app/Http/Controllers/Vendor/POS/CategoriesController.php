@@ -13,7 +13,14 @@ class CategoriesController extends Controller{
         'limit' => 20,
         'type' => 'product'
     ];
-
+    public function __construct()
+    {
+        $this->middleware('permission:create_categories', ['only' => ['create', 'store']]);
+        $this->middleware('permission:see_categories', ['only' => ['index', 'show']]);
+        $this->middleware('permission:update_categories', ['only' => ['update']]);
+        $this->middleware('permission:update_categories', ['only' => ['update']]);
+        $this->middleware('permission:delete_categories', ['only' => ['delete']]);
+    }
     public function index( Request $request){
         $search = $this->search;
         $categories = [];

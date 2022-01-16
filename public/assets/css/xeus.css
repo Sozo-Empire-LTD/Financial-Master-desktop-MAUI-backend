@@ -1,6 +1,6 @@
 th, td {
     white-space: nowrap;
-    overflow: hidden;
+    overflow-x: hidden;
     text-overflow: ellipsis;
     background: white;
 
@@ -9,10 +9,16 @@ th, td {
 .first-col {
     background: white;
     position: absolute;
-    width: 10em;
+    width: auto;
     /*margin-left: -5em;*/
     white-space: nowrap;
-    overflow: hidden;
+    overflow-x: hidden;
+    /*text-overflow: ellipsis;*/
+}
+
+.second-col {
+    width: auto;
+    margin-left: 5em;
     /*text-overflow: ellipsis;*/
 }
 

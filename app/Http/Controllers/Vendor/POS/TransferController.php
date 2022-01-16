@@ -16,6 +16,14 @@ use Illuminate\Support\Facades\Session;
 
 class TransferController extends Controller
 {
+
+    public function __construct()
+    {
+        $this->middleware('permission:create_transfers', ['only' => ['create', 'store']]);
+        $this->middleware('permission:see_transfers', ['only' => ['index', 'show']]);
+        $this->middleware('permission:update_transfers', ['only' => ['update']]);
+        $this->middleware('permission:delete_transfers', ['only' => ['delete']]);
+    }
     public function index(Request $request){
         $search  = [
             'q' => null,

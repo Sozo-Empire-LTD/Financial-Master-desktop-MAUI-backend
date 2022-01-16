@@ -9,9 +9,14 @@ use Illuminate\Support\Facades\Hash;
 use DateTime;
 class IncomeController extends Controller{
 
-   public function __construct(){
 
-   }
+    public function __construct()
+    {
+        $this->middleware('permission:create_income', ['only' => ['create', 'store']]);
+        $this->middleware('permission:see_income', ['only' => ['index', 'show']]);
+        $this->middleware('permission:update_income', ['only' => ['update']]);
+        $this->middleware('permission:delete_income', ['only' => ['delete']]);
+    }
 
     public function index(){
         $data['title'] = "All Income";

@@ -195,7 +195,7 @@
                 item = cart[i];
                 html += "<tr>" +
                     "<td class='first-col'>"+item.name.replace(/ /g,"&nbsp;")+"</td>" +
-                    "<td><input  type='number' min=0 value='"+item.price+"' onchange=upDatePrice('"+item.id+"',this.value) class='form-control'></td>" +
+                    "<td><input  type='number' min=0 value='"+item.price+"' onchange=upDatePrice('"+item.id+"',this.value) class='form-control second-col'></td>" +
                     "<td><input  type='number' min=1 value='"+item.quantity+"' onchange=upDateQuantity('"+item.id+"',this.value) class='form-control'></td>" +
                     "<td>"+( item.quantity * item.price)+"</td>" +
                     "<td><input onchange=updateExpires('"+item.id+"',this.value) type='date' value='"+item.expires_on+"' placeholder='Expires On 01/01/2014' class='form-control' name='expires_on' ></td>" +

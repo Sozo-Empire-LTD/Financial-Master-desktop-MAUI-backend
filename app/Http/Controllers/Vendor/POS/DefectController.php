@@ -11,6 +11,13 @@ use Intervention\Image\ImageManagerStatic as Image;
 use DateTime;
 class DefectController extends Controller {
 
+    public function __construct()
+    {
+        $this->middleware('permission:create_defects', ['only' => ['create', 'store']]);
+        $this->middleware('permission:see_defects', ['only' => ['index', 'show']]);
+        $this->middleware('permission:update_defects', ['only' => ['update']]);
+        $this->middleware('permission:delete_defects', ['only' => ['delete']]);
+    }
 
     public function index(Request $request){
         $search  = [

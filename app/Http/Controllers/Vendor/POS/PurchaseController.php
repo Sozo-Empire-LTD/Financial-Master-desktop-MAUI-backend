@@ -21,6 +21,14 @@ use Illuminate\Support\Facades\Session;
 
 class PurchaseController extends Controller{
 
+    public function __construct()
+    {
+        $this->middleware('permission:create_purchases', ['only' => ['create', 'store']]);
+        $this->middleware('permission:see_purchases', ['only' => ['index', 'show']]);
+        $this->middleware('permission:update_purchases', ['only' => ['update']]);
+        $this->middleware('permission:delete_purchases', ['only' => ['delete']]);
+    }
+
     public function index(Request $request){
         $search  = [
             'q' => null,

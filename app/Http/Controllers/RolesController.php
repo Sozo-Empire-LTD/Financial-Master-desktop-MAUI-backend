@@ -7,6 +7,13 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 class RolesController extends Controller{
 
+    public function __construct()
+    {
+        $this->middleware('permission:create_roles', ['only' => ['create', 'save']]);
+        $this->middleware('permission:see_roles', ['only' => ['roles']]);
+        $this->middleware('permission:update_roles', ['only' => ['update', 'edit']]);
+        $this->middleware('permission:delete_roles', ['only' => ['delete']]);
+    }
     public function permissions(){
         $data['title'] = "Permissions";
         if(\request('role')){

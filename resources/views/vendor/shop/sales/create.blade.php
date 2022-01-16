@@ -67,11 +67,11 @@
                            <table class="table mble mb-0">
                                <thead class="thead-dark">
                                <tr>
-                                   <th style="width: 100%" class="first-col">Product Name</th>
-                                   <th style="width: 100%">Price (XAF)</th>
+                                   <th  class="first-col">Product Name</th>
+                                   <th >Price (XAF)</th>
                                    <th>Quantity</th>
-                                   <th style="width: 20%;">Total (XAF)</th>
-                                   <th class="first-col" style="width: 125px;">Action</th>
+                                   <th >Total (XAF)</th>
+                                   <th >Action</th>
                                </tr>
                                </thead>
                                <tbody id="sales_body">

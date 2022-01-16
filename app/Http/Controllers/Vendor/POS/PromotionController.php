@@ -12,6 +12,15 @@ use Illuminate\Support\Facades\Session;
 
 class PromotionController extends Controller
 {
+
+    public function __construct()
+    {
+        $this->middleware('permission:create_promotion', ['only' => ['create', 'store']]);
+        $this->middleware('permission:see_promotion', ['only' => ['index', 'show']]);
+        $this->middleware('permission:update_promotion', ['only' => ['update', 'edit']]);
+        $this->middleware('permission:delete_promotion', ['only' => ['delete']]);
+    }
+
     public function index(Request $request){
         $search  = [
             'q' => null,
@@ -37,13 +46,10 @@ class PromotionController extends Controller
         return view('vendor.shop.promotions.index', compact(['promotions', 'title', 'search']));
     }
 
-
-
     public function create(){
         $data['title'] = "Create new Promotion";
         return view('vendor.shop.promotions.create')->with($data);
     }
-
 
     public function store(Request $request){
 
@@ -62,6 +68,7 @@ class PromotionController extends Controller
         $promotion = Promotion::with(['products'])->findOrFail($promotion_id);
         return $promotion;
     }
+
     public function show($id){
         $promotion = $this->shows($id);
         $data['promotion'] = $promotion;

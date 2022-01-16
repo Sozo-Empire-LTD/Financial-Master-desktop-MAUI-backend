@@ -9,6 +9,14 @@ use Illuminate\Support\Facades\Hash;
 use DateTime;
 class ExpensesController extends Controller{
 
+    public function __construct()
+    {
+        $this->middleware('permission:create_expenses', ['only' => ['create', 'store']]);
+        $this->middleware('permission:see_expenses', ['only' => ['index', 'show']]);
+        $this->middleware('permission:update_expenses', ['only' => ['update']]);
+        $this->middleware('permission:delete_expenses', ['only' => ['delete']]);
+    }
+
     public function index(){
         $data['title'] = "All Expenses";
         $data['expenses'] =  \App\Business::find(get_b())->expenses()->orderBy('id','DESC')->paginate(10);

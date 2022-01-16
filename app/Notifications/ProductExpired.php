@@ -61,7 +61,7 @@ class ProductExpired extends Notification
         $url = env('APP_URL') . "/pos/purchase/{$this->purchase->slug}";
         if(Carbon::make($this->purchaseProduct->expires_on)->gt(Carbon::now())){
             return (new MailMessage)
-                ->from('test@example.com', 'Financial Master')
+                ->from('sozoempire@financialmaster.app', 'Financial Master')
                 ->greeting('Hello!')
                 ->line( "{$this->product->name} expiry date is ".
                     Carbon::createFromTimestamp(strtotime(Carbon::make($this->purchaseProduct->expires_on)))->diffForHumans().

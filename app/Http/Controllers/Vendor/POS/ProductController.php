@@ -22,6 +22,13 @@ use DateTime;
 use Maatwebsite\Excel\Facades\Excel;
 
 class ProductController extends Controller{
+    public function __construct()
+    {
+        $this->middleware('permission:create_products', ['only' => ['create', 'store']]);
+        $this->middleware('permission:see_products', ['only' => ['index', 'show']]);
+        $this->middleware('permission:update_products', ['only' => ['update']]);
+        $this->middleware('permission:delete_products', ['only' => ['delete']]);
+    }
     protected $search = [
         'q' => null,
         'limit' => 20,

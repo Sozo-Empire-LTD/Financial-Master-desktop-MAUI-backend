@@ -25,7 +25,7 @@
 
 
 
-                    <table id="datatable-buttons" class="table table-striped dt-responsive nowrap">
+                    <table id="datatable-buttons" class="table table-responsive table-striped dt-responsive nowrap">
                         <thead>
                         <tr>
                             <th>SN</th>
