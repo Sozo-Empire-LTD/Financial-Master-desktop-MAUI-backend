@@ -130,17 +130,19 @@ class ReportController extends Controller{
             'from' => Carbon::now()->subWeek()->format('d/m/Y')
         ];
 
+
         $now = Carbon::now()->addDay()->format('Y-m-d');
         $data['value1'] =  $this->net_sales(Carbon::now()->subDay()->format('Y-m-d'),$now);
         $data['value2'] =  $this->net_sales(Carbon::now()->subWeek()->format('Y-m-d'),$now);
         $data['value3'] =  $this->net_sales(Carbon::now()->subMonth()->format('Y-m-d'),$now);
 
-        if ($request->get('from')) {
+        if (!empty($request->from)) {
             $search['from'] = $request->get('from');
         }
-        if ($request->get('to')) {
+        if (!empty($request->to)) {
             $search['to'] = $request->get('to');
         }
+        Log::debug($search);
 
         $data['search'] = $search;
         $data['business'] = [get_b()];
