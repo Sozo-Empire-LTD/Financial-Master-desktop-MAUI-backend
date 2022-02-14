@@ -188,8 +188,12 @@ class PurchaseController extends Controller{
                     $pProduct->quantity = $d->quantity;
                     $pProduct->expires_on = $d->expires_on;
                     $pProduct->price = $d->price;
+                    if($request->date){
+                        $pProduct->created_at = $request->date." 00:00:00";
+                    }
                     $pProduct->save();
                     $total += $d->quantity * $d->price;
+
                 }
 
                 $transaction = \App\Transactions::where('slug', $slug)->first();

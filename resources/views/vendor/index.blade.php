@@ -109,7 +109,7 @@
                     </thead>
                     <tbody>
                        @if(App\Business::find(get_b()) != null)
-                           @forelse(App\Business::find(get_b())->transactions()->paginate(10) as $transaction)
+                           @forelse(App\Business::find(get_b())->transactions()->latest()->paginate(10) as $transaction)
                                <tr>
                                    <td>{{$transaction->user->first_name}} {{$transaction->user->last_name}}</td>
                                    <td>{{$transaction->type->name}}</td>

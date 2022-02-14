@@ -14,10 +14,10 @@ class DashboardController extends Controller{
 
     public function index(){
         $data['title'] = "Dashboard";
-        $data['value1'] =  $this->net_income(Carbon::now()->subDay()->format('d/m/Y')) + $this->net_sales(Carbon::now()->subDay()->format('d/m/Y'));
-        $data['value2'] = $this->net_income(Carbon::now()->subWeek()->format('d/m/Y')) + $this->net_sales(Carbon::now()->subWeek()->format('d/m/Y'));
-        $data['value3'] =  $this->net_income(Carbon::now()->subMonth()->format('d/m/Y')) + $this->net_sales(Carbon::now()->subMonth()->format('d/m/Y'));
-        $data['value4'] =  $this->net_income(Carbon::now()->subYear()->format('d/m/Y')) + $this->net_sales(Carbon::now()->subYear()->format('d/m/Y'));
+        $data['value1'] = $this->net_sales(Carbon::now()->subDay()->format('d/m/Y'));
+        $data['value2'] = $this->net_sales(Carbon::now()->subWeek()->format('d/m/Y'));
+        $data['value3'] = $this->net_sales(Carbon::now()->subMonth()->format('d/m/Y'));
+        $data['value4'] = $this->net_sales(Carbon::now()->subYear()->format('d/m/Y'));
         return view('vendor.index')->with($data);
 
     }

@@ -252,6 +252,15 @@ class Product extends Model
         return $sale;
     }
 
+    public function total_defects_valuation($date)
+    {
+        $sale = DB::select("SELECT sum(quantity*amount) as price, sum(quantity) as quantity FROM defects_products where product_id = " . $this->id . " && Date(created_at) <= '" . $date . "'")[0];
+        $sale->price = $sale->price == null ? 0 : $sale->price;
+        $sale->quantity = $sale->quantity == null ? 0 : $sale->quantity;
+
+        return $sale;
+    }
+
     public function total_defects_range($start, $end)
     {
         $sale = DB::select("SELECT sum(quantity*amount) as price, sum(quantity) as quantity FROM defects_products where product_id = " . $this->id . " && Date(created_at) >= '" . $start . "' " . " && Date(created_at) <= '" . $end . "'")[0];
@@ -296,9 +305,28 @@ class Product extends Model
         return $sale;
     }
 
+    public function total_purchases_valuation($date)
+    {
+        $sale = DB::select("SELECT sum(quantity*price) as price, sum(quantity) as quantity FROM purchase_product where product_id = " . $this->id . " && Date(created_at) <= '" . $date . "'")[0];
+        $sale->price = $sale->price == null ? 0 : $sale->price;
+        $sale->quantity = $sale->quantity == null ? 0 : $sale->quantity;
+        return $sale;
+    }
+
     public function total_sales($date)
     {
         $sale = DB::select("SELECT sum(quantity*price) as price, sum(quantity) as quantity FROM sales_product where product_id = " . $this->id . " && Date(created_at) = '" . $date . "'")[0];
+        $sale->price = $sale->price == null ? 0 : $sale->price;
+        $sale->quantity = $sale->quantity == null ? 0 : $sale->quantity;
+
+        return $sale;
+    }
+
+
+
+    public function total_sales_valuation($date)
+    {
+        $sale = DB::select("SELECT sum(quantity*price) as price, sum(quantity) as quantity FROM sales_product where product_id = " . $this->id . " && Date(created_at) <= '" . $date . "'")[0];
         $sale->price = $sale->price == null ? 0 : $sale->price;
         $sale->quantity = $sale->quantity == null ? 0 : $sale->quantity;
 

@@ -61,13 +61,13 @@
                             <h4 class="header-title mb-3">Products to purchase</h4>
                         </div>
                     </div>
-                    <div class="table-responsive">
-                        <div class="table-wrapper">
-                            <table class="table mb-0">
+                    <div class="row">
+                        <div class="div1">
+                            <table class=" table mb-0">
                                 <thead class="thead-dark">
-                                <tr>
-                                    <th data-toggle="tooltip" data-placement="bottom" title="Click to View Weekly Chart" class="first-col">Name</th>
-                                    <th>Price</th>
+                                <tr class="trs">
+                                    <th class="first-col">Name</th>
+                                    <th class="second-col">Price</th>
                                     <th>Quantity</th>
                                     <th >Total (XAF)</th>
                                     <th >Expires On</th>

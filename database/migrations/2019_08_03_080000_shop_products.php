@@ -17,7 +17,7 @@ class ShopProducts extends Migration
             $table->bigIncrements('id');
             $table->string('name');
             $table->string('code')->nullable();
-            $table->integer('price');
+            $table->float('price');
             $table->integer('category_id');
             $table->integer('quantity')->nullable();
             $table->text('description')->nullable();

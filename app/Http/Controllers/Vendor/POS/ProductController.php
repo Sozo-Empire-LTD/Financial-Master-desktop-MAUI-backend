@@ -82,7 +82,7 @@ class ProductController extends Controller{
                     $slug = \Hash::make($product['name'] .$date->format('Y-m-d H:i:s'));
                     $products = \App\Product::create([
                         'name' => $product['name'],
-                        'price' => $product['price'],
+                        'price' => round($product['price'], 2),
                         'category_id' => getCategory($product['category_id']),
                         'shop_id' => get_b(),
                         'description' => $product['description'],
@@ -151,6 +151,7 @@ class ProductController extends Controller{
             $input['location'] = $request->location;
             $input['code'] = $request->code;
             $input['signal'] = $request->signal;
+            $input['price'] = round($request->price, 2);
             if($request->file('image')!=null){
                 $image = explode('/', $request->image->store('files'))[1];
                 $input['image'] = $image;
@@ -170,7 +171,7 @@ class ProductController extends Controller{
             'limit' => 20,
             'type' => 'sales',
             'from' => date('d/m/Y'),
-            'to' => Carbon::now()->addDay()->format('d/m/Y')
+            'to' => Carbon::now()->addDay()
         ];
 
         $product = \App\Product::whereSlug($slug)->first();
@@ -200,12 +201,12 @@ class ProductController extends Controller{
         if($request->get('to')) {
             $search['to'] = $request->get('to');
         }
-        $transactions  = $transactions->where('updated_at', '>=', Carbon::createFromFormat('d/m/Y', $search['from'])->format('Y-m-d'));
-        $transactions  = $transactions->where('updated_at', '<=', Carbon::createFromFormat('d/m/Y', $search['to'])->format('Y-m-d'));
+        $transactions  = $transactions->where('updated_at', '>=', Carbon::make( $search['from']));
+        $transactions  = $transactions->where('updated_at', '<=', Carbon::make( $search['to']));
 
         $data['search'] = $search;
-        $data['sub_title'] = $search['type']." "."history for ".$product->name." from   ".Carbon::createFromFormat('d/m/Y', $search['from'])->format('d M Y')."   to   "
-            .Carbon::createFromFormat('d/m/Y', $search['to'])->format('d M Y');
+        $data['sub_title'] = $search['type']." "."history for ".$product->name." from   ".Carbon::make($search['from'])."   to   "
+            .Carbon::make( $search['to']);
 
         $data['transactions'] = $transactions->orderBy('updated_at','DESC')->paginate($search['limit']);
 
@@ -238,7 +239,7 @@ class ProductController extends Controller{
            return  redirect()->back();
         }
         $item->name = $request->name;
-        $item->price = $request->price;
+        $item->price = round($request->price, 2);
         $item->description = $request->description;
         $item->category_id = $request->category;
         $item->min = $request->min;

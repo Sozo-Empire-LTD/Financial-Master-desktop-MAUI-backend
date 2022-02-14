@@ -81,6 +81,8 @@
                                 $totalDefects = 0;
                                 $totalProfit = 0;
                                 $totalLoss = 0;
+                            $i = 1;
+
                             ?>
 
                             @foreach($products as $k=>$product)
@@ -98,7 +100,7 @@
 
                                 $ids = collect(explode(',', $product->ids));
                                 $ids = $ids->unique()->all();
-                                foreach ($ids as $id){
+                                foreach ($ids as $index => $id){
                                     $product = \App\Product::find($id);
                                     $salesW = $product->total_sales_range($start, $end);
                                     $sales->quantity += $salesW->quantity;
@@ -126,7 +128,12 @@
                                 ?>
                                 @if($sales->quantity > 0)
                                     <tr>
-                                        <td>{{$k + 1}}</td>
+                                        <td>
+                                            @php
+                                                echo $i;
+                                                $i++;
+                                            @endphp
+                                        </td>
                                         <td>{{$product->name}}</td>
                                         <td>{{$product->price}}</td>
                                         <td>{{$totalPQuantity}}</td>

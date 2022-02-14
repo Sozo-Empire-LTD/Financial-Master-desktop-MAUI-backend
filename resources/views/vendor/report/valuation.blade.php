@@ -90,12 +90,12 @@
                                     $sp += $spP;
                                     $quantity += $quantityP;
 
-                                    $salesW = $product->total_sales($date);
+                                    $salesW = $product->total_sales_valuation($date);
                                     $sales->quantity += $salesW->quantity;
                                     $sales->price += $salesW->price;
 
 
-                                    $purchaseW = $product->total_purchases($date);
+                                    $purchaseW = $product->total_purchases_valuation($date);
                                     $purchase->quantity += $purchaseW->quantity;
                                     $purchase->price +=  $purchaseW->price;
 

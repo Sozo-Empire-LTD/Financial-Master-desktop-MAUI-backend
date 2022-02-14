@@ -1,32 +1,68 @@
-th, td {
-    white-space: nowrap;
-    overflow-x: hidden;
-    text-overflow: ellipsis;
-    background: white;
 
+
+.div1 {
+    width: 100%;
+    height: auto;
+    overflow: scroll;
+    border: 1px solid #cbcbcb;
 }
 
-.first-col {
-    background: white;
-    position: absolute;
-    width: auto;
-    /*margin-left: -5em;*/
-    white-space: nowrap;
-    overflow-x: hidden;
-    /*text-overflow: ellipsis;*/
+.div1 table {
+    border-spacing: 0;
 }
 
-.second-col {
-    width: auto;
-    margin-left: 5em;
-    /*text-overflow: ellipsis;*/
+.div1 th {
+    border-left: none;
+    border-right: 1px solid #bbbbbb;
+    padding: 5px;
+    width: 80px;
+    min-width: 80px;
+    position: sticky;
+    top: 0;
+    background: #323a46;
+    color: #6c757d;
+    font-weight: normal;
 }
 
-.table-wrapper {
-    overflow-x: scroll;
-    width: 200%;
-    /*margin: 0 auto;*/
+.div1 td {
+    border-left: none;
+    border-right: 1px solid #bbbbbb;
+    border-bottom: 1px solid #bbbbbb;
+    padding: 5px;
+    width: 80px;
+    min-width: 80px;
 }
+
+.div1 th:nth-child(1),
+.div1 td:nth-child(1) {
+    position: sticky;
+    left: 0;
+    width: 20px;
+    min-width: 20px;
+}
+
+/*.div1 th:nth-child(2),*/
+/*.div1 td:nth-child(2) {*/
+/*    position: sticky;*/
+/*    !* 1st cell left/right padding + 1st cell width + 1st cell left/right border width *!*/
+/*    !* 0 + 5 + 150 + 5 + 1 *!*/
+/*    left: 161px;*/
+/*    width: 50px;*/
+/*    min-width: 50px;*/
+/*}*/
+
+.div1 td:nth-child(1){
+    background: #fff;
+}
+
+.div1 th:nth-child(1) {
+    z-index: 2;
+}
+
+/*th, td {*/
+/*    white-space: normal;*/
+/*}*/
+
 
 .navbar-light .navbar-nav .nav-link {
     color: rgb(64, 64, 64);

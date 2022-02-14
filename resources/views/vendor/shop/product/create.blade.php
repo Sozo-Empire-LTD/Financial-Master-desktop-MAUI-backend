@@ -27,7 +27,7 @@
                         <label for="product-category">Categories <span class="text-danger">*</span></label>
                         <select class="form-control select2" name="category" id="product-category">
                             <option>Select</option>
-                            @foreach(\App\Business::find(get_b())->categories as $category)
+                            @foreach(\App\Business::find(get_b())->categories->sortBy('name') as $category)
                                 <option value="{{$category->id}}" {{(old('category')== $category->id)?'selected':''}}>{{$category->name}}</option>
                             @endforeach
                         </select>
