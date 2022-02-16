@@ -170,7 +170,7 @@ class ProductController extends Controller{
         $search = [
             'limit' => 20,
             'type' => 'sales',
-            'from' => date('d/m/Y'),
+            'from' => Carbon::now(),
             'to' => Carbon::now()->addDay()
         ];
 

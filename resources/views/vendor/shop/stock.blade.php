@@ -127,9 +127,9 @@
                                            <td>{{$product->name}}</td>
                                            <td>{{$product->price}}</td>
                                            <td>{{$totalPQuantity}}</td>
-                                           <td><b>{{$sales->quantity}}</b> <div> {{$sales->price}}</div></td>
-                                           <td><b>{{$purchase->quantity}}</b> <div> {{$purchase->price}}</div></td>
-                                           <td><b>{{$defect->quantity}}</b> <div> {{$defect->price}}</div></td>
+                                           <td><b>{{$sales->quantity}}</b> <div> {{round($sales->price, 2)}}</div></td>
+                                           <td><b>{{$purchase->quantity}}</b> <div> {{round($purchase->price, 2)}}</div></td>
+                                           <td><b>{{$defect->quantity}}</b> <div> {{round($defect->price, 2)}}</div></td>
                                            <td>{{$profit}}</td>
                                            <td>{{$loss}}</td>
                                        </tr>
@@ -153,9 +153,9 @@
                             <tr>
                                 <td colspan="3"><b>Total</b></td>
                                 <td><b>{{$totalQuantity}}</b></td>
-                                <td><b>{{$totalQuantitySoled}}</b> <div> {{$totalSales}}</div></td>
-                                <td><b>{{$totalQuantityPurchased}}</b> <div> {{$totalPurchases}}</div></td>
-                                <td><b>{{$totalQuantityDefected}}</b> <div> {{$totalDefects}}</div></td>
+                                <td><b>{{$totalQuantitySoled}}</b> <div> {{round($totalSales, 2)}}</div></td>
+                                <td><b>{{$totalQuantityPurchased}}</b> <div> {{round($totalPurchases, 2)}}</div></td>
+                                <td><b>{{$totalQuantityDefected}}</b> <div> {{round($totalDefects, 2)}}</div></td>
                                 <td><b>{{ $totalProfit }}</b></td>
                                 <td> <b>{{ $totalLoss }}</b></td>
                             </tr>

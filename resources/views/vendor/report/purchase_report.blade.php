@@ -132,8 +132,8 @@
                                         <td>{{$i}}</td>
                                         <td>{{$product->name}}</td>
                                         <td>{{$purchase->quantity}}</td>
-                                        <td>{{number_format((float)($purchase->quantity > 0)?$purchase->total/$purchase->quantity:0, 1, '.', '')}}</td>
-                                        <td class="text-right">{{$purchase->total}}</td>
+                                        <td>{{number_format((float)($purchase->quantity > 0)?$purchase->total/$purchase->quantity:0, 2, '.', '')}}</td>
+                                        <td class="text-right">{{round($purchase->total, 2)}}</td>
                                     </tr>
                                 @endif
                             @endforeach
@@ -143,7 +143,7 @@
                                     <th></th>
                                     <th></th>
                                     <th>Total</th>
-                                    <th class="text-right">{{$total}}</th>
+                                    <th class="text-right">{{round($total, 2)}}</th>
                                 </tr>
                             </tbody>
                         </table>

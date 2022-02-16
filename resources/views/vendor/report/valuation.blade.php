@@ -106,9 +106,12 @@
                                 $totalSales = 0;
                                 $totalPurchases = 0;
                                 $totalDefects = 0;
+
+                                \Illuminate\Support\Facades\Log::debug('$quantity');
+                                \Illuminate\Support\Facades\Log::debug($quantity);
                                 ?>
 
-                                @if($sales->quantity > 0 || $purchase->quantity > 0 || $defect->quantity > 0)
+                                @if(($sales->quantity > 0 || $purchase->quantity > 0 || $defect->quantity > 0) && $quantity > 0)
                                     <tr>
                                         <td>{{$i++}}</td>
                                         <td>{{$product->name}}</td>

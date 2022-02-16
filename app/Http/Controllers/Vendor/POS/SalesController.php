@@ -168,7 +168,7 @@ class SalesController extends Controller {
                 $data = json_decode($request->data);
 
                 if($request->date){
-                    $sale->updated_at = $request->date." 00:00:00";
+                    $sale->created_at = $request->date." 00:00:00";
                 }
 
                 foreach($sale->salesProduct as $product){
