@@ -18,7 +18,7 @@ class CreateDefectsTable extends Migration
             $table->integer('shop_id');
             $table->integer('user_id');
             $table->string('slug');
-            $table->integer('amount')->default(0);
+            $table->float('amount')->default(0);
             $table->timestamps();
         });
     }

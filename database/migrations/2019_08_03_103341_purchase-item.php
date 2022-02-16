@@ -18,7 +18,7 @@ class PurchaseItem extends Migration
             $table->integer('purchase_id');
             $table->integer('product_id');
             $table->integer('quantity');
-            $table->integer('price');
+            $table->float('price');
             $table->string('expires_on')->nullable();
             $table->timestamps();
         });

@@ -18,7 +18,7 @@ class CreateDefectsProductsTable extends Migration
             $table->integer('defect_id');
             $table->integer('product_id');
             $table->integer('quantity');
-            $table->integer('amount');
+            $table->float('amount');
             $table->timestamps();
         });
     }

@@ -140,8 +140,8 @@
                                         <td><b>{{$sales->quantity}}</b> <div> {{round($sales->price, 2)}}</div></td>
                                         <td><b>{{$purchase->quantity}}</b> <div> {{round($purchase->price, 2)}}</div></td>
                                         <td><b>{{$defect->quantity}}</b> <div> {{round($defect->price, 2)}}</div></td>
-                                        <td>{{$profit}}</td>
-                                        <td>{{$loss}}</td>
+                                        <td>{{round($profit, 2)}}</td>
+                                        <td>{{round($loss, 2)}}</td>
                                     </tr>
                                 @endif
 
@@ -165,8 +165,8 @@
                                 <td><b>{{$totalQuantitySoled}}</b> <div> {{round($totalSales,2)}}</div></td>
                                 <td><b>{{$totalQuantityPurchased}}</b> <div> {{round($totalPurchases,2)}}</div></td>
                                 <td><b>{{$totalQuantityDefected}}</b> <div> {{round($totalDefects,2)}}</div></td>
-                                <td><b>{{ $totalProfit }}</b></td>
-                                <td> <b>{{ $totalLoss }}</b></td>
+                                <td><b>{{ round($totalProfit, 2) }}</b></td>
+                                <td> <b>{{ round($totalLoss, 2) }}</b></td>
                             </tr>
                         </tbody>
                     </table>

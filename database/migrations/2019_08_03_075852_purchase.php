@@ -17,7 +17,7 @@ class Purchase extends Migration
             $table->bigIncrements('id');
             $table->integer('shop_id');
             $table->string('slug');
-            $table->integer('amount');
+            $table->float('amount');
             $table->integer('seller_id')->nullable();
             $table->string('supplier')->default('Default Supplier');
             $table->enum('status', config('constants.SALES_STATUS'))->default('paid');
