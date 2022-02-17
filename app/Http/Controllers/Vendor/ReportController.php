@@ -132,7 +132,7 @@ class ReportController extends Controller{
 
 
         $now = Carbon::now()->addDay()->format('Y-m-d');
-        $data['value1'] =  $this->net_sales(Carbon::now()->subDay()->format('Y-m-d'),$now);
+        $data['value1'] =  $this->net_sales2(Carbon::now());
         $data['value2'] =  $this->net_sales(Carbon::now()->subWeek()->format('Y-m-d'),$now);
         $data['value3'] =  $this->net_sales(Carbon::now()->subMonth()->format('Y-m-d'),$now);
 
@@ -178,6 +178,18 @@ class ReportController extends Controller{
             $sales = $business->sales()->selectRaw('COALESCE(sum(amount),0) total')->
             where('updated_at', '>=',  $date)->
             where('updated_at', '<=',  $now)
+                ->get();
+            return $sales->first()->total;
+        }else{
+            return 0;
+        }
+    }
+    function net_sales2($date){
+        Log::debug($date);
+        $business = \App\Business::find(get_b());
+        if($business){
+            $sales = $business->sales()->selectRaw('COALESCE(sum(amount),0) total')->
+            whereDate('updated_at', $date)
                 ->get();
             return $sales->first()->total;
         }else{

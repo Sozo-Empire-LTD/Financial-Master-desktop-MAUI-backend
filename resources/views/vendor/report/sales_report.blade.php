@@ -12,7 +12,7 @@
                     </div>
                     <div class="col-8">
                         <div class="text-right">
-                            <h3 class="text-dark mt-1">XAF <span data-plugin="counterup">  {{$value1}}</span></h3>
+                            <h3 class="text-dark mt-1">XAF <span data-plugin="counterup">  {{round($value1, 2)}}</span></h3>
                             <p class="text-muted mb-1 text-truncate">Today's Sales</p>
                         </div>
                     </div>
@@ -30,7 +30,7 @@
                     </div>
                     <div class="col-8">
                         <div class="text-right">
-                            <h3 class="text-dark mt-1">XAF <span data-plugin="counterup">  {{$value2}}</span></h3>
+                            <h3 class="text-dark mt-1">XAF <span data-plugin="counterup">  {{round($value2, 2)}}</span></h3>
                             <p class="text-muted mb-1 text-truncate">This Week Sales</p>
                         </div>
                     </div>
@@ -48,7 +48,7 @@
                     </div>
                     <div class="col-8">
                         <div class="text-right">
-                             <h3 class="text-dark mt-1">XAF <span data-plugin="counterup">  {{$value3}}</span></h3>
+                             <h3 class="text-dark mt-1">XAF <span data-plugin="counterup">  {{round($value3, 2)}}</span></h3>
                             <p class="text-muted mb-1 text-truncate">This Month Sales</p>
                         </div>
                     </div>
