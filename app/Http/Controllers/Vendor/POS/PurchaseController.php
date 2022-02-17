@@ -106,6 +106,9 @@ class PurchaseController extends Controller{
                 $pProduct->quantity = $d->quantity;
                 $pProduct->expires_on = $d->expires_on;
                 $pProduct->price = $d->price;
+                if($request->date){
+                    $pProduct->created_at = $request->date;
+                }
                 $pProduct->save();
                 $total += $d->quantity * $d->price;
             }

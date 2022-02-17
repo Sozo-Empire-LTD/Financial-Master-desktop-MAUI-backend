@@ -93,6 +93,9 @@ class SalesController extends Controller {
                 $pProduct->sales_id = $sale->id;
                 $pProduct->product_id = $d->id;
                 $pProduct->quantity = $d->quantity;
+                if($request->date){
+                    $pProduct->created_at = $request->date." 00:00:00";
+                }
                 if($d->quantity > \App\Product::find($d->id)->C_quantity()){
                     return redirect()->back()->with('error', 'Something Went wrong, refresh page and try again');
                 }
