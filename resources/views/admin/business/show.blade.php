@@ -76,6 +76,28 @@
             </div>
         </div> <!-- end card-box-->
     </div> <!-- end col -->
+    <div class="col-xl-6">
+        <div class="card-box">
+            <h5 class="mb-3 mt-4 text-uppercase bg-light p-2"><i class="mdi mdi-account-circle mr-1"></i>Update User Per Business</h5>
+            <div class="">
+                <form method="post" action="{{route('user.org.store')}}" enctype="multipart/form-data">
+                    @csrf
+                    <input type="hidden" name="business_type" value="{{(request('type')=="organisation"?"1":"2")}}">
+                    <div class="form-row">
+                        <div class="form-group col-md-12">
+                            <label for="phone-number-1" class="col-form-label">User Per Business</label>
+                            <input type="number" name="phone" value="{{old('members')}}" class="form-control" id="phone-number-1" placeholder="">
+                        </div>
+
+                        <div class="col-lg-12 col-md-12 text-center">
+                            <button type="submit" class="btn btn-primary waves-effect waves-light">Update</button>
+                        </div>
+                    </div>
+                </form>
+
+            </div>
+        </div> <!-- end card-box-->
+    </div> <!-- end col -->
 </div>
 <!-- end row -->
 @endsection

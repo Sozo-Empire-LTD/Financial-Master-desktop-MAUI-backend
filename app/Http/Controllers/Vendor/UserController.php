@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Vendor;
 
 use App\Business;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\User;
 use App\Mail\Invitation;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -56,6 +57,13 @@ class UserController extends Controller{
             'role' => 'required',
             'message' => 'nullable'
         ]);
+
+        $members = User::where('business_id', get_b())->count();
+        if($members > 1){
+            $request->session()->flash('error', 'Network Error');
+
+            return ;
+        }
         $date = new \DateTime();
         $invitee = \App\User::where('email',$request->email)->first();
         $invitation = new \App\Invitation();

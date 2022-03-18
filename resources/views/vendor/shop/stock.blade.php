@@ -107,7 +107,7 @@
                                            $defect->quantity += $defectW->quantity;
                                            $defect->price += $defectW->price;
 
-                                           $profit += getProfit($date, $product);
+                                           $profit += getProfit2($date, $product);
                                            $totalPQuantity += $product->C_quantityDated($date);
                                        }
 
