@@ -32,6 +32,16 @@ class BusinessController extends Controller{
         return view('admin.business.index')->with($data);
     }
 
+    public function update_business_members(Request $request){
+
+        $business = Business::findOrFail($request->business_id);
+        $business->members_limit = $request->members;
+        $business->save();
+        $request->session()->flash('success', 'Business Members Updated');
+        return back();
+
+    }
+
     public function pending(Request $request){
         $search = $this->search;
         $businesses = new Business();

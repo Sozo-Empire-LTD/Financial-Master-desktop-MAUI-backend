@@ -8,6 +8,7 @@
              Route::post('business/{status}', 'Admin\BusinessController@update')->name('business.status.update');
              Route::get('business/{status}', 'Admin\BusinessController@status')->name('business.status');
              Route::get('business', 'Admin\BusinessController@index')->name('business.all');
+             Route::post('business/update/shop_member/', 'Admin\BusinessController@update_business_members')->name('business.update_member');
              Route::resource('account','Admin\AdminController');
              Route::post('users/{id}', 'Admin\UserController@update')->name('users.status.update');
              Route::get('users/{id}', 'Admin\UserController@status')->name('users.status');

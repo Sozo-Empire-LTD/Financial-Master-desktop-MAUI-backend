@@ -4,11 +4,12 @@ namespace App\Http\Controllers\Vendor;
 
 use App\Business;
 use App\Http\Controllers\Controller;
-use App\Http\Resources\User;
+use App\User;
 use App\Mail\Invitation;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Mail;
 
 class UserController extends Controller{
@@ -57,12 +58,20 @@ class UserController extends Controller{
             'role' => 'required',
             'message' => 'nullable'
         ]);
+        $business = Business::findOrFail(get_b());
 
-        $members = User::where('business_id', get_b())->count();
-        if($members > 1){
-            $request->session()->flash('error', 'Network Error');
-
-            return ;
+        $members = $business->members->count();
+        if($business->members_limit == null){
+            if($members >= 2){
+                $request->session()->flash('error', 'Sorry Exceeded the amount of Members To Invite Contact Support');
+                return back();
+            }
+        }
+        else{
+            if($members >= $business->members_limit) {
+                $request->session()->flash('error', 'Sorry Exceeded the amount of Members To Invite Contact Support');
+                return back();
+            }
         }
         $date = new \DateTime();
         $invitee = \App\User::where('email',$request->email)->first();

@@ -200,6 +200,8 @@
                 '                            <p><b>Shop Name: {{\App\Business::find(get_b())->name}}</b></p>' +
                 '                            <p><b>Shop Address: {{\App\Business::find(get_b())->address}}</b></p>' +
                 '                            <p><b>Shop Phone: {{\App\Business::find(get_b())->phone}}</b></p>' +
+                '                            <p><b>Printed Date: {{\Illuminate\Support\Carbon::now()->toDayDateTimeString()}}</b></p>' +
+
                 '                        </div>' +
                 '' +
                 '                    </div><!-- end col -->' +

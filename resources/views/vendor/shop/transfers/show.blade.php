@@ -32,8 +32,10 @@
                         <div class="mt-3 float-right">
                             <p class="m-b-10"><strong>Actual Date : </strong>   {{$sales->created_at->format('d/m/Y')}}
                             <p class="m-b-10"><strong>Recorded Date : </strong> {{$sales->updated_at->format('d/m/Y')}}
-{{--                            <p class="m-b-10"><strong>Sales Status : </strong> <x-status :status="$sales->status"/></p>--}}
-                            <p class="m-b-10"><strong>Sales Id. : </strong> <span class="float-right">{{$sales->id}}</span></p>
+                            <p class="m-b-10"><strong>Transaction Time : </strong> {{$sales->created_at->format('H:i')}}
+                            <p class="m-b-10"><strong>Transaction Status : </strong> <x-status :status="$sales->status"/></p>
+                            {{--                            <p class="m-b-10"><strong>Sales Status : </strong> <x-status :status="$sales->status"/></p>--}}
+                            <p class="m-b-10"><strong>Transaction Id. : </strong> <span class="float-right">{{$sales->id}}</span></p>
                             <p class="m-b-10"><strong>Agent Name. : </strong> <span class="float-right">{{$sales->user->first_name}} {{$sales->user->last_name}}</span></p>
                         </div>
                     </div><!-- end col -->

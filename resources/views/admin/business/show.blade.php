@@ -80,13 +80,13 @@
         <div class="card-box">
             <h5 class="mb-3 mt-4 text-uppercase bg-light p-2"><i class="mdi mdi-account-circle mr-1"></i>Update User Per Business</h5>
             <div class="">
-                <form method="post" action="{{route('user.org.store')}}" enctype="multipart/form-data">
+                <form method="post" action="{{route('admin.business.update_member')}}" enctype="multipart/form-data">
                     @csrf
-                    <input type="hidden" name="business_type" value="{{(request('type')=="organisation"?"1":"2")}}">
+                    <input type="hidden" name="business_id" value="{{$org->id}}">
                     <div class="form-row">
                         <div class="form-group col-md-12">
                             <label for="phone-number-1" class="col-form-label">User Per Business</label>
-                            <input type="number" name="phone" value="{{old('members')}}" class="form-control" id="phone-number-1" placeholder="">
+                            <input type="number" name="members" value="{{old('members')}}" class="form-control" id="members" placeholder="">
                         </div>
 
                         <div class="col-lg-12 col-md-12 text-center">

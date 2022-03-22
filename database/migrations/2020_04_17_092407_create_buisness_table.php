@@ -27,7 +27,7 @@ class CreateBuisnessTable extends Migration
             $table->string('logo');
             $table->string('slug');
             $table->text('about')->nullable();
-            $table->integer('members')->nullable();
+            $table->integer('members_limit')->nullable();
             $table->string('country')->nullable();
             $table->string('state')->nullable();
             $table->string('town')->nullable();
