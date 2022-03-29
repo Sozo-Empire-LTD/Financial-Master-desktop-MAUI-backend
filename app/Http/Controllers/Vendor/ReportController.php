@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Log;
 class ReportController extends Controller{
 
    public function __construct(){
+       $this->middleware('permission:see_report');
 
    }
 

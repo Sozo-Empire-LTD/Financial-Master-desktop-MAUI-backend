@@ -173,7 +173,13 @@
                 item = cart[i];
                 html += "<tr>" +
                     "<td class='first-col'>"+item.name+"</td>" +
-                    "<td class='second-col'><input type='number' step='.01' min=0 value='"+item.price+"' onchange=upDatePrice('"+item.id+"',this.value) class='form-control'></td>" +
+                    @if(\Auth::user()->hasPermissions(get_b(),"change_sales_price"))
+                        "<td class='second-col'><input type='number' step='.01' min=0 value='"+item.price+"' onchange=upDatePrice('"+item.id+"',this.value) class='form-control'></td>" +
+                    @else
+                        "<td class='second-col'><input type='number' disabled='disabled' step='.01' min=0 value='"+item.price+"' onchange=upDatePrice('"+item.id+"',this.value) class='form-control'></td>" +
+                    @endif
+
+                    // "<td class='second-col'><input type='number' step='.01' min=0 value='"+item.price+"' onchange=upDatePrice('"+item.id+"',this.value) class='form-control'></td>" +
                     "<td><input  type='number' max="+item.max+" value='"+item.quantity+"' onchange=upDateQuantity('"+item.id+"',this.value) class='form-control'></td>" +
                     "<td>"+( item.quantity * item.price)+"</td>" +
                     "<td><button onclick=removeItem('"+item.id +"') type='button' class='btn btn-outline-light action-icon text-red'><span>Delete</span> <i  class='mdi mdi-trash-can'></i></button>"+

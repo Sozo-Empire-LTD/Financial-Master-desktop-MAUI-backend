@@ -148,6 +148,24 @@
         }
 
 
+        function upDateQuantityPrice(item, input){
+            let items = JSON.parse(sessionStorage.getItem('purchase'));
+            const index = items.findIndex(x => x.id == item);
+            console.dir(items)
+            if(input <= 0){
+                if (index !== undefined){
+                    items.splice(index, 1);
+                }
+            }else{
+                if (index !== undefined){
+                    items[index].price = input/items[index].quantity;
+                }
+            }
+            sessionStorage.setItem('purchase',JSON.stringify(items));
+            refresh();
+        }
+
+
         function updateExpires(item, input){
             let items = JSON.parse(sessionStorage.getItem('purchase'));
             const index = items.findIndex(x => x.id == item);
@@ -197,7 +215,9 @@
                     "<td class='first-col'>"+item.name.replace(/ /g,"&nbsp;")+"</td>" +
                     "<td><input  type='number'  step='.01' min=0 value='"+item.price+"' onchange=upDatePrice('"+item.id+"',this.value) class='form-control second-col'></td>" +
                     "<td><input  type='number' min=1 value='"+item.quantity+"' onchange=upDateQuantity('"+item.id+"',this.value) class='form-control'></td>" +
-                    "<td>"+( item.quantity * item.price)+"</td>" +
+                    "<td><input  type='number' min=1 value='"+item.quantity * item.price+"' onchange=upDateQuantityPrice('"+item.id+"',this.value) class='form-control'></td>" +
+
+                    // "<td>"+( item.quantity * item.price)+"</td>" +
                     "<td><input onchange=updateExpires('"+item.id+"',this.value) type='date' value='"+item.expires_on+"' placeholder='Expires On 01/01/2014' class='form-control' name='expires_on' ></td>" +
 
                     "<td ><button onclick=removeItem('"+item.id +"') class='btn btn-outline-light text-red'><span>Delete</span> <i  class='mdi mdi-trash-can'></i></button>"+

@@ -44,7 +44,7 @@
                                 <th>Average Cost Price</th>
                                 <th>Average Selling Price</th>
                                 <th>Quantity Available</th>
-                                <th>Quantity Sold</th>
+                                <th>Quantity Sold / Transferred</th>
                                 <th>Quantity Purchased</th>
                                 <th>Quantity Defected</th>
                                 <th>Valuation by Cost Price</th>

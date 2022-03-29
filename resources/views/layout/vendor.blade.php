@@ -373,7 +373,7 @@ $unread = $user->unreadNotifications;
 
                             </li>
                             <li id="sidebar-menu">
-                                @if(get_b() !=null && \App\Business::find(get_b()) != null)
+                                @if(get_b() !=null && \Auth::user()->hasPermissions(get_b(),'see_report') && \App\Business::find(get_b()) != null)
                                     <a href="#" aria-expanded="false">Reports</a>
                                     <ul>
                                         @if(\App\Business::find(get_b())->isShop())

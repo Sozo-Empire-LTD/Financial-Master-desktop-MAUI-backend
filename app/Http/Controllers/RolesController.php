@@ -83,44 +83,77 @@ class RolesController extends Controller{
 
     public function update(Request $request, $slug){
         if(\Auth::user()->hasPermissionTo(get_b(),'update_roles')){
-           if($slug== 'admin'){
-               $request->session()->flash('error', "Cannot alter this role");
-               return redirect()->back();
-           }else{
-               $this->validate($request, [
-                   'name' => 'required',
-                   'description' => 'nullable',
-                   'permissions' => 'required',
-               ]);
+//           if($slug== 'admin'){
+//               $request->session()->flash('error', "Cannot alter this role");
+//               return redirect()->back();
+//           }else{
+//               $this->validate($request, [
+//                   'name' => 'required',
+//                   'description' => 'nullable',
+//                   'permissions' => 'required',
+//               ]);
+//
+//               \DB::beginTransaction();
+//               try{
+//                   $role = \App\Business::find(get_b())->roles()->whereSlug($slug)->first();
+//                   $role->name = $request->name;
+//                   $role->description = $request->description;
+//                   $role->logged_by = \Auth::user()->id;
+//                   $role->save();
+//
+//                   foreach($role->permissionsR(get_b())->get() as $perm){
+//                       $perm->delete();
+//                   }
+//
+//                   foreach($request->permissions as $perm){
+//                       \App\RolePermission::create([
+//                           'role_id' => $role->id,
+//                           'permission_id'=>$perm,
+//                           'business_id'=>get_b()
+//                       ]);
+//                   }
+//
+//                   \DB::commit();
+//                   $request->session()->flash('success', $role->name.' saved successfully');
+//                   return redirect(route('user.roles'));
+//               }catch(\Exception $e){
+//                   \DB::rollback();
+//                   echo ($e);
+//               }
+//           }
+            $this->validate($request, [
+                'name' => 'required',
+                'description' => 'nullable',
+                'permissions' => 'required',
+            ]);
 
-               \DB::beginTransaction();
-               try{
-                   $role = \App\Business::find(get_b())->roles()->whereSlug($slug)->first();
-                   $role->name = $request->name;
-                   $role->description = $request->description;
-                   $role->logged_by = \Auth::user()->id;
-                   $role->save();
+            \DB::beginTransaction();
+            try{
+                $role = \App\Business::find(get_b())->roles()->whereSlug($slug)->first();
+                $role->name = $request->name;
+                $role->description = $request->description;
+                $role->logged_by = \Auth::user()->id;
+                $role->save();
 
-                   foreach($role->permissionsR(get_b())->get() as $perm){
-                       $perm->delete();
-                   }
+                foreach($role->permissionsR(get_b())->get() as $perm){
+                    $perm->delete();
+                }
 
-                   foreach($request->permissions as $perm){
-                       \App\RolePermission::create([
-                           'role_id' => $role->id,
-                           'permission_id'=>$perm,
-                           'business_id'=>get_b()
-                       ]);
-                   }
+                foreach($request->permissions as $perm){
+                    \App\RolePermission::create([
+                        'role_id' => $role->id,
+                        'permission_id'=>$perm,
+                        'business_id'=>get_b()
+                    ]);
+                }
 
-                   \DB::commit();
-                   $request->session()->flash('success', $role->name.' saved successfully');
-                   return redirect(route('user.roles'));
-               }catch(\Exception $e){
-                   \DB::rollback();
-                   echo ($e);
-               }
-           }
+                \DB::commit();
+                $request->session()->flash('success', $role->name.' saved successfully');
+                return redirect(route('user.roles'));
+            }catch(\Exception $e){
+                \DB::rollback();
+                echo ($e);
+            }
         }else{
             $request->session()->flash('error', "Not Permitted to perform this action");
             return redirect(route('user.roles'));
