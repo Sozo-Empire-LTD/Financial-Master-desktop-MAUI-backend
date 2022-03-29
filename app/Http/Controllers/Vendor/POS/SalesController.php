@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Intervention\Image\ImageManagerStatic as Image;
 use DateTime;
 class SalesController extends Controller {
@@ -28,32 +29,48 @@ class SalesController extends Controller {
         $search  = [
             'q' => null,
             'limit' => 20,
-            'to' => date('d/m/Y'),
-            'from' => Carbon::now()->subWeek()->format('d/m/Y')
+            'to' => Carbon::now(),
+            'from' => Carbon::now()->subWeek()
         ];
         $sales = \App\Business::find(get_b())->sales();
 
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
-            $sales  = $sales->where('client_name', 'like', '%' . $search['q'] . '%');
+//            $sales  = $sales->with('products')
+//                ->whereHas('products', function($q) use ($search) {
+//                $q->where('name', 'like', '%' . $search['q'] . '%')
+//                    ->orWhere('client_name', $search['q']);
+//            });
+            $sales = $sales->with('products')
+                ->where('type', 'NORMAL')
+                ->where(function($query) use ($search){
+
+                    $columns = ['client_name', 'amount'];
+                    foreach ($columns as $column ) {
+                        $query->orWhere($column, 'LIKE', '%' . $search['q'] . '%');
+                    }
+                    $query->orWhereHas('products', function($q) use ($search) {
+                        $q->where('name', 'like', '%' . $search['q'] . '%');
+                    });
+                });
         }
         if ($request->get('from')) {
             $search['from'] = $request->get('from');
-            $sales  = $sales->where('updated_at', '>=', Carbon::createFromFormat('d/m/Y', $search['from'])->format('Y-m-d'));
+            $sales  = $sales->where('updated_at', '>=', Carbon::make( $search['from']));
         }
 
 
         if ($request->get('to')) {
             $search['to'] = $request->get('to');
-            $sales  = $sales->where('updated_at', '<=', Carbon::createFromFormat('d/m/Y', $search['to'])->addDay()->format('Y-m-d'));
+            $sales  = $sales->where('updated_at', '<=', Carbon::make( $search['to'])->addDay());
         }
 
         if ($request->get('limit')) {
             $search['limit'] = $request->get('limit');
         }
         $data['search'] = $search;
-        $data['title'] = "All Sales from ".Carbon::createFromFormat('d/m/Y', $search['from'])->format('d, M Y')." to "
-            .Carbon::createFromFormat('d/m/Y', $search['to'])->format('d, M Y');
+        $data['title'] = "All Sales from ".Carbon::make($search['from'])->toDayDateTimeString()
+            ." to ".Carbon::make($search['to'])->toDayDateTimeString();
         $data['sales'] = $sales->where('type', 'NORMAL')->orderBy('updated_at','DESC')->paginate($search['limit']);
         return view('vendor.shop.sales.index')->with($data);
     }

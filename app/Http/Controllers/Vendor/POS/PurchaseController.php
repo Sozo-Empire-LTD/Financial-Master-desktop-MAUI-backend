@@ -33,33 +33,46 @@ class PurchaseController extends Controller{
         $search  = [
             'q' => null,
             'limit' => 20,
-            'to' => date('d/m/Y'),
-            'from' => Carbon::now()->subWeek()->format('d/m/Y')
+            'to' => Carbon::now(),
+            'from' => Carbon::now()->subWeek()
         ];
         $purchases = \App\Business::find(get_b())->purchases();
 
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
-            $purchases  = $purchases->where('supplier', 'like', '%' . $search['q'] . '%')->orWhere('id', 'like', '%' . $search['q'] . '%');
+//            $purchases  = $purchases->where('supplier', 'like', '%' . $search['q'] . '%')->orWhere('id', 'like', '%' . $search['q'] . '%');
+
+            $purchases = $purchases->with('products')
+                ->where('type', 'NORMAL')
+                ->where(function($query) use ($search){
+
+                    $columns = ['supplier', 'amount'];
+                    foreach ($columns as $column ) {
+                        $query->orWhere($column, 'LIKE', '%' . $search['q'] . '%');
+                    }
+                    $query->orWhereHas('products', function($q) use ($search) {
+                        $q->where('name', 'like', '%' . $search['q'] . '%');
+                    });
+                });
         }
 
         if ($request->get('from')) {
             $search['from'] = $request->get('from');
-            $purchases  = $purchases->where('updated_at', '>=', Carbon::createFromFormat('m/d/Y', $search['from'])->format('Y-m-d'));
+            $purchases  = $purchases->where('updated_at', '>=', Carbon::make($search['from']));
         }
 
 
         if ($request->get('to')) {
             $search['to'] = $request->get('to');
-            $purchases  = $purchases->where('updated_at', '<=', Carbon::createFromFormat('m/d/Y', $search['to'])->addDay()->format('Y-m-d'));
+            $purchases  = $purchases->where('updated_at', '<=', Carbon::make($search['to'])->addDay());
         }
 
         if ($request->get('limit')) {
             $search['limit'] = $request->get('limit');
         }
         $data['search'] = $search;
-        $data['title'] = "All Purchases from ".Carbon::createFromFormat('d/m/Y', $search['from'])->format('d, M Y')." to "
-            .Carbon::createFromFormat('d/m/Y', $search['to'])->format('d, M Y');
+        $data['title'] = "All Purchases from ".Carbon::make( $search['from'])." to "
+            .Carbon::make( $search['to']);
         $data['purchases'] = $purchases->where('type', 'NORMAL')->orderBy('updated_at','DESC')->where('shop_id',get_b())->paginate($search['limit']);
         return view('vendor.shop.purchase.index')->with($data);
     }
