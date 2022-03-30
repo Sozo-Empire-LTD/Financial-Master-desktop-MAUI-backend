@@ -40,7 +40,7 @@ class ProductController extends Controller{
         $products = \App\Business::find(get_b())->products()->leftJoin('sales_product','products.id','=','sales_product.product_id')
             ->selectRaw('products.*, COALESCE(sum(sales_product.quantity),0) total')
              ->groupBy('products.id')
-            ->orderBy('total','desc');
+            ->orderBy('price','desc');
 
 
 
@@ -55,7 +55,9 @@ class ProductController extends Controller{
         }
 
         if ($request->get('sort')) {
-            $search['limit'] = $request->get('limit');
+            $search['sort'] = $request->get('sort');
+//            $products = $products->sortBy('price');
+            Log::debug($products->get());
         }
 
         $data['title'] = "Products";

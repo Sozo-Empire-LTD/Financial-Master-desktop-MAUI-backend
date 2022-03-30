@@ -7,29 +7,32 @@
         <div class="card">
             <div class="card-body">
                 <div class="filter">
-                    <div class="d-flex justify-content-md-between justify-content-end mb-3">
-                        <div class="d-none d-md-flex">
-                            <button class="btn btn-outline-danger btn-sm btn-rounded waves-effect mr-2"
-                                    title="Filter results" type="button" data-toggle="collapse"
-                                    data-target="#collapseFilter" aria-expanded="false" aria-controls="collapseFilter">
-                                <i class="fa fa-search"></i>
-                            </button>
-                            <div class="dropdown">
-                                <button class="btn btn-outline-danger px-2 btn-sm" id="resultCount" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> {{ $search['limit'] ?: 20 }} <i class=" ml-2 fa fa-angle-down"></i></button>
-                                <div class="dropdown-menu w-25" aria-labelledby="resultCount">
-                                    <a class="dropdown-item" href="{{ route('user.shop.purchase.index', ['q'=>$search['q'], 'limit' => 10]) }}">10</a>
-                                    <a class="dropdown-item" href="{{ route('user.shop.purchase.index', ['q'=>$search['q'], 'limit' => 20]) }}">20</a>
-                                    <a class="dropdown-item" href="{{ route('user.shop.purchase.index', ['q'=>$search['q'], 'limit' => 50]) }}">50</a>
-                                    <a class="dropdown-item" href="{{ route('user.shop.purchase.index', ['q'=>$search['q'], 'limit' => 100]) }}">100</a>
+                    <div class="row">
+                        <div class="col-md-6 col-sm-12 mb-2">
+                            <div class="d-flex">
+                                <button class="btn btn-outline-danger btn-sm btn-rounded waves-effect mr-2"
+                                        title="Filter results" type="button" data-toggle="collapse"
+                                        data-target="#collapseFilter" aria-expanded="false" aria-controls="collapseFilter">
+                                    <i class="fa fa-search"></i>
+                                </button>
+                                <div class="dropdown">
+                                    <button class="btn btn-outline-danger px-2 btn-sm" id="resultCount" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> {{ $search['limit'] ?: 20 }} <i class=" ml-2 fa fa-angle-down"></i></button>
+                                    <div class="dropdown-menu w-25" aria-labelledby="resultCount">
+                                        <a class="dropdown-item" href="{{ route('user.shop.purchase.index', ['q'=>$search['q'], 'limit' => 10]) }}">10</a>
+                                        <a class="dropdown-item" href="{{ route('user.shop.purchase.index', ['q'=>$search['q'], 'limit' => 20]) }}">20</a>
+                                        <a class="dropdown-item" href="{{ route('user.shop.purchase.index', ['q'=>$search['q'], 'limit' => 50]) }}">50</a>
+                                        <a class="dropdown-item" href="{{ route('user.shop.purchase.index', ['q'=>$search['q'], 'limit' => 100]) }}">100</a>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-
-                        <div class="d-flex align-items-center">
-                            <small>page {{ $purchases->currentPage() }} of {{ $purchases->total() }} result</small>
-                            <a href="{{route('user.shop.purchase.purchaseTable')}}" class="btn btn-info waves-effect waves-light mb-2 mx-2"><i class="mdi mdi-table mr-1"></i><span class="visible-xs-inline-block">Purchase Table</span></a>
-                            <a href="{{route('user.shop.purchase.create')}}" class="btn btn-danger waves-effect waves-light mb-2 mx-2"><i class="mdi mdi-basket mr-1"></i> Add</a>
-                            <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2">Print</button>
+                        <div class="col-md-6 col-sm-12">
+                            <div class=" align-items-center">
+                                <small>page {{ $purchases->currentPage() }} of {{ $purchases->total() }} result</small>
+                                <a href="{{route('user.shop.purchase.purchaseTable')}}" class="btn btn-info waves-effect waves-light mb-2 mx-2"><i class="mdi mdi-table mr-1"></i><span class="visible-xs-inline-block">Purchase Table</span></a>
+                                <a href="{{route('user.shop.purchase.create')}}" class="btn btn-danger waves-effect waves-light mb-2 mx-2"><i class="mdi mdi-basket mr-1"></i> Add</a>
+                                <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2">Print</button>
+                            </div>
                         </div>
                     </div>
 
@@ -145,7 +148,9 @@
                         </tbody>
                     </table>
                 </div>
-                {{$purchases->links('vendor.pagination.default')}}
+                <div class="container">
+                    {{$purchases->links('vendor.pagination.default')}}
+                </div>
             </div> <!-- end card-body-->
         </div> <!-- end card-->
     </div> <!-- end col -->
