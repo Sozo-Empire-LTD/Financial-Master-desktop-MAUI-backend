@@ -162,30 +162,31 @@
                 <h4 class="header-title mb-3 text-capitalize">{{$sub_title}}</h4>
 
                 <div class="filter">
-                    <div class="d-flex justify-content-md-between justify-content-end mb-3">
-                        <div class="d-none d-md-flex">
-                            <button class="btn btn-outline-danger btn-sm btn-rounded waves-effect mr-2"
-                                    title="Filter results" type="button" data-toggle="collapse"
-                                    data-target="#collapseFilter" aria-expanded="false" aria-controls="collapseFilter">
-                                <i class="mdi mdi-filter"></i>
-                            </button>
-                            <div class="dropdown">
-                                <button class="btn btn-outline-danger px-2 btn-sm" id="resultCount" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> {{ $search['limit'] ?: 20 }} <i class=" ml-2 fa fa-angle-down"></i></button>
-                                <div class="dropdown-menu w-25" aria-labelledby="resultCount">
-                                    <a class="dropdown-item" href="{{ route('user.shop.products.show', ['product' => $item->slug,'limit' => 10,'type' => $search['type'], 'from'=>$search['from'], 'to'=>$search['to']]) }}">10</a>
-                                    <a class="dropdown-item" href="{{ route('user.shop.products.show', ['product' => $item->slug,'limit' => 20,'type' => $search['type'], 'from'=>$search['from'], 'to'=>$search['to']]) }}">20</a>
-                                    <a class="dropdown-item" href="{{ route('user.shop.products.show', ['product' => $item->slug,'limit' => 50,'type' => $search['type'], 'from'=>$search['from'], 'to'=>$search['to']]) }}">50</a>
-                                    <a class="dropdown-item" href="{{ route('user.shop.products.show', ['product' => $item->slug,'limit' => 100,'type' => $search['type'], 'from'=>$search['from'], 'to'=>$search['to']]) }}">100</a>
+                    <div class="row">
+                        <div class="col-md-8 col-sm-12 mb-2">
+                            <div class="d-flex">
+                                <button class="btn btn-outline-danger btn-sm btn-rounded waves-effect mr-2"
+                                        title="Filter results" type="button" data-toggle="collapse"
+                                        data-target="#collapseFilter" aria-expanded="false" aria-controls="collapseFilter">
+                                    <i class="mdi mdi-filter"></i>
+                                </button>
+                                <div class="dropdown">
+                                    <button class="btn btn-outline-danger px-2 btn-sm" id="resultCount" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> {{ $search['limit'] ?: 20 }} <i class=" ml-2 fa fa-angle-down"></i></button>
+                                    <div class="dropdown-menu w-25" aria-labelledby="resultCount">
+                                        <a class="dropdown-item" href="{{ route('user.shop.products.show', ['product' => $item->slug,'limit' => 10,'type' => $search['type'], 'from'=>$search['from'], 'to'=>$search['to']]) }}">10</a>
+                                        <a class="dropdown-item" href="{{ route('user.shop.products.show', ['product' => $item->slug,'limit' => 20,'type' => $search['type'], 'from'=>$search['from'], 'to'=>$search['to']]) }}">20</a>
+                                        <a class="dropdown-item" href="{{ route('user.shop.products.show', ['product' => $item->slug,'limit' => 50,'type' => $search['type'], 'from'=>$search['from'], 'to'=>$search['to']]) }}">50</a>
+                                        <a class="dropdown-item" href="{{ route('user.shop.products.show', ['product' => $item->slug,'limit' => 100,'type' => $search['type'], 'from'=>$search['from'], 'to'=>$search['to']]) }}">100</a>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-
-
-                        <div class="d-flex align-items-center mb-2">
+                        <div class="col-md-4 col-sm-12">
                             <small>page 1 of 20 result</small>
                             <button type="button" onclick="print()" class="btn btn-light waves-effect ml-3">Print</button>
                         </div>
                     </div>
+
 
                     <div class="collapse" id="collapseFilter">
                         <form action="{{ route('user.shop.products.show', $item->slug) }}">

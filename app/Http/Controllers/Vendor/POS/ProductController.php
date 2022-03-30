@@ -195,9 +195,14 @@ class ProductController extends Controller{
             $transactions = $product->sale();
         }else if($request->type == 'purchases'){
             $transactions = $product->purchase();
-        }else{
+        }else if($request->type == 'defect'){
             $transactions = $product->defect();
         }
+        else{
+            $transactions = $product->sale();
+
+        }
+
 
         if($request->type){
             $search['type'] = $request->type;
