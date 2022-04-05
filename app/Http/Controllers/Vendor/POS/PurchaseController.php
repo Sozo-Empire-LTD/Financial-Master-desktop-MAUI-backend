@@ -72,7 +72,9 @@ class PurchaseController extends Controller{
             Session::put('per_page', $request->limit);
         }
         else {
-            $search['limit'] = Session::get('per_page');
+            if(!empty(Session::get('per_page'))){
+                $search['limit'] = Session::get('per_page');
+            }
         }
         $data['search'] = $search;
         $data['title'] = "All Purchases from ".Carbon::make( $search['from'])." to "

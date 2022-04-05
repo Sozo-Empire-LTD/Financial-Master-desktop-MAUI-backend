@@ -54,7 +54,9 @@ class ProductController extends Controller{
             Session::put('per_page', $request->limit);
         }
         else {
-            $search['limit'] = Session::get('per_page');
+            if(!empty(Session::get('per_page'))){
+                $search['limit'] = Session::get('per_page');
+            }
         }
 
         if ($request->get('sort')) {

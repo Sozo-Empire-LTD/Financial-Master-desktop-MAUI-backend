@@ -8,30 +8,6 @@
             <div class="card-body">
                 <div class="filter">
 
-                    <div class="collapse {{ $search['q'] ? 'show' : ''}}" id="collapseFilter">
-                        <form action="{{ route('user.shop.sales.index') }}">
-                            <input type="hidden" name="limit" value="{{ $search['limit'] }}">
-                            <div class="row">
-                                <div class="col-md-5">
-                                    <input type="text" name="q" value="{{ $search['q'] }}" class="form-control"
-                                           placeholder="Type here to search...">
-                                </div>
-
-                                <div class="col-md-5">
-                                    <div class="form-group mx-sm-3 mb-2">
-                                        <div class="input-group" data-date="01/01/2014" data-date-format="mm/dd/yyyy">
-                                            <input type="date" placeholder="From..." value="{{ $search['from'] }}" class="form-control" name="from">
-                                            <span class="input-group-addon">To</span>
-                                            <input type="date" placeholder="To..." value="{{ $search['to'] }}"  class="form-control" name="to">
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-2 text-right d-flex align-items-start justify-content-end">
-                                    <button class="btn btn-danger btn-md" type="submit">Filter</button>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
 {{--                    <div class="d-flex justify-content-sm-between justify-content-end mb-3">--}}
 {{--                        <div class="d-flex">--}}
 {{--                            <button class="btn btn-outline-danger btn-sm btn-rounded waves-effect mr-2"--}}
@@ -85,6 +61,31 @@
                             </div>
                         </div>
                     </div>
+                    <div class="collapse {{ $search['q'] ? 'show' : ''}}" id="collapseFilter">
+                        <form action="{{ route('user.shop.sales.index') }}">
+                            <input type="hidden" name="limit" value="{{ $search['limit'] }}">
+                            <div class="row">
+                                <div class="col-md-5">
+                                    <input type="text" name="q" value="{{ $search['q'] }}" class="form-control"
+                                           placeholder="Type here to search...">
+                                </div>
+
+                                <div class="col-md-5">
+                                    <div class="form-group mx-sm-3 mb-2">
+                                        <div class="input-group" data-date="01/01/2014" data-date-format="mm/dd/yyyy">
+                                            <input type="date" placeholder="From..." value="{{ $search['from'] }}" class="form-control" name="from">
+                                            <span class="input-group-addon">To</span>
+                                            <input type="date" placeholder="To..." value="{{ $search['to'] }}"  class="form-control" name="to">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 text-right d-flex align-items-start justify-content-end">
+                                    <button class="btn btn-danger btn-md" type="submit">Filter</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
                 </div>
 
                 <div id="layout" class="table-responsive">

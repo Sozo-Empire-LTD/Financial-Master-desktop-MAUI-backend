@@ -59,7 +59,9 @@ class TransferController extends Controller
             Session::put('per_page', $request->limit);
         }
         else {
-            $search['limit'] = Session::get('per_page');
+            if(!empty(Session::get('per_page'))){
+                $search['limit'] = Session::get('per_page');
+            }
         }
         $data['search'] = $search;
         $data['title'] = "All Transfers from ".Carbon::createFromFormat('d/m/Y', $search['from'])->format('d, M Y')." to "
