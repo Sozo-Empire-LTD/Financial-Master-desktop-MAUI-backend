@@ -69,6 +69,10 @@ class PurchaseController extends Controller{
 
         if ($request->get('limit')) {
             $search['limit'] = $request->get('limit');
+            Session::put('per_page', $request->limit);
+        }
+        else {
+            $search['limit'] = Session::get('per_page');
         }
         $data['search'] = $search;
         $data['title'] = "All Purchases from ".Carbon::make( $search['from'])." to "

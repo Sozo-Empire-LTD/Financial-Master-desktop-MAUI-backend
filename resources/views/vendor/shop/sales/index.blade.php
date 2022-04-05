@@ -180,7 +180,7 @@
                     </table>
                 </div>
                 <div class="container">
-                    {{$sales->links('vendor.pagination.default')}}
+                    {{$sales->links('', ['*'], '', 10)}}
                 </div>
             </div> <!-- end card-body-->
         </div> <!-- end card-->

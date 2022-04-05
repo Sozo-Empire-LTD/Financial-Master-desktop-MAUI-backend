@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Session;
 use Intervention\Image\ImageManagerStatic as Image;
 use DateTime;
 class SalesController extends Controller {
@@ -67,6 +68,10 @@ class SalesController extends Controller {
 
         if ($request->get('limit')) {
             $search['limit'] = $request->get('limit');
+            Session::put('per_page', $request->limit);
+        }
+        else {
+            $search['limit'] = Session::get('per_page');
         }
         $data['search'] = $search;
         $data['title'] = "All Sales from ".Carbon::make($search['from'])->toDayDateTimeString()
