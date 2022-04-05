@@ -53,23 +53,23 @@
                             <h4 class="header-title mb-3">Sales Product</h4>
                         </div>
                     </div>
-                   <div class="tab-content">
-                       <div class="table-responsive">
-                       <table class="table mb-0">
-                           <thead class="thead-dark">
-                           <tr>
-                               <th style="width: 20%;">Product Name</th>
-                               <th>Price (XAF)</th>
-                               <th>Quantity</th>
-                               <th style="width: 20%;">Total (XAF)</th>
-                           </tr>
-                           </thead>
-                           <tbody id="sales_body">
+                    <div class="row">
+                        <div class="div1">
+                            <table class=" mb-0">
+                                <thead class="thead-dark">
+                                <tr>
+                                    <th  class="first-col">Product Name</th>
+                                    <th class="second-col" >Price (XAF)</th>
+                                    <th>Quantity</th>
+                                    <th >Total (XAF)</th>
+                                </tr>
+                                </thead>
+                                <tbody id="sales_body">
 
-                           </tbody>
-                       </table>
-                       </div>
-                   </div>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
 
                 </div> <!-- end card-box-->
             </div> <!-- end col -->
@@ -148,7 +148,7 @@
             for (let i = 0; i < cart.length; i++) {
                 item = cart[i];
                 html += "<tr>" +
-                    "<td>"+item.name+"</td>" +
+                    "<td class='first-col'>"+item.name+"</td>" +
                     "<td><input type='number' step='.01' min=0 value='"+item.price+"' onchange=upDatePrice('"+item.id+"',this.value) class='form-control'></td>" +
                     "<td><input  type='number' max="+item.max+" value='"+item.quantity+"' onchange=upDateQuantity('"+item.id+"',this.value) class='form-control'></td>" +
                     "<td>"+( item.quantity * item.price)+"</td>" +
