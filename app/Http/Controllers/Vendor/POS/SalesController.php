@@ -71,7 +71,7 @@ class SalesController extends Controller {
         $data['search'] = $search;
         $data['title'] = "All Sales from ".Carbon::make($search['from'])->toDayDateTimeString()
             ." to ".Carbon::make($search['to'])->toDayDateTimeString();
-        $data['sales'] = $sales->where('type', 'NORMAL')->orderBy('updated_at','DESC')->paginate($search['limit'])->onEachSide(2);
+        $data['sales'] = $sales->where('type', 'NORMAL')->orderBy('updated_at','DESC')->paginate($search['limit']);
         return view('vendor.shop.sales.index')->with($data);
     }
 

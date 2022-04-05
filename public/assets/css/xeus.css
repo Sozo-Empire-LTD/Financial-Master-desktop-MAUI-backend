@@ -86,3 +86,17 @@
 .dropdown-menu .show > .dropdown-toggle::after{
     transform: rotate(-90deg);
 }
+@media screen and ( max-width: 520px ){
+
+    li.page-item {
+
+        display: none;
+    }
+
+    .page-item:first-child,
+    .page-item:last-child,
+    .page-item.active {
+
+        display: block;
+    }
+}
