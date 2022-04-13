@@ -15,11 +15,12 @@ class DashboardController extends Controller{
 
 
     public function index(){
+        Log::debug(Carbon::now()->endOfWeek()->subWeek()->format('d/m/Y'));
         $data['title'] = "Dashboard";
         $data['value1'] = $this->net_income(Carbon::now()->subDay()->format('d/m/Y')) + $this->net_sales2(Carbon::now());
         $data['value2'] = $this->net_income(Carbon::now()->endOfWeek()->subWeek()->format('d/m/Y')) + $this->net_sales(Carbon::now()->endOfWeek()->subWeek()->format('d/m/Y'));
-        $data['value3'] = $this->net_income(Carbon::now()->endOfMonth()->subMonth()->format('d/m/Y')) + $this->net_sales(Carbon::now()->subMonth()->subMonth()->format('d/m/Y'));
-        $data['value4'] = $this->net_income(Carbon::now()->endOfYear()->subYear()->format('d/m/Y')) + $this->net_sales(Carbon::now()->subYear()->subYear()->format('d/m/Y'));
+        $data['value3'] = $this->net_income(Carbon::now()->endOfMonth()->subMonth()->format('d/m/Y')) + $this->net_sales(Carbon::now()->endOfMonth()->subMonth()->format('d/m/Y'));
+        $data['value4'] = $this->net_income(Carbon::now()->endOfYear()->subYear()->format('d/m/Y')) + $this->net_sales(Carbon::now()->endOfYear()->subYear()->format('d/m/Y'));
         return view('vendor.index')->with($data);
 
     }
@@ -42,7 +43,7 @@ class DashboardController extends Controller{
     }
 
     function net_sales($date){
-        $now = Carbon::now()->addDay()->format('d/m/Y');
+        $now = Carbon::now()->format('d/m/Y');
         $business = \App\Business::find(get_b());
         if($business){
             $sales = $business->sales()->selectRaw('COALESCE(sum(amount),0) total')->
