@@ -83,9 +83,9 @@ $unread = $user->unreadNotifications;
                         <div class="dropdown-item noti-title">
                             <h5 class="m-0">
                                  <span class="float-right">
-                                     <a href="/notifications/mark_all" class="dropdown-item notify-item text-center">
-                                <span class="text-center">Mark All As Read</span>
-                            </a>
+                                     <a href="/notifications/mark_all" class="text-dark">
+                                         <small>Clear All</small>
+                                     </a>
                                  </span>
 
                                 Notification
@@ -103,23 +103,26 @@ $unread = $user->unreadNotifications;
                                     </p>
                                 </a>
                             @endforeach
-                                @foreach($unread as $new_notification)
+                            @foreach($unread as $new_notification)
 
-                                    <?php
-                                    $notification =(object)$new_notification->data;
-                                    ?>
-                                <!-- item-->
-                                    <a href="{{ $notification->link }}" onclick="markAsRead('{{ $new_notification->id }}')" class="dropdown-item notify-item">
-                                        @if($notification->notification_type == 'expired')
+                                <?php
+                                $notification =(object)$new_notification->data;
+                                ?>
+                                <a onclick="markAsRead('{{ $new_notification->id }}')" href="{{ $notification->link }}" class="dropdown-item notify-item active">
+                                    @if($notification->notification_type == 'expired')
+                                        <div class="notify-icon">
                                             <i class="fe-clock text-red"></i>
-                                        @else
+                                        </div>
+                                    @else
+                                        <div class="notify-icon">
                                             <i class="mdi mdi-cart-outline text-red"></i>
-                                        @endif
-                                        <span>{{ $notification->message_content }}</span>
-                                    </a>
-                                    <div class="dropdown-divider"></div>
+                                        </div>
+                                    @endif
 
-                                @endforeach
+                                    <p class="notify-details">{{ $notification->message_content }}</p>
+                                </a>
+                            @endforeach
+
                         </div>
 
                         <!-- All-->

@@ -66,7 +66,7 @@
                          </div>
                      </div>
                  </li>
-                @if(\Auth::user()->invitations->count() > 0 || count($unread) > 0)
+                @if(\Auth::user()->invitations->count() > 0 )
                     <li class="dropdown notification-list">
                         <a class="nav-link dropdown-toggle  waves-effect waves-light" data-toggle="dropdown" href="#" role="button" aria-haspopup="false" aria-expanded="false">
                             <i class="fe-bell noti-icon"></i>
