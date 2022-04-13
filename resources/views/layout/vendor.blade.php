@@ -108,7 +108,7 @@ $unread = $user->unreadNotifications;
                                 <?php
                                 $notification =(object)$new_notification->data;
                                 ?>
-                                <a onclick="markAsRead('{{ $new_notification->id }}')" href="{{ $notification->link }}" class="dropdown-item notify-item active">
+                                <a data-toggle="tooltip" data-placement="left" title="Click to View Weekly Chart" onclick="markAsRead('{{ $new_notification->id }}')" href="{{ $notification->link }}" class="dropdown-item notify-item active">
                                     @if($notification->notification_type == 'expired')
                                         <div class="notify-icon">
                                             <i class="fe-clock text-red"></i>
@@ -220,7 +220,7 @@ $unread = $user->unreadNotifications;
 
                     </div>
                 </li>
-                    <li class="dropdown float-left notification-list">
+                    <li class="dropdown  float-left notification-list">
                         <a class="nav-link dropdown-toggle nav-user mr-0 waves-effect waves-light" data-toggle="dropdown" href="#" role="button" aria-haspopup="false" aria-expanded="false">
                             @if(count($unread) > 0)
                                 <i class="fe-bell text-red"><sup class="subscribe-box">{{ count($unread) }}</sup></i>
