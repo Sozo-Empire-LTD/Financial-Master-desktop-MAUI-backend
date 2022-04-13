@@ -74,47 +74,63 @@ $unread = $user->unreadNotifications;
                          </div>
                      </div>
                  </li>
-                @if(\Auth::user()->invitations->count() > 0)
-                    <li class="dropdown notification-list">
-                        <a class="nav-link dropdown-toggle  waves-effect waves-light" data-toggle="dropdown" href="#" role="button" aria-haspopup="false" aria-expanded="false">
-                            <i class="fe-bell noti-icon"></i>
-                            <span class="badge badge-danger rounded-circle noti-icon-badge">{{\Auth::user()->invitations->count()}}</span>
-                        </a>
-                        <div class="dropdown-menu dropdown-menu-right dropdown-lg">
-                            <div class="dropdown-item noti-title">
-                                <h5 class="m-0">
+                <li class="dropdown notification-list">
+                    <a class="nav-link dropdown-toggle  waves-effect waves-light" data-toggle="dropdown" href="#" role="button" aria-haspopup="false" aria-expanded="false">
+                        <i class="fe-bell noti-icon"></i>
+                        <span class="badge badge-danger rounded-circle noti-icon-badge">{{\Auth::user()->invitations->count() + count($unread)}}</span>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-right dropdown-lg">
+                        <div class="dropdown-item noti-title">
+                            <h5 class="m-0">
                                  <span class="float-right">
-                                     <a href="" class="text-dark">
-                                         <small>Clear All</small>
-                                     </a>
+                                     <a href="/notifications/mark_all" class="dropdown-item notify-item text-center">
+                                <span class="text-center">Mark All As Read</span>
+                            </a>
                                  </span>
 
-                                    Notification
-                                </h5>
-                            </div>
-
-                            <div class="slimscroll noti-scroll">
-                                @foreach(\Auth::user()->invitations()->orderBy('created_at','DESC')->paginate(6) as $inv)
-                                    <a href="{{route('user.inv.show',$inv->slug)}}" class="dropdown-item notify-item active">
-                                        <div class="notify-icon">
-                                            <img src="{{route('image.render',$inv->sender->photo)}}" class="img-fluid rounded-circle" alt="" /> </div>
-                                        <p class="notify-details">{{$inv->sender->first_name}} {{$inv->sender->last_name}}</p>
-                                        <p class="text-muted mb-0 user-msg">
-                                            <small>{{$inv->message}}</small>
-                                        </p>
-                                    </a>
-                                @endforeach
-                            </div>
-
-                            <!-- All-->
-                            <a href="javascript:void(0);" class="dropdown-item text-center text-primary notify-item notify-all">
-                                View all
-                                <i class="fi-arrow-right"></i>
-                            </a>
-
+                                Notification
+                            </h5>
                         </div>
-                    </li>
-                @endif
+
+                        <div class="slimscroll noti-scroll">
+                            @foreach(\Auth::user()->invitations()->orderBy('created_at','DESC')->paginate(6) as $inv)
+                                <a href="{{route('user.inv.show',$inv->slug)}}" class="dropdown-item notify-item active">
+                                    <div class="notify-icon">
+                                        <img src="{{route('image.render',$inv->sender->photo)}}" class="img-fluid rounded-circle" alt="" /> </div>
+                                    <p class="notify-details">{{$inv->sender->first_name}} {{$inv->sender->last_name}}</p>
+                                    <p class="text-muted mb-0 user-msg">
+                                        <small>{{$inv->message}}</small>
+                                    </p>
+                                </a>
+                            @endforeach
+                                @foreach($unread as $new_notification)
+
+                                    <?php
+                                    $notification =(object)$new_notification->data;
+                                    ?>
+                                <!-- item-->
+                                    <a href="{{ $notification->link }}" onclick="markAsRead('{{ $new_notification->id }}')" class="dropdown-item notify-item">
+                                        @if($notification->notification_type == 'expired')
+                                            <i class="fe-clock text-red"></i>
+                                        @else
+                                            <i class="mdi mdi-cart-outline text-red"></i>
+                                        @endif
+                                        <span>{{ $notification->message_content }}</span>
+                                    </a>
+                                    <div class="dropdown-divider"></div>
+
+                                @endforeach
+                        </div>
+
+                        <!-- All-->
+                        <a href="javascript:void(0);" class="dropdown-item text-center text-primary notify-item notify-all">
+                            View all
+                            <i class="fi-arrow-right"></i>
+                        </a>
+
+                    </div>
+                </li>
+
                 <li class="dropdown notification-list">
                     <a class="nav-link dropdown-toggle nav-user mr-0 waves-effect waves-light" data-toggle="dropdown" href="#" role="button" aria-haspopup="false" aria-expanded="false">
                         <img src="{{route('image.render',\Auth::user()->photo)}}" alt="" class="rounded-circle">
