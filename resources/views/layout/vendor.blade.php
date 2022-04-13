@@ -220,47 +220,46 @@ $unread = $user->unreadNotifications;
 
                     </div>
                 </li>
-                    <li class="dropdown  float-left notification-list">
-                        <a class="nav-link dropdown-toggle nav-user mr-0 waves-effect waves-light" data-toggle="dropdown" href="#" role="button" aria-haspopup="false" aria-expanded="false">
-                            @if(count($unread) > 0)
-                                <i class="fe-bell text-red"><sup class="subscribe-box">{{ count($unread) }}</sup></i>
-                            @else
-                                <i class="fe-bell"></i>
-                            @endif
+{{--                    <li class="dropdown  float-left notification-list">--}}
+{{--                        <a class="nav-link dropdown-toggle nav-user mr-0 waves-effect waves-light" data-toggle="dropdown" href="#" role="button" aria-haspopup="false" aria-expanded="false">--}}
+{{--                            @if(count($unread) > 0)--}}
+{{--                                <i class="fe-bell text-red"><sup class="subscribe-box">{{ count($unread) }}</sup></i>--}}
+{{--                            @else--}}
+{{--                                <i class="fe-bell"></i>--}}
+{{--                            @endif--}}
 
-                        </a>
-                        <div class="dropdown-menu">
-                            <!-- item-->
-                            <div class="dropdown-header noti-title">
-                                <h6 class="text-overflow m-0">Your UnRead Notifications</h6>
-                            </div>
+{{--                        </a>--}}
+{{--                        <div class="dropdown-menu">--}}
+{{--                            <!-- item-->--}}
+{{--                            <div class="dropdown-header noti-title">--}}
+{{--                                <h6 class="text-overflow m-0">Your UnRead Notifications</h6>--}}
+{{--                            </div>--}}
 
-                        @foreach($unread as $new_notification)
+{{--                        @foreach($unread as $new_notification)--}}
 
-                            <?php
-                            $notification =(object)$new_notification->data;
-                            ?>
-                            <!-- item-->
-                                <a href="{{ $notification->link }}" onclick="markAsRead('{{ $new_notification->id }}')" class="dropdown-item notify-item">
-                                    @if($notification->notification_type == 'expired')
-                                        <i class="fe-clock text-red"></i>
-                                    @else
-                                        <i class="mdi mdi-cart-outline text-red"></i>
-                                    @endif
-                                    <span>{{ $notification->message_content }}</span>
-                                </a>
-                                <div class="dropdown-divider"></div>
+{{--                            <?php--}}
+{{--                            $notification =(object)$new_notification->data;--}}
+{{--                            ?>--}}
+{{--                            <!-- item-->--}}
+{{--                                <a href="{{ $notification->link }}" onclick="markAsRead('{{ $new_notification->id }}')" class="dropdown-item notify-item">--}}
+{{--                                    @if($notification->notification_type == 'expired')--}}
+{{--                                        <i class="fe-clock text-red"></i>--}}
+{{--                                    @else--}}
+{{--                                        <i class="mdi mdi-cart-outline text-red"></i>--}}
+{{--                                    @endif--}}
+{{--                                    <span>{{ $notification->message_content }}</span>--}}
+{{--                                </a>--}}
+{{--                                <div class="dropdown-divider"></div>--}}
 
-                        @endforeach
+{{--                        @endforeach--}}
 
-                        <!-- item-->
-                            <a href="/notifications/mark_all" class="dropdown-item notify-item text-center">
-                                <span class="text-center">Mark All As Read</span>
-                            </a>
+{{--                        <!-- item-->--}}
+{{--                            <a href="/notifications/mark_all" class="dropdown-item notify-item text-center">--}}
+{{--                                <span class="text-center">Mark All As Read</span>--}}
+{{--                            </a>--}}
 
-                        </div>
-                    </li>
-
+{{--                        </div>--}}
+{{--                    </li>--}}
             </ul>
         </div>
         @if(!Route::is('user.org.create'))
