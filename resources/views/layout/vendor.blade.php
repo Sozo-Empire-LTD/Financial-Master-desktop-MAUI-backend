@@ -108,7 +108,7 @@ $unread = $user->unreadNotifications;
                                 <?php
                                 $notification =(object)$new_notification->data;
                                 ?>
-                                <a data-toggle="tooltip" data-placement="left" title="Click to View Weekly Chart" onclick="markAsRead('{{ $new_notification->id }}')" href="{{ $notification->link }}" class="dropdown-item notify-item active">
+                                <a data-toggle="tooltip" data-placement="left" title="{{ $notification->message_content }}" onclick="markAsRead('{{ $new_notification->id }}')" href="{{ $notification->link }}" class="dropdown-item notify-item active">
                                     @if($notification->notification_type == 'expired')
                                         <div class="notify-icon">
                                             <i class="fe-clock text-red"></i>
