@@ -47,8 +47,8 @@ class DashboardController extends Controller{
         $business = \App\Business::find(get_b());
         if($business){
             $sales = $business->sales()->selectRaw('COALESCE(sum(amount),0) total')->
-            where('updated_at', '>=', Carbon::createFromFormat('d/m/Y', $date))->
-            where('updated_at', '<=', Carbon::createFromFormat('d/m/Y', $now)->addDay()->format('Y-m-d'))
+            where('created_at', '>=', Carbon::createFromFormat('d/m/Y', $date))->
+            where('created_at', '<=', Carbon::createFromFormat('d/m/Y', $now)->addDay()->format('Y-m-d'))
                 ->get();
             return $sales->first()->total;
         }else{
