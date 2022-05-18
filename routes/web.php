@@ -30,7 +30,7 @@
         Route::get('/reset-password/{token}', 'Auth\ResetPasswordController@showResetForm')->name('password.reset');
         Route::post('/reset-password/{token}', 'Auth\ResetPasswordController@reset')->name('password.reset');
 
-        Route::group(['middleware' => ['auth:user', /**'verified'**/]],function(){
+        Route::group(['middleware' => ['auth:user'/**, 'verified'**/]],function(){
             Route::get('dashboard', ['as'=> 'dashboard', 'uses'=> 'Vendor\DashboardController@index']);
             Route::resource('org','Vendor\OrganisationController');
             Route::group(['middleware' => ['active_shop']], function (){
