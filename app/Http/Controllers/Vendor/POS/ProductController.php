@@ -107,6 +107,8 @@ class ProductController extends Controller{
                         'slug' => str_replace("/","",$slug),
                         'logged_by' => \Auth::user()->id,
                         'image' => $product['image'],
+                        'code' => $product['code'],
+                        'location' => $product['location'],
                         'created_at' => $request->date." 00:00:00"
                     ]);
 

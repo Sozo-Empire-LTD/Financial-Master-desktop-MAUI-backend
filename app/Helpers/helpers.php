@@ -126,7 +126,10 @@ if (!function_exists('getCategory')) {
     function getCategory($name){
         $business = \App\Business::find(get_b());
         $category = \App\Category::where('business_id', get_b())->where('id', $name)->first();
+        if(empty($category)){
+            $category = \App\Category::where('business_id', get_b())->where('name', $name)->first();
 
+        }
         $date = new \DateTime();
         $slug = \Hash::make($name.$date->format('Y-m-d H:i:s'));
 
