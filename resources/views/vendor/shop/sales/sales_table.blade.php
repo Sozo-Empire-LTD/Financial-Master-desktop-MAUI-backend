@@ -16,14 +16,14 @@
                                 <input type="date" name="end" value="{{$end}}" id="basic-datepicker" class="form-control" placeholder="yyyy-mm-dd">
                             </div>
 
-                            <button class="btn btn-success waves-effect text-nowrap waves-light mb-2">Get</button>
+                            <button class="btn btn-success waves-effect text-nowrap waves-light mb-2">@lang("general.Get")</button>
 
                         </div>
                     </div>
                     <div class="col-lg-4">
                         <div class="text-lg-right">
-                            <a href="{{route('user.shop.export_product')}}" class="btn btn-danger waves-effect waves-light mb-2 mr-2"><i class="mdi mdi-printer mr-1"></i> Export</a>
-                            <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2">Print</button>
+                            <a href="{{route('user.shop.export_product')}}" class="btn btn-danger waves-effect waves-light mb-2 mr-2"><i class="mdi mdi-printer mr-1"></i> @lang("general.Export")</a>
+                            <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2">@lang("general.Print")</button>
                         </div>
                     </div>
 
@@ -34,7 +34,7 @@
                         <img src="{{ url('public/image/logo-clr.png') }}" alt="" height="35">
                     </div>
                     <div class="float-right">
-                        <h4 class="m-0 d-print-none">Sales Invoice</h4>
+                        <h4 class="m-0 d-print-none">@lang("general.Sales Invoice")</h4>
                     </div>
                 </div>
 
@@ -44,11 +44,11 @@
                             <table class="table mt-4 table-centered">
                                 <thead>
                                 <tr><th style="width: 10%">#</th>
-                                    <th>Item</th>
-                                    <th>Times Sold</th>
-                                    <th>Quantity Sold</th>
-                                    <th>Quantity Available</th>
-                                    <th style="width: 10%">Total Price</th>
+                                    <th>@lang("general.Item")</th>
+                                    <th>@lang("general.Times Sold")</th>
+                                    <th>@lang("general.Quantity Sold")</th>
+                                    <th>@lang("general.Quantity Available")</th>
+                                    <th style="width: 10%">@lang("general.Total Price")</th>
                                 </tr></thead>
                                 <tbody>
                                 @foreach($finalSales as $index => $sale)

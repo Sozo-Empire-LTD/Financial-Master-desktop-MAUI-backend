@@ -37,23 +37,23 @@
                     <div class="right-nav text-right">
                         <ul class="nav navbar-nav menu">
                             <li>
-                                <a href="#home">Home</a>
+                                <a href="#home">@lang('welcome.Home')</a>
                             </li>
                             <li>
-                                <a href="#feature">Feature</a>
+                                <a href="#feature">@lang('welcome.Feature')</a>
                             </li>
                             <li>
-                                <a href="#overview">Overview</a>
+                                <a href="#overview">@lang('welcome.Overview')</a>
                             </li>
                             <li>
-                                <a href="#pricing">Pricing</a>
+                                <a href="#pricing">@lang('welcome.Pricing')</a>
                             </li>
                         </ul>
                         <div class="nav-btn">
-                            <a href="{{route('user.register')}}" class="btn btn-border">Create Account</a>
+                            <a href="{{route('user.register')}}" class="btn btn-border">@lang('welcome.Create Account')</a>
                         </div>
                         <div class="nav-btn">
-                            <a href="{{route('user.login')}}" class="btn btn-border">Sign In</a>
+                            <a href="{{route('user.login')}}" class="btn btn-border">@lang('welcome.Sign In')</a>
                         </div>
 
                     </div>
@@ -70,9 +70,9 @@
                 <div class="row">
                     <div class="col-sm-6 col-md-5">
                         <div class="intro-text light">
-                            <h1>Flexible accounting for small businesses</h1>
+                            <h1>@lang('welcome.Flexible accounting for small businesses')</h1>
                             <div class="spce"></div>
-                            <p class="large">Track income & expenses, run reports and more - all in one place.</p>
+                            <p class="large">@lang('welcome.Track income & expenses, run reports and more - all in one place.')</p>
                             <div class="btn-holder">
                                 <a href="{{route('user.login')}}"><img alt="" src="image/is-badge.png"></a>
                                 <a href="{{route('user.register')}}"><img alt="" src="image/an-badge.png"></a>
@@ -143,8 +143,8 @@
     <div class="container">
         <div class="row">
             <div class="section-text grad-yellow text-center  wow animated fadeInUp" data-wow-duration="1s" data-wow-delay=".2s">
-                <p class="meta-head">Why use Financial Master?</p>
-                <h3>Track income & expenses, run reports and more - all in one place.</h3>
+                <p class="meta-head">@lang('welcome.Why use Financial Master?')</p>
+                <h3>@lang('welcome.Track income & expenses, run reports and more - all in one place.')</h3>
             </div>
             <div class="items row">
                 <div class="text-center col-feat shad-item">
@@ -154,8 +154,8 @@
                                 <span class="ti-pie-chart"></span>
                             </div>
                             <div class="spce"></div>
-                            <h5>Access anytime, on any device</h5>
-                            <p>Access your business/organisation data from any location and device that can browse the web.</p>
+                            <h5>@lang('welcome.Access anytime, on any device')</h5>
+                            <p>@lang('welcome.Access your business/organisation data from any location and device that can browse the web.')</p>
                         </div>
                     </div>
                     <div class="col-md-3 col-sm-6 res-margin wow animated fadeInUp" data-wow-duration="1.4s" data-wow-delay=".2s">
@@ -164,8 +164,8 @@
                                 <span class="ti-credit-card"></span>
                             </div>
                             <div class="spce"></div>
-                            <h5>Easily track your cash flow</h5>
-                            <p>Keep yourself up to date with the financial and cash flow situation of your business/organisation</p>
+                            <h5>@lang('welcome.Easily track your cash flow')</h5>
+                            <p>@lang('welcome.Keep yourself up to date with the financial and cash flow situation of your business/organisation')</p>
                         </div>
                     </div>
                     <div class="col-md-3 col-sm-6 res-margin wow animated fadeInUp" data-wow-duration="1.6s" data-wow-delay=".2s">
@@ -174,8 +174,8 @@
                                 <span class="ti-bell"></span>
                             </div>
                             <div class="spce"></div>
-                            <h5>Build better business insights</h5>
-                            <p>Get and overall sight of your business/ organisation interns of income and expenditure which will help you make better managerial decisions.</p>
+                            <h5>@lang('welcome.Build better business insights')</h5>
+                            <p>@lang('welcome.Get and overall sight of your business/ organisation interns of income and expenditure which will help you make better managerial decisions.')</p>
                         </div>
                     </div>
                     <div class="col-md-3 col-sm-6 res-margin wow animated fadeInUp" data-wow-duration="1.8s" data-wow-delay=".2s">
@@ -184,8 +184,8 @@
                                 <span class="ti-stats-up"></span>
                             </div>
                             <div class="spce"></div>
-                            <h5>Easy Dashboard</h5>
-                            <p>at a glance, view business in graphs, figures and more.</p>
+                            <h5>@lang('welcome.Easy Dashboard')</h5>
+                            <p>@lang('welcome.at a glance, view business in graphs, figures and more.')</p>
                         </div>
                     </div>
                 </div>
@@ -202,10 +202,10 @@
             <div class="col-md-6 col-md-offset-3 text-center  wow animated fadeInUp" data-wow-duration="1s" data-wow-delay=".2s">
                 <img alt="" src="image/img-art.png">
                 <div class="spce"></div>
-                <h4>30,0000+ Users</h4>
-                <p>Exchange ideas within a transparent community of friends think consectetur adipiscing elit, sed do eiusmod tempor.</p>
+                <h4>@lang('welcome.30,0000+ Users')</h4>
+                <p>@lang('welcome.Exchange ideas within a transparent community of friends think consectetur adipiscing elit, sed do eiusmod tempor.')</p>
                 <div class="spce"></div>
-                <a class="btn grdnt-yellow" href="#"><span>Try for 7 days free</span></a>
+                <a class="btn grdnt-yellow" href="#"><span>@lang('welcome.Try for 7 days free')</span></a>
             </div>
         </div>
     </div>
@@ -219,9 +219,9 @@
             <div class="flx-container res-center-sm align-flx-center flx-off-sm row">
                 <div class="col-sm-4 res-margin-sm wow animated fadeInUp" data-wow-duration="1s" data-wow-delay=".2s">
                     <div class="text">
-                        <h3>Track time anytime from anywhere</h3>
+                        <h3>@lang('welcome.Track time anytime from anywhere')</h3>
                         <div class="spce"></div>
-                        <p>Exchange ideas within a transparent community of friends think consectetur adipiscing elit, sed do eiusmod tempor.</p>
+                        <p>@lang('welcome.Exchange ideas within a transparent community of friends think consectetur adipiscing elit, sed do eiusmod tempor.')</p>
                         <div class="spce"></div>
                     </div>
                 </div>

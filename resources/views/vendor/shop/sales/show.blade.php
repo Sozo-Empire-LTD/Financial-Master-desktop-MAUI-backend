@@ -10,16 +10,16 @@
                         <img src="{{ url('public/image/logo-clr.png') }}" alt="" height="35">
                     </div>
                     <div class="float-right">
-                        <h4 class="m-0 d-print-none">Sales Invoice</h4>
+                        <h4 class="m-0 d-print-none">@lang("general.Sales Invoice")</h4>
                     </div>
                 </div>
                 <div class="row">
                     <div class="col-md-4">
                         <div class="mt-3">
-                            <p><b>Shop Name: {{$sales->business->name}}</b></p>
-                            <p><b>Shop Address: {{$sales->business->address}}</b></p>
-                            <p><b>Shop Phone: {{$sales->business->phone}}</b></p>
-                            <p><b>Client Name: {{$sales->client_name}}</b></p>
+                            <p><b>@lang("general.Shop Name"): {{$sales->business->name}}</b></p>
+                            <p><b>@lang("general.Shop Address"): {{$sales->business->address}}</b></p>
+                            <p><b>@lang("general.Shop Phone"): {{$sales->business->phone}}</b></p>
+                            <p><b>@lang("general.Client Name"): {{$sales->client_name}}</b></p>
                         </div>
 
                     </div><!-- end col -->
@@ -30,14 +30,14 @@
                     </div><!-- end col -->
                     <div class="col-md-4">
                         <div class="mt-3 float-right">
-                            <p class="m-b-10"><strong>Actual Date : </strong>   {{$sales->created_at->format('d/m/Y')}}
-                            <p class="m-b-10"><strong>Recorded Date : </strong> {{$sales->updated_at->format('d/m/Y')}}
-                            <p class="m-b-10"><strong>Sales Time : </strong> {{$sales->created_at->format('H:i')}}
-                            <p class="m-b-10"><strong>Sales Status : </strong> <x-status :status="$sales->status"/></p>
+                            <p class="m-b-10"><strong>@lang("general.Actual Date") : </strong>   {{$sales->created_at->format('d/m/Y')}}
+                            <p class="m-b-10"><strong>@lang("general.Recorded Date") : </strong> {{$sales->updated_at->format('d/m/Y')}}
+                            <p class="m-b-10"><strong>@lang("general.Sales Time") : </strong> {{$sales->created_at->format('H:i')}}
+                            <p class="m-b-10"><strong>@lang("general.Sales Status") : </strong> <x-status :status="$sales->status"/></p>
 
                             {{--                            <p class="m-b-10"><strong>Sales Status : </strong> <x-status :status="$sales->status"/></p>--}}
-                            <p class="m-b-10"><strong>Sales Id. : </strong> <span class="float-right">{{$sales->id}}</span></p>
-                            <p class="m-b-10"><strong>Agent Name. : </strong> <span class="float-right">{{$sales->user->first_name}} {{$sales->user->last_name}}</span></p>
+                            <p class="m-b-10"><strong>@lang("general.Sales Id"). : </strong> <span class="float-right">{{$sales->id}}</span></p>
+                            <p class="m-b-10"><strong>@lang("general.Agent Name"). : </strong> <span class="float-right">{{$sales->user->first_name}} {{$sales->user->last_name}}</span></p>
                         </div>
                     </div><!-- end col -->
                 </div>
@@ -47,10 +47,10 @@
                             <table class="table mt-4 table-centered">
                                 <thead>
                                 <tr><th style="width: 10%">#</th>
-                                    <th>Item</th>
-                                    <th style="width: 10%">Quantity</th>
-                                    <th style="width: 10%">Price</th>
-                                    <th style="width: 10%" class="text-right">Total</th>
+                                    <th>@lang("general.Item")</th>
+                                    <th style="width: 10%">@lang("general.Quantity")</th>
+                                    <th style="width: 10%">@lang("general.Price")</th>
+                                    <th style="width: 10%" class="text-right">@lang("general.Total")</th>
                                 </tr></thead>
                                 <tbody>
                                 <?php $counter = 1; ?>
@@ -92,12 +92,12 @@
                 <div class="mt-4 mb-1">
                     <div class="text-right d-print-none">
                         @if(\Auth::user()->hasPermissions(get_b(),'update_sales') && $sales->created_at->isToday())
-                            <a href="{{route('user.shop.sales.edit',$sales->slug)}}" class="btn btn-success waves-effect waves-light"><i class="fa fa-edit mr-1"></i> Edit</a>
+                            <a href="{{route('user.shop.sales.edit',$sales->slug)}}" class="btn btn-success waves-effect waves-light"><i class="fa fa-edit mr-1"></i> @lang("general.Edit")</a>
                         @elseif( \App\Business::find(get_b())->isMine())
-                            <a href="{{route('user.shop.sales.edit',$sales->slug)}}" class="btn btn-success waves-effect waves-light"><i class="fa fa-edit mr-1"></i> Edit</a>
+                            <a href="{{route('user.shop.sales.edit',$sales->slug)}}" class="btn btn-success waves-effect waves-light"><i class="fa fa-edit mr-1"></i> @lang("general.Edit")</a>
 
                         @endif
-                        <button onclick="print()" class="btn btn-primary waves-effect waves-light"><i class="mdi mdi-printer mr-1"></i> Print</button>
+                        <button onclick="print()" class="btn btn-primary waves-effect waves-light"><i class="mdi mdi-printer mr-1"></i> @lang("general.Print")</button>
                     </div>
                 </div>
             </div> <!-- end card-box -->

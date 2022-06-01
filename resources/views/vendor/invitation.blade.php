@@ -40,11 +40,11 @@
 
                         <form class="mt-3 text-center" method="post" action="{{route('user.invitation.confirm',$invitation->slug)}}">
                             @csrf
-                            <h3>Invitation from {{$invitation->business->name}}</h3>
-                            <p class="text-muted font-14 mt-2">{{$invitation->sender->first_name}} Invites you to join
+                            <h3>@lang("vendor/invitation.Invitation from") {{$invitation->business->name}}</h3>
+                            <p class="text-muted font-14 mt-2">{{$invitation->sender->first_name}} @lang("vendor/invitation.Invites you to join")
                                 {{$invitation->business->name}} to {{$invitation->message}}</p>
 
-                            <button class="btn btn-block btn-pink waves-effect waves-light mt-3">Join Organisation</button>
+                            <button class="btn btn-block btn-pink waves-effect waves-light mt-3">@lang("vendor/invitation.Join Organisation")</button>
                         </form>
 
                     </div> <!-- end card-body -->
@@ -66,7 +66,7 @@
                 &copy;  <script>
                     var CurrentYear = new Date().getFullYear();
                     document.write(CurrentYear)
-                </script>  Sozo Empire. All Rights Reserved
+                </script>  Sozo Empire. @lang("vendor/invitation.All Rights Reserved")
             </div>
 
         </div>

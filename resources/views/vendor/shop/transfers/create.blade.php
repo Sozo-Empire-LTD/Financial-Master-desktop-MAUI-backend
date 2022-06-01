@@ -9,9 +9,9 @@
                     <div class="row justify-content-ld-between">
                             <input type="hidden" name="data" id="dataV" readonly>
                             <div class="form-group col-lg-4">
-                                <label for="phone-number-1" class="col-form-label">Select Shop</label>
+                                <label for="phone-number-1" class="col-form-label">@lang("general.Select Shop")</label>
                                 <select type="text" required name="name" class="form-control" placeholder="Default Client">
-                                    <option value="null">Select Option</option>
+                                    <option value="null">@lang("general.Select Option")</option>
                                     @foreach(\Auth::user()->business()->get() as $business)
                                         @php
                                         $shop_id = get_b()
@@ -23,24 +23,24 @@
                                 </select>
                             </div>
                             <div class="form-group col-lg-4">
-                                <label  class="col-form-label">Date</label>
+                                <label  class="col-form-label">@lang("general.Date")</label>
                                 <input type="date" name="date" id="basic-datepicker" class="form-control" placeholder="mm-dd-yyyy">
                             </div>
                             <div class="form-group col-lg-4">
-                                <label  class="col-form-label">Total</label>
+                                <label  class="col-form-label">@lang("general.Total")</label>
                                 <input type="text" id="sales_total" name="amount"  class="form-control" readonly>
                             </div>
                     </div>
                     <div class="row mt-4">
                         <p class="col-md-6 text-muted font-13 mb-4">
-                            Search Item by Name , Category or Description
+                            @lang("vendor/shop/transfers/index.Search Item by Name , Category or Description")
                         </p>
                         <div class="col-md-6 form-group">
-                            <input  onchange="search(this.value)" on onkeypress="search(this.value)" type="text" placeholder="Type to search"  class="form-control">
+                            <input  onchange="search(this.value)" on onkeypress="search(this.value)" type="text" placeholder="@lang("general.Type to search")"  class="form-control">
                         </div>
 
                         <p class="col-md-6 text-muted font-13 mb-4">
-                            Scan Qr Code
+                            @lang("general.Scan Qr Code")
                         </p>
                         <div class="col-md-6 form-group">
                             <input id="qrcode" onchange="searchQr(this.value)" onkeypress="searchQr(this.value)" type="text" placeholder="Scan Qr Code or Bar Code"  class="form-control">
@@ -49,10 +49,10 @@
                         <table id="basic-datatable" class="table dt-responsive nowrap">
                             <thead>
                             <tr>
-                                <th style="width: 20%;">Name</th>
-                                <th>Price</th>
-                                <th>Promo Price</th>
-                                <th>Quantity</th>
+                                <th style="width: 20%;">@lang("general.Name")</th>
+                                <th>@lang("general.Price")</th>
+                                <th>@lang("vendor/shop/transfers/index.Promo Price")</th>
+                                <th>@lang("general.Quantity")</th>
                                 <th></th>
                             </tr>
                             </thead>
@@ -69,18 +69,18 @@
                 <div class="card-box">
                     <div class="row">
                         <div class="col-sm-6 align-content-center">
-                            <h4 class="header-title mb-3">Sales Product</h4>
+                            <h4 class="header-title mb-3">@lang("general.Sales Product")</h4>
                         </div>
                     </div>
                    <div class="table-responsive">
                        <table class="table mb-0">
                            <thead class="thead-dark">
                            <tr>
-                               <th>Product Name</th>
-                               <th>Price (XAF)</th>
-                               <th>Quantity</th>
-                               <th style="width: 20%;">Total (XAF)</th>
-                               <th style="width: 125px;">Action</th>
+                               <th>@lang("general.Product Name")</th>
+                               <th>@lang("general.Price") (XAF)</th>
+                               <th>@lang("general.Quantity")</th>
+                               <th style="width: 20%;">@lang("general.Total") (XAF)</th>
+                               <th style="width: 125px;">@lang("general.Action")</th>
                            </tr>
                            </thead>
                            <tbody id="sales_body">
@@ -96,8 +96,8 @@
         <div class="row">
             <div class="col-12">
                 <div class="text-center mb-3">
-                    <a onclick="clearItems()" href="{{route('user.shop.sales.index')}}" type="button" class="btn w-sm btn-light waves-effect">Cancel</a>
-                    <button id="submit" type="submit" class="btn w-sm btn-success waves-effect waves-light">Check out</button>
+                    <a onclick="clearItems()" href="{{route('user.shop.sales.index')}}" type="button" class="btn w-sm btn-light waves-effect">@lang("general.Cancel")</a>
+                    <button id="submit" type="submit" class="btn w-sm btn-success waves-effect waves-light">@lang("general.Check out")</button>
                 </div>
             </div> <!-- end col -->
         </div>
@@ -179,7 +179,7 @@
                     "<td><input type='number' min=0 value='"+item.price+"' onchange=upDatePrice('"+item.id+"',this.value) class='form-control'></td>" +
                     "<td><input  type='number' max="+item.max+" value='"+item.quantity+"' onchange=upDateQuantity('"+item.id+"',this.value) class='form-control'></td>" +
                     "<td>"+( item.quantity * item.price)+"</td>" +
-                    "<td><button onclick=removeItem('"+item.id +"') type='button' class='btn btn-outline-light action-icon text-red'><span>Delete</span> <i  class='mdi mdi-trash-can'></i></button>"+
+                    "<td><button onclick=removeItem('"+item.id +"') type='button' class='btn btn-outline-light action-icon text-red'><span>@php echo __('general.Delete') @endphp</span> <i  class='mdi mdi-trash-can'></i></button>"+
                     "</tr>"
 
                 total += ( item.quantity * item.price);

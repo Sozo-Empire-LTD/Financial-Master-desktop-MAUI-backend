@@ -293,12 +293,21 @@ class PurchaseController extends Controller{
         foreach ($products as $product){
             $quantity = $product->C_quantity();
             if($product->min != null && $product->min >= $quantity){
+                $last_price = 0;
+                $last_purchase = PurchaseProduct::where('product_id', $product->id)->latest()->first();
+                if(!empty($last_purchase)){
+                    $last_price = $last_purchase->price;
+                }
+                else{
+                    $last_price = $product->price;
+                }
                 if($product->min - $quantity == 0){
                     $product->quantity = 1;
                 }
                 else
-                    $product->quantity = $product->min - $product->C_quantity();
-                    $product->sum_price = $product->quantity * $product->price;
+                    $product->quantity = $product->C_quantity();
+                $product->price = $last_price;
+                $product->sum_price = $product->min * $last_price;
                 array_push($final, $product);
             }
         }

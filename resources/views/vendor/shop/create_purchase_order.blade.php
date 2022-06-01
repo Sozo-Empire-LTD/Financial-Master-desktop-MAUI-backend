@@ -7,7 +7,7 @@
                 <div class="card-box mb-2">
                     <div class="row mt-4">
                         <p class="col-md-6 text-muted font-13 mb-4">
-                            Search Item by Name , Category or Description
+                            @lang("vendor/create_purchase_order.Search Item by Name , Category or Description")
                         </p>
                         <div class="col-md-6 form-group">
                             <input  onchange="search(this.value)" on onkeypress="search(this.value)" type="text" placeholder="Type to search"  class="form-control">
@@ -16,9 +16,9 @@
                             <table id="basic-datatable" class="table dt-responsive nowrap">
                                 <thead>
                                 <tr>
-                                    <th>Name</th>
-                                    <th>Price</th>
-                                    <th>Quantity</th>
+                                    <th>@lang("general.Name")</th>
+                                    <th>@lang("general.Price")</th>
+                                    <th>@lang("general.Quantity")</th>
                                     <th></th>
                                 </tr>
                                 </thead>
@@ -36,18 +36,18 @@
                 <div class="card-box">
                     <div class="row">
                         <div class="col-sm-6 align-content-center">
-                            <h4 class="header-title mb-3">Products in Your Purchase Order</h4>
+                            <h4 class="header-title mb-3">@lang("vendor/create_purchase_order.Products in Your Purchase Order")</h4>
                         </div>
                     </div>
                     <div class="table-responsive">
                         <table class="table mb-0">
                             <thead class="thead-dark">
                             <tr>
-                                <th >Name</th>
-                                <th>Price</th>
-                                <th>Quantity</th>
-                                <th >Total (XAF)</th>
-                                <th style="width: 125px;">Action</th>
+                                <th>@lang("general.Name")</th>
+                                <th>@lang("general.Price")</th>
+                                <th>@lang("general.Quantity")</th>
+                                <th>@lang("general.Total") (XAF)</th>
+                                <th style="width: 125px;">@lang("general.Action")</th>
 
                             </tr>
                             </thead>
@@ -225,7 +225,7 @@
             }
 
             if(items.length == 0){
-                html += "<tr><td colspan='4' align='center'>No Results found</td> </tr>"
+                html += "<tr><td colspan='4' align='center'>@php echo __('vendor/create_purchase_order.No Results found') @endphp</td> </tr>"
             }
             $('#product_body').html(html);
         }

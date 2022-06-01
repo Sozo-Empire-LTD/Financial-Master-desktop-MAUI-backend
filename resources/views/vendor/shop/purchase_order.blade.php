@@ -11,8 +11,8 @@
 
                         <div class="d-flex align-items-right">
 {{--                            <small>page {{ $purchases->currentPage() }} of {{ $purchases->total() }} result</small>--}}
-                            <a href="/pos/stock/vendor/purchase_order/create" class="btn btn-danger waves-effect waves-light mb-2 mx-2"><i class="mdi mdi-basket mr-1"></i> Edit</a>
-                            <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2">Print</button>
+                            <a href="/pos/stock/vendor/purchase_order/create" class="btn btn-danger waves-effect waves-light mb-2 mx-2"><i class="mdi mdi-basket mr-1"></i> @lang("general.Edit")</a>
+                            <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2">@lang("general.Print")</button>
                         </div>
                     </div>
 
@@ -23,10 +23,10 @@
                         <thead class="thead-light">
                             <tr>
                                 <th>SN</th>
-                                <th>Name</th>
-                                <th>Image</th>
-                                <th>Quantity</th>
-                                <th>Total (XAF)</th>
+                                <th>@lang("general.Name")</th>
+                                <th>@lang("vendor/purchaseorder.Quantity Left")</th>
+                                <th>@lang("vendor/purchaseorder.Min Quantity")</th>
+                                <th>@lang("general.Total") (XAF)</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -42,22 +42,23 @@
                                         {{$k+1}}
                                     </td>
                                     <td>{{ $product->name }}</td>
-                                    <td>
-                                        @if(empty($product->description))
-                                            <img src="{{$product->image?$product->image:''}}"  onerror="this.onerror=null; this.src='{{ url('public/') }}/image/product.png'" alt="product-img" height="32" />
-                                        @else
-                                            <img src="{{route('image.render',$product->image?$product->image:'')}}"  onerror="this.onerror=null; this.src='{{ url('public/') }}/image/product.png'" alt="product-img" height="32" />
-                                        @endif
-                                    </td>
+{{--                                    <td>--}}
+{{--                                        @if(empty($product->description))--}}
+{{--                                            <img src="{{$product->image?$product->image:''}}"  onerror="this.onerror=null; this.src='{{ url('public/') }}/image/product.png'" alt="product-img" height="32" />--}}
+{{--                                        @else--}}
+{{--                                            <img src="{{route('image.render',$product->image?$product->image:'')}}"  onerror="this.onerror=null; this.src='{{ url('public/') }}/image/product.png'" alt="product-img" height="32" />--}}
+{{--                                        @endif--}}
+{{--                                    </td>--}}
                                     <td>{{ $product->quantity }}</td>
-                                    <td>{{ $product->quantity * $product->price }}</td>
+                                    <td>{{ $product->min }}</td>
+                                    <td>{{ $product->min * $product->price }}</td>
                                 </tr>
                             @endforeach
                         <tr>
                             <th></th>
                             <th>Total</th>
-                            <th></th>
                             <th>{{ collect($products)->pluck('quantity')->sum() }}</th>
+                            <th>{{ collect($products)->pluck('min')->sum() }}</th>
                             {{--                                <th>Payment Status</th>--}}
                             <th>{{ collect($products)->pluck('sum_price')->sum() }}</th>
                         </tr>

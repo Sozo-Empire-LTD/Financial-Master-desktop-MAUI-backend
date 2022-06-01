@@ -28,20 +28,20 @@
                                 <select class="custom-select" name="sort" id="status-select">
                                     <option value="">Sort By</option>
                                     <option {{$sort == 'name'?'selected':''}} value="name">Name</option>
-                                    <option {{$sort == 'quantity'?'selected':''}} value="quantity">Quantity Available</option>
-                                    <option {{$sort == 'sold'?'selected':''}} value="sold">Quantity Sold/ T.Out </option>
-                                    <option {{$sort == 'purchase'?'selected':''}} value="purchase">Quantity Purchased/T.In</option>
+                                    <option {{$sort == 'quantity'?'selected':''}} value="quantity">@lang("vendor/range_stock.Quantity Available")</option>
+                                    <option {{$sort == 'sold'?'selected':''}} value="sold">@lang("vendor/range_stock.Quantity Sold/ T.Out") </option>
+                                    <option {{$sort == 'purchase'?'selected':''}} value="purchase">@lang("vendor/range_stock.Quantity Purchased/T.In")</option>
                                 </select>
                             </div>
 
-                            <button class="btn btn-success waves-effect text-nowrap waves-light">Get</button>
+                            <button class="btn btn-success waves-effect text-nowrap waves-light">@lang("general.Get")</button>
 
                         </form>
                     </div>
                     <div class="col-lg-3">
                         <div class="text-lg-right">
-                            <a href="{{route('user.shop.export_product')}}" class="btn btn-danger waves-effect waves-light mb-2 mr-2"><i class="mdi mdi-printer mr-1"></i> Export</a>
-                            <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2">Print</button>
+                            <a href="{{route('user.shop.export_product')}}" class="btn btn-danger waves-effect waves-light mb-2 mr-2"><i class="mdi mdi-printer mr-1"></i> @lang("general.Export")</a>
+                            <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2">@lang("general.Print")</button>
                         </div>
                     </div>
                 </div>
@@ -51,16 +51,16 @@
                         <thead class="thead-light">
                             <tr>
                                 <th>#</th>
-                                <th>Product Name</th>
-                                <th>Average Cost</th>
-                                <th>Quantity Available</th>
+                                <th>@lang("general.Product Name")</th>
+                                <th>@lang("general.Average Cost")</th>
+                                <th>@lang("general.Quantity Available")</th>
 
-                                <th>Sold/T.Out</th>
-                                <th>Purchased/T.In</th>
-                                <th>Defect</th>
+                                <th>@lang("general.Sold/T.Out")</th>
+                                <th>@lang("general.Purchased/T.In")</th>
+                                <th>@lang("general.Defect")</th>
 
-                                <th>Profit (XAF)</th>
-                                <th>Loss (XAF)</th>
+                                <th>@lang("general.Profit") (XAF)</th>
+                                <th>@lang("general.Loss") (XAF)</th>
                             </tr>
                         </thead>
                         <tbody>

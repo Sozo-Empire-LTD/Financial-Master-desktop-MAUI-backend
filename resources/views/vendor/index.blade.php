@@ -14,8 +14,7 @@
                 <div class="col-6">
                     <div class="text-right">
                         <h3 class="text-dark mt-1"><span data-plugin="counterup">{{round($value1, 2)}}</span></h3>
-                        <p class="text-muted mb-0">Today's
-                        Income</p>
+                        <p class="text-muted mb-0">@lang("vendor/index.Today's Income")</p>
                     </div>
                 </div>
             </div> <!-- end row-->
@@ -33,8 +32,7 @@
                 <div class="col-6">
                     <div class="text-right">
                         <h3 class="text-dark mt-1"><span data-plugin="counterup">{{round($value2, 2)}}</span></h3>
-                        <p class="text-muted  mb-0">Weekly
-                            Income</p>
+                        <p class="text-muted  mb-0">@lang('vendor/index.Weekly Income')</p>
                     </div>
                 </div>
             </div> <!-- end row-->
@@ -52,8 +50,7 @@
                 <div class="col-6">
                     <div class="text-right">
                         <h3 class="text-dark mt-1"><span data-plugin="counterup">{{round($value3, 2)}}</span></h3>
-                        <p class="text-muted  mb-0">Monthly
-                            Income</p>
+                        <p class="text-muted  mb-0">@lang('vendor/index.Monthly Income')</p>
                     </div>
                 </div>
             </div> <!-- end row-->
@@ -71,7 +68,7 @@
                 <div class="col-6">
                     <div class="text-right">
                         <h3 class="text-dark mt-1"><span data-plugin="counterup">{{round($value4, 2)}}</span></h3>
-                        <p class="text-muted  mb-0">Annual Income</p>
+                        <p class="text-muted  mb-0">@lang('vendor/index.Annual Income')</p>
                     </div>
                 </div>
             </div> <!-- end row-->
@@ -94,16 +91,16 @@
     <div class="row">
     <div class="col-xl-12">
         <div class="card-box">
-            <h4 class="header-title mb-3">Recent Transactions</h4>
+            <h4 class="header-title mb-3">@lang('vendor/index.Recent Transactions')</h4>
 
             <div class="table-responsive">
                 <table class="table table-centered table-hover mb-0">
                     <thead>
                         <tr>
-                            <th class="border-top-0">User Name</th>
-                            <th class="border-top-0">Type</th>
-                            <th class="border-top-0">Date</th>
-                            <th class="border-top-0">Amount</th>
+                            <th class="border-top-0">@lang('vendor/index.User Name')</th>
+                            <th class="border-top-0">@lang('vendor/index.Type')</th>
+                            <th class="border-top-0">@lang('vendor/index.Date')</th>
+                            <th class="border-top-0">@lang('vendor/index.Amount')</th>
                             <th class="border-top-0"></th>
                         </tr>
                     </thead>
@@ -121,12 +118,12 @@
                                </tr>
                            @empty
                                <tr>
-                                   <td colspan="6" align="center">No Recent Transactions </td>
+                                   <td colspan="6" align="center">@lang('vendor/index.No Recent Transactions') </td>
                                </tr>
                            @endforelse
                        @else
                            <tr>
-                               <td colspan="6" align="center">No Recent Transactions </td>
+                               <td colspan="6" align="center">@lang('vendor/index.No Recent Transactions') </td>
                            </tr>
                     @endif
                     </tbody>

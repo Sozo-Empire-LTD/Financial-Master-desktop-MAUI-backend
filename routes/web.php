@@ -123,8 +123,17 @@
          Session::put('current_business', $slug);
        return redirect(route('user.dashboard'));
      })->name('set_current');
+    Route::get('/language/{locale}', function ($locale) {
+        if (! in_array($locale, ['en', 'es', 'fr'])) {
+            abort(400);
+        }
+        app()->setLocale($locale);
+        session()->put('locale', $locale);
+        return redirect()->back();
+    });
 
-     Route::get('', ['as'=> 'home', 'uses'=> 'WelcomeController@index']);
+
+Route::get('', ['as'=> 'home', 'uses'=> 'WelcomeController@index']);
 
      Route::get('search/product', 'API\SearchController@products')->name('search.product');
      Route::get('top/product', 'API\SearchController@topProducts')->name('top.product');
