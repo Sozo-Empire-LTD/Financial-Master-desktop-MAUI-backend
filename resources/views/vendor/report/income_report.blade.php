@@ -13,7 +13,7 @@
                     <div class="col-6">
                         <div class="text-right">
                             <h3 class="text-dark mt-1">XAF <span data-plugin="counterup">  {{net_sales(get_b())}}</span></h3>
-                            <p class="text-muted mb-1 text-truncate">Sales</p>
+                            <p class="text-muted mb-1 text-truncate">@lang("general.Sales")</p>
                         </div>
                     </div>
                 </div> <!-- end row-->
@@ -64,7 +64,7 @@
                     <div class="row mb-2">
                         <div class="col-lg-12">
                             <div class="text-lg-right">
-                                <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2">Print</button>
+                                <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2">@lang("general.Print")</button>
                             </div>
                         </div>
                     </div>
@@ -79,7 +79,7 @@
                                 <th>Title</th>
                                 <th>Actual Date</th>
                                 <th>Registered Date</th>
-                                <th class="text-right">Total</th>
+                                <th class="text-right">@lang("general.Total")</th>
                             </tr>
                             </tr>
                             </thead>
@@ -106,7 +106,7 @@
                                 <th></th>
                                 <th></th>
                                 <th></th>
-                                <th>Total</th>
+                                <th>@lang("general.Total")</th>
                                 <th class="text-right">{{$total}}</th>
                             </tr>
                             </tbody>

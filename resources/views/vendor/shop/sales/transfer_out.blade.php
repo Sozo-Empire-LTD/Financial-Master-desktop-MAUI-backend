@@ -169,7 +169,7 @@
                     "<td><input type='number' min=0 value='"+item.price+"' onchange=upDatePrice('"+item.id+"',this.value) class='form-control'></td>" +
                     "<td><input  type='number' max="+item.max+" value='"+item.quantity+"' onchange=upDateQuantity('"+item.id+"',this.value) class='form-control'></td>" +
                     "<td>"+( item.quantity * item.price)+"</td>" +
-                    "<td><button onclick=removeItem('"+item.id +"') type='button' class='btn btn-outline-light action-icon text-red'><span>Delete</span> <i  class='mdi mdi-trash-can'></i></button>"+
+                    "<td><button onclick=removeItem('"+item.id +"') type='button' class='btn btn-outline-light action-icon text-red'><span>@php echo __('general.Delete') @endphp0</span> <i  class='mdi mdi-trash-can'></i></button>"+
                     "</tr>"
 
                 total += ( item.quantity * item.price);
@@ -212,7 +212,7 @@
             }
 
             if(items.length == 0){
-                html += "<tr><td colspan='4' align='center'>No Results found</td> </tr>"
+                html += "<tr><td colspan='4' align='center'>@php echo __('vendor/create_purchase_order.No Results found') @endphp</td> </tr>"
             }
             $('#product_body').html(html);
         }

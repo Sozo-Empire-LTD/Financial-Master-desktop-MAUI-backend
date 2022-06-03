@@ -1,0 +1,30 @@
+<?php
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Authentication Language Lines
+    |--------------------------------------------------------------------------
+    |
+    | The following language lines are used during authentication for various
+    | messages that we need to display to the user. You are free to modify
+    | these language lines according to your application's requirements.
+    |
+    */
+
+    "Products to purchase" => "Products to purchase",
+    "Purchase Invoice" => "Purchase Invoice",
+    "Quantity Purchased" => "Quantity Purchased",
+    "Please enter product Location" => "Please enter product Location",
+    "Max File size" => "Max File size",
+    "Min Product before Notification" => "Min Product before Notification",
+    "Select product to export" => "Select product to export",
+    "Export with quantity" => "Export with quantity",
+    "File must be downloaded from another shop." => "File must be downloaded from another shop.",
+    "Import products from file" => "Import products from file",
+    "Describe item here" => "Describe item here",
+    "Amount" => "Amount",
+    "Amount" => "Amount",
+
+];

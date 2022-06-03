@@ -12,17 +12,17 @@
         <div class="row">
             <div class="col-lg-6">
                 <div class="card-box">
-                    <h5 class="text-uppercase bg-light p-2 mt-0 mb-3">General</h5>
+                    <h5 class="text-uppercase bg-light p-2 mt-0 mb-3">@lang("general.General")</h5>
 
 
                     <div class="form-group mb-3">
-                        <label for="product-name">Promotion Name</label>
+                        <label for="product-name">@lang("vendor/shop/purchase.index.Promotion Name")</label>
                         <input type="text" id="product-name" value="{{old('name')? old('name'):$promotion->name}}" name="name" class="form-control" placeholder="e.g : Apple iMac">
                     </div>
 
                     <div class="form-group mb-3">
-                        <label for="product-description">Product Description</label>
-                        <textarea class="form-control" name="description" id="product-description" rows="5" placeholder="Please enter description">{{old('description')? old('description'):$promotion->description}}</textarea>
+                        <label for="product-description">@lang("general.Please enter description")</label>
+                        <textarea class="form-control" name="description" id="product-description" rows="5" placeholder=>@lang("general.Please enter description")<>{{old('description')? old('description'):$promotion->description}}</textarea>
                     </div>
 
 
@@ -31,7 +31,7 @@
 
             <div class="col-lg-6">
                 <div class="card-box">
-                    <h5 class="text-uppercase mt-0 mb-3 bg-light p-2">Pricing</h5>
+                    <h5 class="text-uppercase mt-0 mb-3 bg-light p-2">@lang("general.Pricing")</h5>
 
 {{--                    <div class="form-group mb-3">--}}
 {{--                        <label for="product-name">Expires On</label>--}}
@@ -58,8 +58,8 @@
         <div class="row">
             <div class="col-12">
                 <div class="text-center mb-3">
-                    <a href="{{route('user.shop.promotions.index')}}" type="button" class="btn w-sm btn-light waves-effect">Cancel</a>
-                    <button type="submit" class="btn w-sm btn-success waves-effect waves-light">Update</button>
+                    <a href="{{route('user.shop.promotions.index')}}" type="button" class="btn w-sm btn-light waves-effect">@lang("general.Cancel")</a>
+                    <button type="submit" class="btn w-sm btn-success waves-effect waves-light">@lang("general.Update")</button>
                 </div>
             </div> <!-- end col -->
         </div>

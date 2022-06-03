@@ -5,18 +5,18 @@
     <form method="post" action="">
         @csrf
        <div class="d-flex justify-content-between">
-           <h4 class="header-title mb-3">Select product to export</h4>
-           <button type="submit" class="btn btn-success waves-effect mb-2"><i class="mdi mdi-download"></i> Export</button>
+           <h4 class="header-title mb-3">@lang("vendor/shop/purchase/index.Select product to export")</h4>
+           <button type="submit" class="btn btn-success waves-effect mb-2"><i class="mdi mdi-download"></i> @lang("general.Export")</button>
        </div>
 
         <div class="table-responsive">
             <table class="table table-bordered">
                 <thead>
                 <tr>
-                    <th scope="col">Select Product</th>
-                    <th scope="col">Image</th>
-                    <th scope="col">Price</th>
-                    <th scope="col">Quantity</th>
+                    <th scope="col">@lang("general.Select Product")</th>
+                    <th scope="col">@lang("general.Image")</th>
+                    <th scope="col">@lang("general.Price")</th>
+                    <th scope="col">@lang("general.Quantity")</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -24,14 +24,14 @@
                         <td colspan="1">
                             <div class="custom-control custom-checkbox">
                                 <input type="checkbox"  class="custom-control-input toggle" id="select-all"  checked>
-                                <label class="custom-control-label font-weight-bold" for="select-all">Select All</label>
+                                <label class="custom-control-label font-weight-bold" for="select-all">@lang("general.Select All")</label>
                             </div>
                         </td>
 
                         <td colspan="3">
                             <div class="custom-control custom-checkbox">
                                 <input type="checkbox" name="quantity" value="true" class="custom-control-input" id="quantity"  checked>
-                                <label class="custom-control-label font-weight-bold" for="quantity">Export with quantity</label>
+                                <label class="custom-control-label font-weight-bold" for="quantity">@lang("general.Export with quantity")</label>
                             </div>
                         </td>
                     </tr>

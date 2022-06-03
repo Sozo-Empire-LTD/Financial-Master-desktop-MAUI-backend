@@ -24,13 +24,13 @@
                                         @endforeach
                                     </select>
                                 </div>
-                                <button class="btn btn-success waves-effect text-nowrap waves-light form-control-sm">Get</button>
+                                <button class="btn btn-success waves-effect text-nowrap waves-light form-control-sm">@lang("general.Get")</button>
                             </form>
                         </div>
                         <div class="col-lg-6">
                             <div class="text-lg-right">
-                                <a href="{{route('user.shop.export_product')}}" class="btn btn-danger waves-effect waves-light mb-2 mr-2"><i class="mdi mdi-printer mr-1"></i> Export</a>
-                                <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2">Print</button>
+                                <a href="{{route('user.shop.export_product')}}" class="btn btn-danger waves-effect waves-light mb-2 mr-2"><i class="mdi mdi-printer mr-1"></i> @lang("general.Export")</a>
+                                <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2">@lang("general.Print")</button>
                             </div>
                         </div>
                     </div>
@@ -40,10 +40,10 @@
                             <thead class="thead-light">
                             <tr>
                                 <th>#</th>
-                                <th>Product Name</th>
+                                <th>@lang("general.Product Name")</th>
                                 <th>Average Cost Price</th>
                                 <th>Average Selling Price</th>
-                                <th>Quantity Available</th>
+                                <th>@lang("general.Quantity Available")</th>
                                 <th>Quantity Sold / Transferred</th>
                                 <th>Quantity Purchased</th>
                                 <th>Quantity Defected</th>
@@ -138,7 +138,7 @@
                             @endforeach
 
                             <tr>
-                                <td colspan="4"><b>Total</b></td>
+                                <td colspan="4"><b>@lang("general.Total")</b></td>
                                 <td><b>{{$totalQuantity}}</b></td>
                                 <td><b>{{$totalQuantitySoled}}</td>
                                 <td><b>{{$totalQuantityPurchased}}</td>

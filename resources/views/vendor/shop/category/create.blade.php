@@ -9,7 +9,7 @@
         <div class="row">
             <div class="col-lg-12">
                 <div class="card-box">
-                    <h5 class="text-uppercase bg-light p-2 mt-0 mb-3">General</h5>
+                    <h5 class="text-uppercase bg-light p-2 mt-0 mb-3">@lang("general.General")</h5>
                     <div id="categories">
 
                     </div>
@@ -23,8 +23,8 @@
         <div class="row">
             <div class="col-12">
                 <div class="text-center mb-3">
-                    <a href="{{route('user.shop.categories.index')}}"type="button"class="btn w-sm btn-light waves-effect">Cancel</a>
-                    <button type="submit"class="btn w-sm btn-success waves-effect waves-light">Save</button>
+                    <a href="{{route('user.shop.categories.index')}}"type="button"class="btn w-sm btn-light waves-effect">@lang("general.Cancel")</a>
+                    <button type="submit"class="btn w-sm btn-success waves-effect waves-light">@lang("general.Save")</button>
                 </div>
             </div>
         </div>

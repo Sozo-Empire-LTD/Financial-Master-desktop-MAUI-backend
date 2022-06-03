@@ -9,21 +9,20 @@
                     <div class="row justify-content-ld-between">
                             <input type="hidden" name="data" id="dataV" readonly>
                             <div class="form-group col-lg-4">
-                                <label for="phone-number-1" class="col-form-label">Registered By</label>
+                                <label for="phone-number-1" class="col-form-label">>@lang("general.Registered By")<</label>
                                 <input type="text" name="name" readonly class="form-control" value="{{\Auth::user()->fullname()}}">
                             </div>
                             <div class="form-group col-lg-4">
-                                <label  class="col-form-label">Date</label>
+                                <label  class="col-form-label">@lang("general.Date")</label>
                                 <input type="date" name="date" id="basic-datepicker" class="form-control" placeholder="mm-dd-yyyy">
                             </div>
                             <div class="form-group col-lg-4">
-                                <label  class="col-form-label">Total</label>
+                                <label  class="col-form-label">@lang("general.Total")</label>
                                 <input type="text" id="sales_total" name="amount"  class="form-control" readonly>
                             </div>
                     </div>
                     <div class="row mt-4">
-                        <p class="col-md-6 text-muted font-13 mb-4">
-                            Search Item by Name , Category or Description
+                        <p class="col-md-6 text-muted font-13 mb-4">@lang("vendor/shop/transfers/index.Search Item by Name , Category or Description")
                         </p>
                         <div class="col-md-6 form-group">
                             <input  onchange="search(this.value)" on onkeypress="search(this.value)" type="text" placeholder="Type to search"  class="form-control">
@@ -31,9 +30,9 @@
                         <table id="basic-datatable" class="table dt-responsive nowrap">
                             <thead>
                             <tr>
-                                <th>Name</th>
-                                <th>Price</th>
-                                <th>Quantity</th>
+                                <th>@lang("general.Name")</th>
+                                <th>@lang("general.Price")</th>
+                                <th>@lang("general.Quantity")</th>
                                 <th></th>
                             </tr>
                             </thead>
@@ -57,10 +56,10 @@
                            <table class="table mb-0">
                                <thead class="thead-dark">
                                <tr>
-                                   <th class='first-col' style="width: 20%;">Product Name</th>
-                                   <th>Price (XAF)</th>
-                                   <th>Quantity</th>
-                                   <th style="width: 20%;">Total (XAF)</th>
+                                   <th class='first-col' style="width: 20%;">@lang("general.Product Name")</th>
+                                   <th>@lang("general.Price") (XAF)</th>
+                                   <th>@lang("general.Quantity")</th>
+                                   <th style="width: 20%;">@lang("general.Total") (XAF)</th>
                                    <th style="width: 20%;">Action</th>
                                </tr>
                                </thead>
@@ -79,8 +78,8 @@
         <div class="row">
             <div class="col-12">
                 <div class="text-center mb-3">
-                    <a href="{{route('user.shop.defects.index')}}" type="button" class="btn w-sm btn-light waves-effect">Cancel</a>
-                    <button id="submit" type="submit" class="btn w-sm btn-success waves-effect waves-light">Save</button>
+                    <a href="{{route('user.shop.defects.index')}}" type="button" class="btn w-sm btn-light waves-effect">@lang("general.Cancel")</a>
+                    <button id="submit" type="submit" class="btn w-sm btn-success waves-effect waves-light">@lang("general.Save")</button>
                 </div>
             </div> <!-- end col -->
         </div>
@@ -151,7 +150,7 @@
                     "<td><input readonly type='number' step='.01' min=0 value='"+item.price+"' onchange=upDatePrice('"+item.id+"',this.value) class='form-control'></td>" +
                     "<td><input  type='number' max="+item.max+" value='"+item.quantity+"' onchange=upDateQuantity('"+item.id+"',this.value) class='form-control'></td>" +
                     "<td>"+( item.quantity * item.price)+"</td>" +
-                    "<td><button onclick=removeItem('"+item.id +"') type='button' class='btn btn-outline-light action-icon text-red'><span>Delete</span> <i  class='mdi mdi-trash-can'></i></button>"+
+                    "<td><button onclick=removeItem('"+item.id +"') type='button' class='btn btn-outline-light action-icon text-red'><span>@php echo __('general.Delete') @endphp</span> <i  class='mdi mdi-trash-can'></i></button>"+
                     "</tr>"
 
                 total += ( item.quantity * item.price);
@@ -191,7 +190,7 @@
             }
 
             if(items.length == 0){
-                html += "<tr><td colspan='4' align='center'>No Results found</td> </tr>"
+                html += "<tr><td colspan='4' align='center'>@php echo __('vendor/create_purchase_order.No Results found') @endphp</td> </tr>"
             }
             $('#product_body').html(html);
         }

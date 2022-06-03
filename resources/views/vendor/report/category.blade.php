@@ -8,7 +8,7 @@
                     <div class="row mb-2">
                         <div class="col-lg-12">
                             <div class="text-lg-right">
-                                <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2">Print</button>
+                                <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2">@lang("general.Print")</button>
                             </div>
                         </div>
                     </div>
@@ -40,7 +40,7 @@
                             @endforeach
                             <tr>
                                 <th></th>
-                                <th>Total</th>
+                                <th>@lang("general.Total")</th>
                                 <th class="text-right">{{$total}}</th>
                             </tr>
                             </tbody>

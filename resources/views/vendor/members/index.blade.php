@@ -29,7 +29,7 @@
                         <thead>
                         <tr>
                             <th>SN</th>
-                            <th>Name</th>
+                            <th>@lang("general.Name")</th>
                             <th>Phone</th>
                             <th>Email</th>
                             <th>Role</th>
@@ -81,7 +81,7 @@
     @if(\Auth::user()->hasPermissionTo(get_b(),'create_users'))
         <div id="custom-modal" class="modal-demo">
             <button type="button" class="close" onclick="Custombox.modal.close();">
-                <span>&times;</span><span class="sr-only">Close</span>
+                <span>&times;</span><span class="sr-only">@lang("general.Close")</span>
             </button>
             <h4 class="custom-modal-title">Invite User</h4>
             <div class="custom-modal-text text-left">
@@ -109,7 +109,7 @@
                         <textarea class="form-control" name="message" rows="3">{{old('message')}}</textarea>
                     </div>
                     <div class="text-right">
-                        <button type="button" class="btn btn-danger waves-effect waves-light m-l-10" onclick="Custombox.modal.close();">Cancel</button>
+                        <button type="button" class="btn btn-danger waves-effect waves-light m-l-10" onclick="Custombox.modal.close();">@lang("general.Cancel")</button>
                         <button type="submit" class="btn btn-success waves-effect waves-light">Send Invitation</button>
                     </div>
                 </form>

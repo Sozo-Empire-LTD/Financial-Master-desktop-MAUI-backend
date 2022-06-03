@@ -48,7 +48,7 @@
                                                placeholder="Type here to search...">
                                     </div>
                                     <div class="col-md-2 text-right d-flex align-items-end justify-content-end mt-3 mt-md-0">
-                                        <button class="btn btn-danger btn-sm" type="submit">Filter</button>
+                                        <button class="btn btn-danger btn-sm" type="submit">@lang("general.Filter")</button>
                                     </div>
                                 </div>
                             </form>
@@ -58,10 +58,10 @@
                     <table id="datatable-buttons" class="table table-striped dt-responsive nowrap">
                         <thead>
                         <tr>
-                            <th>Name</th>
+                            <th>@lang("general.Name")</th>
                             <th>Phone</th>
                             <th>Email</th>
-                            <th>Location</th>
+                            <th>@lang("general.Location")</th>
                             <th>Create Date</th>
                             <th style="width: 85px;">Action</th>
                         </tr>

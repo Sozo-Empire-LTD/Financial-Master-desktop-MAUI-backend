@@ -108,7 +108,7 @@
                         <tr>
                             <th class="border-top-0">User Name</th>
                             <th class="border-top-0">Type</th>
-                            <th class="border-top-0">Date</th>
+                            <th class="border-top-0">@lang("general.Date")</th>
                             <th class="border-top-0">Amount</th>
                             <th class="border-top-0"></th>
                         </tr>

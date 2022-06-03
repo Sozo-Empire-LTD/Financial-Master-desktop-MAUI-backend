@@ -28,17 +28,17 @@
                         </div>
 
                         <div class="d-flex flex-nowrap align-items-center">
-                            <small class="mx-2 d-none d-lg-flex">page {{ $products->currentPage() }} of {{ $products->total() }} result</small>
+                            <small class="mx-2 d-none d-lg-flex">@lang("general.page") {{ $products->currentPage() }} of {{ $products->total() }} @lang("general.result")</small>
                             @if(\Auth::user()->hasPermissionTo(get_b(),"create_products"))
                                 <div class="text-lg-right d-flex flex-nowrap mt-3 mt-lg-0">
                                     <a href="#import" data-animation="fadein" data-plugin="custommodal" data-overlaycolor="#38414a"
                                        class="btn btn-success waves-effect m-1 waves-light">
-                                        <i class="mdi mdi-import mr-1"></i> Import</a>
+                                        <i class="mdi mdi-import mr-1"></i> @lang("general.Import")</a>
                                     <a href="{{route('user.shop.export_product')}}"
                                        class="btn btn-primary waves-effect m-1 waves-light">
-                                        <i class="mdi mdi-export mr-1"></i> Export</a>
+                                        <i class="mdi mdi-export mr-1"></i> @lang("general.Export")</a>
                                     <a href="{{route('user.shop.products.create')}}" class="btn btn-danger m-1 waves-effect waves-light">
-                                        <i class="mdi mdi-plus-circle mr-1"></i> Add Product</a>
+                                        <i class="mdi mdi-plus-circle mr-1"></i> @lang("general.Add Product")</a>
                                 </div>
                             @endif
                         </div>
@@ -55,13 +55,13 @@
 
                                 <div class="col-md-5 mt-3 mt-md-0">
                                     <select class="custom-select" name="sort" id="status-select">
-                                        <option selected="name">All</option>
-                                        <option {{ $search['sort'] == 'quantity'?'selected':'' }} value="quantity">Quantity</option>
-                                        <option {{ $search['sort'] == 'price'?'selected':'' }} value="price">Price</option>
+                                        <option selected="name">@lang("general.All")</option>
+                                        <option {{ $search['sort'] == 'quantity'?'selected':'' }} value="quantity">@lang("general.Quantity")</option>
+                                        <option {{ $search['sort'] == 'price'?'selected':'' }} value="price">@lang("general.Price")</option>
                                     </select>
                                 </div>
                                 <div class="col-md-2 text-right d-flex align-items-end justify-content-end mt-3 mt-md-0">
-                                    <button class="btn btn-success btn-sm" type="submit">Filter</button>
+                                    <button class="btn btn-success btn-sm" type="submit">@lang("general.Filter")</button>
                                 </div>
                             </div>
                         </form>
@@ -80,11 +80,11 @@
                 <!-- Modal content-->
                 <div class="modal-content">
                     <div class="modal-header d-flex justify-content-between">
-                        <h4 class="modal-title">Confirm action</h4>
+                        <h4 class="modal-title">@lang("general.Confirm action")</h4>
                         <button type="button" class="close" data-dismiss="modal">&times;</button>
                     </div>
                     <div class="modal-body">
-                        <p>Are you sure about this ?</p>
+                        <p>@lang("general.Are you sure about this ?")</p>
                     </div>
                     <div class="modal-footer">
                         {!! Form::open(['method'=>'DELETE', 'route' => ['user.shop.products.destroy', $product->slug] ]) !!}
@@ -101,11 +101,11 @@
             <div class="card-box product-box">
                 @if(\Auth::user()->hasPermissionTo(get_b(),"update_products"))
                     <div class="product-action">
-                        <a href="{{route('user.shop.products.edit', $product->slug)}}" class="btn btn-success btn-xs waves-effect waves-light"><i class="mdi mdi-pencil"></i> Edit</a>
-                        <a href="{{route('user.shop.products.show', $product->slug)}}" class="btn btn-primary btn-xs waves-effect waves-light"><i class="mdi mdi-eye"></i> View</a>
-                        <button onclick="addToCart('{{$product->id}}','{{addslashes($product->name)}}','{{$product->price}}','{{$product->image()}}','{{addslashes($product->description)}}','{{addslashes($product->slug)}}','{{$product->C_quantity()}}','{{route('user.shop.sales.create')}}')"  class="btn btn-warning btn-xs waves-effect waves-light"><i class="mdi mdi-cart-plus"></i> Sell</button>
+                        <a href="{{route('user.shop.products.edit', $product->slug)}}" class="btn btn-success btn-xs waves-effect waves-light"><i class="mdi mdi-pencil"></i> @lang("general.Edit")</a>
+                        <a href="{{route('user.shop.products.show', $product->slug)}}" class="btn btn-primary btn-xs waves-effect waves-light"><i class="mdi mdi-eye"></i> @lang("general.View")</a>
+                        <button onclick="addToCart('{{$product->id}}','{{addslashes($product->name)}}','{{$product->price}}','{{$product->image()}}','{{addslashes($product->description)}}','{{addslashes($product->slug)}}','{{$product->C_quantity()}}','{{route('user.shop.sales.create')}}')"  class="btn btn-warning btn-xs waves-effect waves-light"><i class="mdi mdi-cart-plus"></i> @lang("general.Sell")</button>
                         @if(\Auth::user()->hasPermissions(get_b(),'delete_products'))
-                            <button data-toggle="modal" data-target="#modals{{ $product->id }}"  class="btn btn-danger btn-xs waves-effect waves-light text-white"> <i class="mdi mdi-delete"></i> Delete</button>
+                            <button data-toggle="modal" data-target="#modals{{ $product->id }}"  class="btn btn-danger btn-xs waves-effect waves-light text-white"> <i class="mdi mdi-delete"></i> @lang("general.Delete")</button>
 
                         @endif
 
@@ -135,28 +135,28 @@
     @if(\Auth::user()->hasPermissionTo(get_b(),'create_products'))
         <div id="import" class="modal-demo">
             <button type="button" class="close" onclick="Custombox.modal.close();">
-                <span>&times;</span><span class="sr-only">Close</span>
+                <span>&times;</span><span class="sr-only">@lang("general.Close")</span>
             </button>
-            <h4 class="custom-modal-title">Import products from file</h4>
+            <h4 class="custom-modal-title">@lang("vendor/shop/purchase/index.Import products from file")</h4>
             <div class="custom-modal-text text-left">
                 <form method="post" action="" enctype="multipart/form-data">
                     @csrf
                     <input type="hidden" class="form-control" value="1" required name="action" id="action" >
                     <div class="form-group">
                         <p>
-                            <strong class="text-danger">NOTE :</strong>
-                            File must be downloaded from another shop.
+                            <strong class="text-danger">@lang("general.NOTE") :</strong>
+                            @lang("vendor/shop/purchase/index.File must be downloaded from another shop.")
                         </p>
                     </div>
 
                     <div class="form-group">
-                        <label for="file">Select file</label>
+                        <label for="file">@lang("general.Select file")</label>
                         <input type="file" class="form-control"  required name="file" id="file" >
                     </div>
 
                     <div class="text-right">
-                        <button type="button" class="btn btn-danger waves-effect waves-light m-l-10" onclick="Custombox.modal.close();">Cancel</button>
-                        <button type="submit" class="btn btn-success waves-effect waves-light">Import</button>
+                        <button type="button" class="btn btn-danger waves-effect waves-light m-l-10" onclick="Custombox.modal.close();">@lang("general.Cancel")</button>
+                        <button type="submit" class="btn btn-success waves-effect waves-light">@lang("general.Import")</button>
                     </div>
                 </form>
             </div>

@@ -22,7 +22,7 @@
                             <p><b>Shop Name: {{$income->business->name}}</b></p>
                             <p><b>Shop Address: {{$income->business->address}}</b></p>
                             <p><b>Shop Phone: {{$income->business->phone}}</b></p>
-                            <p><b>Client Name: {{$income->client_name}}</b></p>
+                            <p><b>@lang("general.Client Name"): {{$income->client_name}}</b></p>
                         </div>
 
                     </div><!-- end col -->
@@ -92,7 +92,7 @@
 
     <div id="custom-modal" class="modal-demo">
         <button type="button" class="close" onclick="Custombox.modal.close();">
-            <span>&times;</span><span class="sr-only">Close</span>
+            <span>&times;</span><span class="sr-only">@lang("general.Close")</span>
         </button>
         <div class="order-xl-1 order-2x">
             <div class="card-box mb-2">
@@ -123,7 +123,7 @@
                                     <input type="number" name="amount" value="{{old('amount', $income->amount)}}" class="form-control" id="phone-number-1" placeholder="">
                                 </div>
                                 <div class="form-group col-md-6">
-                                    <label for="phoneNumber2" class="col-form-label">Date</label>
+                                    <label for="phoneNumber2" class="col-form-label">@lang("general.Date")</label>
                                     <input type="date"  name="date" id="basic-datepicker" class="form-control" placeholder="yyyy-mm-dd">
                                 </div>
                             </div>
@@ -135,7 +135,7 @@
                         </div>
 
                         <div class="col-lg-12 col-md-12 text-center">
-                            <button type="submit" class="btn btn-primary waves-effect waves-light">Save</button>
+                            <button type="submit" class="btn btn-primary waves-effect waves-light">@lang("general.Save")</button>
                         </div>
                     </div> <!-- end row-->
                 </form>

@@ -91,7 +91,7 @@
 
                         <div class="col-lg-6">
                             <div class="text-lg-right">
-                                <button type="button" onclick="print()" class="btn btn-light waves-effect">Print</button>
+                                <button type="button" onclick="print()" class="btn btn-light waves-effect">@lang("general.Print")</button>
                             </div>
                         </div>
                     </div>
@@ -100,10 +100,10 @@
                             <thead>
                             <tr>
                                 <th>SN</th>
-                                <th>Product Name</th>
+                                <th>@lang("general.Product Name")</th>
                                 <th>Quantity Sold</th>
                                 <th>Average Selling Price</th>
-                                <th class="text-right">Total</th>
+                                <th class="text-right">@lang("general.Total")</th>
                             </tr>
                             </tr>
                             </thead>
@@ -148,7 +148,7 @@
                                 <th></th>
                                 <th></th>
                                 <th></th>
-                                <th>Total</th>
+                                <th>@lang("general.Total")</th>
                                 <th class="text-right">{{round($total, 2)}}</th>
                             </tr>
                             </tbody>

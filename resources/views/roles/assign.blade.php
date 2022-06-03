@@ -32,7 +32,7 @@
                 </select>
             </div>
             <div class="col-12 form-group mg-t-8">
-                <button class="btn btn-md btn-danger border-radius-fix mt-2">Save</button>
+                <button class="btn btn-md btn-danger border-radius-fix mt-2">@lang("general.Save")</button>
             </div>
         </div>
     </form>

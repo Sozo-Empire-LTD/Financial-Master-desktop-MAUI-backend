@@ -9,27 +9,27 @@
                     <div class="row justify-content-ld-between">
                         <input type="hidden" name="data" id="dataV" readonly>
                         <div class="form-group col-lg-4">
-                            <label for="phone-number-1" class="col-form-label">Client Name</label>
+                            <label for="phone-number-1" class="col-form-label">@lang("general.Client Name")</label>
                             <input type="text" name="name" value="{{old('name')}}" class="form-control" placeholder="Default Client">
                         </div>
                         <div class="form-group col-lg-4">
-                            <label  class="col-form-label">Date</label>
+                            <label  class="col-form-label">@lang("general.Date")</label>
                             <input type="date" name="date" value="{{old('date')}}" id="basic-datepicker" class="form-control" placeholder="yyyy-mm-dd">
                         </div>
                         <div class="form-group col-lg-4">
-                            <label  class="col-form-label">Total</label>
+                            <label  class="col-form-label">@lang("general.Total")</label>
                             <input type="text" id="purchase_total" name="amount" value="{{old('amount')}}"  class="form-control" readonly>
                         </div>
                     </div>
                     <div class="row mt-4">
                         <p class="col-md-6 text-muted font-13 mb-4">
-                            Search Item by Name , Category or Description
+                            @lang("vendor/shop/transfers/index.Search Item by Name , Category or Description")
                         </p>
                         <div class="col-md-6 form-group">
                             <input  onchange="search(this.value)" on onkeypress="search(this.value)" type="text" placeholder="Type to search"  class="form-control">
                         </div>
                         <p class="col-md-6 text-muted font-13 mb-4">
-                            Scan Qr Code
+                            @lang("general.Scan Qr Code")
                         </p>
                         <div class="col-md-6 form-group">
                             <input id="qrcode" onchange="searchQr(this.value)" on onkeypress="searchQr(this.value)" type="text" placeholder="Scan Qr Code or Bar Code"  class="form-control">
@@ -38,9 +38,9 @@
                             <table id="basic-datatable" class="table dt-responsive nowrap">
                                 <thead>
                                 <tr>
-                                    <th>Name</th>
-                                    <th>Price</th>
-                                    <th>Quantity</th>
+                                    <th>@lang("general.Name")</th>
+                                    <th>@lang("general.Price")</th>
+                                    <th>@lang("general.Quantity")</th>
                                     <th></th>
                                 </tr>
                                 </thead>
@@ -58,7 +58,7 @@
                 <div class="card-box">
                     <div class="row">
                         <div class="col-sm-6 align-content-center">
-                            <h4 class="header-title mb-3">Products to purchase</h4>
+                            <h4 class="header-title mb-3">@lang("vendor/shop/purchase.index.Products to purchase")</h4>
                         </div>
                     </div>
                     <div class="row">
@@ -66,12 +66,12 @@
                             <table class=" table mb-0">
                                 <thead class="thead-dark">
                                 <tr class="trs">
-                                    <th class="first-col">Name</th>
-                                    <th class="second-col">Price</th>
-                                    <th>Quantity</th>
-                                    <th >Total (XAF)</th>
-                                    <th >Expires On</th>
-                                    <th style="width: 125px;">Action</th>
+                                    <th class="first-col">@lang("general.Name")</th>
+                                    <th class="second-col">@lang("general.Price")</th>
+                                    <th>@lang("general.Quantity")</th>
+                                    <th >@lang("general.Total") (XAF)</th>
+                                    <th >@lang("general.Expires On")</th>
+                                    <th style="width: 125px;">@lang("general.Action")</th>
 
                                 </tr>
                                 </thead>
@@ -89,8 +89,8 @@
         <div class="row">
             <div class="col-12">
                 <div class="text-center mb-3">
-                    <a href="{{route('user.shop.purchase.index')}}" type="button" class="btn w-sm btn-light waves-effect">Cancel</a>
-                    <button id="submit" type="submit" class="btn w-sm btn-success waves-effect waves-light">Save</button>
+                    <a href="{{route('user.shop.purchase.index')}}" type="button" class="btn w-sm btn-light waves-effect">@lang("general.Cancel")</a>
+                    <button id="submit" type="submit" class="btn w-sm btn-success waves-effect waves-light">@lang("general.Save")</button>
                 </div>
             </div> <!-- end col -->
         </div>
@@ -220,7 +220,7 @@
                     // "<td>"+( item.quantity * item.price)+"</td>" +
                     "<td><input onchange=updateExpires('"+item.id+"',this.value) type='date' value='"+item.expires_on+"' placeholder='Expires On 01/01/2014' class='form-control' name='expires_on' ></td>" +
 
-                    "<td ><button onclick=removeItem('"+item.id +"') class='btn btn-outline-light text-red'><span>Delete</span> <i  class='mdi mdi-trash-can'></i></button>"+
+                    "<td ><button onclick=removeItem('"+item.id +"') class='btn btn-outline-light text-red'><span>@php echo __('general.Delete') @endphp</span> <i  class='mdi mdi-trash-can'></i></button>"+
 
                     "</tr>"
 
@@ -258,7 +258,7 @@
             }
 
             if(items.length == 0){
-                html += "<tr><td colspan='4' align='center'>No Results found</td> </tr>"
+                html += "<tr><td colspan='4' align='center'>@php echo __('vendor/create_purchase_order.No Results found') @endphp</td> </tr>"
             }
             $('#product_body').html(html);
         }

@@ -64,8 +64,8 @@
         <div class="row">
             <div class="col-12">
                 <div class="text-center mb-3">
-                    <a href="{{route('user.shop.purchase.index')}}" type="button" class="btn w-sm btn-light waves-effect">Cancel</a>
-                    <button id="submit" type="submit" class="btn w-sm btn-success waves-effect waves-light">Update</button>
+                    <a href="{{route('user.shop.purchase.index')}}" type="button" class="btn w-sm btn-light waves-effect">@lang("general.Cancel")</a>
+                    <button id="submit" type="submit" class="btn w-sm btn-success waves-effect waves-light">@lang("general.Update")</button>
                 </div>
             </div> <!-- end col -->
         </div>
@@ -187,7 +187,7 @@
                     "<td><input  type='number' min=0 value='"+item.price+"' onchange=upDatePrice('"+item.id+"',this.value) class='form-control'></td>" +
                     "<td><input  type='number' min=1 value='"+item.quantity+"' onchange=upDateQuantity('"+item.id+"',this.value) class='form-control'></td>" +
                     "<td>"+( item.quantity * item.price)+"</td>" +
-                    "<td><button onclick=removeItem('"+item.id +"') type='button' class='btn btn-outline-light action-icon text-red'><span>Delete</span> <i  class='mdi mdi-trash-can'></i></button>"+
+                    "<td><button onclick=removeItem('"+item.id +"') type='button' class='btn btn-outline-light action-icon text-red'><span>@php echo __('general.Delete') @endphp</span> <i  class='mdi mdi-trash-can'></i></button>"+
 
                     "</tr>"
 

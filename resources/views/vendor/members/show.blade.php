@@ -68,7 +68,7 @@
                                 <a class="dropdown-item" href="{{ route('user.view', ['slug'=>$user->slug,'type'=>$search['type'],'from'=>$search['from'],'to'=>$search['to'], 'limit' => 100]) }}">100</a>
                             </div>
                         </div>
-                        <button type="submit" class="btn btn-success waves-effect mb-2">Get</button>
+                        <button type="submit" class="btn btn-success waves-effect mb-2">@lang("general.Get")</button>
                     </div>
                 </form>
                 <div class="table-responsive">
@@ -76,7 +76,7 @@
                         <thead>
                         <tr>
                             <th class="border-top-0">Type</th>
-                            <th class="border-top-0">Date</th>
+                            <th class="border-top-0">@lang("general.Date")</th>
                             <th class="border-top-0">Amount</th>
                             <th class="border-top-0"></th>
                         </tr>

@@ -14,7 +14,7 @@
                     <div class="col-6">
                         <div class="text-right">
                             <h3 class="text-dark mt-1"><span data-plugin="counterup">{{$item->C_quantity()}}</span></h3>
-                            <p class="text-muted mb-1 text-truncate">Quantity Available</p>
+                            <p class="text-muted mb-1 text-truncate">@lang("general.Quantity Available")</p>
                         </div>
                     </div>
                 </div> <!-- end row-->
@@ -32,7 +32,7 @@
                     <div class="col-6">
                         <div class="text-right">
                             <h3 class="text-dark mt-1"><span data-plugin="counterup">{{$item->purchases()}}</span></h3>
-                            <p class="text-muted mb-1 text-truncate">Purchases</p>
+                            <p class="text-muted mb-1 text-truncate">@lang("general.Purchases")</p>
                         </div>
                     </div>
                 </div> <!-- end row-->
@@ -50,7 +50,7 @@
                     <div class="col-6">
                         <div class="text-right">
                             <h3 class="text-dark mt-1"><span data-plugin="counterup">{{$item->sales()}}</span></h3>
-                            <p class="text-muted mb-1 text-truncate">Sales</p>
+                            <p class="text-muted mb-1 text-truncate">@lang("general.Sales")</p>
                         </div>
                     </div>
                 </div> <!-- end row-->
@@ -66,10 +66,10 @@
                 <div class="row">
                     <div class="col-xl-4">
                         <div class="d-inline-flex align-items-center flex-nowrap mb-3">
-                            <h4 class="">Item Details</h4>
-                            <a href="{{route('user.shop.products.edit', $item->slug)}}" class="btn btn-md btn-success border-radius-fix mx-2"><span><i class="fa fa-edit"></i></span>Edit</a>
+                            <h4 class="">@lang("general.Item Details")</h4>
+                            <a href="{{route('user.shop.products.edit', $item->slug)}}" class="btn btn-md btn-success border-radius-fix mx-2"><span><i class="fa fa-edit"></i></span>@lang("general.Edit")</a>
                             <button onclick="addToCart('{{$item->id}}','{{addslashes($item->name)}}','{{$item->price}}'
-                                ,'{{$item->image()}}','{{addslashes($item->description)}}','{{$item->slug}}','{{$item->C_quantity()}}','{{route('user.shop.sales.create')}}')"  class="btn-danger  btn btn-md waves-effect waves-light"><i class="mdi mdi-cart-plus"></i>Sell</button>
+                                ,'{{$item->image()}}','{{addslashes($item->description)}}','{{$item->slug}}','{{$item->C_quantity()}}','{{route('user.shop.sales.create')}}')"  class="btn-danger  btn btn-md waves-effect waves-light"><i class="mdi mdi-cart-plus"></i>@lang("general.Sell")</button>
                         </div>
 
                         <ul class="nav nav-pills nav-justified">
@@ -83,25 +83,25 @@
 
                         <div class="pl-xl-3 mt-3 mt-xl-0">
                             <h4 class="mb-2">{{$item->name}}</h4>
-                            <h4 class="mb-2">Price : <span class="text-muted mr-2"></span>XAF <b>{{$item->price}}</b></h4>
+                            <h4 class="mb-2">@lang("general.Price") : <span class="text-muted mr-2"></span>XAF <b>{{$item->price}}</b></h4>
                             <h4 class="mb-2">Quantity : <span class="text-muted mr-2"></span> <b>{{$item->purchases() - $item->sales()}}</b> Pcs</h4>
                             @if($item->signal != null)
-                                <h4 class="mb-2">Signal Date : <span class="text-muted mr-2"></span> <b>{{$item->signal}}</b> Days</h4>
+                                <h4 class="mb-2">@lang("general.Signal Date") : <span class="text-muted mr-2"></span> <b>{{$item->signal}}</b> @lang("general.Days")</h4>
                             @endif
                             @if($item->expires_on != null)
-                                <h4 class="mb-2">Signal Date : <span class="text-muted mr-2"></span> <b>{{$item->expires_on}}</b></h4>
+                                <h4 class="mb-2">@lang("general.Signal Date") : <span class="text-muted mr-2"></span> <b>{{$item->expires_on}}</b></h4>
                             @endif
                             @if($item->min != null)
-                                <h4 class="mb-2">Minimum Amount : <span class="text-muted mr-2"></span> <b>{{$item->min}}</b></h4>
+                                <h4 class="mb-2">@lang("general.Minimum Amount") : <span class="text-muted mr-2"></span> <b>{{$item->min}}</b></h4>
                             @endif
                             @if($item->code != null)
-                                <h4 class="mb-2">Product Code : <span class="text-muted mr-2"></span> <b>{{$item->code}}</b></h4>
+                                <h4 class="mb-2">@lang("general.Product Code") : <span class="text-muted mr-2"></span> <b>{{$item->code}}</b></h4>
                             @endif
                             @if($item->location != null)
-                                <h4 class="mb-2">Product Location : <span class="text-muted mr-2"></span> <b>{{$item->location}}</b></h4>
+                                <h4 class="mb-2">@lang("general.Product Location") : <span class="text-muted mr-2"></span> <b>{{$item->location}}</b></h4>
                             @endif
                             @if(count($item->promotions) > 0)
-                                <h4 class="mb-2">Product Promotion : <span class="text-muted mr-2"></span>
+                                <h4 class="mb-2">@lang("general.Product Promotion") : <span class="text-muted mr-2"></span>
                                     @if($item->promotions[0]->percentage)
                                         <b>{{$item->promotions[0]->percentage}}%</b>
                                     @else
@@ -112,13 +112,13 @@
                                 {{$item->description}}
                             </p>
 
-                            <h4 class="mb-2">QR Code : <span class="text-muted mr-2"></span> <b>{{ \SimpleSoftwareIO\QrCode\Facades\QrCode::size(100)->generate($item->name) }}</b></h4>
+                            <h4 class="mb-2">@lang("general.QR Code") : <span class="text-muted mr-2"></span> <b>{{ \SimpleSoftwareIO\QrCode\Facades\QrCode::size(100)->generate($item->name) }}</b></h4>
 
                         </div>
                     </div> <!-- end col -->
                     <div class="col-xl-8">
                             <div class="d-flex align-items-center justify-content-between flex-nowrap">
-                                <h4 class="">Product Type</h4>
+                                <h4 class="">@lang("general.Product Type")</h4>
                                 <button type="button" class="btn btn-md btn-success border-radius-fix mx-2" data-toggle="modal" data-target="#con-close-modal"><span><i class="fa fa-plus"></i></span>Add</button>
                              </div>
                             <div class="table-responsive mt-4">
@@ -126,10 +126,10 @@
                                     <thead class="thead-light">
                                     <tr>
                                         <th>SN</th>
-                                        <th>Name</th>
+                                        <th>@lang("general.Name")</th>
                                         <th>Type</th>
-{{--                                        <th>Quantity</th>--}}
-                                        <th>Price</th>
+{{--                                        <th>@lang("general.Quantity")</th>--}}
+                                        <th>@lang("general.Price")</th>
                                     </tr>
                                     </thead>
                                     <tbody>
@@ -183,7 +183,7 @@
                         </div>
                         <div class="col-md-4 col-sm-12">
                             <small>page 1 of 20 result</small>
-                            <button type="button" onclick="print()" class="btn btn-light waves-effect ml-3">Print</button>
+                            <button type="button" onclick="print()" class="btn btn-light waves-effect ml-3">@lang("general.Print")</button>
                         </div>
                     </div>
 
@@ -195,9 +195,9 @@
                                     <div class="dropdown">
                                         <button class="btn w-100 btn-outline-primary flex-grow-1 px-2 btn-sm" id="resultCount" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> {{ $search['type'] }} <i class=" ml-2 fa fa-angle-down"></i></button>
                                         <div class="dropdown-menu w-25" aria-labelledby="resultCount">
-                                            <a class="dropdown-item" href="{{ route('user.shop.products.show', ['product' => $item->slug,'type' => 'sales','limit' => $search['limit'], 'from'=>$search['from'], 'to'=>$search['to']]) }}">Sales</a>
-                                            <a class="dropdown-item" href="{{ route('user.shop.products.show', ['product' => $item->slug,'type' => 'purchases','limit' => $search['limit'], 'from'=>$search['from'], 'to'=>$search['to']]) }}">Purchases</a>
-                                            <a class="dropdown-item" href="{{ route('user.shop.products.show', ['product' => $item->slug,'type' => 'defects','limit' => $search['limit'], 'from'=>$search['from'], 'to'=>$search['to']]) }}">Defects</a>
+                                            <a class="dropdown-item" href="{{ route('user.shop.products.show', ['product' => $item->slug,'type' => 'sales','limit' => $search['limit'], 'from'=>$search['from'], 'to'=>$search['to']]) }}">@lang("general.Sales")</a>
+                                            <a class="dropdown-item" href="{{ route('user.shop.products.show', ['product' => $item->slug,'type' => 'purchases','limit' => $search['limit'], 'from'=>$search['from'], 'to'=>$search['to']]) }}">@lang("general.Purchases")</a>
+                                            <a class="dropdown-item" href="{{ route('user.shop.products.show', ['product' => $item->slug,'type' => 'defects','limit' => $search['limit'], 'from'=>$search['from'], 'to'=>$search['to']]) }}">@lang("general.Defects")</a>
                                         </div>
                                     </div>
                                 </div>
@@ -212,7 +212,7 @@
                                     </div>
                                 </div>
                                 <div class="col-md-1 text-right d-flex align-items-start justify-content-end">
-                                    <button class="btn btn-danger btn-md" type="submit">Filter</button>
+                                    <button class="btn btn-danger btn-md" type="submit">@lang("general.Filter")</button>
                                 </div>
                             </div>
                         </form>
@@ -224,10 +224,10 @@
                         <thead class="thead-light">
                         <tr>
                             <th>SN</th>
-                            <th>Date</th>
-                            <th>Price</th>
-                            <th>Quantity</th>
-                            <th>Total</th>
+                            <th>@lang("general.Date")</th>
+                            <th>@lang("general.Price")</th>
+                            <th>@lang("general.Quantity")</th>
+                            <th>@lang("general.Total")</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -264,7 +264,7 @@
                     <div class="row">
                         <div class="col-md-12">
                             <div class="form-group">
-                                <label for="field-1" class="control-label">Name</label>
+                                <label for="field-1" class="control-label">@lang("general.Name")</label>
                                 <input type="text" name="name" class="form-control" readonly id="field-1" value="{{$item->name}}">
                                 @error('name')
                                 <span class="invalid-feedback">{{ $message }}</span>
@@ -302,7 +302,7 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-group">
-                                <label for="field-4" class="control-label">Price</label>
+                                <label for="field-4" class="control-label">@lang("general.Price")</label>
                                 <input type="text" name="price" class="form-control" value="{{old('price', $item->price)}}" id="field-4" placeholder="Price">
                                 @error('price')
                                 <span class="invalid-feedback">{{ $message }}</span>
@@ -312,7 +312,7 @@
 
                         <div class="col-md-6">
                             <div class="form-group">
-                                <label for="field-1" class="control-label">Image</label>
+                                <label for="field-1" class="control-label">@lang("general.Image")</label>
                                 <input type="file" name="image" id="field-1">
                                 @error('image')
                                 <span class="invalid-feedback">{{ $message }}</span>
@@ -324,8 +324,8 @@
                     <div class="row">
                         <div class="col-md-12">
                             <div class="form-group no-margin">
-                                <label for="field-7" class="control-label">Description</label>
-                                <textarea class="form-control" name="description" id="field-7" placeholder="Describe item here">{{old('description')}}</textarea>
+                                <label for="field-7" class="control-label">@lang("general.Description")</label>
+                                <textarea class="form-control" name="description" id="field-7" placeholder="@lang("vendor/shop/purchase/index.Describe item here")">{{old('description')}}</textarea>
                                 @error('description')
                                 <span class="invalid-feedback">{{ $message }}</span>
                                 @enderror
@@ -334,8 +334,8 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary waves-effect" data-dismiss="modal">Close</button>
-                    <button type="submit"  class="btn btn-info waves-effect waves-light">Save changes</button>
+                    <button type="button" class="btn btn-secondary waves-effect" data-dismiss="modal">@lang("general.Close")</button>
+                    <button type="submit"  class="btn btn-info waves-effect waves-light">@lang("general.Save")</button>
                 </div>
             </form>
         </div>

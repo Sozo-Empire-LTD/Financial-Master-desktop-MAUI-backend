@@ -22,14 +22,14 @@
                                 </div>
 
                                 <div class="form-group">
-                                    <button class="btn btn-success waves-effect text-nowrap waves-light btn-sm">Get</button>
+                                    <button class="btn btn-success waves-effect text-nowrap waves-light btn-sm">@lang("general.Get")</button>
 
                                 </div>
                             </form>
                         </div>
                         <div class="col-lg-3">
                             <div class="text-lg-right">
-                                <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2">Print</button>
+                                <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2">@lang("general.Print")</button>
                             </div>
                         </div>
                     </div>
@@ -39,7 +39,7 @@
                                 <thead>
                                 <tr>
                                     <th>SN</th>
-                                    <th>Name</th>
+                                    <th>@lang("general.Name")</th>
                                     <th align="right">Amount (XAF)</th>
                                 </tr>
                                 </thead>
@@ -76,7 +76,7 @@ $total -= $result->amount($business_a);
                                     @endif
                                 @endforeach
                                 <tr>
-                                    <td colspan="2">Total</td>
+                                    <td colspan="2">@lang("general.Total")</td>
                                     <td class="pull-right"><b>{{$total}}</b></td>
                                 </tr>
                                 </tbody>

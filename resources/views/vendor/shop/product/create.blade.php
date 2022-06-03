@@ -11,22 +11,22 @@
         <div class="row">
             <div class="col-lg-6">
                 <div class="card-box">
-                    <h5 class="text-uppercase bg-light p-2 mt-0 mb-3">General</h5>
+                    <h5 class="text-uppercase bg-light p-2 mt-0 mb-3">@lang("general.General")</h5>
 
                     <div class="form-group mb-3">
-                        <label for="product-name">Product Name <span class="text-danger">*</span></label>
+                        <label for="product-name">@lang("general.Product Name") <span class="text-danger">*</span></label>
                         <input type="text" id="product-name" value="{{old('name')}}" name="name" class="form-control" placeholder="e.g : Apple iMac">
                     </div>
 
                     <div class="form-group mb-3">
-                        <label for="product-description">Product Description</label>
-                        <textarea class="form-control" name="description" id="product-description" rows="5" placeholder="Please enter description">{{old('description')}}</textarea>
+                        <label for="product-description">@lang("general.Please enter description")</label>
+                        <textarea class="form-control" name="description" id="product-description" rows="5" placeholder=>@lang("general.Please enter description")<>{{old('description')}}</textarea>
                     </div>
 
                     <div class="form-group mb-3">
-                        <label for="product-category">Categories <span class="text-danger">*</span></label>
+                        <label for="product-category">@lang("general.Categories") <span class="text-danger">*</span></label>
                         <select class="form-control select2" name="category" id="product-category">
-                            <option>Select</option>
+                            <option>@lang("general.Select")</option>
                             @foreach(\App\Business::find(get_b())->categories->sortBy('name') as $category)
                                 <option value="{{$category->id}}" {{(old('category')== $category->id)?'selected':''}}>{{$category->name}}</option>
                             @endforeach
@@ -34,7 +34,7 @@
                     </div>
 
                     <div class="form-group mb-3">
-                        <label for="product-price">Price <span class="text-danger">*</span></label>
+                        <label for="product-price">@lang("general.Price") <span class="text-danger">*</span></label>
                         <input type="text" value="{{old('price')}}" class="form-control" name="price" id="product-price" placeholder="Enter amount">
                     </div>
 
@@ -43,41 +43,41 @@
 
             <div class="col-lg-6">
                 <div class="card-box">
-                    <h5 class="text-uppercase mt-0 mb-3 bg-light p-2">Extras</h5>
+                    <h5 class="text-uppercase mt-0 mb-3 bg-light p-2">@lang("general.Extras")</h5>
 
                     <div class="form-group mb-3">
-                        <label for="product-price">Location <span class="text-danger"></span></label>
-                        <textarea class="form-control" name="location" id="product_location" rows="5" placeholder="Please enter product Location">{{old('location')}}</textarea>
+                        <label for="product-price">@lang("general.Location") <span class="text-danger"></span></label>
+                        <textarea class="form-control" name="location" id="product_location" rows="5" placeholder="@lang("vendor/shop/purchase.index.Please enter product Location")">{{old('location')}}</textarea>
                     </div>
 
                     <div class="form-group mb-3">
-                        <label for="product-description">Minimum Product</label>
-                        <input class="form-control" value="{{old('min')}}" type="number" name="min" id="min-product" placeholder="Min Product before Notification">
+                        <label for="product-description">@lang("general.Minimum Product")</label>
+                        <input class="form-control" value="{{old('min')}}" type="number" name="min" id="min-product" placeholder="@lang("vendor/shop/purchase.index.Min Product before Notification")">
                     </div>
 
                     <div class="form-group mb-3">
-                        <label for="product-description">BarCode</label>
-                        <input class="form-control" value="{{old('code')}}" type="number" name="code" id="min-product" placeholder="Bar Code">
+                        <label for="product-description">@lang("general.BarCode")</label>
+                        <input class="form-control" value="{{old('code')}}" type="number" name="code" id="min-product" placeholder="@lang("general.BarCode")">
                     </div>
 
                     <div class="form-group mb-3">
-                        <label for="product-category">Signal</label>
+                        <label for="product-category">@lang("general.Signal")</label>
                         <select {{old('signal')}} class="form-control select2" name="signal" id="product-category">
-                            <option>Select</option>
-                            <option value="21" {{(old('signal')== "21")?'selected':''}}>21 Days</option>
-                            <option value="10" {{(old('signal')== "10")?'selected':''}}>10 Days</option>
-                            <option value="5" {{(old('signal')== "5")?'selected':''}}>5 Days</option>
-                            <option value="3" {{(old('signal')== "3")?'selected':''}}>3 Days</option>
-                            <option value="1" {{(old('signal')== "1")?'selected':''}}>1 Day</option>
+                            <option>@lang("general.Select")</option>
+                            <option value="21" {{(old('signal')== "21")?'selected':''}}>21 @lang("general.Days")</option>
+                            <option value="10" {{(old('signal')== "10")?'selected':''}}>10 @lang("general.Days")</option>
+                            <option value="5" {{(old('signal')== "5")?'selected':''}}>5 @lang("general.Days")</option>
+                            <option value="3" {{(old('signal')== "3")?'selected':''}}>3 @lang("general.Days")</option>
+                            <option value="1" {{(old('signal')== "1")?'selected':''}}>1 @lang("general.Day")</option>
                         </select>
                     </div>
 
 
 
-                    <h5 class="text-uppercase mt-0 mb-3 bg-light p-2">Product Images</h5>
+                    <h5 class="text-uppercase mt-0 mb-3 bg-light p-2">@lang("general.Product Images")</h5>
                     <div class="mt-3">
                         <input type="file" name="image" class="dropify" data-max-file-size="1M" />
-                        <p class="text-muted text-center mt-2 mb-0">Max File size: 1M</p>
+                        <p class="text-muted text-center mt-2 mb-0">@lang("vendor/shop/purchase/index.Max File size"): 1M</p>
                     </div>
                 </div>
             </div>
@@ -86,8 +86,8 @@
         <div class="row">
             <div class="col-12">
                 <div class="text-center mb-3">
-                    <a href="{{route('user.shop.products.index')}}" type="button" class="btn w-sm btn-light waves-effect">Cancel</a>
-                    <button type="submit" class="btn w-sm btn-success waves-effect waves-light">Save</button>
+                    <a href="{{route('user.shop.products.index')}}" type="button" class="btn w-sm btn-light waves-effect">@lang("general.Cancel")</a>
+                    <button type="submit" class="btn w-sm btn-success waves-effect waves-light">@lang("general.Save")</button>
                 </div>
             </div> <!-- end col -->
         </div>

@@ -56,7 +56,7 @@
                             @endforeach
                         <tr>
                             <th></th>
-                            <th>Total</th>
+                            <th>@lang("general.Total")</th>
                             <th>{{ collect($products)->pluck('quantity')->sum() }}</th>
                             <th>{{ collect($products)->pluck('min')->sum() }}</th>
                             {{--                                <th>Payment Status</th>--}}
@@ -81,7 +81,7 @@
 {{--                    <th>Products</th>--}}
 {{--                    <th>Actual Date</th>--}}
 {{--                    <th>Inserted Date</th>--}}
-{{--                    <th>Total</th>--}}
+{{--                    <th>@lang("general.Total")</th>--}}
 {{--                </tr>--}}
 {{--                </thead>--}}
 {{--                <tbody>--}}
@@ -117,7 +117,7 @@
 {{--                @endforeach--}}
 {{--                <tr>--}}
 {{--                    <th></th>--}}
-{{--                    <th>Total</th>--}}
+{{--                    <th>@lang("general.Total")</th>--}}
 {{--                    <th></th>--}}
 {{--                    <th></th>--}}
 {{--                    <th></th>--}}

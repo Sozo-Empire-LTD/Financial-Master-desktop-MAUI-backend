@@ -282,14 +282,14 @@ $unread = $user->unreadNotifications;
                                             <li>
                                                 <a href="{{route('user.shop.sales.index')}}">
                                                     <i class="fas fa-cart-plus "></i>
-                                                    <span>Sales</span>
+                                                    <span>@lang("general.Sales")</span>
                                                 </a>
                                             </li>
 
                                             <li>
                                                 <a href="{{route('user.shop.purchase.index')}}">
                                                     <i class=" far fa-credit-card "></i>
-                                                    <span>Purchases</span>
+                                                    <span>@lang("general.Purchases")</span>
                                                 </a>
                                             </li>
 
@@ -317,7 +317,7 @@ $unread = $user->unreadNotifications;
                                                 <li>
                                                     <a href="{{route('user.shop.defects.index')}}">
                                                         <i class=" fa fa-trash "></i>
-                                                        <span>Defects</span>
+                                                        <span>@lang("general.Defects")</span>
                                                     </a>
                                                 </li>
                                             @endif
@@ -357,7 +357,7 @@ $unread = $user->unreadNotifications;
                             </li>
                             <li id="sidebar-menu">
                                 @if(get_b() !=null && \App\Business::find(get_b()) != null)
-                                    <a href="#" aria-expanded="false">Categories</a>
+                                    <a href="#" aria-expanded="false">@lang("general.Categories")</a>
                                     <ul>
                                         @if(\App\Business::find(get_b())->isShop())
                                             <li>

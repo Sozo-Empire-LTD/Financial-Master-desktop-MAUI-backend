@@ -261,7 +261,7 @@
             @endforeach
             <tr>
                 <th></th>
-                <th>Total</th>
+                <th>@lang("general.Total")</th>
                 <th></th>
                 <th></th>
                 <th></th>

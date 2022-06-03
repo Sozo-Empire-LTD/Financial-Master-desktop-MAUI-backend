@@ -23,7 +23,7 @@
                             <p><b>Shop Name: {{$expense->business->name}}</b></p>
                             <p><b>Shop Address: {{$expense->business->address}}</b></p>
                             <p><b>Shop Phone: {{$expense->business->phone}}</b></p>
-                            <p><b>Client Name: {{$expense->client_name}}</b></p>
+                            <p><b>@lang("general.Client Name"): {{$expense->client_name}}</b></p>
                         </div>
 
                     </div><!-- end col -->
@@ -93,7 +93,7 @@
 
     <div id="custom-modal" class="modal-demo">
         <button type="button" class="close" onclick="Custombox.modal.close();">
-            <span>&times;</span><span class="sr-only">Close</span>
+            <span>&times;</span><span class="sr-only">@lang("general.Close")</span>
         </button>
         <div class="order-xl-1 order-2x">
             <div class="card-box mb-2">
@@ -125,7 +125,7 @@
                                     <input type="number" name="amount" value="{{old('amount', $expense->amount)}}" class="form-control" id="phone-number-1" placeholder="">
                                 </div>
                                 <div class="form-group col-md-6">
-                                    <label for="phoneNumber2" class="col-form-label">Date</label> <!--TODO: Set default date to today-->
+                                    <label for="phoneNumber2" class="col-form-label">@lang("general.Date")</label> <!--TODO: Set default date to today-->
                                     <input type="date" name="date" id="basic-datepicker" class="form-control" placeholder="yyyy-mm-dd">
                                 </div>
                             </div>
@@ -137,7 +137,7 @@
                         </div>
 
                         <div class="col-lg-12 col-md-12 text-center">
-                            <button type="submit" class="btn btn-primary waves-effect waves-light">Save</button>
+                            <button type="submit" class="btn btn-primary waves-effect waves-light">@lang("general.Save")</button>
                         </div>
 
                     </div> <!-- end row-->

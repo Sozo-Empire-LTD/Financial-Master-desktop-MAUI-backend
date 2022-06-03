@@ -52,7 +52,7 @@
                                     </select>
                                 </div>
                                 <div class="col-md-2 text-right d-flex align-items-end justify-content-end mt-3 mt-md-0">
-                                    <button class="btn btn-success btn-sm" type="submit">Filter</button>
+                                    <button class="btn btn-success btn-sm" type="submit">@lang("general.Filter")</button>
                                 </div>
                             </div>
                         </form>
@@ -96,7 +96,7 @@
 
                                     @if(\Auth::user()->hasPermissions(get_b(),'delete_categories'))
                                             <button  data-toggle="modal" data-target="#modals{{ $category->id }}"  class="btn btn-outline-light action-icon text-red">
-                                                <span>Delete</span>    <i  class="mdi mdi-trash-can"></i></button>
+                                                <span>@lang("general.Delete")</span>    <i  class="mdi mdi-trash-can"></i></button>
                                             <div class="modal fade" id="modals{{ $category->id }}" role="dialog">
                                                 <div class="modal-dialog">
 

@@ -32,7 +32,7 @@
                     </div>
                     <div class="col-lg-4">
                         <div class="text-lg-right">
-                            <a href="{{route('user.shop.export_product')}}" class="btn btn-danger waves-effect waves-light mb-2 mr-2"><i class="mdi mdi-printer mr-1"></i> Export</a>
+                            <a href="{{route('user.shop.export_product')}}" class="btn btn-danger waves-effect waves-light mb-2 mr-2"><i class="mdi mdi-printer mr-1"></i> @lang("general.Export")</a>
                             <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2">@lang("general.Print")</button>
                         </div>
                     </div>
@@ -160,7 +160,7 @@
                             @endforeach
 
                             <tr>
-                                <td colspan="3"><b>Total</b></td>
+                                <td colspan="3"><b>@lang("general.Total")</b></td>
                                 <td><b>{{$totalQuantity}}</b></td>
                                 <td><b>{{$totalQuantitySoled}}</b> <div> {{round($totalSales,2)}}</div></td>
                                 <td><b>{{$totalQuantityPurchased}}</b> <div> {{round($totalPurchases,2)}}</div></td>

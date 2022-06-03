@@ -90,7 +90,7 @@
                         </div>
 
                         <div class="col-lg-12 col-md-12 text-center">
-                            <button type="submit" class="btn btn-primary waves-effect waves-light">Update</button>
+                            <button type="submit" class="btn btn-primary waves-effect waves-light">@lang("general.Update")</button>
                         </div>
                     </div>
                 </form>

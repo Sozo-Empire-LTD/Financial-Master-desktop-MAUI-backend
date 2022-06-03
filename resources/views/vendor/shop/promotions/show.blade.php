@@ -19,7 +19,7 @@
                         <p><b>Shop Name: {{$promotion->business->name}}</b></p>
                         <p><b>Shop Address: {{$promotion->business->address}}</b></p>
                         <p><b>Shop Phone: {{$promotion->business->phone}}</b></p>
-                        <p><b>Client Name: {{$promotion->supplier}}</b></p>
+                        <p><b>@lang("general.Client Name"): {{$promotion->supplier}}</b></p>
                     </div><!-- end col -->
                     <div class="col-md-4">
                         <div class="mt-3">
@@ -32,7 +32,7 @@
                             <p class="m-b-10"><strong>Updated Date : </strong> {{$promotion->updated_at->format('d/m/Y')}}
                             <p class="m-b-10"><strong>Promotion Time : </strong> {{$promotion->created_at->format('H:i')}}
                             <p class="m-b-10"><strong>Promotion Id : </strong> <span class="float-right">{{$promotion->id}}</span></p>
-                            <p class="m-b-10"><strong>Promotion Name. : </strong> <span class="float-right">{{$promotion->name}}</span></p>
+                            <p class="m-b-10"><strong>@lang("vendor/shop/purchase.index.Promotion Name"). : </strong> <span class="float-right">{{$promotion->name}}</span></p>
                             <p class="m-b-10">
                                 <a href="{{route('user.shop.promotions.edit',$promotion->id)}}" class="btn btn-danger">Edit</a></p>
                         </div>
@@ -44,7 +44,7 @@
                             <table class="table mt-4 table-centered">
                                 <thead>
                                 <tr><th style="width: 10%">#</th>
-                                    <th>Item</th>
+                                    <th>@lang("general.Item")</th>
                                     <th style="width: 10%">Promotion</th>
                                     <th style="width: 10%">Actual Price</th>
                                     <th style="width: 10%">Final Price</th>
@@ -72,7 +72,7 @@
                                             @endif
                                             <td>
                                                 <button  data-toggle="modal" data-target="#modals{{ $promotion->id }}"  class="btn btn-outline-light action-icon text-red">
-                                                    <span>Delete</span>    <i  class="mdi mdi-trash-can"></i></button>
+                                                    <span>@lang("general.Delete")</span>    <i  class="mdi mdi-trash-can"></i></button>
                                                 <div class="modal fade" id="modals{{ $promotion->id }}" role="dialog">
                                                     <div class="modal-dialog">
 

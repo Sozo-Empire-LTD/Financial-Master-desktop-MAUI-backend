@@ -222,7 +222,7 @@
             }
 
             if(items.length == 0){
-                html += "<tr><td colspan='4' align='center'>No Results found</td> </tr>"
+                html += "<tr><td colspan='4' align='center'>@php echo __('vendor/create_purchase_order.No Results found') @endphp</td> </tr>"
             }
             $('#product_body').html(html);
         }

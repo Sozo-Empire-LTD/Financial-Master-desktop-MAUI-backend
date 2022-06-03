@@ -44,10 +44,10 @@
                             <table class="table mt-4 table-centered">
                                 <thead>
                                 <tr><th style="width: 10%">#</th>
-                                    <th>Item</th>
-                                    <th style="width: 10%">Quantity</th>
-                                    <th style="width: 10%">Price</th>
-                                    <th style="width: 10%" class="text-right">Total</th>
+                                    <th>@lang("general.Item")</th>
+                                    <th style="width: 10%">@lang("general.Quantity")</th>
+                                    <th style="width: 10%">@lang("general.Price")</th>
+                                    <th style="width: 10%" class="text-right">@lang("general.Total")</th>
                                 </tr></thead>
                                 <tbody>
                                 <?php $counter = 1; ?>

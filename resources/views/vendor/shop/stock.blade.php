@@ -27,7 +27,7 @@
                             <div class="form-group mx-sm-3 mb-2">
                                 <select class="custom-select" name="sort" id="status-select">
                                     <option value="">Sort By</option>
-                                    <option {{$sort == 'name'?'selected':''}} value="name">Name</option>
+                                    <option {{$sort == 'name'?'selected':''}} value="name">@lang("general.Name")</option>
                                     <option {{$sort == 'quantity'?'selected':''}} value="quantity">@lang("vendor/range_stock.Quantity Available")</option>
                                     <option {{$sort == 'sold'?'selected':''}} value="sold">@lang("vendor/range_stock.Quantity Sold/ T.Out") </option>
                                     <option {{$sort == 'purchase'?'selected':''}} value="purchase">@lang("vendor/range_stock.Quantity Purchased/T.In")</option>
@@ -151,7 +151,7 @@
                             @endforeach
 
                             <tr>
-                                <td colspan="3"><b>Total</b></td>
+                                <td colspan="3"><b>@lang("general.Total")</b></td>
                                 <td><b>{{$totalQuantity}}</b></td>
                                 <td><b>{{$totalQuantitySoled}}</b> <div> {{round($totalSales, 2)}}</div></td>
                                 <td><b>{{$totalQuantityPurchased}}</b> <div> {{round($totalPurchases, 2)}}</div></td>

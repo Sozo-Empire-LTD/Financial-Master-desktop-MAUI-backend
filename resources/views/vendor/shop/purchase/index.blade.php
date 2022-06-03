@@ -31,7 +31,7 @@
                                 <small>page {{ $purchases->currentPage() }} of {{ $purchases->total() }} result</small>
                                 <a href="{{route('user.shop.purchase.purchaseTable')}}" class="btn btn-info waves-effect waves-light mb-2 mx-2"><i class="mdi mdi-table mr-1"></i><span class="visible-xs-inline-block">Purchase Table</span></a>
                                 <a href="{{route('user.shop.purchase.create')}}" class="btn btn-danger waves-effect waves-light mb-2 mx-2"><i class="mdi mdi-basket mr-1"></i> Add</a>
-                                <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2">Print</button>
+                                <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2">@lang("general.Print")</button>
                             </div>
                         </div>
                     </div>
@@ -55,7 +55,7 @@
                                     </div>
                                 </div>
                                 <div class="col-md-2 text-right d-flex align-items-start justify-content-end">
-                                    <button class="btn btn-danger btn-md" type="submit">Filter</button>
+                                    <button class="btn btn-danger btn-md" type="submit">@lang("general.Filter")</button>
                                 </div>
                             </div>
                         </form>
@@ -71,7 +71,7 @@
                                 <th>Products</th>
                                 <th>Actual Date</th>
                                 <th>Inserted Date</th>
-                                <th>Total</th>
+                                <th>@lang("general.Total")</th>
                                 <th style="width: 125px;">Action</th>
                             </tr>
                         </thead>
@@ -107,7 +107,7 @@
                                     </td>
                                     <td>
                                         <button  data-toggle="modal" data-target="#modals{{ $purchase->id }}"  class="btn btn-outline-light action-icon text-red">
-                                            <span>Delete</span>    <i  class="mdi mdi-trash-can"></i></button>
+                                            <span>@lang("general.Delete")</span>    <i  class="mdi mdi-trash-can"></i></button>
                                         <div class="modal fade" id="modals{{ $purchase->id }}" role="dialog">
                                             <div class="modal-dialog">
 
@@ -137,7 +137,7 @@
                             @endforeach
                         <tr>
                             <th></th>
-                            <th>Total</th>
+                            <th>@lang("general.Total")</th>
                             <th></th>
                             <th></th>
                             <th></th>
@@ -167,7 +167,7 @@
                     <th>Products</th>
                     <th>Actual Date</th>
                     <th>Inserted Date</th>
-                    <th>Total</th>
+                    <th>@lang("general.Total")</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -203,7 +203,7 @@
                 @endforeach
                 <tr>
                     <th></th>
-                    <th>Total</th>
+                    <th>@lang("general.Total")</th>
                     <th></th>
                     <th></th>
                     <th></th>

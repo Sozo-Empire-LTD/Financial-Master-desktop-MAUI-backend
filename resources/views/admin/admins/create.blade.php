@@ -44,8 +44,8 @@
                         <div class="row">
                             <div class="col-12">
                                 <div class="text-center mb-3">
-                                    <a href="{{route('admin.account.index')}}" type="button" class="btn w-sm btn-light waves-effect">Cancel</a>
-                                    <button type="submit" class="btn w-sm btn-success waves-effect waves-light">Save</button>
+                                    <a href="{{route('admin.account.index')}}" type="button" class="btn w-sm btn-light waves-effect">@lang("general.Cancel")</a>
+                                    <button type="submit" class="btn w-sm btn-success waves-effect waves-light">@lang("general.Save")</button>
                                 </div>
                             </div> <!-- end col -->
                         </div>

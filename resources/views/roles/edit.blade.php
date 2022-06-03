@@ -31,7 +31,7 @@
                     <div class="col-lg-12">
                         <div class="form-row">
                             <div class="form-group col-md-12">
-                                <label for="phone-number-1" class="col-form-label">Name</label>
+                                <label for="phone-number-1" class="col-form-label">@lang("general.Name")</label>
                                 <input type="text" name="name" value="{{old('name', $role->name)}}" required class="form-control"  placeholder="">
                             </div>
                         </div>
