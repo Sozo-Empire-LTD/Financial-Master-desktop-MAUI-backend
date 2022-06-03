@@ -57,6 +57,11 @@
                     </div>
 
                     <div class="form-group mb-3">
+                        <label for="product-description">@lang("general.Maximum Product")</label>
+                        <input class="form-control" value="{{old('max')?old('max'):$item->max}}" type="number" name="max" id="max-product" placeholder="@lang("vendor/shop/purchase/index.Max Product")">
+                    </div>
+
+                    <div class="form-group mb-3">
                         <label for="product-description">@lang("general.Bar Code")</label>
                         <input class="form-control" value="{{old('code')?old('code'):$item->code}}" type="text" name="code" id="code" placeholder="@lang("general.Bar Code")">
                     </div>

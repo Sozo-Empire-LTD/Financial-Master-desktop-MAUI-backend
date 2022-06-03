@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Vendor\POS;
 
 use App\Http\Controllers\Controller;
 use App\Product;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use App\Stores;
@@ -184,5 +185,48 @@ class StockController extends Controller{
         return $value;
     }
 
+    public function allPurchaseOrders(Request $request){
+        $search  = [
+            'q' => null,
+            'limit' => 20,
+            'to' => Carbon::now(),
+            'from' => Carbon::now()->subWeek()
+        ];
+        $purchaseOrders = \App\Business::find(get_b())->purchaseOrders();
+
+        if ($request->get('q')) {
+            $search['q'] = $request->get('q');
+//            $purchases  = $purchases->where('supplier', 'like', '%' . $search['q'] . '%')->orWhere('id', 'like', '%' . $search['q'] . '%');
+
+            $purchaseOrders = $purchaseOrders->with('products');
+        }
+
+        if ($request->get('from')) {
+            $search['from'] = $request->get('from');
+            $purchaseOrders  = $purchaseOrders->where('updated_at', '>=', Carbon::make($search['from']));
+        }
+
+
+        if ($request->get('to')) {
+            $search['to'] = $request->get('to');
+            $purchaseOrders  = $purchaseOrders->where('updated_at', '<=', Carbon::make($search['to'])->addDay());
+        }
+
+        if ($request->get('limit')) {
+            $search['limit'] = $request->get('limit');
+            Session::put('per_page', $request->limit);
+        }
+        else {
+            if(!empty(Session::get('per_page'))){
+                $search['limit'] = Session::get('per_page');
+            }
+        }
+        $data['search'] = $search;
+        $data['title'] = "All Purchase Orders from ".Carbon::make( $search['from'])." to "
+            .Carbon::make( $search['to']);
+        $data['purchase_orders'] = $purchaseOrders->orderBy('updated_at','DESC')->where('business_id',get_b())->paginate($search['limit']);
+//        return view('vendor.shop.purchase.index')->with($data);
+        return view('vendor.shop.purchase_orders')->with($data);
+    }
 
 }

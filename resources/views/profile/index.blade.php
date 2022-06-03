@@ -51,7 +51,7 @@
                                     <th>Business Name</th>
                                     <th>Role</th>
                                     <th>Created Date</th>
-                                    <th>Status</th>
+                                    <th>@lang("general.Status")</th>
                                     <th>Action</th>
                                 </tr>
                             </thead>

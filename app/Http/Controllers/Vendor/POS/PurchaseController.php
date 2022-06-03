@@ -9,6 +9,7 @@ use App\Notifications\ProductExpired;
 use App\Notifications\ProductFinish;
 use App\Product;
 use App\Purchase;
+use App\PurchaseOrder;
 use App\PurchaseProduct;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -84,6 +85,7 @@ class PurchaseController extends Controller{
     }
 
     public function store(Request $request){
+        /** If You Edit please edit PurchaseOrder Purchase Thank */
         $this->validate($request, [
             'date' => 'nullable',
             'name' => 'nullable',
@@ -282,6 +284,8 @@ class PurchaseController extends Controller{
     }
 
     public function purchaseOrder(){
+        return redirect()->action('Vendor\POS\PurchaseOrderController@index');
+        return redirect()->to(route('user.shop.purchase_order.store', ['name'=> 'name']));
         Log::debug(get_b());
         $products = Product::where('shop_id', get_b())->get();
         if(count($products) == 0){
@@ -289,6 +293,10 @@ class PurchaseController extends Controller{
 
             return redirect()->to(route('user.shop.products.index'));
         }
+        $purchase_order = PurchaseOrder::create([
+            'user_id' => Auth::id(),
+            'business_id' => get_b()
+        ]);
         $final = [];
         foreach ($products as $product){
             $quantity = $product->C_quantity();
@@ -302,12 +310,19 @@ class PurchaseController extends Controller{
                     $last_price = $product->price;
                 }
                 if($product->min - $quantity == 0){
-                    $product->quantity = 1;
+                    $product->quantity = 1; // put max quantity
                 }
                 else
                     $product->quantity = $product->C_quantity();
                 $product->price = $last_price;
                 $product->sum_price = $product->min * $last_price;
+
+                DB::table('product_purchase_order')->insert([
+                    'product_id' => $product->id,
+                    'quantity' => $product->quantity,
+                    'purchase_order_id' => $purchase_order->id,
+                    'price' => $last_price,
+                ]);
                 array_push($final, $product);
             }
         }

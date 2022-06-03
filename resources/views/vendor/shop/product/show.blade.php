@@ -94,6 +94,9 @@
                             @if($item->min != null)
                                 <h4 class="mb-2">@lang("general.Minimum Amount") : <span class="text-muted mr-2"></span> <b>{{$item->min}}</b></h4>
                             @endif
+                            @if($item->max != null)
+                                <h4 class="mb-2">@lang("general.Maximum Amount") : <span class="text-muted mr-2"></span> <b>{{$item->max}}</b></h4>
+                            @endif
                             @if($item->code != null)
                                 <h4 class="mb-2">@lang("general.Product Code") : <span class="text-muted mr-2"></span> <b>{{$item->code}}</b></h4>
                             @endif

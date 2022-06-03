@@ -31,6 +31,7 @@ class ShopProducts extends Migration
             $table->integer('logged_by');
             $table->enum('signal', [21, 14, 5, 3, 1])->nullable();
             $table->integer('min')->nullable();
+            $table->integer('max')->nullable();
             $table->timestamps();
         });
     }

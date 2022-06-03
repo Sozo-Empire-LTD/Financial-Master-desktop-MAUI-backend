@@ -108,6 +108,7 @@ class ProductController extends Controller{
                         'logged_by' => \Auth::user()->id,
                         'image' => $product['image'],
                         'code' => $product['code'],
+                        'min' => $product['min'],
                         'location' => $product['location'],
                         'created_at' => $request->date." 00:00:00"
                     ]);
@@ -168,6 +169,7 @@ class ProductController extends Controller{
             $input['shop_id'] = get_b();
             $input['category_id'] = $request->category;
             $input['min'] = $request->min;
+            $input['max'] = $request->max;
             $input['location'] = $request->location;
             $input['code'] = $request->code;
             $input['signal'] = $request->signal;
@@ -268,6 +270,7 @@ class ProductController extends Controller{
         $item->description = $request->description;
         $item->category_id = $request->category;
         $item->min = $request->min;
+        $item->max = $request->max;
         $item->location = $request->location;
         $item->code = $request->code;
         $item->signal = $request->signal;

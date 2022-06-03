@@ -12,8 +12,16 @@ use Illuminate\Support\Facades\Log;
 class Product extends Model
 {
     protected $fillable = [
-        'name', 'price', 'category_id', 'shop_id', 'code', 'description', 'location', 'slug', 'logged_by', 'image', 'expires_on', 'min', 'signal',
+        'name', 'price', 'category_id', 'shop_id', 'code', 'description', 'location', 'slug', 'logged_by', 'image', 'expires_on', 'min', 'max', 'signal',
     ];
+
+    public function purchaseOrder(){
+        return $this->belongsToMany(PurchaseOrder::class)
+            ->withPivot([
+                'price',
+                'quantity',
+            ]);
+    }
 
     public function promotions(){
         return $this->belongsToMany(Promotion::class);

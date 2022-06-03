@@ -70,7 +70,7 @@
                                 <th>Supplier</th>
                                 <th>Products</th>
                                 <th>Actual Date</th>
-                                <th>Inserted Date</th>
+                                <th>@lang("general.Inserted Date")</th>
                                 <th>@lang("general.Total")</th>
                                 <th style="width: 125px;">Action</th>
                             </tr>
@@ -166,7 +166,7 @@
                     <th>Supplier</th>
                     <th>Products</th>
                     <th>Actual Date</th>
-                    <th>Inserted Date</th>
+                    <th>@lang("general.Inserted Date")</th>
                     <th>@lang("general.Total")</th>
                 </tr>
                 </thead>

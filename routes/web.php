@@ -43,6 +43,7 @@
                     Route::resource('defects','Vendor\POS\DefectController');
                     Route::resource('purchase','Vendor\POS\PurchaseController');
                     Route::resource('promotions','Vendor\POS\PromotionController');
+                    Route::resource('purchase_order','Vendor\POS\PurchaseOrderController');
 
                     Route::get('transfers', 'Vendor\POS\TransferController@index')->name('transfers.index');
                     Route::get('transfers/create', 'Vendor\POS\TransferController@create')->name('transfers.create');
@@ -54,7 +55,7 @@
 
                     Route::get('/purchase/purchase_order/table', 'Vendor\POS\SalesController@topPurchase')->name('purchase.purchaseTable');
                     Route::get('/purchase/sales_order/table', 'Vendor\POS\SalesController@topSales')->name('sales.purchaseTable');
-                    Route::get('/stocks/purchase/order', 'Vendor\POS\PurchaseController@purchaseOrder');
+//                    Route::get('/stocks/purchase/order', 'Vendor\POS\PurchaseController@purchaseOrder');
 
                     Route::post('stock/vendor/promotion_product', 'Vendor\POS\PromotionController@promotionProduct')->name('purchase_order');
                     Route::delete('stock/vendor/promotion_product/{product_id}/{promotion_id}', 'Vendor\POS\PromotionController@promotionProductDelete');
@@ -64,7 +65,9 @@
                     Route::get('stock', 'Vendor\POS\StockController@stock')->name('stock');
                     Route::get('stock/vendor/purchase_order', 'Vendor\POS\StockController@purchaseOrder')->name('purchase_order');
                     Route::get('stock/vendor/purchase_order/create', 'Vendor\POS\StockController@createPurchaseOrder')->name('purchase_order_create');
+                    Route::get('stock/vendor/purchase_order/purchase/{purchase_order_id}', 'Vendor\POS\PurchaseOrderController@purchaseOrderPurchase')->name('purchase_order_purchase');
                     Route::get('stock/vendor/purchase_order/store', 'Vendor\POS\StockController@storePurchaseOrder')->name('purchase_order_store');
+                    Route::get('stock/vendor/purchase_order/view/all' ,'Vendor\POS\StockController@allPurchaseOrders')->name('purchase_order.all');
                     Route::get('stock_range', 'Vendor\POS\StockController@stock_range')->name('stock_range');
 
                     Route::get('export_product', 'Vendor\ExportController@index')->name('export_product');

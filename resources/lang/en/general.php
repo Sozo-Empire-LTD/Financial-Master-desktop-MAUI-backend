@@ -93,7 +93,14 @@ return [
     "QR Code" => "QR Code",
     "Product Type" => "Product Type",
     "Defects" => "Defects",
-    "Add" => "Add",
-    "Add" => "Add",
+    "Purchases" => "Purchases",
+    "Purchase" => "Purchase",
+    "BarCode" => "BarCode",
+    "Maximum Product" => "Maximum Product",
+    "Maximum Amount" => "Maximum Amount",
+    "Sales" => "Sales",
+    "Sales" => "Sales",
+    "Sales" => "Sales",
+    "Sales" => "Sales",
 
 ];

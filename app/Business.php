@@ -67,6 +67,10 @@ class Business extends Model
         return $this->hasMany(Transactions::class,'business_id');
     }
 
+    public function purchaseOrders(){
+        return $this->hasMany(PurchaseOrder::class);
+    }
+
     public function sales(){
         return $this->hasMany(Sales::class,'shop_id');
     }

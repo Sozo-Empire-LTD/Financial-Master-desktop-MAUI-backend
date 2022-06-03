@@ -11,8 +11,9 @@
 
                         <div class="d-flex align-items-right">
 {{--                            <small>page {{ $purchases->currentPage() }} of {{ $purchases->total() }} result</small>--}}
-                            <a href="/pos/stock/vendor/purchase_order/create" class="btn btn-danger waves-effect waves-light mb-2 mx-2"><i class="mdi mdi-basket mr-1"></i> @lang("general.Edit")</a>
+                            <a href="{{route('user.shop.purchase_order.edit', \Illuminate\Support\Facades\Session::get('purchase_order_id'))}}" class="btn btn-danger waves-effect waves-light mb-2 mx-2"><i class="mdi mdi-pencil mr-1"></i> @lang("general.Edit")</a>
                             <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2">@lang("general.Print")</button>
+                            <a href="/pos/stock/vendor/purchase_order/purchase/{{\Illuminate\Support\Facades\Session::get('purchase_order_id')}}" class="btn btn-warning waves-effect waves-light mb-2 mx-2"><i class="mdi mdi-basket mr-1"></i> @lang("general.Purchase")</a>
                         </div>
                     </div>
 
@@ -24,8 +25,9 @@
                             <tr>
                                 <th>SN</th>
                                 <th>@lang("general.Name")</th>
-                                <th>@lang("vendor/purchaseorder.Quantity Left")</th>
                                 <th>@lang("vendor/purchaseorder.Min Quantity")</th>
+                                <th>@lang("general.Quantity")</th>
+                                <th>@lang("general.Price")</th>
                                 <th>@lang("general.Total") (XAF)</th>
                             </tr>
                         </thead>
@@ -49,18 +51,23 @@
 {{--                                            <img src="{{route('image.render',$product->image?$product->image:'')}}"  onerror="this.onerror=null; this.src='{{ url('public/') }}/image/product.png'" alt="product-img" height="32" />--}}
 {{--                                        @endif--}}
 {{--                                    </td>--}}
-                                    <td>{{ $product->quantity }}</td>
                                     <td>{{ $product->min }}</td>
-                                    <td>{{ $product->min * $product->price }}</td>
+                                    <td>{{ $product->quantity }}</td>
+                                    <td>{{ $product->price }}</td>
+                                    <td>{{ $product->quantity * $product->price }}</td>
+                                    @php $total += $product->quantity * $product->price @endphp
                                 </tr>
                             @endforeach
                         <tr>
                             <th></th>
                             <th>@lang("general.Total")</th>
-                            <th>{{ collect($products)->pluck('quantity')->sum() }}</th>
-                            <th>{{ collect($products)->pluck('min')->sum() }}</th>
+                            <th>-</th>
+                            <th>-</th>
+{{--                            <th>{{ collect($products)->pluck('quantity')->sum() }}</th>--}}
+{{--                            <th>{{ collect($products)->pluck('min')->sum() }}</th>--}}
+                            <th>-</th>
                             {{--                                <th>Payment Status</th>--}}
-                            <th>{{ collect($products)->pluck('sum_price')->sum() }}</th>
+                            <th>{{$total}}</th>
                         </tr>
                         </tbody>
                     </table>
@@ -80,7 +87,7 @@
 {{--                    <th>Supplier</th>--}}
 {{--                    <th>Products</th>--}}
 {{--                    <th>Actual Date</th>--}}
-{{--                    <th>Inserted Date</th>--}}
+{{--                    <th>@lang("general.Inserted Date")</th>--}}
 {{--                    <th>@lang("general.Total")</th>--}}
 {{--                </tr>--}}
 {{--                </thead>--}}

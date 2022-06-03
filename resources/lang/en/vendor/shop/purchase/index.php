@@ -19,6 +19,7 @@ return [
     "Please enter product Location" => "Please enter product Location",
     "Max File size" => "Max File size",
     "Min Product before Notification" => "Min Product before Notification",
+    "Max Product" => "Max Product",
     "Select product to export" => "Select product to export",
     "Export with quantity" => "Export with quantity",
     "File must be downloaded from another shop." => "File must be downloaded from another shop.",

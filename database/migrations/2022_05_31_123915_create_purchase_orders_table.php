@@ -16,7 +16,11 @@ class CreatePurchaseOrdersTable extends Migration
         Schema::create('purchase_orders', function (Blueprint $table) {
             $table->id();
             $table->enum('status', ['PURCHASED', 'PENDING'])->default('PENDING');
-
+            $table->integer('user_id');
+            $table->integer('purchase_id');
+            $table->integer('business_id');
+            $table->string('slug')->nullable();
+            $table->float('total')->nullable();
             $table->timestamps();
         });
     }

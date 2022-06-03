@@ -22,7 +22,7 @@
                             <th>Title</th>
                             <th>Amount</th>
                             <th>Actual Date</th>
-                            <th>Inserted Date</th>
+                            <th>@lang("general.Inserted Date")</th>
                             <th></th>
                         </tr>
                         </thead>

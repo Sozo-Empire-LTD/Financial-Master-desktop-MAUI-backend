@@ -66,7 +66,7 @@
                                 <th>>@lang("general.Registered By")<</th>
                                 <th>Products</th>
                                 <th>Actual Date</th>
-                                <th>Inserted Date</th>
+                                <th>@lang("general.Inserted Date")</th>
                                 <th>@lang("general.Total")</th>
                                 <th style="width: 125px;">Action</th>
                             </tr>

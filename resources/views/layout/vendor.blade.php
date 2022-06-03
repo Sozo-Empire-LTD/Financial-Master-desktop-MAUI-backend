@@ -159,10 +159,15 @@ $unread = $user->unreadNotifications;
                             </a>
                         @endif
                         @if(\App\Business::find(get_b()) && \App\Business::find(get_b())->isShop())
-                            <a href="/pos/stocks/purchase/order" class="dropdown-item notify-item">
-                                <i class="mdi mdi-format-list-bulleted"></i>
-                                <span>Generate Purchase Order</span>
-                            </a>
+                            <form action="{{route('user.shop.purchase_order.store')}}" method="post"    enctype="multipart/form-data">
+                                @csrf
+
+                                <button type="submit" class="dropdown-item notify-item">
+                                    <i class="mdi mdi-format-list-bulleted"></i>
+                                    <span>Generate Purchase Order</span>
+                                </button>
+                            </form>
+
                         @endif
                         <div class="dropdown-divider"></div>
 
@@ -301,7 +306,7 @@ $unread = $user->unreadNotifications;
                                             </li>
 
                                             <li>
-                                                <a href="/pos/stock/vendor/purchase_order">
+                                                <a href="{{route('user.shop.purchase_order.index')}}">
                                                     <i class=" fa fa-list "></i>
                                                     <span>Purchase Order</span>
                                                 </a>

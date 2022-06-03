@@ -47,12 +47,17 @@
 
                     <div class="form-group mb-3">
                         <label for="product-price">@lang("general.Location") <span class="text-danger"></span></label>
-                        <textarea class="form-control" name="location" id="product_location" rows="5" placeholder="@lang("vendor/shop/purchase.index.Please enter product Location")">{{old('location')}}</textarea>
+                        <textarea class="form-control" name="location" id="product_location" rows="5" placeholder="@lang("vendor/shop/purchase/index.Please enter product Location")">{{old('location')}}</textarea>
                     </div>
 
                     <div class="form-group mb-3">
                         <label for="product-description">@lang("general.Minimum Product")</label>
-                        <input class="form-control" value="{{old('min')}}" type="number" name="min" id="min-product" placeholder="@lang("vendor/shop/purchase.index.Min Product before Notification")">
+                        <input class="form-control" value="{{old('min')}}" type="number" name="min" id="min-product" placeholder="@lang("vendor/shop/purchase/index.Min Product before Notification")">
+                    </div>
+
+                    <div class="form-group mb-3">
+                        <label for="product-description">@lang("general.Maximum Product")</label>
+                        <input class="form-control" value="{{old('max')}}" type="number" name="max" id="max-product" placeholder="@lang("vendor/shop/purchase/index.Max Product")">
                     </div>
 
                     <div class="form-group mb-3">

@@ -146,21 +146,21 @@
             })
              final = JSON.stringify(final);
             $.ajax({
-                type: "GET",
-                url: "/pos/stock/vendor/purchase_order/store",
+                type: "PUT",
+                url: "/pos/purchase_order/"+{!! json_encode(\Illuminate\Support\Facades\Session::get('purchase_order_id')) !!},
                 dataType: 'JSON',
                 data: {
+                    "_token": "{{ csrf_token() }}",
                     'value':final
                 },
                 success: function (response) {
-                    let html = "";
-                    items = response.data;
-                    sessionStorage.setItem('items',JSON.stringify(items));
                     window.location.replace('/pos/stock/vendor/purchase_order');
-                    refresh();
+
                 },
                 error: function(e){
+                    window.location.replace('/pos/stock/vendor/purchase_order');
                     console.log(e);
+                    console.log('e');
                 }
             });
 
