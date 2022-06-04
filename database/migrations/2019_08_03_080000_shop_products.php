@@ -29,7 +29,7 @@ class ShopProducts extends Migration
             $table->string('whole_sale_price')->nullable();
             $table->integer('shop_id');
             $table->integer('logged_by');
-            $table->enum('signal', [21, 14, 5, 3, 1])->nullable();
+            $table->enum('signal', [21, 10, 5, 3, 1])->nullable();
             $table->integer('min')->nullable();
             $table->integer('max')->nullable();
             $table->timestamps();

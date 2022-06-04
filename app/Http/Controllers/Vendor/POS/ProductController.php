@@ -83,6 +83,7 @@ class ProductController extends Controller{
     }
 
     public function store(Request $request){
+        DB::beginTransaction();
         if($request->action == 1){
             $file = $request->file('file');
             // File Details
@@ -109,6 +110,8 @@ class ProductController extends Controller{
                         'image' => $product['image'],
                         'code' => $product['code'],
                         'min' => $product['min'],
+                        'signal' => $product['signal'],
+                        'max' => $product['max'],
                         'location' => $product['location'],
                         'created_at' => $request->date." 00:00:00"
                     ]);
@@ -131,6 +134,7 @@ class ProductController extends Controller{
                         \App\PurchaseProduct::create([
                             'purchase_id' => $purchase->id,
                             'product_id' =>$products->id,
+                            'expires_on' =>$product['expires_on'],
                             'quantity' =>$product['quantity'],
                             'price'=> $products->price,
                             'created_at' => $request->date." 00:00:00"
@@ -179,6 +183,7 @@ class ProductController extends Controller{
                 $input['image'] = $image;
             }
             $product = \App\Product::create($input);
+            DB::commit();
             return redirect()->to(route('user.shop.products.index'))->with('success', "Product created successfully");
         }
     }
