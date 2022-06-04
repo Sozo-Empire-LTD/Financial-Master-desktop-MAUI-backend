@@ -40,9 +40,6 @@ class ProductController extends Controller{
         $products = \App\Business::find(get_b())->products()->leftJoin('sales_product','products.id','=','sales_product.product_id')
             ->selectRaw('products.*, COALESCE(sum(sales_product.quantity),0) total')
              ->groupBy('products.id');
-
-
-
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
             $products = $products->where('products.name', 'like', '%' . $search['q'] . '%')
@@ -84,7 +81,8 @@ class ProductController extends Controller{
 
     public function store(Request $request){
         DB::beginTransaction();
-        if($request->action == 1){
+        if($request->action == 1)
+        {
             $file = $request->file('file');
             // File Details
 
@@ -97,6 +95,13 @@ class ProductController extends Controller{
                 $collection = Excel::toArray(new ProductImport, $file);
                 foreach ($collection[0] as $product) {
                     Log::debug($product);
+                    $price = 0;
+                    if($product['selling_price']){
+                        $price = $product['selling_price'];
+                    }
+                    else {
+                        $price = $product['price'];
+                    }
                     $date = new \DateTime();
                     $slug = \Hash::make($product['name'] .$date->format('Y-m-d H:i:s'));
                     $products = \App\Product::create([
@@ -121,7 +126,7 @@ class ProductController extends Controller{
                         $purchase->slug = str_replace("/","", \Hash::make($request->name.$date->format('Y-m-d H:i:s')));
                         $purchase->shop_id = get_b();
                         $purchase->seller_id= \Auth::user()->id;
-                        $purchase->amount = $product['price'] *$product['quantity'];
+                        $purchase->amount = $price *$product['quantity'];
                         if($request->name){
                             $purchase->supplier = "Import Products from Template";
                         }
@@ -136,11 +141,13 @@ class ProductController extends Controller{
                             'product_id' =>$products->id,
                             'expires_on' =>$product['expires_on'],
                             'quantity' =>$product['quantity'],
-                            'price'=> $products->price,
+                            'price'=> $price,
                             'created_at' => $request->date." 00:00:00"
                         ]);
                     }
                 }
+                DB::commit();
+
                 return redirect()->to(route('user.shop.products.index'));
 
             }
@@ -186,6 +193,7 @@ class ProductController extends Controller{
             DB::commit();
             return redirect()->to(route('user.shop.products.index'))->with('success', "Product created successfully");
         }
+
     }
 
     public function edit(Request $request, $slug){
