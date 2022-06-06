@@ -18,7 +18,7 @@
                     <thead class="thead-dark">
                     <tr>
                         <th>SN</th>
-                        <th>Category</th>
+                        <th>@lang("general.Category")</th>
                         <th>Title</th>
                         <th>Amount</th>
                         <th>Actual Date</th>

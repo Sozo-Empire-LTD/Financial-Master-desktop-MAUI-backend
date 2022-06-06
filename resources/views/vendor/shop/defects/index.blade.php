@@ -38,7 +38,7 @@
                             <div class="row">
                                 <div class="col-md-5">
                                     <input type="text" name="q" value="{{ $search['q'] }}" class="form-control"
-                                           placeholder="Type here to search...">
+                                           placeholder="@lang("general.Type here to search")...">
                                 </div>
 
                                 <div class="col-md-5">
@@ -68,7 +68,7 @@
                                 <th>Actual Date</th>
                                 <th>@lang("general.Inserted Date")</th>
                                 <th>@lang("general.Total")</th>
-                                <th style="width: 125px;">Action</th>
+                                <th style="width: 125px;">@lang("general.Action")</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -111,11 +111,11 @@
                                                 <!-- Modal content-->
                                                 <div class="modal-content">
                                                     <div class="modal-header d-flex justify-content-between">
-                                                        <h4 class="modal-title">Confirm action</h4>
+                                                        <h4 class="modal-title">@lang("general.Confirm action")</h4>
                                                         <button type="button" class="close" data-dismiss="modal">&times;</button>
                                                     </div>
                                                     <div class="modal-body">
-                                                        <p>Are you sure about this ?</p>
+                                                        <p>@lang("general.Are you sure about this ?")</p>
                                                     </div>
                                                     <div class="modal-footer">
                                                         {!! Form::open(['method'=>'DELETE', 'route' => ['user.shop.defects.show', $defect->slug] ]) !!}

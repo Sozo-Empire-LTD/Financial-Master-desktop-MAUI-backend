@@ -50,7 +50,7 @@
                             <div class="row">
                                 <div class="col-md-5 mt-3 mt-md-0">
                                     <input type="text" name="q" value="{{ $search['q'] }}" class="form-control"
-                                           placeholder="Type here to search...">
+                                           placeholder="@lang("general.Type here to search")...">
                                 </div>
 
                                 <div class="col-md-5 mt-3 mt-md-0">

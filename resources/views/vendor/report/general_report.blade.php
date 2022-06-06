@@ -70,7 +70,7 @@ $total -= $result->amount($business_a);
                                     @if($result->amount($business_a) > 0)
                                         <tr>
                                             <td>{{$k+1}}</td>
-                                            <td>Total {{$result->name}}</td>
+                                            <td>@lang("general.Total") {{$result->name}}</td>
                                             <td class="pull-right"><b>{{$result->amount($business_a)}}</b></td>
                                         </tr>
                                     @endif

@@ -20,7 +20,7 @@
                         <thead>
                         <tr>
                             <th align="start">Roles</th>
-                            <th align="right">Action</th>
+                            <th align="right">@lang("general.Action")</th>
                         </tr>
                         </thead>
                         <tbody>

@@ -23,7 +23,7 @@
                         <thead>
                         <tr>
                             <th align="start" width="60%">Permission</th>
-                            <th align="right" >Action</th>
+                            <th align="right" >@lang("general.Action")</th>
                         </tr>
                         </thead>
                         <tbody>

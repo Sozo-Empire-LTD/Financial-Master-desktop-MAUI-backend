@@ -47,7 +47,7 @@
                                 <thead>
                                     <tr>
                                         <th style="width: 10%">#</th>
-                                        <th>Income Category</th>
+                                        <th>@lang("general.Income Category")</th>
                                         <th>Income Title</th>
                                         <th style="width: 20%">Amount</th>
                                     </tr>
@@ -103,7 +103,7 @@
                         <div class="col-lg-12">
 
                             <div class="form-group">
-                                <label for="example-select">Income Category</label>
+                                <label for="example-select">@lang("general.Income Category")</label>
                                 <select class="form-control" name="income_category" id="example-select">
                                     <option selected disabled>--Select category--</option>
                                     @foreach(\App\Business::find(get_b())->i_categories as $expenseCat)

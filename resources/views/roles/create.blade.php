@@ -34,7 +34,7 @@
                             </div>
                         </div>
                         <div class="form-group">
-                            <label for="example-textarea">Description</label>
+                            <label for="example-textarea">@lang("general.Description")</label>
                             <textarea class="form-control"  required name="content" id="example-textarea" rows="5"></textarea>
                         </div>
                     </div>

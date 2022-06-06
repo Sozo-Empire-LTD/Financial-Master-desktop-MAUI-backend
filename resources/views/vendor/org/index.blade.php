@@ -53,7 +53,7 @@
                             @if(App\Business::find(get_b())->type->name == "Shop")
                                 <p class="text-muted mb-1 text-truncate">Stock</p>
                             @else
-                                <p class="text-muted mb-1 text-truncate">Income Category</p>
+                                <p class="text-muted mb-1 text-truncate">@lang("general.Income Category")</p>
                             @endif
                         </div>
                     </div>

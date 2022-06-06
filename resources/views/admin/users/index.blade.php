@@ -42,7 +42,7 @@
                                 <div class="row">
                                     <div class="col-md-10">
                                         <input type="text" name="q" value="{{ $search['q'] }}" class="form-control form-control-sm"
-                                               placeholder="Type here to search...">
+                                               placeholder="@lang("general.Type here to search")...">
                                     </div>
                                     <div class="col-md-2 text-right d-flex align-items-end justify-content-end mt-3 mt-md-0">
                                         <button class="btn btn-danger btn-sm" type="submit">@lang("general.Filter")</button>
@@ -60,7 +60,7 @@
                             <th>Email</th>
                             <th>@lang("general.Location")</th>
                             <th>Create Date</th>
-                            <th style="width: 85px;">Action</th>
+                            <th style="width: 85px;">@lang("general.Action")</th>
                         </tr>
                         </thead>
                         <tbody>

@@ -36,7 +36,7 @@
                             <th>Address</th>
                             <th>Create Date</th>
                             <th>@lang("general.Status")</th>
-                            <th style="width: 85px;">Action</th>
+                            <th style="width: 85px;">@lang("general.Action")</th>
                         </tr>
                         </thead>
                         <tbody>

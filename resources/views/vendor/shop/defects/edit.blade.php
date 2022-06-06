@@ -50,7 +50,7 @@
                 <div class="card-box">
                     <div class="row">
                         <div class="col-sm-6 align-content-center">
-                            <h4 class="header-title mb-3">Defected Product</h4>
+                            <h4 class="header-title mb-3">@lang("general.Defected Product")</h4>
                         </div>
                     </div>
                    <div class="tab-content">

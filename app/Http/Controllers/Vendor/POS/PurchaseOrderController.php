@@ -119,7 +119,7 @@ class PurchaseOrderController extends Controller
         Session::put('purchase_order', $final);
 
 
-        return redirect('/pos/stock/vendor/purchase_order');
+        return $this->show($purchase_order->id);
     }
 
     public function show($purchase_order_id){

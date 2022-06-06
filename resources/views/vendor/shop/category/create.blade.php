@@ -14,7 +14,7 @@
 
                     </div>
                     <div class="d-flex justify-content-end">
-                        <button type="button"id="addCategory" class="btn btn-primary"> Add Category</button>
+                        <button type="button"id="addCategory" class="btn btn-primary"> @lang("general.Add Category")</button>
                     </div>
                 </div>
             </div>
@@ -63,11 +63,11 @@
                 html += "<div id='category"+i+"'>"+
                     "        <div class='d-flex flex-nowrap justify-content-between align-items-center'>"+
                     "            <div class='form-group mr-4 flex-grow-1 mb-3'>"+
-                    "                <label for='product-name'>Category Name <span class='text-danger'>*</span></label>"+
+                    "                <label for='product-name'>@php echo __('general.Category Name') @endphp <span class='text-danger'>*</span></label>"+
                     "                <div class='input-group'>" +
                     "                   <div class='w-100 input-group-append'>" +
-                    "                       <input type='text' id='product-name' value='"+category.name+"' onchange='updateName("+i+", this.value)'   name='name[]' class='form-control' placeholder='name'>" +
-                    "                        <button onclick='deleteCategory("+i+")' class='btn btn-dark waves-effect waves-light' type='button'> Remove</button>" +
+                    "                       <input type='text' id='product-name' value='"+category.name+"' onchange='updateName("+i+", this.value)'   name='name[]' class='form-control' placeholder='@php echo __('general.Name') @endphp'>" +
+                    "                        <button onclick='deleteCategory("+i+")' class='btn btn-dark waves-effect waves-light' type='button'> @php echo __('general.Delete') @endphp</button>" +
                     "                    </div>" +
                     "               </div>"+
                     "            </div>"+
@@ -77,7 +77,7 @@
                     "        <div class='collapse' id='collapse"+i+"'>"+
                     "            <div class='form-group mb-3'>"+
                     "                <label for='product-description'> Description</label>"+
-                    "                <textarea class='form-control'  name='description[]' id='product-description' onchange='updateDescription("+i+", this.value)' rows='5' placeholder='Please enter description'>"+
+                    "                <textarea class='form-control'  name='description[]' id='product-description' onchange='updateDescription("+i+", this.value)' rows='5' placeholder='@php echo __('general.Please enter description') @endphp'>"+
                                         category.description+
                     "                </textarea>"+
                     "            </div>"+

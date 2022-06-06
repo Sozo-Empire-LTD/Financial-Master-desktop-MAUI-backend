@@ -75,7 +75,7 @@
                             <thead>
                             <tr>
                                 <th>SN</th>
-                                <th>Category</th>
+                                <th>@lang("general.Category")</th>
                                 <th>Title</th>
                                 <th>Actual Date</th>
                                 <th>Registered Date</th>
@@ -123,7 +123,7 @@
 
         <div class="col-xl-4 order-xl-2 order-1">
             <div class="card-box">
-                <h4 class="header-title mb-3">Filters</h4>
+                <h4 class="header-title mb-3">>@lang("general.Filters")</h4>
 
                 <form>
                     <div class="row">
@@ -170,7 +170,7 @@
                         </div>
 
                         <div class="col-lg-12 col-md-12">
-                            <button type="submit" class="btn btn-success waves-effect waves-light">Apply Filter</button>
+                            <button type="submit" class="btn btn-success waves-effect waves-light">@lang("general.Apply Filter")</button>
                         </div>
 
                     </div> <!-- end row-->

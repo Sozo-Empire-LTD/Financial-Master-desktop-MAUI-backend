@@ -43,7 +43,7 @@
                                 <th>Email</th>
                                 <th>Address</th>
                                 <th>Created Date</th>
-                                <th style="width: 82px;">Action</th>
+                                <th style="width: 82px;">@lang("general.Action")</th>
                             </tr>
                         </thead>
                         <tbody>

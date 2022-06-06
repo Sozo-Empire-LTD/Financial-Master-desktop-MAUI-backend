@@ -76,7 +76,7 @@
                                                 @endif
                                             @endforeach
                                         </select>
-                                        <button type="submit" class="btn btn-success waves-effect waves-light">Apply Filter</button>
+                                        <button type="submit" class="btn btn-success waves-effect waves-light">@lang("general.Apply Filter")</button>
                                     </div>
                                 </div>
                             </form>

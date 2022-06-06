@@ -29,7 +29,7 @@
                             <small>page {{ $categories->currentPage() }} of {{ $categories->total() }} result</small>
                             @if(\Auth::user()->hasPermissionTo(get_b(),"create_categories"))
                                 <div class="text-lg-right">
-                                    <a type="button" href="{{route('user.shop.categories.create')}}?type={{request('type')}}" class="btn btn-danger waves-effect waves-light ml-2"><i class="mdi mdi-basket mr-1"></i> Add Category</a>
+                                    <a type="button" href="{{route('user.shop.categories.create')}}?type={{request('type')}}" class="btn btn-danger waves-effect waves-light ml-2"><i class="mdi mdi-basket mr-1"></i> @lang("general.Add Category")</a>
                                 </div>
                             @endif
                         </div>
@@ -41,14 +41,14 @@
                             <div class="row">
                                 <div class="col-md-5">
                                     <input type="text" name="q" value="{{ $search['q'] }}" class="form-control"
-                                           placeholder="Type here to search...">
+                                           placeholder="@lang("general.Type here to search")...">
                                 </div>
 
                                 <div class="col-md-5">
                                     <select class="custom-select" name="type" id="status-select">
-                                        <option {{ $search['type'] == 'income'?'selected':'' }} value="income">Income Category</option>
-                                        <option {{ $search['type'] == 'expense'?'selected':'' }} value="expense">Expenses Category</option>
-                                        <option {{ $search['type'] == 'product'?'selected':'' }} value="product">Product Category</option>
+                                        <option {{ $search['type'] == 'income'?'selected':'' }} value="income">@lang("general.Income Category")</option>
+                                        <option {{ $search['type'] == 'expense'?'selected':'' }} value="expense">@lang("general.Expenses Category")</option>
+                                        <option {{ $search['type'] == 'product'?'selected':'' }} value="product">@lang("general.Product Category")</option>
                                     </select>
                                 </div>
                                 <div class="col-md-2 text-right d-flex align-items-end justify-content-end mt-3 mt-md-0">
@@ -64,11 +64,11 @@
                         <thead class="thead-light">
                             <tr>
                                 <th>SN</th>
-                                <th>Category Name</th>
-                                @if(!request('type'))<th>categories</th>@endif
-                                <th>Description</th>
-                                <th>Created by</th>
-                                <th style="width: 125px;">Action</th>
+                                <th>@lang("general.Category Name")</th>
+                                @if(!request('type'))<th>@lang("general.Categories")</th>@endif
+                                <th>@lang("general.Description")</th>
+                                <th>@lang("general.Created by")</th>
+                                <th style="width: 125px;">@lang("general.Action")</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -103,11 +103,11 @@
                                                     <!-- Modal content-->
                                                     <div class="modal-content">
                                                         <div class="modal-header d-flex justify-content-between">
-                                                            <h4 class="modal-title">Confirm action</h4>
+                                                            <h4 class="modal-title">@lang("general.Confirm action")</h4>
                                                             <button type="button" class="close" data-dismiss="modal">&times;</button>
                                                         </div>
                                                         <div class="modal-body">
-                                                            <p>Are you sure about this ?</p>
+                                                            <p>@lang("general.Are you sure about this ?")</p>
                                                         </div>
                                                         <div class="modal-footer">
                                                             {!! Form::open(['method'=>'DELETE', 'route' => ['user.shop.categories.destroy', $category->slug] ]) !!}

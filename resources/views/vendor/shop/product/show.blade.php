@@ -253,6 +253,40 @@
             </div> <!-- end card-->
         </div> <!-- end col-->
     </div>
+    <div class="row">
+        <div class="col-12">
+            <div class="card-box">
+                <div id="layout" class="table-responsive mt-4">
+                    <table class="table table-bordered table-centered mb-0">
+                        <thead class="thead-light">
+                        <tr>
+                            <th>SN</th>
+                            <th>@lang("general.Date")</th>
+                            <th>@lang("general.Price")</th>
+                            <th>@lang("general.Quantity")</th>
+                            <th>@lang("general.Total")</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach($transactions as $k=>$transaction)
+                            <tr>
+                                <td>{{$k+1}}</td>
+                                <td>{{$transaction->updated_at->format('d/m/Y')}}<br/><b>{{$transaction->updated_at->format('H:i')}}</b> </td>
+                                <td>XAF {{$transaction->price}}</td>
+                                <td>
+                                    <div class="progress-w-percent mb-0">
+                                        <span class="progress-value">{{$transaction->quantity}}</span>
+                                    </div>
+                                </td>
+                                <td>XAF {{$transaction->price * $transaction->quantity}}</td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div> <!-- end card-->
+        </div> <!-- end col-->
+    </div>
 
     <div id="con-close-modal" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" style="display: none;">
         <div class="modal-dialog">

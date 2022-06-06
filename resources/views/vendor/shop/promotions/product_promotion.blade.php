@@ -49,7 +49,7 @@
                                 <th>Actual</th>
                                 <th>Promotion</th>
                                 <th>Final Price</th>
-                                <th style="width: 125px;">Action</th>
+                                <th style="width: 125px;">@lang("general.Action")</th>
 
                             </tr>
                             </thead>

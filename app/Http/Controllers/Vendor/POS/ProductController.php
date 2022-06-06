@@ -223,7 +223,6 @@ class ProductController extends Controller{
         }
         else{
             $transactions = $product->sale();
-
         }
 
 
@@ -250,6 +249,17 @@ class ProductController extends Controller{
 
         $data['transactions'] = $transactions->orderBy('updated_at','DESC')->paginate($search['limit']);
 
+
+
+        /** Movements Start */
+        $movement1 = $product->sale()->with('');
+        $movement2 = $product->purchase();
+        $movement3 = $product->defect();
+        $movement_collection = collect($movement1)->merge($movement2)->merge($movement3);
+        $data['movements'] = $movement_collection->where('updated_at', '>=', Carbon::make( $search['from']))
+            ->where('updated_at', '<=', Carbon::make( $search['to']))
+            ->sortByDesc('updated_at')->paginate($search['limit']);
+        /** Movements End */
         return view('vendor.shop.product.show')->with($data);
     }
 

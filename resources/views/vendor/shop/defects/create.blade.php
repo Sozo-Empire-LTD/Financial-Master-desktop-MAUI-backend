@@ -48,7 +48,7 @@
                 <div class="card-box">
                     <div class="row">
                         <div class="col-sm-6 align-content-center">
-                            <h4 class="header-title mb-3">Defected Product</h4>
+                            <h4 class="header-title mb-3">@lang("general.Defected Product")</h4>
                         </div>
                     </div>
                    <div class="table-responsive">
@@ -60,7 +60,7 @@
                                    <th>@lang("general.Price") (XAF)</th>
                                    <th>@lang("general.Quantity")</th>
                                    <th style="width: 20%;">@lang("general.Total") (XAF)</th>
-                                   <th style="width: 20%;">Action</th>
+                                   <th style="width: 20%;">@lang("general.Action")</th>
                                </tr>
                                </thead>
                                <tbody id="sales_body">

@@ -52,7 +52,7 @@
                                     <th>Role</th>
                                     <th>Created Date</th>
                                     <th>@lang("general.Status")</th>
-                                    <th>Action</th>
+                                    <th>@lang("general.Action")</th>
                                 </tr>
                             </thead>
                             <tbody>

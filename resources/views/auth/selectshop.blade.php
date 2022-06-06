@@ -30,7 +30,7 @@
                                             <div class="media-body">
                                                 <h4 class="mt-0 mb-2 font-16"><a class="text-dark"  href="{{route('set_current',$business->slug)}}" >{{$business->name}}</a> </h4>
                                                 <p class="mb-1"><b>@lang("general.Location"):</b> {{$business->address}}</p>
-                                                <p class="mb-0"><b>Category:</b> {{$business->type->name}}</p>
+                                                <p class="mb-0"><b>@lang("general.Category"):</b> {{$business->type->name}}</p>
                                             </div>
                                         </div>
                                     </div>

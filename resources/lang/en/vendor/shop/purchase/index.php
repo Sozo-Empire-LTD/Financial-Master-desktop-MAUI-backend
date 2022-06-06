@@ -25,6 +25,10 @@ return [
     "File must be downloaded from another shop." => "File must be downloaded from another shop.",
     "Import products from file" => "Import products from file",
     "Describe item here" => "Describe item here",
+    "Expenses Category Report" => "Expenses Category Report",
+    "Income Category Report" => "Income Category Report",
+    "Amount" => "Amount",
+    "Amount" => "Amount",
     "Amount" => "Amount",
     "Amount" => "Amount",
 

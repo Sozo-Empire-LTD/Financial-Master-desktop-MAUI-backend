@@ -69,7 +69,7 @@
                                         <input type="text" placeholder="From..."  value="{{\Carbon\Carbon::createFromFormat('d/m/Y', $search['from'])->format('d/m/Y')}}" class="form-control dpd1" data-date-format="dd/mm/yyyy" name="from">
                                         <span class="d-flex align-items-center justify-content-center input-group-addon">To</span>
                                         <input type="text" placeholder="To..."  value="{{\Carbon\Carbon::createFromFormat('d/m/Y', $search['to'])->format('d/m/Y')}}" class="form-control dpd2" data-date-format="dd/mm/yyyy" name="to">
-                                        <button type="submit" class="btn btn-success waves-effect waves-light">Apply Filter</button>
+                                        <button type="submit" class="btn btn-success waves-effect waves-light">@lang("general.Apply Filter")</button>
                                     </div>
                                 </div>
                                 <div class="row">

@@ -19,8 +19,8 @@
                             <thead>
                             <tr>
                                 <th>SN</th>
-                                <th>Category</th>
-                                <th class="text-right">Total( XAF)</th>
+                                <th>@lang("general.Category")</th>
+                                <th class="text-right">@lang("general.Total")( XAF)</th>
                             </tr>
                             </tr>
                             </thead>
@@ -57,7 +57,7 @@
 
         <div class="col-xl-4 order-xl-2 order-1">
             <div class="card-box">
-                <h4 class="header-title mb-3">Filters</h4>
+                <h4 class="header-title mb-3">>@lang("general.Filters")</h4>
 
                 <form>
                     <div class="row">
@@ -78,8 +78,8 @@
                             <div class="form-group">
                                 <label for="example-select">Select Category</label>
                                 <select class="form-control" name="type" id="example-select">
-                                    <option value="expense" {{(request('type','income') == "expense")?'selected':''}} >Expenses Category Report</option>
-                                    <option value="income" {{(request('type','income') == "income")?'selected':''}} >Income Category Report</option>
+                                    <option value="expense" {{(request('type','income') == "expense")?'selected':''}} >@lang("vendor/shop/purchase/index.Expenses Category Report")</option>
+                                    <option value="income" {{(request('type','income') == "income")?'selected':''}} >@lang("vendor/shop/purchase/index.Income Category Report")</option>
                                 </select>
                             </div>
 
@@ -95,7 +95,7 @@
                         </div>
 
                         <div class="col-lg-12 col-md-12">
-                            <button type="submit" class="btn btn-success waves-effect waves-light">Apply Filter</button>
+                            <button type="submit" class="btn btn-success waves-effect waves-light">@lang("general.Apply Filter")</button>
                         </div>
 
                     </div> <!-- end row-->

@@ -48,7 +48,7 @@
                                     <th style="width: 10%">Promotion</th>
                                     <th style="width: 10%">Actual Price</th>
                                     <th style="width: 10%">Final Price</th>
-                                    <th style="width: 10%" class="text-right">Action</th>
+                                    <th style="width: 10%" class="text-right">@lang("general.Action")</th>
                                 </tr></thead>
                                 <tbody>
                                     @foreach($promotion->products as $index => $product)
@@ -79,7 +79,7 @@
                                                         <!-- Modal content-->
                                                         <div class="modal-content">
                                                             <div class="modal-header d-flex justify-content-between">
-                                                                <h4 class="modal-title">Confirm action</h4>
+                                                                <h4 class="modal-title">@lang("general.Confirm action")</h4>
                                                                 <button type="button" class="close" data-dismiss="modal">&times;</button>
                                                             </div>
                                                             <div class="modal-body">
