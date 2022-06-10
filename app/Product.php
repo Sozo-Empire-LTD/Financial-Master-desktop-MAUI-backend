@@ -51,15 +51,23 @@ class Product extends Model
     }
     public function C_quantityDatedSpecific($date)
     {
-        $current_date = Carbon::make($date);
-        if($current_date->gt(Carbon::yesterday())){
-            Log::debug('today');
-            return ($this->purchasesDated() - $this->salesDated() - $this->defectsDated());
-        }
-        else {
-            Log::debug('other day ');
-            return ($this->lesPurchaseDateSpecific($date) - $this->lesSaleDateSpecific($date) - $this->lesDefectDateSpecific($date));
-        }
+        Log::debug('kings');
+        Log::debug($date);
+        $date = strtotime(Carbon::make($date));
+        Log::debug($date);
+
+//        Log::debug(date("Y-m-d h:i:sa", $date));
+
+        return ($this->lesPurchaseDateSpecific($date) - $this->lesSaleDateSpecific($date) - $this->lesDefectDateSpecific($date));
+//        $current_date = Carbon::make($date);
+//        if($current_date->gt(Carbon::yesterday())){
+//            Log::debug('today');
+//            return ($this->purchasesDated() - $this->salesDated() - $this->defectsDated());
+//        }
+//        else {
+//            Log::debug('other day ');
+//            return ($this->lesPurchaseDateSpecific($date) - $this->lesSaleDateSpecific($date) - $this->lesDefectDateSpecific($date));
+//        }
     }
 
 
@@ -71,9 +79,18 @@ class Product extends Model
     }
     public function lesSaleDateSpecific($date)
     {
-        $date = strtotime($date);
-        Log::debug($date);
-        $sales = SalesProduct::where('product_id', $this->id)->where('created_at', '>=', $date)->pluck('quantity')->sum();
+
+        $sales = SalesProduct::where('product_id', $this->id)->get();
+        $final_sales = [];
+        foreach ($sales as $item){
+            if($item->created_at <= $date){
+                array_push($final_sales , $item);
+            }
+        }
+        $sum_sales = collect($final_sales)->pluck('quantity')->sum();
+        return $sum_sales == null ? 0 : $sum_sales;
+
+        Log::debug($sales);
         return $sales == null ? 0 : $sales;
     }
 
@@ -84,12 +101,21 @@ class Product extends Model
     }
     public function lesPurchaseDateSpecific($date)
     {
-        Log::debug($date);
-        $date = strtotime($date);
-        Log::debug($date);
-        Log::debug(Carbon::make($date));
 //        Log::debug(PurchaseProduct::where('product_id', $this->id)->where('created_at', '>=', $date)->get());
-        $sales = PurchaseProduct::where('product_id', $this->id)->where('created_at', '>=', $date)->pluck('quantity')->sum();
+        $purchase = PurchaseProduct::where('product_id', $this->id)->get();
+        $purchases = [];
+        foreach ($purchase as $item){
+            if($item->created_at <= $date){
+                array_push($purchases , $item);
+            }
+        }
+        $final_purchase =  collect($purchases)->pluck('quantity')->sum();
+        return $final_purchase == null ? 0 : $final_purchase;
+
+
+        $sales = PurchaseProduct::where('product_id', $this->id)->where('created_at', '<=', $date)->pluck('quantity')->sum();
+        Log::debug($sale);
+        Log::debug('purchase before' . date("Y-m-d h:i:sa", 1649846054));
         return $sales == null ? 0 : $sales;
     }
 
@@ -100,9 +126,17 @@ class Product extends Model
     }
     public function lesDefectDateSpecific($date)
     {
-        $date = strtotime($date);
-        Log::debug($date);
-        $sales = DefectsProduct::where('product_id', $this->id)->where('created_at', '>=', $date)->pluck('quantity')->sum();
+//        $sales = DefectsProduct::where('product_id', $this->id)->where('created_at', '<=', $date)->pluck('quantity')->sum();
+        $sales = DefectsProduct::where('product_id', $this->id)->get();
+        $final_sales = [];
+        foreach ($sales as $item){
+            if($item->created_at <= $date){
+                array_push($final_sales , $item);
+            }
+        }
+        $sum_sales = collect($final_sales)->pluck('quantity')->sum();
+        return $sum_sales == null ? 0 : $sum_sales;
+        Log::debug($sales);
         return $sales == null ? 0 : $sales;
     }
 

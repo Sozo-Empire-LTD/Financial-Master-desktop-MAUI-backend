@@ -9,6 +9,7 @@ use App\Imports\ProductImport;
 use App\Notifications\ProductExpired;
 use App\Notifications\ProductFinish;
 use App\Product;
+use App\Purchase;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
@@ -203,6 +204,14 @@ class ProductController extends Controller{
         return view('vendor.shop.product.edit')->with($data);
     }
     public function show(Request $request, $slug){
+//        $date = Purchase::first()->created_at;
+//        $date_str = strtotime(Carbon::make($date));
+//        $d=strtotime("10:30pm April 15 2014");
+////        echo "Created date is " . date("Y-m-d h:i:sa", $d);
+////        echo "Created date is " . date("Y-m-d h:i:sa", strtotime(Carbon::make($date))), "\n";;
+//        echo $date_str;
+
+//        return strtotime(Carbon::now());
         $search = [
             'limit' => 20,
             'type' => 'sales',

@@ -2,6 +2,7 @@
 
 namespace App;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 
 class DefectsProduct extends Model
@@ -21,5 +22,9 @@ class DefectsProduct extends Model
     public function defect()
     {
         return $this->belongsTo('App\Defects','defect_id');
+    }
+
+    public function getCreatedAtAttribute($created_at){
+        return strtotime(Carbon::make($created_at));
     }
 }

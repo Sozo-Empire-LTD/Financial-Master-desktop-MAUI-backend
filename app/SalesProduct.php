@@ -2,6 +2,7 @@
 
 namespace App;
 
+use Carbon\Carbon;
 use Cviebrock\EloquentSluggable\Sluggable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Log;
@@ -25,7 +26,6 @@ class SalesProduct extends Model
     }
 
     public function getCreatedAtAttribute($created_at){
-        Log::debug(strtotime($created_at));
-        return strtotime($created_at);
+        return strtotime(Carbon::make($created_at));
     }
 }
