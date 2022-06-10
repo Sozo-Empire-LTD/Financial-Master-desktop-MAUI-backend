@@ -103,9 +103,13 @@ return [
     "Defected Product" => "Defected Product",
     "Product Images" => "Product Images",
     "Created by" => "Created by",
+    "Sale" => "Sale",
     "Sales" => "Sales",
-    "Sales" => "Sales",
-    "Sales" => "Sales",
+    "Defect" => "Defect",
+    "Transfer Out" => "Transfer Out",
+    "Transfer In" => "Transfer In",
+    "Quantity Left" => "Quantity Left",
+    "Agent" => "Agent",
     "Sales" => "Sales",
 
 ];

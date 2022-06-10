@@ -262,27 +262,60 @@
                         <tr>
                             <th>SN</th>
                             <th>@lang("general.Date")</th>
+                            <th>@lang("general.Agent")</th>
+                            <th>@lang("general.Type")</th>
                             <th>@lang("general.Price")</th>
                             <th>@lang("general.Quantity")</th>
-                            <th>@lang("general.Total")</th>
+                            <th>@lang("general.Quantity Left")</th>
+{{--                            <th>@lang("general.Total")</th>--}}
                         </tr>
                         </thead>
                         <tbody>
-                        @foreach($transactions as $k=>$transaction)
+                        @foreach($movements as $k=>$transaction)
                             <tr>
                                 <td>{{$k+1}}</td>
                                 <td>{{$transaction->updated_at->format('d/m/Y')}}<br/><b>{{$transaction->updated_at->format('H:i')}}</b> </td>
+                                <td>
+
+                                    @if($transaction->purchase_id)
+                                        <span>{{ $transaction->purchase->user->first_name }} {{ $transaction->purchase->user->last_name }}</span>
+                                    @elseif($transaction->sales_id)
+                                        <span>{{ $transaction->sale->user->first_name }} {{ $transaction->sale->user->last_name }}</span>
+                                    @else
+                                        <span>{{ $transaction->defect->user->first_name }} {{ $transaction->defect->user->last_name }}</span>
+                                    @endif
+                                </td>
+                                <td>
+
+                                    @if($transaction->purchase_id)
+                                       @if($transaction->purchase->type == 'NORMAL')
+                                            <span class="badge badge-warning px-3">@lang("general.Purchase")</span>
+                                        @else
+                                            <span class="badge badge-info px-3">@lang("general.Transfer In")</span>
+                                        @endif
+                                    @elseif($transaction->sales_id)
+                                        @if($transaction->sale->type == 'NORMAL')
+                                            <span class="badge badge-success px-3">@lang("general.Sale")</span>
+                                        @else
+                                            <span class="badge badge-info px-3">@lang("general.Transfer Out")</span>
+                                        @endif
+                                    @else
+                                        <span class="badge badge-danger px-3">@lang("general.Defect")</span>
+                                    @endif
+                                </td>
                                 <td>XAF {{$transaction->price}}</td>
                                 <td>
                                     <div class="progress-w-percent mb-0">
                                         <span class="progress-value">{{$transaction->quantity}}</span>
                                     </div>
                                 </td>
-                                <td>XAF {{$transaction->price * $transaction->quantity}}</td>
+                                <td>{{ $item->C_quantityDatedSpecific($transaction->updated_at) }}</td>
+{{--                                <td>XAF {{$transaction->price * $transaction->quantity}}</td>--}}
                             </tr>
                         @endforeach
                         </tbody>
                     </table>
+{{--                    {{$movements->links('vendor.pagination.default')}}--}}
                 </div>
             </div> <!-- end card-->
         </div> <!-- end col-->

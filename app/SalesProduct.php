@@ -4,6 +4,7 @@ namespace App;
 
 use Cviebrock\EloquentSluggable\Sluggable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Log;
 
 class SalesProduct extends Model
 {
@@ -12,7 +13,6 @@ class SalesProduct extends Model
     protected $fillable = [
         'sales_id','product_id','quantity','amount'
     ];
-
 
     public function product()
     {
@@ -24,4 +24,8 @@ class SalesProduct extends Model
         return $this->belongsTo('App\Sales','sales_id');
     }
 
+    public function getCreatedAtAttribute($created_at){
+        Log::debug(strtotime($created_at));
+        return strtotime($created_at);
+    }
 }

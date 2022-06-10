@@ -22,4 +22,8 @@ class PurchaseProduct extends Model
         return $this->belongsTo(Purchase::class);
     }
 
+    public function getCreatedAtAttribute($created_at){
+        return strtotime($created_at);
+    }
+
 }

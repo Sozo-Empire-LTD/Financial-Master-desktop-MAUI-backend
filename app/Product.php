@@ -49,6 +49,18 @@ class Product extends Model
             return ($this->lesPurchaseDate($date) - $this->lesSaleDate($date) - $this->lesDefectDate($date));
         }
     }
+    public function C_quantityDatedSpecific($date)
+    {
+        $current_date = Carbon::make($date);
+        if($current_date->gt(Carbon::yesterday())){
+            Log::debug('today');
+            return ($this->purchasesDated() - $this->salesDated() - $this->defectsDated());
+        }
+        else {
+            Log::debug('other day ');
+            return ($this->lesPurchaseDateSpecific($date) - $this->lesSaleDateSpecific($date) - $this->lesDefectDateSpecific($date));
+        }
+    }
 
 
 
@@ -57,16 +69,40 @@ class Product extends Model
         $sales = DB::table('sales_product')->where('product_id', $this->id)->whereDate('created_at', '<=', $date)->pluck('quantity')->sum();
         return $sales == null ? 0 : $sales;
     }
+    public function lesSaleDateSpecific($date)
+    {
+        $date = strtotime($date);
+        Log::debug($date);
+        $sales = SalesProduct::where('product_id', $this->id)->where('created_at', '>=', $date)->pluck('quantity')->sum();
+        return $sales == null ? 0 : $sales;
+    }
 
     public function lesPurchaseDate($date)
     {
         $sales = DB::table('purchase_product')->where('product_id', $this->id)->whereDate('created_at', '<=', $date)->pluck('quantity')->sum();
         return $sales == null ? 0 : $sales;
     }
+    public function lesPurchaseDateSpecific($date)
+    {
+        Log::debug($date);
+        $date = strtotime($date);
+        Log::debug($date);
+        Log::debug(Carbon::make($date));
+//        Log::debug(PurchaseProduct::where('product_id', $this->id)->where('created_at', '>=', $date)->get());
+        $sales = PurchaseProduct::where('product_id', $this->id)->where('created_at', '>=', $date)->pluck('quantity')->sum();
+        return $sales == null ? 0 : $sales;
+    }
 
     public function lesDefectDate($date)
     {
         $sales = DB::table('defects_products')->where('product_id', $this->id)->whereDate('created_at', '<=', $date)->pluck('quantity')->sum();
+        return $sales == null ? 0 : $sales;
+    }
+    public function lesDefectDateSpecific($date)
+    {
+        $date = strtotime($date);
+        Log::debug($date);
+        $sales = DefectsProduct::where('product_id', $this->id)->where('created_at', '>=', $date)->pluck('quantity')->sum();
         return $sales == null ? 0 : $sales;
     }
 

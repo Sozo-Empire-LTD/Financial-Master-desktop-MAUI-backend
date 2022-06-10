@@ -80,6 +80,7 @@ class ProductController extends Controller{
     }
 
     public function store(Request $request){
+        set_time_limit(0);
         DB::beginTransaction();
         if($request->action == 1)
         {
@@ -96,8 +97,8 @@ class ProductController extends Controller{
                 foreach ($collection[0] as $product) {
                     Log::debug($product);
                     $price = 0;
-                    if($product['selling_price']){
-                        $price = $product['selling_price'];
+                    if($product['cost_price']){
+                        $price = $product['cost_price'];
                     }
                     else {
                         $price = $product['price'];
@@ -252,14 +253,15 @@ class ProductController extends Controller{
 
 
         /** Movements Start */
-        $movement1 = $product->sale()->with('');
-        $movement2 = $product->purchase();
-        $movement3 = $product->defect();
-        $movement_collection = collect($movement1)->merge($movement2)->merge($movement3);
+        $movement1 = $product->sale()->with(['sale.user']);
+        $movement2 = $product->purchase()->with(['purchase.user']);;
+        $movement3 = $product->defect()->with(['defect.user']);;
+        $movement_collection = collect($movement1->get())->merge($movement2->get())->merge($movement3->get());
         $data['movements'] = $movement_collection->where('updated_at', '>=', Carbon::make( $search['from']))
             ->where('updated_at', '<=', Carbon::make( $search['to']))
-            ->sortByDesc('updated_at')->paginate($search['limit']);
+            ->sortByDesc('updated_at');
         /** Movements End */
+        Log::debug($movement_collection);
         return view('vendor.shop.product.show')->with($data);
     }
 
