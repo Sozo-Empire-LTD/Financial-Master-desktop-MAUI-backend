@@ -458,6 +458,28 @@ $unread = $user->unreadNotifications;
                                 @endif
 
                             </li>
+                            <li class="mm-active" id="sidebar-menu">
+                                <a href="#" aria-expanded="true">Debts & Companies</a>
+                                <ul >
+                                    @if(get_b() !=null && \App\Business::find(get_b()) != null)
+                                        @if(\App\Business::find(get_b())->isShop())
+                                            <li>
+                                                <a href="{{ \Auth::user()->isAdmin()?route('admin.dashboard'):route('user.dashboard')}}">
+                                                    <i class="fe-airplay"></i>
+                                                    <span> @lang("general.Debts") </span>
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="{{route('user.shop.companies.index')}}">
+                                                    <i class="fas fa-shopping-cart"></i>
+                                                    <span> @lang("general.Companies") </span>
+                                                </a>
+                                            </li>
+                                        @endif
+                                    @endif
+
+                                </ul>
+                            </li>
                             @if(\Auth::user()->hasRole(get_b(), 'admin'))
                                 <li id="sidebar-menu">
                                     @if(get_b() !=null && \App\Business::find(get_b()) != null)

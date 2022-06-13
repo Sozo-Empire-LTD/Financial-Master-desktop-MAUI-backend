@@ -110,6 +110,13 @@ return [
     "Transfer In" => "Transfer In",
     "Quantity Left" => "Quantity Left",
     "Agent" => "Agent",
-    "Sales" => "Sales",
+    "Company Name" => "Company Name",
+    "Add Company" => "Add Company",
+    "Description" => "Description",
+    "Item Details" => "Item Details",
+    "Company Details" => "Company Details",
+    "Percentage" => "Percentage",
+    "Company Members" => "Company Members",
+    "# Of Members" => "# Of Members",
 
 ];

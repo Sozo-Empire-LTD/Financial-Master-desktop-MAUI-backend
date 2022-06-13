@@ -10,6 +10,7 @@ class CreateCompaniesTable extends Migration
      * Run the migrations.
      *
      * @return void
+     *
      */
     public function up()
     {
@@ -17,6 +18,7 @@ class CreateCompaniesTable extends Migration
             $table->id();
             $table->string('name');
             $table->integer('business_id');
+            $table->text('description')->nullable();
             $table->timestamps();
         });
     }

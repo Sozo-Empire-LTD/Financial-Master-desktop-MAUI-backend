@@ -18,7 +18,7 @@ class CreateDebtsTable extends Migration
             $table->float('total');
             $table->float('paid');
             $table->integer('customer_id');
-            $table->integer('company_id');
+            $table->integer('company_id')->nullable();
             $table->integer('sale_id');
             $table->timestamps();
         });

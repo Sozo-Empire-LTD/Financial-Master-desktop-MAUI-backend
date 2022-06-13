@@ -12,4 +12,8 @@ class Company extends Model
     public function business(){
         return $this->belongsTo(Business::class);
     }
+
+    public function members(){
+        return $this->hasMany(Customer::class);
+    }
 }

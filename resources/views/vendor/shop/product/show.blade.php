@@ -130,7 +130,7 @@
                                     <tr>
                                         <th>SN</th>
                                         <th>@lang("general.Name")</th>
-                                        <th>Type</th>
+                                        <th>@lang("general.Type")</th>
 {{--                                        <th>@lang("general.Quantity")</th>--}}
                                         <th>@lang("general.Price")</th>
                                     </tr>

@@ -75,7 +75,7 @@
                     <table class="table table-centered table-hover mb-0">
                         <thead>
                         <tr>
-                            <th class="border-top-0">Type</th>
+                            <th class="border-top-0">@lang("general.Type")</th>
                             <th class="border-top-0">@lang("general.Date")</th>
                             <th class="border-top-0">Amount</th>
                             <th class="border-top-0"></th>

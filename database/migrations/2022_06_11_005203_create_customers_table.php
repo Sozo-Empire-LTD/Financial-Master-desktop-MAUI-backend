@@ -16,7 +16,8 @@ class CreateCustomersTable extends Migration
         Schema::create('customers', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->integer('company_id');
+            $table->integer('company_id')->nullable();
+            $table->integer('business_id');
             $table->float('percentage');
             $table->timestamps();
         });

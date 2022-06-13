@@ -2,6 +2,7 @@
 
 namespace App;
 
+use Cassandra\Custom;
 use Illuminate\Database\Eloquent\Model;
 
 class Business extends Model
@@ -45,6 +46,14 @@ class Business extends Model
 
     public function incomes(){
         return $this->hasMany(Income::class,'business_id');
+    }
+
+    public function companies(){
+        return $this->hasMany(Company::class);
+    }
+
+    public function customers(){
+        return $this->hasMany(Customer::class);
     }
 
     public function products(){
