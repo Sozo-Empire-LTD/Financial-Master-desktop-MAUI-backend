@@ -77,7 +77,7 @@
                                 <th>SN</th>
                                 <th>@lang("general.Category")</th>
                                 <th>Title</th>
-                                <th>Actual Date</th>
+                                <th>@lang("general.Actual Date")</th>
                                 <th>Registered Date</th>
                                 <th class="text-right">@lang("general.Total")</th>
                             </tr>

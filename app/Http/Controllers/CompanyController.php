@@ -59,11 +59,36 @@ class CompanyController extends Controller
 
     public function show($company_id){
         $company = Company::findOrFail($company_id);
-        $customers = Customer::where('company_id', $company_id)->get();
+        $customers = Customer::where('company_id', $company_id)->take(10);
         $data['title'] = $company->name;
         $data['company'] = $company;
         $data['customers'] = $customers;
         return view('vendor.shop.debt_company.show')->with($data);
+    }
+
+    public function edit($company_id){
+        $company = Company::findOrFail($company_id);
+        $data['title'] = "Edit {$company->name} Company";
+        $data['item'] = $company;
+        return view('vendor.shop.debt_company.edit')->with($data);
+    }
+
+    public function update(Request $request, $company_id){
+        $this->validate($request, [
+            'name' => 'required',
+        ]);
+        $company = Company::findOrFail($company_id);
+        $company->fill($request->all());
+        $company->save();
+        return redirect()->to(route('user.shop.companies.index'));
+    }
+
+    public function destroy($company_id){
+        $company = Company::findOrFail($company_id);
+
+        // Delete Customers
+        $company->delete();
+        return redirect()->to(route('user.shop.companies.index'));
     }
 
 }

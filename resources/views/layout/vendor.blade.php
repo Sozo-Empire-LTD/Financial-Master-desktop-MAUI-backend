@@ -280,7 +280,7 @@ $unread = $user->unreadNotifications;
                                             <li>
                                                 <a href="{{route('user.shop.products.index')}}">
                                                     <i class="fas fa-shopping-cart"></i>
-                                                    <span>Products</span>
+                                                    <span>@lang("general.Products")</span>
                                                 </a>
                                             </li>
 
@@ -473,6 +473,12 @@ $unread = $user->unreadNotifications;
                                                 <a href="{{route('user.shop.companies.index')}}">
                                                     <i class="fas fa-shopping-cart"></i>
                                                     <span> @lang("general.Companies") </span>
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="{{route('user.shop.customers.index')}}">
+                                                    <i class="fas fa-shopping-cart"></i>
+                                                    <span> @lang("general.Customers") </span>
                                                 </a>
                                             </li>
                                         @endif

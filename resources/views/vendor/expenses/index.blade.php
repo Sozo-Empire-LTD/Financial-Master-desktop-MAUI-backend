@@ -21,7 +21,7 @@
                         <th>@lang("general.Category")</th>
                         <th>Title</th>
                         <th>Amount</th>
-                        <th>Actual Date</th>
+                        <th>@lang("general.Actual Date")</th>
                         <th>@lang("general.Inserted Date")</th>
                         <th></th>
                     </tr>

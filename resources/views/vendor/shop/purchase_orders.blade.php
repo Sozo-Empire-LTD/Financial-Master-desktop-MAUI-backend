@@ -153,9 +153,9 @@
 {{--                <thead class="thead-light">--}}
 {{--                <tr>--}}
 {{--                    <th>SN</th>--}}
-{{--                    <th>Supplier</th>--}}
-{{--                    <th>Products</th>--}}
-{{--                    <th>Actual Date</th>--}}
+{{--                    <th>@lang("general.Supplier")</th>--}}
+{{--                    <th>@lang("general.Products")</th>--}}
+{{--                    <th>@lang("general.Actual Date")</th>--}}
 {{--                    <th>@lang("general.Inserted Date")</th>--}}
 {{--                    <th>@lang("general.Total")</th>--}}
 {{--                </tr>--}}
