@@ -18,7 +18,7 @@ class CreateCustomersTable extends Migration
             $table->string('name');
             $table->integer('company_id')->nullable();
             $table->integer('business_id');
-            $table->float('percentage');
+            $table->float('percentage')->nullable();
             $table->timestamps();
         });
     }

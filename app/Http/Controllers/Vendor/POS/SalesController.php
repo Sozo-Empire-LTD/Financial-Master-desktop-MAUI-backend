@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Vendor\POS;
 
+use App\Customer;
+use App\Debt;
 use App\Http\Controllers\Controller;
 use App\Product;
 use App\Purchase;
@@ -83,12 +85,30 @@ class SalesController extends Controller {
     }
 
     public function store(Request $request){
+        if($request->payed > $request->amount){
+            return redirect()->back()->with('error', "Sorry Amount Payed cannot be more than Total amount");
+        }
         $this->validate($request, [
             'date' => 'nullable',
             'name' => 'nullable',
             'data' => 'required',
         ]);
-
+        $percentage = null;
+        if($request->customer){
+            $customer = json_decode($request->customer);
+            if($customer->percentage == 'null'){
+                $percentage = (int)$request->payed * 100/$request->amount;
+            }
+            else
+                $percentage = (int)$customer->percentage;
+        }
+        elseif ($request->payed != null || $request->payed != ''){
+            $percentage = (int)$request->payed * 100/$request->amount;
+            Customer::create([
+                'name' => $request->name,
+                'business_id' => get_b()
+            ]);
+        }
         if(count(json_decode($request->data)) == 0){
             return redirect()->back()->with('error', "Add at list one product to cart");
         }
@@ -117,6 +137,7 @@ class SalesController extends Controller {
                 $pProduct->sales_id = $sale->id;
                 $pProduct->product_id = $d->id;
                 $pProduct->quantity = $d->quantity;
+                $pProduct->percentage = $percentage;
                 if($request->date){
                     $pProduct->created_at = $request->date." 00:00:00";
                 }
@@ -138,6 +159,22 @@ class SalesController extends Controller {
             $transaction['type_id'] = 1;
             $transaction['slug'] =$sale->slug;
             \App\Transactions::create($transaction);
+            if($request->customer){
+                $paid = 0;
+                if($customer->percentage == 'null'){
+                    $paid = (int)$request->payed;
+                }
+                else {
+                    $paid = $percentage/100 * $sale->amount;
+                    $paid = $total - $paid;
+                }
+
+                Debt::create([
+                    'sale_id' => $sale->id,
+                    'total' => $sale->amount,
+                    'paid' => $paid
+                ]);
+            }
             \DB::commit();
             return redirect()->to(route('user.shop.sales.index'))->with('success', "Sales saved successfully");
         }catch(\Exception $e){

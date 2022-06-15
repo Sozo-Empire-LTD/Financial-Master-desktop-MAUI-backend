@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\API;
 
+use App\Http\Resources\Customers;
 use App\Http\Resources\Products;
 use App\Product;
 use Illuminate\Http\Request;
@@ -45,6 +46,17 @@ class SearchController extends Controller
         return response()->json([
             'success' => '200',
             'data' => Products::collection($data)
+        ]);
+    }
+    public function customers(Request $request){
+        $param = $request->param;
+
+        $data = \App\Customer::with(['company'])->where('name', $param)
+            ->where('business_id',get_b())
+            ->get();
+        return response()->json([
+            'success' => '200',
+            'data' => Customers::collection($data)
         ]);
     }
     public function productsPromo(Request $request){

@@ -12,7 +12,7 @@ class SalesProduct extends Model
     public $table = "sales_product";
 
     protected $fillable = [
-        'sales_id','product_id','quantity','amount'
+        'sales_id','product_id','quantity','amount', 'percentage'
     ];
 
     public function product()

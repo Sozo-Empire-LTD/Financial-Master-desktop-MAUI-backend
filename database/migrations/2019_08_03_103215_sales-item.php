@@ -19,6 +19,7 @@ class SalesItem extends Migration
             $table->integer('product_id');
             $table->integer('quantity');
             $table->float('price');
+            $table->float('percentage')->nullable();
             $table->timestamps();
         });
     }

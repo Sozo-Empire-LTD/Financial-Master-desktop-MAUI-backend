@@ -8,9 +8,10 @@
                 <div class="card-box mb-2">
                     <div class="row justify-content-ld-between">
                             <input type="hidden" name="data" id="dataV" readonly>
+                            <input type="hidden" name="customer" id="dataC" readonly>
                             <div class="form-group col-lg-4">
                                 <label for="phone-number-1" class="col-form-label">@lang("general.Client Name")</label>
-                                <input type="text" name="name" class="form-control" placeholder="@lang("general.Default Client")">
+                                <input id="customer-name" type="text" onchange="searchCustomer(this.value)" name="name" class="form-control" placeholder="@lang("general.Default Client")">
                             </div>
                             <div class="form-group col-lg-4">
                                 <label  class="col-form-label">@lang("general.Date")</label>
@@ -20,6 +21,30 @@
                                 <label  class="col-form-label">@lang("general.Total")</label>
                                 <input type="text" id="sales_total" name="amount"  class="form-control" readonly>
                             </div>
+                            <div id="totalall" style="display:none;" class="form-group col-lg-4">
+                                <label  class="col-form-label">@lang("general.Deduction")</label>
+                                <input type="text" id="total_removed" name="total_removed"  class="form-control" readonly>
+                            </div>
+                            <div id="payed-value" style="display:none;" class="form-group col-lg-4">
+                                <label  class="col-form-label">@lang("general.Amount Payed")</label>
+                                <input type="text" id="payed" name="payed"  class="form-control">
+                            </div>
+                    </div>
+                    <div class="row">
+                        <table class="table dt-responsive nowrap">
+                            <thead>
+                            <tr>
+                                <th style="width: 20%;">@lang("general.Name")</th>
+                                <th>@lang("general.Percentage")</th>
+                                {{--                                <th>Promo Price</th>--}}
+                                <th>@lang("general.Company")</th>
+                                <th>@lang("general.Action")</th>
+                            </tr>
+                            </thead>
+                            <tbody id="customers">
+
+                            </tbody>
+                        </table>
                     </div>
                     <div class="row mt-4">
                         <p class="col-md-6 text-muted font-13 mb-4">
@@ -100,6 +125,7 @@
 
 @section('script')
     <script>
+        var gCustomer = null;
         $(document).ready(function(){
             $('[data-toggle="tooltip"]').tooltip();
         });
@@ -108,7 +134,12 @@
             sessionStorage.setItem('cart',JSON.stringify(cart));
             sessionStorage.setItem('items',JSON.stringify(cart));
         }
+        if(sessionStorage.getItem('customers') === null){
+            let customers = [];
+            sessionStorage.setItem('customers',JSON.stringify(customers));
+        }
         refresh();
+        refreshCustomers();
         topProducts();
 
         function clearItems() {
@@ -117,8 +148,6 @@
         }
 
         function addToCart(id, name, price,image,description,slug,max,promotion) {
-            console.log('promo oo')
-            console.dir(promotion)
             if(!hasItemOnCart(id)){
                 var cart = {};
                 cart.id = id;
@@ -136,6 +165,21 @@
             }else{
 
             }
+        }
+
+        function setCustomer(id, name, percentage){
+            let customer = {};
+            customer.id = id;
+            customer.name = name
+            customer.percentage = percentage
+
+            gCustomer = JSON.stringify(customer);
+            $('#dataC').val(gCustomer);
+            sessionStorage.setItem('customers', JSON.stringify([]));
+            $("#customer-name").val(customer.name)
+            refreshCustomers()
+            refresh()
+
         }
 
         // function checkPromo()
@@ -168,6 +212,8 @@
         function refresh(){
             let html = "";
             let total = 0;
+            let total_removed = 0;
+            let payed = total;
             cart = JSON.parse(sessionStorage.getItem('cart'));
             for (let i = 0; i < cart.length; i++) {
                 item = cart[i];
@@ -187,6 +233,16 @@
 
                 total += ( item.quantity * item.price);
             }
+            let customer = JSON.parse(gCustomer)
+            if(customer != null && customer.percentage != 'null'){
+                console.dir(customer)
+                total_removed = Math.floor(Number(customer.percentage)/100 * total)
+                payed = total- total_removed;
+                $('#total_removed').val(total_removed);
+                $('#payed').val(payed);
+                $('#totalall').show();
+            }
+
             if(  $('#sales_body') === null){
             }else{
                 $('#sales_body').html(html);
@@ -209,8 +265,6 @@
 
                 if(!hasItemOnCart(item.id)&& item.quantity > 0){
                     name = item.name;
-                    console.dir('item.promotions')
-                    console.dir(item.promotions)
                     html += '<tr>' +
                         '<td><img class="rounded-circle mr-3" src="'+item.image+'" width="32" height="32" />'+item.name+'</td>' +
                         '<td>'+item.price+'</td>' +
@@ -229,6 +283,23 @@
             }
             $('#product_body').html(html);
         }
+        function refreshCustomers(){
+            let html = "";
+            let total = 0;
+            let customers = JSON.parse(sessionStorage.getItem('customers'));
+            for (let i = 0; i < customers.length; i++) {
+                item = customers[i];
+                html += "<tr>" +
+                    "<td class='first-col'>"+item.name+"</td>" +
+                    "<td class='first-col'>"+item.percentage+"</td>" +
+                    "<td class='first-col'>"+item.company+"</td>" +
+                    '<td>' +
+                    '<span onclick=setCustomer("'+item.id+'","'+item.name+'","'+item.percentage+'") class="btn btn-sm btn-primary rounded-circle"><i class="mdi mdi-check"></i></span>' +
+                    '</td>' +
+                "</tr>"
+            }
+            $('#customers').html(html);
+        }
         function promos(item){
             if(item.promotions && item.promotions.length > 0){
                 let promo = item.promotions[0];
@@ -239,7 +310,6 @@
             }
         }
         function calculator(price, promo){
-            console.dir(promo)
             if(promo){
                 if(promo.percentage && Number(promo.percentage) > 0){
 
@@ -304,7 +374,28 @@
                         refresh();
                     },
                     error: function(e){
-                        console.log(e);
+                    }
+                });
+            }
+        }
+        function searchCustomer(name) {
+            if(name!=''){
+                $('#payed-value').show();
+
+                $.ajax({
+                    type: "GET",
+                    url: "{{route('search.customers')}}",
+                    dataType: 'JSON',
+                    data: {
+                        'param':name
+                    },
+                    success: function (response) {
+                        let html = "";
+                        items = response.data;
+                        sessionStorage.setItem('customers',JSON.stringify(items));
+                        refreshCustomers();
+                    },
+                    error: function(e){
                     }
                 });
             }
@@ -322,20 +413,12 @@
                         let html = "";
                         items = response.data;
                         sessionStorage.setItem('items',JSON.stringify(items));
-                        console.log(response.data[0]);
-                        console.log(response.data[0].id);
-                        console.log(response.data[0].name);
-                        console.log(response.data[0].price);
-                        console.log(response.data[0].image);
-                        console.log('promos(response.data[0])');
-                        console.log(promos(response.data[0]));
                         let final_price = promos(response.data[0]);
                         refresh();
                         addToCart(response.data[0].id, response.data[0].name, promos(response.data[0]), response.data[0].image, '', '', response.data[0].quantity, final_price);
                         document.getElementById('qrcode').value = ''
                     },
                     error: function(e){
-                        console.log(e);
                     }
                 });
             }
@@ -356,7 +439,6 @@
                     refresh();
                 },
                 error: function(e){
-                    console.log(e);
                 }
             });
         }

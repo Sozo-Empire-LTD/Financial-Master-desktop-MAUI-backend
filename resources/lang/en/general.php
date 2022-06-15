@@ -116,6 +116,10 @@ return [
     "Item Details" => "Item Details",
     "Company Details" => "Company Details",
     "Percentage" => "Percentage",
+    "Company" => "Company",
+    "Deduction" => "Deduction",
+    "Amount Payed" => "Amount Payed",
+    "Percentage" => "Percentage",
     "Company Members" => "Company Members",
     "# Of Members" => "# Of Members",
 
