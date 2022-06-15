@@ -251,11 +251,6 @@ $unread = $user->unreadNotifications;
                                     <span>FR</span>
                                 @endif
                             </a>
-                            <div class="dropdown-divider"></div>
-                        <!-- item-->
-                            <a href="/notifications/mark_all" class="dropdown-item notify-item text-center">
-                                <span class="text-center">Mark All As Read</span>
-                            </a>
                         </div>
                     </li>
             </ul>

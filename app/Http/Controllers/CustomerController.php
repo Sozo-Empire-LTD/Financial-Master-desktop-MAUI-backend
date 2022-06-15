@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Company;
 use App\Customer;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -68,7 +69,7 @@ class CustomerController extends Controller
         else {
             $request->merge(['company_id'=> null]);
         }
-        $company = Customer::create([
+        Customer::create([
             'name' => $request->name,
             'company_id' => $request->company_id,
             'percentage' => $request->percentage,
@@ -76,4 +77,50 @@ class CustomerController extends Controller
         ]);
         return redirect()->to(route('user.shop.customers.index'));
     }
+
+    public function show($customer_id){
+        $search = [
+            'limit' => 20,
+            'type' => 'Transactions',
+            'from' => Carbon::now(),
+            'to' => Carbon::now()->addDay()
+        ];
+        $customer = Customer::findOrFail($customer_id);
+        $data['title'] = $customer->name;
+        $data['customer'] = $customer;
+        $data['transactions'] = $customer;
+        $data['sub_title'] = $search['type']." "."history for ".$customer->name." from   ".Carbon::make($search['from'])."   to   "
+            .Carbon::make( $search['to']);
+        $data['search'] = $search;
+
+        return view('vendor.shop.debt_company.customers.show')->with($data);
+    }
+
+    public function edit($customer_id){
+        $customer = Customer::findOrFail($customer_id);
+        $data['title'] = "Edit {$customer->name} Details";
+        $data['companies'] = \App\Business::find(get_b())->companies();
+        $data['item'] = $customer;
+        return view('vendor.shop.debt_company.customers.edit')->with($data);
+    }
+
+    public function update(Request $request, $customer_id){
+        $this->validate($request, [
+            'name' => 'required',
+            'percentage' => 'required',
+        ]);
+        if($request->company){
+            $request->merge(['company_id' => $request->company]);
+        }
+        else {
+            $request->merge(['company_id'=> null]);
+        }
+        $customer = Customer::findOrFail($customer_id);
+        $customer->name = $request->name;
+        $customer->percentage = $request->percentage;
+        $customer->company_id = $request->company_id;
+        $customer->save();
+        return redirect()->to(route('user.shop.customers.index'));
+    }
+
 }

@@ -19,7 +19,7 @@
                             <p class="text-muted mb-4">
                                 {{$company->description}}
                             </p>
-                            <h4 class="mb-2">@lang("general.# Of Members") : <span class="text-muted mr-2"></span> <b>{{count($company->members)}}</b> @lang("general.Days")</h4>
+                            <h4 class="mb-2">@lang("general.# Of Members") : <span class="text-muted mr-2"></span> <b>{{count($company->members)}}</b></h4>
 
                         </div>
                     </div> <!-- end col -->

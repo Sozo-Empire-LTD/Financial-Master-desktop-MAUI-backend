@@ -59,7 +59,7 @@ class CompanyController extends Controller
 
     public function show($company_id){
         $company = Company::findOrFail($company_id);
-        $customers = Customer::where('company_id', $company_id)->take(10);
+        $customers = Customer::where('company_id', $company_id)->take(10)->get();
         $data['title'] = $company->name;
         $data['company'] = $company;
         $data['customers'] = $customers;
