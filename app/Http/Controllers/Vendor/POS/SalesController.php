@@ -94,17 +94,20 @@ class SalesController extends Controller {
             'data' => 'required',
         ]);
         $percentage = null;
+        $customer = '';
         if($request->customer){
             $customer = json_decode($request->customer);
-            if($customer->percentage == 'null'){
+            $customer = Customer::findOrFail($customer->id);
+            if($customer->percentage == null){
                 $percentage = (int)$request->payed * 100/$request->amount;
             }
             else
                 $percentage = (int)$customer->percentage;
+
         }
         elseif ($request->payed != null || $request->payed != ''){
             $percentage = (int)$request->payed * 100/$request->amount;
-            Customer::create([
+            $customer = Customer::create([
                 'name' => $request->name,
                 'business_id' => get_b()
             ]);
@@ -160,8 +163,7 @@ class SalesController extends Controller {
             $transaction['slug'] =$sale->slug;
             \App\Transactions::create($transaction);
             if($request->customer){
-                $paid = 0;
-                if($customer->percentage == 'null'){
+                if($customer->percentage == null){
                     $paid = (int)$request->payed;
                 }
                 else {
@@ -172,7 +174,10 @@ class SalesController extends Controller {
                 Debt::create([
                     'sale_id' => $sale->id,
                     'total' => $sale->amount,
-                    'paid' => $paid
+                    'paid' => $paid,
+                    'customer_id' => $customer->id,
+                    'business_id' => get_b(),
+                    'company_id' => $customer->company_id
                 ]);
             }
             \DB::commit();

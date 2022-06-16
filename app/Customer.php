@@ -15,4 +15,8 @@ class Customer extends Model
     public function business(){
         return $this->belongsTo(Business::class);
     }
+
+    public function debts(){
+        return $this->hasMany(Debt::class);
+    }
 }

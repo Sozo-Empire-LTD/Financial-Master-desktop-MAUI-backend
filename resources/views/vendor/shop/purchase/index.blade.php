@@ -149,7 +149,7 @@
                     </table>
                 </div>
                 <div class="container">
-                    {{$purchases->links('vendor.pagination.default')}}
+                    {{$purchases->withPath(url()->full())->links('vendor.pagination.default')}}
                 </div>
             </div> <!-- end card-body-->
         </div> <!-- end card-->

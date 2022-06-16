@@ -166,7 +166,7 @@
 
     <div class="row">
         <div class="col-12">
-            {{$products->links('vendor.pagination.default')}}
+            {{$products->withPath(url()->full())->links('vendor.pagination.default')}}
         </div> <!-- end col-->
     </div>
 @endsection

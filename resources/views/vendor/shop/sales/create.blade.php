@@ -11,7 +11,7 @@
                             <input type="hidden" name="customer" id="dataC" readonly>
                             <div class="form-group col-lg-4">
                                 <label for="phone-number-1" class="col-form-label">@lang("general.Client Name")</label>
-                                <input id="customer-name" type="text" onchange="searchCustomer(this.value)" name="name" class="form-control" placeholder="@lang("general.Default Client")">
+                                <input id="customer-name" type="text" onchange="searchCustomer(this.value)" on onkeypress="searchCustomer(this.value)" name="name" class="form-control" placeholder="@lang("general.Default Client")">
                             </div>
                             <div class="form-group col-lg-4">
                                 <label  class="col-form-label">@lang("general.Date")</label>

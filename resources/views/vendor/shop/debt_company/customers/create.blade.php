@@ -18,7 +18,7 @@
                         <input type="text" id="customer-name" value="{{old('name')}}" name="name" class="form-control" placeholder="@lang("general.Customer Name")">
                     </div>
                     <div class="form-group mb-3">
-                        <label for="customer-percentage">@lang("general.Percentage") <span class="text-danger">*</span></label>
+                        <label for="customer-percentage">@lang("general.Percentage")</label>
                         <input type="number" id="customer-percentage" min="1" max="100" value="{{old('percentage')}}" name="percentage" class="form-control" placeholder="@lang("general.Percentage")">
                     </div>
 

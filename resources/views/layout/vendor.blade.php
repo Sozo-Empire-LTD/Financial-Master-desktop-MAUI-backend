@@ -459,7 +459,7 @@ $unread = $user->unreadNotifications;
                                     @if(get_b() !=null && \App\Business::find(get_b()) != null)
                                         @if(\App\Business::find(get_b())->isShop())
                                             <li>
-                                                <a href="{{ \Auth::user()->isAdmin()?route('admin.dashboard'):route('user.dashboard')}}">
+                                                <a href="{{route('user.shop.debts.index')}}">
                                                     <i class="fe-airplay"></i>
                                                     <span> @lang("general.Debts") </span>
                                                 </a>

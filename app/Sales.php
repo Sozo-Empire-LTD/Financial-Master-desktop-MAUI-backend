@@ -22,6 +22,10 @@ class Sales extends Model
         return $this->hasMany(SalesProduct::class,'sales_id');
     }
 
+    public function debt(){
+        return $this->hasOne(Debt::class);
+    }
+
     public function businessTransfer(){
         return $this->belongsTo(Business::class, 'client_id');
     }

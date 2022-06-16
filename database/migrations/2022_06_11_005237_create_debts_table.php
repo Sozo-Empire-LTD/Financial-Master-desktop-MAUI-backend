@@ -20,6 +20,8 @@ class CreateDebtsTable extends Migration
             $table->integer('customer_id');
             $table->integer('company_id')->nullable();
             $table->integer('sale_id');
+            $table->integer('business_id');
+            $table->enum('status', ['PAID', 'PENDING'])->default('PENDING');
             $table->timestamps();
         });
     }

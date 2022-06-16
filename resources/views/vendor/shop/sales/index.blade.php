@@ -181,7 +181,7 @@
                     </table>
                 </div>
                 <div class="container">
-                    {{$sales->links('', ['*'], '', 10)}}
+                    {{$sales->withPath(url()->full())->links('', ['*'], '', 10)}}
                 </div>
             </div> <!-- end card-body-->
         </div> <!-- end card-->

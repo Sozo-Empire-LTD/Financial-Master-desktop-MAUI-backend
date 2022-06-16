@@ -40,7 +40,7 @@ class CustomerController extends Controller
             }
         }
 
-        $data['title'] = "Companies";
+        $data['title'] = "Customers";
         $data['customers'] = $customers->paginate($search['limit']);
         $data['search'] = $search;
         return view('vendor.shop.debt_company.customers.index')->with($data);
@@ -61,7 +61,6 @@ class CustomerController extends Controller
     public function store(Request $request){
         $this->validate($request, [
             'name' => 'required',
-            'percentage' => 'required',
         ]);
         if($request->company){
             $request->merge(['company_id' => $request->company]);
