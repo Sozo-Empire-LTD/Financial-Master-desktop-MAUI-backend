@@ -48,6 +48,8 @@
                     Route::resource('customers','CustomerController');
                     Route::resource('debts','DebtController');
 
+                    Route::get('debts/pay_debt/{debt_id}', 'DebtController@payDebt')->name('debts.pay');
+
                     Route::get('transfers', 'Vendor\POS\TransferController@index')->name('transfers.index');
                     Route::get('transfers/create', 'Vendor\POS\TransferController@create')->name('transfers.create');
                     Route::post('transfers', 'Vendor\POS\TransferController@store')->name('transfers.store');

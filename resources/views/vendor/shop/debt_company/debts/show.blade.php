@@ -11,7 +11,9 @@
                     <div class="col-xl-4">
                         <div class="d-inline-flex align-items-center flex-nowrap mb-3">
                             <h4 class="">@lang("general.Transaction Details")</h4>
-                            <a href="{{route('user.shop.debts.edit', $debt->id)}}" class="btn btn-md btn-success border-radius-fix mx-2"><span><i class="fa fa-edit"></i></span>@lang("general.Paid")</a>
+                            @if($debt->status === 'PENDING')
+                                <a href="{{route('user.shop.debts.pay', $debt->id)}}" class="btn btn-md btn-success border-radius-fix mx-2"><span><i class="fa fa-edit"></i></span>@lang("general.Paid")</a>
+                            @endif
                         </div>
 
                         <div class="pl-xl-3 mt-3 mt-xl-0">
@@ -38,7 +40,7 @@
                                     <th>@lang("general.Product")</th>
                                     <th>@lang("general.Quantity")</th>
                                     <th>@lang("general.Price")</th>
-                                    <th>@lang("general.Total")</th>
+{{--                                    <th>@lang("general.Total")</th>--}}
                                 </tr>
                                 </thead>
                                 <tbody>
@@ -48,7 +50,7 @@
                                         <td>{{$saleProduct->product->name}} </td>
                                         <td>{{$saleProduct->quantity}}</td>
                                         <td>{{$saleProduct->price}}</td>
-                                        <td>{{$saleProduct->price * $saleProduct->quantity}}</td>
+{{--                                        <td>{{$saleProduct->price * $saleProduct->quantity}}</td>--}}
                                         {{--                                            <td>XAF {{$type->item->C_quantity()}}</td>--}}
                                         {{--                                            <td>--}}
                                         {{--                                                <div class="progress-w-percent mb-0">--}}

@@ -10,7 +10,7 @@
                 <div class="row">
                     <div class="col-xl-4">
                         <div class="d-inline-flex align-items-center flex-nowrap mb-3">
-                            <h4 class="">@lang("general.Customers Details")</h4>
+                            <h4 class="">@lang("general.Customer Details")</h4>
                             <a href="{{route('user.shop.customers.edit', $customer->id)}}" class="btn btn-md btn-success border-radius-fix mx-2"><span><i class="fa fa-edit"></i></span>@lang("general.Edit")</a>
                         </div>
 
@@ -72,7 +72,7 @@
 
                 <div class="filter">
                     <div class="row">
-                        <div class="col-md-8 col-sm-12 mb-2">
+                        <div class="col-md-9 col-sm-12 mb-2">
                             <div class="d-flex">
                                 <button class="btn btn-outline-danger btn-sm btn-rounded waves-effect mr-2"
                                         title="Filter results" type="button" data-toggle="collapse"
@@ -90,7 +90,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-4 col-sm-12">
+                        <div class="col-md-3 col-sm-12">
                             <small>page 1 of 20 result</small>
                             <button type="button" onclick="print()" class="btn btn-light waves-effect ml-3">@lang("general.Print")</button>
                         </div>
@@ -100,18 +100,18 @@
                     <div class="collapse" id="collapseFilter">
                         <form action="{{ route('user.shop.customers.show', $customer->id) }}">
                             <div class="row">
-                                <div class="col-md-3">
-                                    <div class="dropdown">
-                                        <button class="btn w-100 btn-outline-primary flex-grow-1 px-2 btn-sm" id="resultCount" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> {{ $search['type'] }} <i class=" ml-2 fa fa-angle-down"></i></button>
-                                        <div class="dropdown-menu w-25" aria-labelledby="resultCount">
-                                            <a class="dropdown-item" href="{{ route('user.shop.customers.show', ['customer' => $customer->id,'type' => 'sales','limit' => $search['limit'], 'from'=>$search['from'], 'to'=>$search['to']]) }}">@lang("general.Sales")</a>
-                                            <a class="dropdown-item" href="{{ route('user.shop.customers.show', ['customer' => $customer->id,'type' => 'purchases','limit' => $search['limit'], 'from'=>$search['from'], 'to'=>$search['to']]) }}">@lang("general.Purchases")</a>
-                                            <a class="dropdown-item" href="{{ route('user.shop.customers.show', ['customer' => $customer->id,'type' => 'defects','limit' => $search['limit'], 'from'=>$search['from'], 'to'=>$search['to']]) }}">@lang("general.Defects")</a>
-                                        </div>
-                                    </div>
-                                </div>
+{{--                                <div class="col-md-3">--}}
+{{--                                    <div class="dropdown">--}}
+{{--                                        <button class="btn w-100 btn-outline-primary flex-grow-1 px-2 btn-sm" id="resultCount" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> {{ $search['type'] }} <i class=" ml-2 fa fa-angle-down"></i></button>--}}
+{{--                                        <div class="dropdown-menu w-25" aria-labelledby="resultCount">--}}
+{{--                                            <a class="dropdown-item" href="{{ route('user.shop.customers.show', ['customer' => $customer->id,'type' => 'sales','limit' => $search['limit'], 'from'=>$search['from'], 'to'=>$search['to']]) }}">@lang("general.Sales")</a>--}}
+{{--                                            <a class="dropdown-item" href="{{ route('user.shop.customers.show', ['customer' => $customer->id,'type' => 'purchases','limit' => $search['limit'], 'from'=>$search['from'], 'to'=>$search['to']]) }}">@lang("general.Purchases")</a>--}}
+{{--                                            <a class="dropdown-item" href="{{ route('user.shop.customers.show', ['customer' => $customer->id,'type' => 'defects','limit' => $search['limit'], 'from'=>$search['from'], 'to'=>$search['to']]) }}">@lang("general.Defects")</a>--}}
+{{--                                        </div>--}}
+{{--                                    </div>--}}
+{{--                                </div>--}}
 
-                                <div class="col-md-8">
+                                <div class="col-md-10">
                                     <div class="form-group mb-2">
                                         <div class="input-group">
                                             <input type="date" placeholder="From..." value="{{ $search['from'] }}" class="form-control " name="from">
@@ -135,27 +135,35 @@
                             <th>SN</th>
                             <th>@lang("general.Date")</th>
                             <th>@lang("general.Price")</th>
-                            <th>@lang("general.Quantity")</th>
-                            <th>@lang("general.Total")</th>
+                            <th>@lang("general.Paid")</th>
+                            <th>@lang("general.Status")</th>
                         </tr>
                         </thead>
                         <tbody>
-                        @foreach($transactions as $k=>$transaction)
-{{--                            <tr>--}}
-{{--                                <td>{{$k+1}}</td>--}}
-{{--                                <td>{{$transaction->updated_at->format('d/m/Y')}}<br/><b>{{$transaction->updated_at->format('H:i')}}</b> </td>--}}
-{{--                                <td>XAF {{$transaction->price}}</td>--}}
-{{--                                <td>--}}
-{{--                                    <div class="progress-w-percent mb-0">--}}
-{{--                                        <span class="progress-value">{{$transaction->quantity}}</span>--}}
-{{--                                    </div>--}}
-{{--                                </td>--}}
-{{--                                <td>XAF {{$transaction->price * $transaction->quantity}}</td>--}}
-{{--                            </tr>--}}
+                        @foreach($debts as $k=>$transaction)
+                            <tr>
+                                <td>{{$k+1}}</td>
+                                <td>{{$transaction->updated_at->format('d/m/Y')}}<br/><b>{{$transaction->updated_at->format('H:i')}}</b> </td>
+                                <td>XAF {{$transaction->total}}</td>
+                                <td>
+                                    <div class="progress-w-percent mb-0">
+                                        <span class="progress-value">{{$transaction->paid}}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if($transaction->status == 'PENDING')
+                                        <span class="badge badge-info px-3">@lang("general.PENDING")</span>
+                                    @else
+                                        <span class="badge badge-success px-3">@lang("general.PAID")</span>
+                                    @endif
+                                </td>
+                            </tr>
                         @endforeach
                         </tbody>
                     </table>
                 </div>
+                {{$debts->withPath(url()->full())->links('vendor.pagination.default')}}
+
             </div> <!-- end card-->
         </div> <!-- end col-->
     </div>

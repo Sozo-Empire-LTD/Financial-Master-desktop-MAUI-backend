@@ -135,7 +135,7 @@
                     </table>
                 </div>
                 <div class="container">
-                    {{$customers->links('vendor.pagination.default')}}
+                    {{$customers->withPath(url()->full())->links('vendor.pagination.default')}}
                 </div>
             </div> <!-- end card-body-->
         </div> <!-- end card-->

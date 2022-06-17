@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Company;
 use App\Customer;
+use App\Debt;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -77,17 +78,31 @@ class CustomerController extends Controller
         return redirect()->to(route('user.shop.customers.index'));
     }
 
-    public function show($customer_id){
+    public function show(Request $request, $customer_id){
         $search = [
             'limit' => 20,
             'type' => 'Transactions',
             'from' => Carbon::now(),
             'to' => Carbon::now()->addDay()
         ];
+
+        if ($request->get('limit')) {
+            $search['limit'] = $request->get('limit');
+            Session::put('per_page', $request->limit);
+        }
+        $debts = Debt::where('customer_id', $customer_id);
+        if ($request->get('from')) {
+            $search['from'] = $request->get('from');
+            $debts  = $debts->where('updated_at', '>=', Carbon::make( $search['from']));
+        }
+        if ($request->get('to')) {
+            $search['to'] = $request->get('to');
+            $debts  = $debts->where('updated_at', '<=', Carbon::make( $search['to'])->addDay());
+        }
         $customer = Customer::findOrFail($customer_id);
         $data['title'] = $customer->name;
         $data['customer'] = $customer;
-        $data['transactions'] = $customer;
+        $data['debts'] = $debts->paginate($search['limit']);
         $data['sub_title'] = $search['type']." "."history for ".$customer->name." from   ".Carbon::make($search['from'])."   to   "
             .Carbon::make( $search['to']);
         $data['search'] = $search;

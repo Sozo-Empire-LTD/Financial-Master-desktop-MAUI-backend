@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Company;
 use App\Customer;
+use App\Debt;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -57,12 +58,37 @@ class CompanyController extends Controller
         return redirect()->to(route('user.shop.companies.index'));
     }
 
-    public function show($company_id){
+    public function show(Request $request, $company_id){
+        $search  = [
+            'q' => null,
+            'limit' => 20,
+            'to' => Carbon::now(),
+            'from' => Carbon::now()->subWeek()
+        ];
+        $debts = Debt::with(['customer', 'company'])->where('company_id', $company_id);
+
+
+        if ($request->get('limit')) {
+            $search['limit'] = $request->get('limit');
+            Session::put('per_page', $request->limit);
+        }
+        if ($request->get('from')) {
+            $search['from'] = $request->get('from');
+            $debts  = $debts->where('updated_at', '>=', Carbon::make( $search['from']));
+        }
+
+
+        if ($request->get('to')) {
+            $search['to'] = $request->get('to');
+            $debts  = $debts->where('updated_at', '<=', Carbon::make( $search['to'])->addDay());
+        }
         $company = Company::findOrFail($company_id);
         $customers = Customer::where('company_id', $company_id)->take(10)->get();
         $data['title'] = $company->name;
         $data['company'] = $company;
         $data['customers'] = $customers;
+        $data['debts'] = $debts->paginate($search['limit']);
+        $data['search'] = $search;
         return view('vendor.shop.debt_company.show')->with($data);
     }
 

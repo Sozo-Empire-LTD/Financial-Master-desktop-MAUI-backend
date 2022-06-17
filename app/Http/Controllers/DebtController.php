@@ -21,7 +21,6 @@ class DebtController extends Controller
 
         if ($request->get('limit')) {
             $search['limit'] = $request->get('limit');
-            Session::put('per_page', $request->limit);
         }
         if($request->get('q')){
             $search['q'] = $request->get('q');
@@ -50,6 +49,14 @@ class DebtController extends Controller
         $data['debt'] = $debt;
 
         return view('vendor.shop.debt_company.debts.show')->with($data);
+    }
+
+    public function payDebt($debt_id){
+        $debt = Debt::findOrFail($debt_id);
+        $debt->status = 'PAID';
+        $debt->save();
+        return redirect()->back()->with('success', "Debt Payment Successful");
+
     }
 
 }

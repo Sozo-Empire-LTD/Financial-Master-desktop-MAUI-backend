@@ -10,8 +10,8 @@
                     <div class="row justify-content-ld-between">
                         <input type="hidden" name="data" id="dataV" readonly>
                         <div class="form-group col-lg-4">
-                            <label for="phone-number-1" class="col-form-label">@lang("general.Client Name")</label>
-                            <input type="text" name="name" value="{{old('name', $sales->client_name)}}" class="form-control" placeholder="@lang("general.Default Client")">
+                            <label for="name" class="col-form-label">@lang("general.Client Name")</label>
+                            <input id="name" type="text" name="name" value="{{old('name', $sales->client_name)}}" class="form-control" placeholder="@lang("general.Default Client")">
                         </div>
                         <div class="form-group col-lg-4">
                             <label  class="col-form-label">@lang("general.Date")</label>

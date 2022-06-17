@@ -31,12 +31,12 @@
                             <small class="mx-2 d-none d-lg-flex">@lang("general.page") {{ $companies->currentPage() }} of {{ $companies->total() }} @lang("general.result")</small>
                             @if(\Auth::user()->hasPermissionTo(get_b(),"create_products"))
                                 <div class="text-lg-right d-flex flex-nowrap mt-3 mt-lg-0">
-                                    <a href="#import" data-animation="fadein" data-plugin="custommodal" data-overlaycolor="#38414a"
-                                       class="btn btn-success waves-effect m-1 waves-light">
-                                        <i class="mdi mdi-import mr-1"></i> @lang("general.Import")</a>
-                                    <a href="{{route('user.shop.export_product')}}"
-                                       class="btn btn-primary waves-effect m-1 waves-light">
-                                        <i class="mdi mdi-export mr-1"></i> @lang("general.Export")</a>
+{{--                                    <a href="#import" data-animation="fadein" data-plugin="custommodal" data-overlaycolor="#38414a"--}}
+{{--                                       class="btn btn-success waves-effect m-1 waves-light">--}}
+{{--                                        <i class="mdi mdi-import mr-1"></i> @lang("general.Import")</a>--}}
+{{--                                    <a href="{{route('user.shop.export_product')}}"--}}
+{{--                                       class="btn btn-primary waves-effect m-1 waves-light">--}}
+{{--                                        <i class="mdi mdi-export mr-1"></i> @lang("general.Export")</a>--}}
                                     <a href="{{route('user.shop.companies.create')}}" class="btn btn-danger m-1 waves-effect waves-light">
                                         <i class="mdi mdi-plus-circle mr-1"></i> @lang("general.Add Company")</a>
                                 </div>
@@ -119,12 +119,14 @@
                         <div  class="col-12">
                             <h5 class=" m-0">{{$company->name}}</h5>
                         </div>
-{{--                        <div  class="col-6">--}}
+                        <div class="col-md-12">
+                            {{$company->description}}
+
+                        </div>
+
+                        {{--                        <div  class="col-6">--}}
 {{--                            <h5 class="m-0"> <span class="text-muted">{{$company->C_quantity()}}pcs</span></h5>--}}
 {{--                        </div>--}}
-                        <div class="col-6">
-                            XAF {{$company->price}}
-                        </div>
                     </div> <!-- end row -->
                 </div> <!-- end product info-->
             </div> <!-- end card-box-->
