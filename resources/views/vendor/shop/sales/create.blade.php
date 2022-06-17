@@ -134,10 +134,8 @@
             sessionStorage.setItem('cart',JSON.stringify(cart));
             sessionStorage.setItem('items',JSON.stringify(cart));
         }
-        if(sessionStorage.getItem('customers') === null){
-            let customers = [];
-            sessionStorage.setItem('customers',JSON.stringify(customers));
-        }
+        let customers = [];
+        sessionStorage.setItem('customers',JSON.stringify(customers));
         refresh();
         refreshCustomers();
         topProducts();
@@ -167,7 +165,10 @@
             }
         }
 
-        function setCustomer(id, name, percentage){
+        function setCustomer(item){
+            let id = item.id
+            let name = item.name
+            let percentage = item.percentage
             let customer = {};
             customer.id = id;
             customer.name = name
@@ -177,8 +178,8 @@
             $('#dataC').val(gCustomer);
             sessionStorage.setItem('customers', JSON.stringify([]));
             $("#customer-name").val(customer.name)
-            refreshCustomers()
             refresh()
+            refreshCustomers()
 
         }
 
@@ -235,7 +236,6 @@
             }
             let customer = JSON.parse(gCustomer)
             if(customer != null && customer.percentage != 'null'){
-                console.dir(customer)
                 total_removed = Math.floor(Number(customer.percentage)/100 * total)
                 payed = total- total_removed;
                 $('#total_removed').val(total_removed);
@@ -294,7 +294,7 @@
                     "<td class='first-col'>"+item.percentage+"</td>" +
                     "<td class='first-col'>"+item.company+"</td>" +
                     '<td>' +
-                    '<span onclick=setCustomer("'+item.id+'","'+item.name+'","'+item.percentage+'") class="btn btn-sm btn-primary rounded-circle"><i class="mdi mdi-check"></i></span>' +
+                    '<span onclick=setCustomer(item) class="btn btn-sm btn-primary rounded-circle"><i class="mdi mdi-check"></i></span>' +
                     '</td>' +
                 "</tr>"
             }
