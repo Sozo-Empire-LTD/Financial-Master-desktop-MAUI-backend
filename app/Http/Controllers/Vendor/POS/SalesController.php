@@ -94,7 +94,7 @@ class SalesController extends Controller {
             'data' => 'required',
         ]);
         $percentage = null;
-        $customer = '';
+        $customer = null;
         if($request->customer){
             $customer = json_decode($request->customer);
             $customer = Customer::findOrFail($customer->id);
@@ -162,7 +162,7 @@ class SalesController extends Controller {
             $transaction['type_id'] = 1;
             $transaction['slug'] =$sale->slug;
             \App\Transactions::create($transaction);
-            if($request->customer){
+            if($customer){
                 if($customer->percentage == null){
                     $paid = (int)$request->payed;
                 }
