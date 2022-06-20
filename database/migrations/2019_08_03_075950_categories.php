@@ -21,6 +21,7 @@ class Categories extends Migration
             $table->text('business_id');
             $table->string('slug')->unique();
             $table->text('description')->nullable();
+            $table->integer('category_id')->nullable();
             $table->enum('type', ['income','expense','product']);
             $table->string('image_name')->nullable();
             $table->integer('logged_by');

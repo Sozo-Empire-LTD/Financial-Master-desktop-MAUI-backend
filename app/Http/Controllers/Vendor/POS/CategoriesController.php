@@ -55,6 +55,9 @@ class CategoriesController extends Controller{
     }
 
     public function store(Request $request){
+        if($request->category_id == 'null'){
+            $category_id = null;
+        }else $category_id = $request->category_id;
         $this->validate($request, [
             'name' => 'required',
             'description'=>'nullable',
@@ -68,6 +71,7 @@ class CategoriesController extends Controller{
 
                 $category= \App\Category::create([
                     'name' => $name,
+                    'category_id' => $category_id,
                     'business_id' => get_b(),
                     'description' =>$request->description[$k],
                     'slug' => str_replace("/","",$slug),

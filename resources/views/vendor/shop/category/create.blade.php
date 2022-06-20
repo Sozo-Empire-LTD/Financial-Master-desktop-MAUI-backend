@@ -6,15 +6,27 @@
     <form method="post" action="{{route('user.shop.categories.store')}}">
         @csrf
         <input type="hidden"name="type" value="{{request('type')}}">
-        <div class="row">
-            <div class="col-lg-12">
-                <div class="card-box">
-                    <h5 class="text-uppercase bg-light p-2 mt-0 mb-3">@lang("general.General")</h5>
+        <div class="card-box">
+            <h5 class="text-uppercase bg-light p-2 mt-0 mb-3">@lang("general.General")</h5>
+            <div class="row">
+                <div class="col-lg-6">
+
                     <div id="categories">
 
                     </div>
                     <div class="d-flex justify-content-end">
                         <button type="button"id="addCategory" class="btn btn-primary"> @lang("general.Add Category")</button>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="">
+                        <label for="category_id">@lang("general.Parent Category")</label>
+                        <select class="form-control select2" name="category_id" id="category_id">
+                            <option value="null">Select Parent Category</option>
+                            @foreach(\App\Category::where('business_id', get_b())->where('category_id', null)->get() as $category)
+                                <option value="{{$category->id}}">{{ $category->name }}</option>
+                            @endforeach
+                        </select>
                     </div>
                 </div>
             </div>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Vendor\POS;
 
 use App\Business;
+use App\Category;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\User;
 use App\Imports\ProductImport;

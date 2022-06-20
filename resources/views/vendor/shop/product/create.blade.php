@@ -27,8 +27,8 @@
                         <label for="product-category">@lang("general.Categories") <span class="text-danger">*</span></label>
                         <select class="form-control select2" name="category" id="product-category">
                             <option>@lang("general.Select")</option>
-                            @foreach(\App\Business::find(get_b())->categories->sortBy('name') as $category)
-                                <option value="{{$category->id}}" {{(old('category')== $category->id)?'selected':''}}>{{$category->name}}</option>
+                            @foreach(\App\Category::where('business_id', get_b())->get() as $category)
+                                <option value="{{$category->id}}" {{(old('category')== $category->id)?'selected':''}}>{{$category->name}} {{ $category->parent?  ' --- '. $category->parent->name: '' }}</option>
                             @endforeach
                         </select>
                     </div>
