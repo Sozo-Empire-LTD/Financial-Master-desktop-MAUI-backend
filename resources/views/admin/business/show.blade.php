@@ -86,7 +86,29 @@
                     <div class="form-row">
                         <div class="form-group col-md-12">
                             <label for="phone-number-1" class="col-form-label">User Per Business</label>
-                            <input type="number" name="members" value="{{old('members')}}" class="form-control" id="members" placeholder="">
+                            <input type="number" name="members" value="{{old('members', $org->members_limit)}}" class="form-control" id="members" placeholder="">
+                        </div>
+
+                        <div class="col-lg-12 col-md-12 text-center">
+                            <button type="submit" class="btn btn-primary waves-effect waves-light">@lang("general.Update")</button>
+                        </div>
+                    </div>
+                </form>
+
+            </div>
+        </div> <!-- end card-box-->
+    </div> <!-- end col -->
+    <div class="col-xl-6">
+        <div class="card-box">
+            <h5 class="mb-3 mt-4 text-uppercase bg-light p-2"><i class="mdi mdi-account-circle mr-1"></i>@lang('code.Update Max Product Per Business')</h5>
+            <div class="">
+                <form method="post" action="{{route('admin.business.update_products')}}" enctype="multipart/form-data">
+                    @csrf
+                    <input type="hidden" name="business_id" value="{{$org->id}}">
+                    <div class="form-row">
+                        <div class="form-group col-md-12">
+                            <label for="phone-number-1" class="col-form-label">@lang('code.Product Per Business')</label>
+                            <input type="number" name="max_product" value="{{old('max_product', $org->max_product)}}" class="form-control" id="members" placeholder="">
                         </div>
 
                         <div class="col-lg-12 col-md-12 text-center">

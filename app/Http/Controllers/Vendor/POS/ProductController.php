@@ -84,6 +84,8 @@ class ProductController extends Controller{
     public function store(Request $request){
         set_time_limit(0);
         DB::beginTransaction();
+        $current_product = Product::where('shop_id', get_b())->count();
+        $business_max = Business::findOrFail(get_b())->max_product;
         if($request->action == 1)
         {
             $file = $request->file('file');
@@ -96,6 +98,10 @@ class ProductController extends Controller{
 
             if(in_array(strtolower($extension),$valid_extension)){
                 $collection = Excel::toArray(new ProductImport, $file);
+                if((count($collection) + $current_product) >= $business_max){
+                    $request->session()->flash('error', __('code.Max Product Exceeded'));
+                    return redirect()->back()->withInput();
+                }
                 foreach ($collection[0] as $product) {
                     Log::debug($product);
                     $price = 0;
@@ -159,7 +165,10 @@ class ProductController extends Controller{
             }
 
         }else{
-
+            if(($current_product) >= $business_max){
+                $request->session()->flash('error', __('code.Max Product Exceeded'));
+                return redirect()->back()->withInput();
+            }
             if($request->code){
                 $product = Product::where('code', $request->code)->where('shop_id', get_b())->first();
                 if(!empty($product)){
@@ -205,14 +214,6 @@ class ProductController extends Controller{
         return view('vendor.shop.product.edit')->with($data);
     }
     public function show(Request $request, $slug){
-//        $date = Purchase::first()->created_at;
-//        $date_str = strtotime(Carbon::make($date));
-//        $d=strtotime("10:30pm April 15 2014");
-////        echo "Created date is " . date("Y-m-d h:i:sa", $d);
-////        echo "Created date is " . date("Y-m-d h:i:sa", strtotime(Carbon::make($date))), "\n";;
-//        echo $date_str;
-
-//        return strtotime(Carbon::now());
         $search = [
             'limit' => 20,
             'type' => 'sales',

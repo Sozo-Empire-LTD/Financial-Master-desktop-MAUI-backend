@@ -95,6 +95,7 @@ class SalesController extends Controller {
         ]);
         $percentage = null;
         $customer = null;
+        $debt = null;
         if($request->customer){
             $customer = json_decode($request->customer);
             $customer = Customer::findOrFail($customer->id);
@@ -133,9 +134,9 @@ class SalesController extends Controller {
             }
 
             $sale->save();
-            $data = json_decode($request->data);
+            $sales_item = json_decode($request->data);
             $total = 0;
-            foreach($data as $d){
+            foreach($sales_item as $d){
                 $pProduct = new \App\SalesProduct();
                 $pProduct->sales_id = $sale->id;
                 $pProduct->product_id = $d->id;
@@ -171,7 +172,7 @@ class SalesController extends Controller {
                     $paid = $total - $paid;
                 }
 
-                Debt::create([
+                $debt = Debt::create([
                     'sale_id' => $sale->id,
                     'total' => $sale->amount,
                     'paid' => $paid,
@@ -181,7 +182,15 @@ class SalesController extends Controller {
                 ]);
             }
             \DB::commit();
-            return redirect()->to(route('user.shop.sales.index'))->with('success', "Sales saved successfully");
+            $data['debt'] = $debt;
+            $data['sale'] = Sales::with(['debt.customer', 'debt.company', 'salesProduct'])->findOrFail($sale->id);
+            $data['sales_item'] = $sales_item;
+            $data['title'] = "Create new Sales";
+
+//            return $data;
+            session()->flash('success', __('code.Sales saved successfully'));
+//            return view('vendor.shop.sales.create')->with($data);
+            return redirect()->to(route('user.shop.sales.create')->with($data));
         }catch(\Exception $e){
             \DB::rollback();
             echo ($e);
@@ -210,6 +219,9 @@ class SalesController extends Controller {
 
     public function create(){
         $data['title'] = "Create new Sales";
+        $data['debt'] = null;
+        $data['sale'] = null;
+        $data['sales_item'] = null;
         return view('vendor.shop.sales.create')->with($data);
     }
 

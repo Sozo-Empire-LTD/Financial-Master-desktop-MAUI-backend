@@ -100,3 +100,7 @@
         display: block;
     }
 }
+
+.print-content {
+    font-size: 30px;
+}

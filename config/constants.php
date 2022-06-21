@@ -24,6 +24,7 @@ return [
                               ['id' => '12','name' => 'Promotion'],
                               ['id' => '13','name' => 'Transfers'],
                               ['id' => '14','name' => 'Reports'],
+                              ['id' => '15','name' => 'PurchaseOrder'],
                            ],
     'COMMON_PERMISSION' => ['See','Create','Update','Delete','Suspend','Activate'],
     'TRANSACTION_PERMISSION' => ['Validate','Activate'],

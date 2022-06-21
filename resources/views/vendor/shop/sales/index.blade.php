@@ -189,14 +189,14 @@
 </div>
 
 <div class="d-none">
-    <div id="print" class="table-responsive">
-        <table class="table table-centered mb-0">
+    <div id="print" class="table-responsive print-content">
+        <table style="font-size: 40px; font-family: monospace;" class="table table-centered mb-0">
             <thead class="thead-light">
             <tr>
-                <th>SN</th>
+{{--                <th>SN</th>--}}
                 <th>@lang("general.Client Name")</th>
                 <th>@lang("general.Products")</th>
-                <th>@lang("general.Actual Date")</th>
+{{--                <th>@lang("general.Actual Date")</th>--}}
                 <th>@lang("general.Inserted Date")</th>
                 <th>@lang("general.Total")</th>
             </tr>
@@ -207,18 +207,18 @@
             @endphp
             @foreach($sales as $k=>$sale)
                 <tr>
-                    <td>
-                        {{$k+1}}
-                    </td>
+{{--                    <td>--}}
+{{--                        {{$k+1}}--}}
+{{--                    </td>--}}
                     <td>{{$sale->client_name}} </td>
                     <td>
                         @foreach($sale->salesProduct as $product)
                             {{ $product->product->name }} ,
                         @endforeach
                     </td>
-                    <td>
-                        {{$sale->created_at->format('d/m/Y')}}
-                    </td>
+{{--                    <td>--}}
+{{--                        {{$sale->created_at->format('d/m/Y')}}--}}
+{{--                    </td>--}}
                     <td>
                         {{$sale->updated_at->format('d/m/Y')}}
                     </td>
@@ -231,14 +231,14 @@
                 </tr>
             @endforeach
             <tr>
-                <th></th>
+{{--                <th></th>--}}
                 <th>@lang("general.Total")</th>
                 <th></th>
                 <th></th>
-                <th></th>
+{{--                <th></th>--}}
                 {{--                                <th>Payment Status</th>--}}
                 <th>XAF {{$total}}</th>
-                <th style="width: 125px;"></th>
+{{--                <th style="width: 125px;"></th>--}}
             </tr>
             </tbody>
         </table>
@@ -263,6 +263,7 @@
             w.document.write('<html><head>');
             w.document.write('<link rel="stylesheet" href="{{ url('/assets') }}/css/bootstrap.min.css" type="text/css" />');
             w.document.write('<link rel="stylesheet" href="{{ url('/assets') }}/css/app.min.css" type="text/css" />');
+            w.document.write('<link rel="stylesheet" href="{{ url('/assets') }}/css/xeus.css" type="text/css" />');
             w.document.write('<style> .btn,a,button{ display: none} </style>');
             w.document.write('</head><body>');
             w.document.write('<div class="clearfix">' +
@@ -292,7 +293,7 @@
                 '                    <div class="col-md-4">' +
                 '                    </div><!-- end col -->' +
                 '                </div>')
-            w.document.write('<h2 class="mt-4">{{$title}}</h2>');
+{{--            w.document.write('<h2 class="mt-4">{{$title}}</h2>');--}}
             w.document.write(printContents);
             w.document.write('</body>');
             w.document.write('<scr' + 'ipt type="text/javascript">' + 'window.onload = function() { window.print(); window.close(); };' + '</sc' + 'ript>');

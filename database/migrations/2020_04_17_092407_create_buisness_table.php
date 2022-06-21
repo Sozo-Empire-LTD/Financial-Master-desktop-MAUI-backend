@@ -28,6 +28,7 @@ class CreateBuisnessTable extends Migration
             $table->string('slug');
             $table->text('about')->nullable();
             $table->integer('members_limit')->nullable();
+            $table->integer('max_product')->default(1000);
             $table->string('country')->nullable();
             $table->string('state')->nullable();
             $table->string('town')->nullable();

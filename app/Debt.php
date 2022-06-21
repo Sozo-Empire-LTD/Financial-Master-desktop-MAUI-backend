@@ -17,6 +17,6 @@ class Debt extends Model
     }
 
     public function sale(){
-        return $this->belongsTo(Sales::class);
+        return $this->belongsTo(Sales::class, 'sale_id');
     }
 }

@@ -41,6 +41,15 @@ class BusinessController extends Controller{
         return back();
 
     }
+    public function update_business_products(Request $request){
+
+        $business = Business::findOrFail($request->business_id);
+        $business->max_product = $request->max_product;
+        $business->save();
+        $request->session()->flash('success', __('code.Max product Update'));
+        return back();
+
+    }
 
     public function pending(Request $request){
         $search = $this->search;

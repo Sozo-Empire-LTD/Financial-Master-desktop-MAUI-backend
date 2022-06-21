@@ -23,7 +23,7 @@ class Sales extends Model
     }
 
     public function debt(){
-        return $this->hasOne(Debt::class);
+        return $this->hasOne(Debt::class, 'sale_id');
     }
 
     public function businessTransfer(){

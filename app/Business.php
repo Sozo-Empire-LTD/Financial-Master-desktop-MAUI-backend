@@ -10,7 +10,7 @@ class Business extends Model
     public $table = "business";
 
     protected $fillable = [
-        'business_type','name','short_name','address','phone','phone2','website','email','tax_payers_no','registration_number','about','logo','slug','logged_by'
+        'business_type','name','short_name','address','phone', 'max_product','phone2','website','email','tax_payers_no','registration_number','about','logo','slug','logged_by'
     ];
 
     public function isMine(){

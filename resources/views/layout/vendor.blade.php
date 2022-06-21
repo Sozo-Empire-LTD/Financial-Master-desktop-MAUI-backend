@@ -158,7 +158,7 @@ $unread = $user->unreadNotifications;
                                 <span> {{(\App\Business::find(get_b()) == null)?'':\App\Business::find(get_b())->name}} Profile</span>
                             </a>
                         @endif
-                        @if(\App\Business::find(get_b()) && \App\Business::find(get_b())->isShop())
+                        @if(\App\Business::find(get_b()) && \App\Business::find(get_b())->isShop() && \Auth::user()->hasPermissions(get_b(),'see_purchaseorder'))
                             <form action="{{route('user.shop.purchase_order.store')}}" method="post"    enctype="multipart/form-data">
                                 @csrf
 
@@ -299,13 +299,14 @@ $unread = $user->unreadNotifications;
                                                     <span>Transfers</span>
                                                 </a>
                                             </li>
-
-                                            <li>
-                                                <a href="{{route('user.shop.purchase_order.index')}}">
-                                                    <i class=" fa fa-list "></i>
-                                                    <span>Purchase Order</span>
-                                                </a>
-                                            </li>
+                                            @if(Auth::user()->hasPermissions(get_b(),'see_purchaseorder'))
+                                                <li>
+                                                    <a href="{{route('user.shop.purchase_order.index')}}">
+                                                        <i class=" fa fa-list "></i>
+                                                        <span>Purchase Order</span>
+                                                    </a>
+                                                </li>
+                                            @endif
 
                                             <li>
                                                 <a href="{{route('user.shop.promotions.index')}}">
