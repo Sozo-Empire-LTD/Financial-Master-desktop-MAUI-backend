@@ -189,7 +189,7 @@ class SalesController extends Controller {
 
 //            return $data;
             session()->flash('success', __('code.Sales saved successfully'));
-//            return view('vendor.shop.sales.create')->with($data);
+            return view('vendor.shop.sales.create')->with($data);
             return redirect()->to(route('user.shop.sales.create')->with($data));
         }catch(\Exception $e){
             \DB::rollback();
