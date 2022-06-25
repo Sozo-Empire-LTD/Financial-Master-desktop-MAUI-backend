@@ -567,7 +567,8 @@
                     url: "{{route('search.product')}}",
                     dataType: 'JSON',
                     data: {
-                        'param':name
+                        'param':name,
+                        'type': 'qr'
                     },
                     success: function (response) {
                         let html = "";

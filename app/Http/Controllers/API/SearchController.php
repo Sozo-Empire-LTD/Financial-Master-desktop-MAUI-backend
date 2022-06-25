@@ -33,16 +33,30 @@ class SearchController extends Controller
    }
     public function products(Request $request){
         $param = $request->param;
+        if($request->type && $request->type == 'qr'){
+            $data = \App\Product::with(['promotions'])->where('code', $param)
+                ->where('shop_id',get_b())
+                ->first();
 
-        $data = \App\Product::with(['promotions'])->where('code', $param)
-            ->where('shop_id',get_b())
-            ->get();
-
-        if(count($data) == 0){
-            $data = \App\Product::with(['promotions'])->where('name', 'like', '%'.$param.'%')
+            if(empty($data)){
+                $data = \App\Product::with(['promotions'])->where('name', $param)
+                    ->where('shop_id',get_b())
+                    ->first();
+            }
+        }
+        else {
+            $data = \App\Product::with(['promotions'])->where('code', $param)
                 ->where('shop_id',get_b())
                 ->get();
+            if(count($data) == 0){
+                $data = \App\Product::with(['promotions'])->where('name', 'like', '%'.$param.'%')
+                    ->where('shop_id',get_b())
+                    ->get();
+            }
         }
+
+
+
         return response()->json([
             'success' => '200',
             'data' => Products::collection($data)
