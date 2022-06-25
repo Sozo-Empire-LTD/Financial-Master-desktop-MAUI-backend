@@ -36,12 +36,12 @@ class SearchController extends Controller
         if($request->type && $request->type == 'qr'){
             $data = \App\Product::with(['promotions'])->where('code', $param)
                 ->where('shop_id',get_b())
-                ->first();
+                ->take(1)->get();
 
             if(empty($data)){
                 $data = \App\Product::with(['promotions'])->where('name', $param)
                     ->where('shop_id',get_b())
-                    ->first();
+                    ->take(1)->get();
             }
         }
         else {
