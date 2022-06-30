@@ -142,5 +142,7 @@ return [
     "Add Category" => "Add Category",
     "Company Members" => "Company Members",
     "# Of Members" => "# Of Members",
+    "Amount Given" => "Amount Given",
+    "Balance" => "Balance"
 
 ];

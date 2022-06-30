@@ -10,6 +10,14 @@
                             <input type="hidden" name="data" id="dataV" readonly>
                             <input type="hidden" name="customer" id="dataC" readonly>
                             <div class="form-group col-lg-4">
+                                <label for="given" class="col-form-label">@lang("general.Amount Given")</label>
+                                <input id="given" type="text" onchange="changeBalance(this.value)" on onkeypress="changeBalance(this.value)" class="form-control" placeholder="@lang("general.Amount Given")">
+                            </div>
+                            <div class="form-group col-lg-4">
+                                <label for="balance" class="col-form-label">@lang("general.Balance")</label>
+                                <input id="balance" readonly type="text" class="form-control" placeholder="@lang("general.Balance")">
+                            </div>
+                            <div class="form-group col-lg-4">
                                 <label for="phone-number-1" class="col-form-label">@lang("general.Client Name")</label>
                                 <input id="customer-name" type="text" onchange="searchCustomer(this.value)" on onkeypress="searchCustomer(this.value)" name="name" class="form-control" placeholder="@lang("general.Default Client")">
                             </div>
@@ -131,8 +139,8 @@
 {{--                        <th>@lang("general.Client Name")</th>--}}
                         <th>@lang("general.Product")</th>
                         {{--                <th>@lang("general.Actual Date")</th>--}}
-                        <th>@lang("general.Quantity")</th>
-                        <th >@lang("general.Unit Price")</th>
+                        <th>#</th>
+                        <th >@lang("general.Price")</th>
                         <th>@lang("general.Total")</th>
                     </tr>
                     </thead>
@@ -146,14 +154,14 @@
                             {{--                        {{$k+1}}--}}
                             {{--                    </td>--}}
                             <td>{{ $item->name }}</td>
-                            <td>{{$item->quantity}} </td>
+                            <td style="font-size: 70px; font-family: monospace; ">{{$item->quantity}} </td>
                             {{--                    <td>--}}
                             {{--                        {{$item->created_at->format('d/m/Y')}}--}}
                             {{--                    </td>--}}
-                            <td>
+                            <td  style="font-size: 70px; font-family: monospace; ">
                                 {{$item->price * $item->quantity}}
                             </td>
-                            <td>
+                            <td style="font-size: 70px; font-family: monospace; ">
                                 @php
                                     $total += ($item->price * $item->quantity);
                                 @endphp
@@ -164,8 +172,7 @@
                     <tr>
                         <th>@lang("general.Total")</th>
                         <th></th>
-                        <th></th>
-                        <th>XAF {{$total}}</th>
+                        <th style="font-size: 70px; font-family: monospace; " colspan="2">XAF {{$total}}</th>
                     </tr>
                     @if($sale->debt != null)
                         <tr>
@@ -537,6 +544,11 @@
                     }
                 });
             }
+        }
+        function changeBalance(amount){
+            let sales_total = $('#sales_total').val();
+            let balance = amount - sales_total;
+            $('#balance').val(balance)
         }
         function searchCustomer(name) {
             if(name!=''){
