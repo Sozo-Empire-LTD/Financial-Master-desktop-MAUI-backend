@@ -132,7 +132,10 @@
     @if($sale)
         <div class="d-none">
             <div id="print" class="table-responsive print-content">
-                <table style="font-size: 40px; font-family: monospace; " class="table table-bordered table-centered mb-0">
+                <div style="font-size: 70px; font-weight: bold; font-family: monospace; ">
+                    ============================
+                </div>
+                <table style="font-size: 70px; font-family: monospace; " class="table table-bordered table-centered mb-0">
                     <thead class="thead-light">
                     <tr>
                         {{--                <th>SN</th>--}}
@@ -142,6 +145,9 @@
                         <th>#</th>
                         <th >@lang("general.Price")</th>
                         <th>@lang("general.Total")</th>
+                    </tr>
+                    <tr>
+                        <th colspan="4"> ----------------------------</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -168,11 +174,18 @@
                                 {{$item->price}}
                             </td>
                         </tr>
+
                     @endforeach
+                    <tr>
+                        <td colspan="4">----------------------------</td>
+                    </tr>
                     <tr>
                         <th>@lang("general.Total")</th>
                         <th></th>
                         <th style="font-size: 70px; font-family: monospace; " colspan="2">XAF {{$total}}</th>
+                    </tr>
+                    <tr>
+                        <th style="font-size: 70px; font-family: monospace; "  colspan="4">============================</th>
                     </tr>
                     @if($sale->debt != null)
                         <tr>
@@ -199,7 +212,7 @@
                     @endif
                     </tbody>
                 </table>
-                <div style="font-size: 30px; font-family: monospace; " class="row">
+                <div style="font-size: 50px; font-family: monospace; " class="row">
                     <div class="col-md-12">
                         &copy;  <script>
                             let CurrentYear = new Date().getFullYear();
@@ -265,7 +278,7 @@
                     '                    </div>' +
                     '                </div>' +
                     '' +
-                    '                <div style="font-size: 40px; font-family: monospace;"  class="row">' +
+                    '                <div style="font-size: 50px; font-family: monospace;"  class="row">' +
                     '                    <div class="col-md-8">' +
                     '                        <div class="mt-3">' +
                     '                            <p><b>Shop Name: {{\App\Business::find(get_b())->name}}</b></p>' +
@@ -284,7 +297,7 @@
                     '                    </div><!-- end col -->' +
                     '                   </div>'+
                     '                     <div class="row">' +
-                    '                    <div style="font-size: 30px; font-family: monospace;" class="col-md-8">' +
+                    '                    <div style="font-size: 50px; font-family: monospace;" class="col-md-8">' +
                     '                        <div class="mt-3">' +
                     {{--'                            <p><b>Shop Name: {{\App\Business::find(get_b())->name}}</b></p>' +--}}
                     {{--'                            <p><b>Shop Address: {{\App\Business::find(get_b())->address}}</b></p>' +--}}
