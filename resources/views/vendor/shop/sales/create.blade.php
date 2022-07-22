@@ -164,14 +164,15 @@
                             {{--                    <td>--}}
                             {{--                        {{$item->created_at->format('d/m/Y')}}--}}
                             {{--                    </td>--}}
-                            <td  style="font-size: 70px; font-family: monospace; ">
-                                {{$item->price * $item->quantity}}
-                            </td>
+
                             <td style="font-size: 70px; font-family: monospace; ">
                                 @php
                                     $total += ($item->price * $item->quantity);
                                 @endphp
                                 {{$item->price}}
+                            </td>
+                            <td  style="font-size: 70px; font-family: monospace; ">
+                                {{$item->price * $item->quantity}}
                             </td>
                         </tr>
 
@@ -278,13 +279,13 @@
                     '                    </div>' +
                     '                </div>' +
                     '' +
-                    '                <div style="font-size: 50px; font-family: monospace;"  class="row">' +
+                    '                <div style="font-size: 60px; font-family: monospace;"  class="row">' +
                     '                    <div class="col-md-8">' +
                     '                        <div class="mt-3">' +
-                    '                            <p><b>Shop Name: {{\App\Business::find(get_b())->name}}</b></p>' +
-                    '                            <p><b>Shop Address: {{\App\Business::find(get_b())->address}}</b></p>' +
-                    '                            <p><b>Shop Phone: {{\App\Business::find(get_b())->phone}}</b></p>' +
-                    '                            <p><b>Printed Date: {{\Illuminate\Support\Carbon::now()->toDayDateTimeString()}}</b></p>' +
+                    '                            <p><b>{{\App\Business::find(get_b())->name}}</b></p>' +
+                    '                            <p><b>Address: {{\App\Business::find(get_b())->address}}</b></p>' +
+                    '                            <p><b>Phone: {{\App\Business::find(get_b())->phone}}</b></p>' +
+                    '                            <p><b>Date: {{\Illuminate\Support\Carbon::now()->toDayDateTimeString()}}</b></p>' +
                     '                        </div>' +
                     '' +
                     '                    </div><!-- end col -->' +
@@ -297,12 +298,13 @@
                     '                    </div><!-- end col -->' +
                     '                   </div>'+
                     '                     <div class="row">' +
-                    '                    <div style="font-size: 50px; font-family: monospace;" class="col-md-8">' +
+                    '                    <div style="font-size: 60px; font-family: monospace;" class="col-md-8">' +
                     '                        <div class="mt-3">' +
                     {{--'                            <p><b>Shop Name: {{\App\Business::find(get_b())->name}}</b></p>' +--}}
                     {{--'                            <p><b>Shop Address: {{\App\Business::find(get_b())->address}}</b></p>' +--}}
                     {{--'                            <p><b>Shop Phone: {{\App\Business::find(get_b())->phone}}</b></p>' +--}}
                     '                            <p><b>Client: '+ $sale.client_name + '</b></p>' +
+                    '                            <p><b>Agent: {{\Illuminate\Support\Facades\Auth::user()->first_name}} {{\Illuminate\Support\Facades\Auth::user()->last_name}}</b></p>' +
                     '                        </div>' +
                     '' +
                     '                    </div><!-- end col -->' +
