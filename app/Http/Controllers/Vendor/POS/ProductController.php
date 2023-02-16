@@ -44,8 +44,10 @@ class ProductController extends Controller{
              ->groupBy('products.id');
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
-            $products = $products->where('products.name', 'like', '%' . $search['q'] . '%')
-                                ->orWhere('products.description', 'like', '%' . $search['q'] . '%');
+            $products = $products->where(function($query) use ($search) {
+                $query->where('products.name', 'like', '%' . $search['q'] . '%')
+                    ->orWhere('products.description', 'like', '%' . $search['q'] . '%');
+            });
         }
 
         if ($request->get('limit')) {
