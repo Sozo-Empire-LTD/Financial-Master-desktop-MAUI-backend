@@ -243,6 +243,7 @@
 
 @section('script')
     <script>
+        var refss;
         topProducts();
         searchString = '';
         var searchValue = null
@@ -411,7 +412,7 @@
             let total = 0;
             let total_removed = 0;
             let payed = total;
-            cart = JSON.parse(sessionStorage.getItem('items'));
+            cart = JSON.parse(sessionStorage.getItem('cart'));
             for (let i = 0; i < cart.length; i++) {
                 item = cart[i];
                 html += "<tr>" +
