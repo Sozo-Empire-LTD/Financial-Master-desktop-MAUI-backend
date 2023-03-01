@@ -231,7 +231,6 @@
 
 @section('script')
     <script>
-        var refss;
         topProducts();
         var $sale = {!! json_encode($sale) !!};
         var gCustomer = null;
@@ -543,7 +542,6 @@
         }
         function search(name) {
             if(name!=''){
-                clearTimeout(refss);
                 $.ajax({
                     type: "GET",
                     url: "{{route('search.product')}}",
@@ -555,10 +553,7 @@
                         let html = "";
                         items = response.data;
                         sessionStorage.setItem('items',JSON.stringify(items));
-                        var refss = setTimeout(function(){
-                            // refresh()
-                            console.log('refresh')
-                        }, 1000);
+                        refresh();
                     },
                     error: function(e){
                     }
