@@ -234,6 +234,7 @@
         topProducts();
         var $sale = {!! json_encode($sale) !!};
         var gCustomer = null;
+        var busy = false;
         $(document).ready(function(){
             $('[data-toggle="tooltip"]').tooltip();
         });
@@ -552,8 +553,8 @@
                     success: function (response) {
                         let html = "";
                         items = response.data;
-                        sessionStorage.setItem('items',JSON.stringify(items));
                         refresh();
+                        sessionStorage.setItem('items',JSON.stringify(items));
                     },
                     error: function(e){
                     }
