@@ -545,6 +545,7 @@
             if(name!=''){
                 if(searchValue != null){
                     searchValue.aport();
+                    searchValue = null
                 }
                 searchValue = $.ajax({
                     type: "GET",
