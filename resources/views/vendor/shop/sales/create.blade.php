@@ -66,7 +66,7 @@
                             @lang("general.Scan Qr Code")
                         </p>
                         <div class="col-md-6 form-group">
-                            <input id="qrcode" onchange="searchQr(this.value)" on onkeypress="searchQr(this.value)" type="text" placeholder="@lang("general.Scan Qr Code or Bar Code")"  class="form-control">
+                            <input id="qrcode" onchange="searchQr(this.value)"  type="text" placeholder="@lang("general.Scan Qr Code or Bar Code")"  class="form-control">
                         </div>
                         <div class="table-responsive">
                         <table id="basic-datatable" class="table dt-responsive nowrap">
