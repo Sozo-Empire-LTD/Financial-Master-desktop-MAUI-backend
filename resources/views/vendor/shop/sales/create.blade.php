@@ -580,6 +580,7 @@
                                 items));
                             refresh();
                         }
+                        d
                     },
                     error: function(e) {}
                 });
