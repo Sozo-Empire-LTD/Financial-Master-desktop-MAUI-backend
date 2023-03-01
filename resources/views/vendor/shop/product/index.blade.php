@@ -71,6 +71,12 @@
                                             <option value="{{ $location }}">{{ $location }}
                                             </option>
                                         @endforeach
+                                <div class="col-md-5 mt-3 mt-md-0">
+                                    <select class="custom-select" name="sort" id="status-select">
+                                        <option selected="name">@lang("general.All")</option>
+                                        <option {{ $search['sort'] == 'quantity'?'selected':'' }} value="quantity">@lang("general.Quantity")</option>
+                                        <option {{ $search['sort'] == 'price'?'selected':'' }} value="price">@lang("general.Price")</option>
+                                        <option {{ $search['sort'] == 'category'?'selected':'' }} value="price">@lang("general.Category")</option>
                                     </select>
                                 </div>
                                 <div class="col-md-3 mt-3 mt-md-0">
