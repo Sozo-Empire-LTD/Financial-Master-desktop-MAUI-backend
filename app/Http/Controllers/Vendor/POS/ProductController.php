@@ -45,6 +45,7 @@ class ProductController extends Controller
     public function index(Request $request)
     {
         $search = $this->search;
+<<<<<<< HEAD
 
         $products = Business::find(get_b())->products()->leftJoin('sales_product', 'products.id', '=', 'sales_product.product_id')
             ->selectRaw('products.*, COALESCE(sum(sales_product.quantity),0) total')->with('category')
@@ -59,6 +60,27 @@ class ProductController extends Controller
                         $query->where('name', 'like', '%' . $search['q'] . '%');
                     });
             });
+=======
+        if($request->get('sort') =='category'){
+            $category = Category::where('business_id', get_b())->where('name', $request->get('q'))->first();
+            if(!empty($category)){
+                $products = \App\Business::find(get_b())->products()->where('category_id', $category->id)->leftJoin('sales_product','products.id','=','sales_product.product_id')
+                    ->selectRaw('products.*, COALESCE(sum(sales_product.quantity),0) total')
+                    ->groupBy('products.id');            }
+        }
+        else {
+
+            $products = \App\Business::find(get_b())->products()->leftJoin('sales_product','products.id','=','sales_product.product_id')
+                ->selectRaw('products.*, COALESCE(sum(sales_product.quantity),0) total')
+                ->groupBy('products.id');
+            if ($request->get('q')) {
+                $search['q'] = $request->get('q');
+                $products = $products->where(function($query) use ($search) {
+                    $query->where('products.name', 'like', '%' . $search['q'] . '%')
+                        ->orWhere('products.description', 'like', '%' . $search['q'] . '%');
+                });
+            }
+>>>>>>> b2b0be6 (seach change)
         }
 
         // $category = Product::with('category')
@@ -75,6 +97,7 @@ class ProductController extends Controller
 
         if ($request->get('sort')) {
             $search['sort'] = $request->get('sort');
+<<<<<<< HEAD
             if ($search['sort'] === 'all') {
                 $products = $products->orderBy('name');
             } elseif ($search['sort'] === 'price') {
@@ -82,6 +105,12 @@ class ProductController extends Controller
             } elseif ($search['sort'] === 'category') {
                 $products = $products->orderBy('name');
             } else {
+=======
+            if($search['sort'] == 'price'){
+                $products = $products->orderBy('price','desc');;
+            }
+            elseif($search['sort'] == 'price'){
+>>>>>>> b2b0be6 (seach change)
                 $new_products = [];
                 foreach ($products->get() as $product) {
                     $product->quantity = $product->C_quantity();
