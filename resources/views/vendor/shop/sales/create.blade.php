@@ -240,7 +240,6 @@
 
 @section('script')
     <script>
-        var refss;
         topProducts();
         searchString = '';
         var searchValue = null
