@@ -543,10 +543,10 @@
         }
         function search(name) {
             if(name!=''){
-                if(searchValue != null){
-                    searchValue.aport();
-                    searchValue = null
-                }
+                // if(searchValue != null){
+                //     searchValue.aport();
+                //     searchValue = null
+                // }
                 searchValue = $.ajax({
                     type: "GET",
                     url: "{{route('search.product')}}",
