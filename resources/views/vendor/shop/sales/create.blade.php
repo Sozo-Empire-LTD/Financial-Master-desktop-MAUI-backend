@@ -575,11 +575,12 @@
                     success: function(response) {
                         let html = "";
                         items = response.data;
-                        if(response.query == searchString){
+                        if (response.query == searchString) {
                             sessionStorage.setItem('items', JSON.stringify(items));
                             refresh();
 
                         }
+                        d
                     },
                     error: function(e) {}
                 });
