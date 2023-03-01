@@ -39,15 +39,25 @@ class ProductController extends Controller{
 
     public function index(Request $request){
         $search = $this->search;
-        $products = \App\Business::find(get_b())->products()->leftJoin('sales_product','products.id','=','sales_product.product_id')
-            ->selectRaw('products.*, COALESCE(sum(sales_product.quantity),0) total')
-             ->groupBy('products.id');
-        if ($request->get('q')) {
-            $search['q'] = $request->get('q');
-            $products = $products->where(function($query) use ($search) {
-                $query->where('products.name', 'like', '%' . $search['q'] . '%')
-                    ->orWhere('products.description', 'like', '%' . $search['q'] . '%');
-            });
+        if($request->get('sort') =='category'){
+            $category = Category::where('business_id', get_b())->where('name', $request->get('q'))->first();
+            if(!empty($category)){
+                $products = \App\Business::find(get_b())->products()->where('category_id', $category->id)->leftJoin('sales_product','products.id','=','sales_product.product_id')
+                    ->selectRaw('products.*, COALESCE(sum(sales_product.quantity),0) total')
+                    ->groupBy('products.id');            }
+        }
+        else {
+
+            $products = \App\Business::find(get_b())->products()->leftJoin('sales_product','products.id','=','sales_product.product_id')
+                ->selectRaw('products.*, COALESCE(sum(sales_product.quantity),0) total')
+                ->groupBy('products.id');
+            if ($request->get('q')) {
+                $search['q'] = $request->get('q');
+                $products = $products->where(function($query) use ($search) {
+                    $query->where('products.name', 'like', '%' . $search['q'] . '%')
+                        ->orWhere('products.description', 'like', '%' . $search['q'] . '%');
+                });
+            }
         }
 
         if ($request->get('limit')) {
@@ -65,7 +75,7 @@ class ProductController extends Controller{
             if($search['sort'] == 'price'){
                 $products = $products->orderBy('price','desc');;
             }
-            else{
+            elseif($search['sort'] == 'price'){
                 $new_products = [];
                 foreach ($products->get() as $product){
                     $product->quantity = $product->C_quantity();

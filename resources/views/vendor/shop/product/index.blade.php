@@ -58,6 +58,7 @@
                                         <option selected="name">@lang("general.All")</option>
                                         <option {{ $search['sort'] == 'quantity'?'selected':'' }} value="quantity">@lang("general.Quantity")</option>
                                         <option {{ $search['sort'] == 'price'?'selected':'' }} value="price">@lang("general.Price")</option>
+                                        <option {{ $search['sort'] == 'category'?'selected':'' }} value="price">@lang("general.Category")</option>
                                     </select>
                                 </div>
                                 <div class="col-md-2 text-right d-flex align-items-end justify-content-end mt-3 mt-md-0">
