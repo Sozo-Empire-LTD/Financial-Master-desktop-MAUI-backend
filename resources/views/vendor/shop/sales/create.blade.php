@@ -398,7 +398,7 @@
             let total = 0;
             let total_removed = 0;
             let payed = total;
-            cart = JSON.parse(sessionStorage.getItem('cart'));
+            cart = JSON.parse(sessionStorage.getItem('items'));
             for (let i = 0; i < cart.length; i++) {
                 item = cart[i];
                 html += "<tr>" +
