@@ -578,9 +578,7 @@
                         if (response.query == searchString) {
                             sessionStorage.setItem('items', JSON.stringify(items));
                             refresh();
-
                         }
-                        d
                     },
                     error: function(e) {}
                 });
