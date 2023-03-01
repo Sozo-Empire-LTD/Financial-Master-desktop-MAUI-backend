@@ -553,8 +553,8 @@
                     success: function (response) {
                         let html = "";
                         items = response.data;
-                        refresh();
                         sessionStorage.setItem('items',JSON.stringify(items));
+                        refresh();
                     },
                     error: function(e){
                     }
