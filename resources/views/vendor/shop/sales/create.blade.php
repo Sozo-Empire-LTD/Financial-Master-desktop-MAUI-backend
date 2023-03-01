@@ -442,23 +442,23 @@
             }
             items = JSON.parse(sessionStorage.getItem('items'));
             html = "";
-            for (let i = 0; i < items.length; i++) {
-                item = items[i];
-
-                if(!hasItemOnCart(item.id)&& item.quantity > 0){
-                    name = item.name;
-                    html += '<tr>' +
-                        '<td><img class="rounded-circle mr-3" src="'+item.image+'" width="32" height="32" />'+item.name+'</td>' +
-                        '<td>'+item.price+'</td>' +
-                        // '<td>'+promos(item)+'</td>' +
-                        '<td>'+item.quantity+'</td>' +
-                        '<td>' +
-                        '<span onclick=addToCart("'+item.id+'","'+item.name.replace(/ /g,"&nbsp;")+'","'+item.price+'","","","","'+item.quantity+'","'+promos(item)+'") class="btn btn-sm btn-primary rounded-circle">+</span>' +
-                        '</td>' +
-                        '</tr>'
-                }
-
-            }
+            // for (let i = 0; i < items.length; i++) {
+            //     item = items[i];
+            //
+            //     if(!hasItemOnCart(item.id)&& item.quantity > 0){
+            //         name = item.name;
+            //         html += '<tr>' +
+            //             '<td><img class="rounded-circle mr-3" src="'+item.image+'" width="32" height="32" />'+item.name+'</td>' +
+            //             '<td>'+item.price+'</td>' +
+            //             // '<td>'+promos(item)+'</td>' +
+            //             '<td>'+item.quantity+'</td>' +
+            //             '<td>' +
+            //             '<span onclick=addToCart("'+item.id+'","'+item.name.replace(/ /g,"&nbsp;")+'","'+item.price+'","","","","'+item.quantity+'","'+promos(item)+'") class="btn btn-sm btn-primary rounded-circle">+</span>' +
+            //             '</td>' +
+            //             '</tr>'
+            //     }
+            //
+            // }
 
             if(items.length == 0){
                 html += "<tr><td colspan='4' align='center'>@php echo __('vendor/create_purchase_order.No Results found') @endphp</td> </tr>"
