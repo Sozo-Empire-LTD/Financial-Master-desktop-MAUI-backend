@@ -136,7 +136,7 @@ return [
     "Parent Category" => "Parent Category",
     "Unit Price" => "Unit Price",
     "Insurance" => "Insurance",
-    "Customer" => "Customer",
+    "Category" => "Category",
     "Customer" => "Customer",
     "Category Name" => "Category Name",
     "Add Category" => "Add Category",
