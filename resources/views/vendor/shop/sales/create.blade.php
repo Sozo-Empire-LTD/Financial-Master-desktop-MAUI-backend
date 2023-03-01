@@ -59,7 +59,7 @@
                             @lang("vendor/shop/transfers/index.Search Item by Name , Category or Description")
                         </p>
                         <div class="col-md-6 form-group">
-                            <input  onchange="search(this.value)" onkeyup="search(this.value)" type="text" placeholder="@lang("general.Type to search")"  class="form-control">
+                            <input onkeyup="search(this.value)" type="text" placeholder="@lang("general.Type to search")"  class="form-control">
                         </div>
 
                         <p class="col-md-6 text-muted font-13 mb-4">
