@@ -26,7 +26,7 @@
                             @lang("vendor/shop/transfers/index.Search Item by Name , Category or Description")
                         </p>
                         <div class="col-md-6 form-group">
-                            <input  onchange="search(this.value)" on onkeypress="search(this.value)" type="text" placeholder="Type to search"  class="form-control">
+                            <input  onkeyup="search(this.value)"  type="text" placeholder="Type to search"  class="form-control">
                         </div>
                         <p class="col-md-6 text-muted font-13 mb-4">
                             @lang("general.Scan Qr Code")
@@ -100,6 +100,7 @@
 
 @section('script')
     <script>
+        searchString = '';
         $(document).ready(function(){
             $('[data-toggle="tooltip"]').tooltip();
         });
@@ -285,6 +286,7 @@
         }
         function search(name) {
             if(name!=''){
+                searchString = name
                 $.ajax({
                     type: "GET",
                     url: "{{route('search.product')}}",
@@ -295,8 +297,11 @@
                     success: function (response) {
                         let html = "";
                         items = response.data;
-                        sessionStorage.setItem('items',JSON.stringify(items));
-                        refresh();
+                        if(response.query == searchString){
+                            sessionStorage.setItem('items',JSON.stringify(items));
+                            refresh();
+
+                        }
                     },
                     error: function(e){
                         console.log(e);
