@@ -75,7 +75,7 @@ class ProductController extends Controller{
             if($search['sort'] == 'price'){
                 $products = $products->orderBy('price','desc');;
             }
-            elseif($search['sort'] == 'price'){
+            elseif($search['sort'] == 'quantity'){
                 $new_products = [];
                 foreach ($products->get() as $product){
                     $product->quantity = $product->C_quantity();
