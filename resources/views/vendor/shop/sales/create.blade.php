@@ -556,7 +556,8 @@
                         items = response.data;
                         sessionStorage.setItem('items',JSON.stringify(items));
                         var refss = setTimeout(function(){
-                            refresh()
+                            // refresh()
+                            console.log('refresh')
                         }, 1000);
                     },
                     error: function(e){
