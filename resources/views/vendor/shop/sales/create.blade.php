@@ -64,24 +64,16 @@
                             @lang('vendor/shop/transfers/index.Search Item by Name , Category or Description')
                         </p>
                         <div class="col-md-6 form-group">
-<<<<<<< HEAD
                             <input onchange="search(this.value)" on onkeypress="search(this.value)" type="text"
                                 placeholder="@lang('general.Type to search')" class="form-control">
-=======
-                            <input  onkeyup="search(this.value)" type="text" placeholder="@lang("general.Type to search")"  class="form-control">
->>>>>>> 8761e72 (seach change)
                         </div>
 
                         <p class="col-md-6 text-muted font-13 mb-4">
                             @lang('general.Scan Qr Code')
                         </p>
                         <div class="col-md-6 form-group">
-<<<<<<< HEAD
                             <input id="qrcode" onchange="searchQr(this.value)" on onkeypress="searchQr(this.value)"
                                 type="text" placeholder="@lang('general.Scan Qr Code or Bar Code')" class="form-control">
-=======
-                            <input id="qrcode" onchange="searchQr(this.value)" on onkeypress="searchQr(this.value)" type="text" placeholder="@lang("general.Scan Qr Code or Bar Code")"  class="form-control">
->>>>>>> 8761e72 (seach change)
                         </div>
                         <div class="table-responsive">
                             <table id="basic-datatable" class="table dt-responsive nowrap">
@@ -254,11 +246,7 @@
         var searchValue = null
         var $sale = {!! json_encode($sale) !!};
         var gCustomer = null;
-<<<<<<< HEAD
         $(document).ready(function() {
-=======
-        $(document).ready(function(){
->>>>>>> 8761e72 (seach change)
             $('[data-toggle="tooltip"]').tooltip();
         });
         if (sessionStorage.getItem('cart') === null) {
