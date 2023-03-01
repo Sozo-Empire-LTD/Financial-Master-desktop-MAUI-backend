@@ -430,7 +430,7 @@
             }else{
                 $('#sales_body').html(html);
                 $('#sales_total').val(total);
-                $('#dataV').val(sessionStorage.getItem('cart'));
+                $('#dataV').val(sessionStorage.getItem('items'));
                 if(cart.length == 0 || totalQuantity() == 0){
                     if(!$('#submit').hasClass('d-none')){
                         $('#submit').addClass('d-none')
