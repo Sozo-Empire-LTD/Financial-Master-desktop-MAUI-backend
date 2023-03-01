@@ -59,14 +59,14 @@
                             @lang("vendor/shop/transfers/index.Search Item by Name , Category or Description")
                         </p>
                         <div class="col-md-6 form-group">
-                            <input onkeyup="search(this.value)" type="text" placeholder="@lang("general.Type to search")"  class="form-control">
+                            <input  onkeyup="search(this.value)" type="text" placeholder="@lang("general.Type to search")"  class="form-control">
                         </div>
 
                         <p class="col-md-6 text-muted font-13 mb-4">
                             @lang("general.Scan Qr Code")
                         </p>
                         <div class="col-md-6 form-group">
-                            <input id="qrcode" onchange="searchQr(this.value)" onkeypress="searchQr(this.value)" type="text" placeholder="@lang("general.Scan Qr Code or Bar Code")"  class="form-control">
+                            <input id="qrcode" onchange="searchQr(this.value)" on onkeypress="searchQr(this.value)" type="text" placeholder="@lang("general.Scan Qr Code or Bar Code")"  class="form-control">
                         </div>
                         <div class="table-responsive">
                         <table id="basic-datatable" class="table dt-responsive nowrap">
@@ -231,10 +231,10 @@
 
 @section('script')
     <script>
+        var refss;
         topProducts();
         var $sale = {!! json_encode($sale) !!};
         var gCustomer = null;
-        var busy = false;
         $(document).ready(function(){
             $('[data-toggle="tooltip"]').tooltip();
         });
@@ -398,7 +398,7 @@
             let total = 0;
             let total_removed = 0;
             let payed = total;
-            cart = JSON.parse(sessionStorage.getItem('items'));
+            cart = JSON.parse(sessionStorage.getItem('cart'));
             for (let i = 0; i < cart.length; i++) {
                 item = cart[i];
                 html += "<tr>" +
@@ -430,7 +430,7 @@
             }else{
                 $('#sales_body').html(html);
                 $('#sales_total').val(total);
-                $('#dataV').val(sessionStorage.getItem('items'));
+                $('#dataV').val(sessionStorage.getItem('cart'));
                 if(cart.length == 0 || totalQuantity() == 0){
                     if(!$('#submit').hasClass('d-none')){
                         $('#submit').addClass('d-none')
@@ -543,6 +543,7 @@
         }
         function search(name) {
             if(name!=''){
+                clearTimeout(refss);
                 $.ajax({
                     type: "GET",
                     url: "{{route('search.product')}}",
@@ -554,7 +555,9 @@
                         let html = "";
                         items = response.data;
                         sessionStorage.setItem('items',JSON.stringify(items));
-                        refresh();
+                        var refss = setTimeout(function(){
+                            refresh()
+                        }, 1000);
                     },
                     error: function(e){
                     }
