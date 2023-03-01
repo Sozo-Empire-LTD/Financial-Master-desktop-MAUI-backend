@@ -232,6 +232,7 @@
 @section('script')
     <script>
         topProducts();
+        var searchValue = null
         var $sale = {!! json_encode($sale) !!};
         var gCustomer = null;
         $(document).ready(function(){
@@ -542,7 +543,10 @@
         }
         function search(name) {
             if(name!=''){
-                $.ajax({
+                if(searchValue != null){
+                    searchValue.aport();
+                }
+                searchValue = $.ajax({
                     type: "GET",
                     url: "{{route('search.product')}}",
                     dataType: 'JSON',
