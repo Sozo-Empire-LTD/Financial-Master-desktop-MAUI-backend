@@ -2,6 +2,7 @@
 
 namespace App;
 
+use App\PurchaseProduct;
 use Carbon\Carbon;
 use Carbon\Traits\Date;
 use Cviebrock\EloquentSluggable\Sluggable;
@@ -12,10 +13,24 @@ use Illuminate\Support\Facades\Log;
 class Product extends Model
 {
     protected $fillable = [
-        'name', 'price', 'category_id', 'shop_id', 'code', 'description', 'location', 'slug', 'logged_by', 'image', 'expires_on', 'min', 'max', 'signal',
+        'name',
+        'price',
+        'category_id',
+        'shop_id',
+        'code',
+        'description',
+        'location',
+        'slug',
+        'logged_by',
+        'image',
+        'expires_on',
+        'min',
+        'max',
+        'signal',
     ];
 
-    public function purchaseOrder(){
+    public function purchaseOrder()
+    {
         return $this->belongsToMany(PurchaseOrder::class)
             ->withPivot([
                 'price',
@@ -23,7 +38,8 @@ class Product extends Model
             ]);
     }
 
-    public function promotions(){
+    public function promotions()
+    {
         return $this->belongsToMany(Promotion::class);
     }
 
@@ -40,11 +56,10 @@ class Product extends Model
     public function C_quantityDated($date)
     {
         $current_date = Carbon::make($date);
-        if($current_date->gt(Carbon::yesterday())){
+        if ($current_date->gt(Carbon::yesterday())) {
             Log::debug('today');
             return ($this->purchasesDated() - $this->salesDated() - $this->defectsDated());
-        }
-        else {
+        } else {
             Log::debug('other day ');
             return ($this->lesPurchaseDate($date) - $this->lesSaleDate($date) - $this->lesDefectDate($date));
         }
@@ -56,18 +71,18 @@ class Product extends Model
         $date = strtotime(Carbon::make($date));
         Log::debug($date);
 
-//        Log::debug(date("Y-m-d h:i:sa", $date));
+        //        Log::debug(date("Y-m-d h:i:sa", $date));
 
         return ($this->lesPurchaseDateSpecific($date) - $this->lesSaleDateSpecific($date) - $this->lesDefectDateSpecific($date));
-//        $current_date = Carbon::make($date);
-//        if($current_date->gt(Carbon::yesterday())){
-//            Log::debug('today');
-//            return ($this->purchasesDated() - $this->salesDated() - $this->defectsDated());
-//        }
-//        else {
-//            Log::debug('other day ');
-//            return ($this->lesPurchaseDateSpecific($date) - $this->lesSaleDateSpecific($date) - $this->lesDefectDateSpecific($date));
-//        }
+        //        $current_date = Carbon::make($date);
+        //        if($current_date->gt(Carbon::yesterday())){
+        //            Log::debug('today');
+        //            return ($this->purchasesDated() - $this->salesDated() - $this->defectsDated());
+        //        }
+        //        else {
+        //            Log::debug('other day ');
+        //            return ($this->lesPurchaseDateSpecific($date) - $this->lesSaleDateSpecific($date) - $this->lesDefectDateSpecific($date));
+        //        }
     }
 
 
@@ -82,9 +97,9 @@ class Product extends Model
 
         $sales = SalesProduct::where('product_id', $this->id)->get();
         $final_sales = [];
-        foreach ($sales as $item){
-            if($item->created_at <= $date){
-                array_push($final_sales , $item);
+        foreach ($sales as $item) {
+            if ($item->created_at <= $date) {
+                array_push($final_sales, $item);
             }
         }
         $sum_sales = collect($final_sales)->pluck('quantity')->sum();
@@ -101,15 +116,15 @@ class Product extends Model
     }
     public function lesPurchaseDateSpecific($date)
     {
-//        Log::debug(PurchaseProduct::where('product_id', $this->id)->where('created_at', '>=', $date)->get());
+        //        Log::debug(PurchaseProduct::where('product_id', $this->id)->where('created_at', '>=', $date)->get());
         $purchase = PurchaseProduct::where('product_id', $this->id)->get();
         $purchases = [];
-        foreach ($purchase as $item){
-            if($item->created_at <= $date){
-                array_push($purchases , $item);
+        foreach ($purchase as $item) {
+            if ($item->created_at <= $date) {
+                array_push($purchases, $item);
             }
         }
-        $final_purchase =  collect($purchases)->pluck('quantity')->sum();
+        $final_purchase = collect($purchases)->pluck('quantity')->sum();
         return $final_purchase == null ? 0 : $final_purchase;
 
 
@@ -126,12 +141,12 @@ class Product extends Model
     }
     public function lesDefectDateSpecific($date)
     {
-//        $sales = DefectsProduct::where('product_id', $this->id)->where('created_at', '<=', $date)->pluck('quantity')->sum();
+        //$sales = DefectsProduct::where('product_id', $this->id)->where('created_at', '<=', $date)->pluck('quantity')->sum();
         $sales = DefectsProduct::where('product_id', $this->id)->get();
         $final_sales = [];
-        foreach ($sales as $item){
-            if($item->created_at <= $date){
-                array_push($final_sales , $item);
+        foreach ($sales as $item) {
+            if ($item->created_at <= $date) {
+                array_push($final_sales, $item);
             }
         }
         $sum_sales = collect($final_sales)->pluck('quantity')->sum();
@@ -149,7 +164,6 @@ class Product extends Model
         $start = Carbon::make($date1);
         $stop = Carbon::make($date2);
         return ($this->purchaseRance($start, $stop) - $this->salesRance($start, $stop) - $this->defectRange($start, $stop));
-
     }
 
     public function purchaseRance($start, $stop)
@@ -184,39 +198,39 @@ class Product extends Model
 
 
 
-    public function t_sales($date){
+    public function t_sales($date)
+    {
         $current_date = Carbon::make($date);
-        if($current_date->gt(Carbon::yesterday())){
+        if ($current_date->gt(Carbon::yesterday())) {
             Log::debug('today');
             return $this->total_sales_range(Carbon::today(), Carbon::today());
-        }
-        else {
+        } else {
             Log::debug('other day ');
-            return $this->total_sales_range($date, $date) ;
+            return $this->total_sales_range($date, $date);
         }
     }
 
-    public function t_purchase($date){
+    public function t_purchase($date)
+    {
         $current_date = Carbon::make($date);
-        if($current_date->gt(Carbon::yesterday())){
+        if ($current_date->gt(Carbon::yesterday())) {
             Log::debug('today');
             return $this->total_purchases_range(Carbon::today(), Carbon::today());
-        }
-        else {
+        } else {
             Log::debug('other day ');
-            return $this->total_purchases_range($date, $date) ;
+            return $this->total_purchases_range($date, $date);
         }
     }
 
-    public function t_defect($date){
+    public function t_defect($date)
+    {
         $current_date = Carbon::make($date);
-        if($current_date->gt(Carbon::yesterday())){
+        if ($current_date->gt(Carbon::yesterday())) {
             Log::debug('today');
             return $this->total_defects_range(Carbon::today(), Carbon::today());
-        }
-        else {
+        } else {
             Log::debug('other day ');
-            return $this->total_defects_range($date, $date) ;
+            return $this->total_defects_range($date, $date);
         }
     }
 
@@ -264,17 +278,20 @@ class Product extends Model
         return $sale->total == null ? 0 : $sale->total;
     }
 
-    public function purchaseQuantities($date){
+    public function purchaseQuantities($date)
+    {
         $items = DB::table('purchase_product')->whereDate('created_at', $date)->where('product_id', $this->id)->pluck('quantity')->sum();
         return $items;
     }
 
-    public function salesQuantities($date){
+    public function salesQuantities($date)
+    {
         $items = DB::table('sales_product')->whereDate('created_at', $date)->where('product_id', $this->id)->pluck('quantity')->sum();
         return $items;
     }
 
-    public function defectQuantities($date){
+    public function defectQuantities($date)
+    {
         $items = DB::table('defects_products')->whereDate('created_at', $date)->where('product_id', $this->id)->pluck('quantity')->sum();
         return $items;
     }
@@ -414,7 +431,7 @@ class Product extends Model
     public function cp()
     {
         $p = $this->purchase()->orderBy('created_at', 'DESC')->first();
-        return $p ? $p->price :0;
+        return $p ? $p->price : 0;
     }
 
     public function sp()
@@ -422,7 +439,4 @@ class Product extends Model
         $p = $this->sale()->orderBy('created_at', 'DESC')->first();
         return $p ? $p->price : $this->price;
     }
-
-
-
 }
