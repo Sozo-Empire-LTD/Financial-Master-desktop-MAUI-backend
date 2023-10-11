@@ -15,7 +15,7 @@ class SearchController extends Controller
 
    }
    public function topProducts(Request $request){
-       $data = \App\Product::with(['promotions'])
+       $data = Product::with(['promotions'])
            ->groupBy('products.name')
            ->leftJoin('sales_product','products.id','=','sales_product.product_id')
            ->selectRaw('products.*, COALESCE(sum(sales_product.quantity),0) total')
@@ -34,22 +34,22 @@ class SearchController extends Controller
     public function products(Request $request){
         $param = $request->param;
         if($request->type && $request->type == 'qr'){
-            $data = \App\Product::with(['promotions'])->where('code', $param)
+            $data = Product::with(['promotions'])->where('code', $param)
                 ->where('shop_id',get_b())
                 ->take(1)->get();
 
             if(empty($data)){
-                $data = \App\Product::with(['promotions'])->where('name', $param)
+                $data = Product::with(['promotions'])->where('name', $param)
                     ->where('shop_id',get_b())
                     ->take(1)->get();
             }
         }
         else {
-            $data = \App\Product::with(['promotions'])->where('code', $param)
+            $data = Product::with(['promotions', 'purchase'])->where('code', $param)
                 ->where('shop_id',get_b())
                 ->get();
             if(count($data) == 0){
-                $data = \App\Product::with(['promotions'])->where('name', 'like', '%'.$param.'%')
+                $data = Product::with(['promotions', 'purchase'])->where('name', 'like', '%'.$param.'%')
                     ->where('shop_id',get_b())
                     ->get();
             }
@@ -65,7 +65,7 @@ class SearchController extends Controller
     public function customers(Request $request){
         $param = $request->param;
 
-        $data = \App\Customer::with(['company'])->where('name', $param)
+        $data = Customer::with(['company'])->where('name', $param)
             ->where('business_id',get_b())
             ->get();
         return response()->json([
@@ -77,7 +77,7 @@ class SearchController extends Controller
         $param = $request->param;
         $final = [];
 
-        $data = \App\Product::with(['promotions'])->where('name', 'like', '%'.$param.'%')
+        $data = Product::with(['promotions'])->where('name', 'like', '%'.$param.'%')
             ->where('shop_id',get_b())
             ->get();
 

@@ -1,51 +1,58 @@
 @extends('layout.vendor')
 @section('section')
-    <x-bread stitle="New purchase" route="user.shop.purchase.index" :title="$title"/>
-    <form onkeydown="return event.key != 'Enter';" method="post" action="{{route('user.shop.purchase.store')}}">
-        <div class="row" >
+    <x-bread stitle="New purchase" route="user.shop.purchase.index" :title="$title" />
+    <form onkeydown="return event.key != 'Enter';" method="post" action="{{ route('user.shop.purchase.store') }}">
+        <div class="row">
             @csrf
             <div class="col-xl-5 order-xl-1 order-2x">
                 <div class="card-box mb-2">
                     <div class="row justify-content-ld-between">
                         <input type="hidden" name="data" id="dataV" readonly>
                         <div class="form-group col-lg-4">
-                            <label for="phone-number-1" class="col-form-label">@lang("general.Client Name")</label>
-                            <input type="text" name="name" value="{{old('name')}}" class="form-control" placeholder="Default Client">
+                            <label for="phone-number-1" class="col-form-label">@lang('general.Client Name')</label>
+                            <input type="text" name="name" value="{{ old('name') }}" class="form-control"
+                                placeholder="Default Client">
                         </div>
                         <div class="form-group col-lg-4">
-                            <label  class="col-form-label">@lang("general.Date")</label>
-                            <input type="date" name="date" value="{{old('date')}}" id="basic-datepicker" class="form-control" placeholder="yyyy-mm-dd">
+                            <label class="col-form-label">@lang('general.Date')</label>
+                            <input type="date" name="date" value="{{ old('date') }}" id="basic-datepicker"
+                                class="form-control" placeholder="yyyy-mm-dd">
                         </div>
                         <div class="form-group col-lg-4">
-                            <label  class="col-form-label">@lang("general.Total")</label>
-                            <input type="text" id="purchase_total" name="amount" value="{{old('amount')}}"  class="form-control" readonly>
+                            <label class="col-form-label">@lang('general.Total')</label>
+                            <input type="text" id="purchase_total" name="amount" value="{{ old('amount') }}"
+                                class="form-control" readonly>
                         </div>
                     </div>
                     <div class="row mt-4">
                         <p class="col-md-6 text-muted font-13 mb-4">
-                            @lang("vendor/shop/transfers/index.Search Item by Name , Category or Description")
+                            @lang('general.Search Item by Name , Category or Description')
                         </p>
                         <div class="col-md-6 form-group">
-                            <input  onchange="search(this.value)" on onkeypress="search(this.value)" type="text" placeholder="Type to search"  class="form-control">
+                            <input onchange="search(this.value)" on onkeypress="search(this.value)" type="text"
+                                placeholder="Type to search" class="form-control">
                         </div>
                         <p class="col-md-6 text-muted font-13 mb-4">
-                            @lang("general.Scan Qr Code")
+                            @lang('general.Scan Qr Code')
                         </p>
                         <div class="col-md-6 form-group">
-                            <input id="qrcode" onchange="searchQr(this.value)" on onkeypress="searchQr(this.value)" type="text" placeholder="Scan Qr Code or Bar Code"  class="form-control">
+                            <input id="qrcode" onchange="searchQr(this.value)" on onkeypress="searchQr(this.value)"
+                                type="text" placeholder="Scan Qr Code or Bar Code" class="form-control">
                         </div>
                         <div class="table-responsive">
                             <table id="basic-datatable" class="table dt-responsive nowrap">
                                 <thead>
-                                <tr>
-                                    <th>@lang("general.Name")</th>
-                                    <th>@lang("general.Price")</th>
-                                    <th>@lang("general.Quantity")</th>
-                                    <th></th>
-                                </tr>
+                                    <tr>
+                                        <th>@lang('general.Name')</th>
+                                        <th>@lang('general.Price')</th>
+                                        <th>@lang('general.Quantity')</th>
+                                        <th></th>
+                                    </tr>
                                 </thead>
                                 <tbody id="product_body">
-
+                                    <script>
+                                        console.log('#product_body');
+                                    </script>
                                 </tbody>
                             </table>
                         </div>
@@ -58,22 +65,22 @@
                 <div class="card-box">
                     <div class="row">
                         <div class="col-sm-6 align-content-center">
-                            <h4 class="header-title mb-3">@lang("vendor/shop/purchase.index.Products to purchase")</h4>
+                            <h4 class="header-title mb-3">@lang('general.Products to purchase')</h4>
                         </div>
                     </div>
                     <div class="row">
                         <div class="div1">
                             <table class=" table mb-0">
                                 <thead class="thead-dark">
-                                <tr class="trs">
-                                    <th class="first-col">@lang("general.Name")</th>
-                                    <th class="second-col">@lang("general.Price")</th>
-                                    <th>@lang("general.Quantity")</th>
-                                    <th >@lang("general.Total") (XAF)</th>
-                                    <th >@lang("general.Expires On")</th>
-                                    <th style="width: 125px;">@lang("general.Action")</th>
+                                    <tr class="trs">
+                                        <th class="first-col">@lang('general.Name')</th>
+                                        <th class="second-col">@lang('general.Price')</th>
+                                        <th>@lang('general.Quantity')</th>
+                                        <th>@lang('general.Total') (XAF)</th>
+                                        <th>@lang('general.Expires On')</th>
+                                        <th style="width: 125px;">@lang('general.Action')</th>
 
-                                </tr>
+                                    </tr>
                                 </thead>
                                 <tbody id="purchase_body">
 
@@ -89,8 +96,10 @@
         <div class="row">
             <div class="col-12">
                 <div class="text-center mb-3">
-                    <a href="{{route('user.shop.purchase.index')}}" type="button" class="btn w-sm btn-light waves-effect">@lang("general.Cancel")</a>
-                    <button id="submit" type="submit" class="btn w-sm btn-success waves-effect waves-light">@lang("general.Save")</button>
+                    <a href="{{ route('user.shop.purchase.index') }}" type="button"
+                        class="btn w-sm btn-light waves-effect">@lang('general.Cancel')</a>
+                    <button id="submit" type="submit"
+                        class="btn w-sm btn-success waves-effect waves-light">@lang('general.Save')</button>
                 </div>
             </div> <!-- end col -->
         </div>
@@ -100,18 +109,18 @@
 
 @section('script')
     <script>
-        $(document).ready(function(){
+        $(document).ready(function() {
             $('[data-toggle="tooltip"]').tooltip();
         });
         let cart = [];
-        if(sessionStorage.getItem('purchase') === null){
-            sessionStorage.setItem('purchase',JSON.stringify(cart));
+        if (sessionStorage.getItem('purchase') === null) {
+            sessionStorage.setItem('purchase', JSON.stringify(cart));
         }
-        sessionStorage.setItem('items',JSON.stringify(cart));
+        sessionStorage.setItem('items', JSON.stringify(cart));
         refresh();
 
-        function addToCart(id, name, price,image,description,slug,max) {
-            if(!hasItemOnCart(id)){
+        function addToCart(id, name, price, image, description, slug, max) {
+            if (!hasItemOnCart(id)) {
                 var cart = {};
                 cart.id = id;
                 cart.name = name;
@@ -124,118 +133,124 @@
                 cart.description = description;
                 let items = JSON.parse(sessionStorage.getItem('purchase'));
                 items.push(cart);
-                sessionStorage.setItem('purchase',JSON.stringify(items));
+                sessionStorage.setItem('purchase', JSON.stringify(items));
                 refresh();
-            }else{
+            } else {
 
             }
         }
 
-        function upDateQuantity(item, input){
+        function upDateQuantity(item, input) {
             let items = JSON.parse(sessionStorage.getItem('purchase'));
             const index = items.findIndex(x => x.id == item);
-            if(input <= 0){
-                if (index !== undefined){
+            if (input <= 0) {
+                if (index !== undefined) {
                     items.splice(index, 1);
                 }
-            }else{
-                if (index !== undefined){
+            } else {
+                if (index !== undefined) {
                     items[index].quantity = input;
                 }
             }
-            sessionStorage.setItem('purchase',JSON.stringify(items));
+            sessionStorage.setItem('purchase', JSON.stringify(items));
             refresh();
         }
 
 
-        function upDateQuantityPrice(item, input){
+        function upDateQuantityPrice(item, input) {
             let items = JSON.parse(sessionStorage.getItem('purchase'));
             const index = items.findIndex(x => x.id == item);
             console.dir(items)
-            if(input <= 0){
-                if (index !== undefined){
+            if (input <= 0) {
+                if (index !== undefined) {
                     items.splice(index, 1);
                 }
-            }else{
-                if (index !== undefined){
-                    items[index].price = input/items[index].quantity;
+            } else {
+                if (index !== undefined) {
+                    items[index].price = input / items[index].quantity;
                 }
             }
-            sessionStorage.setItem('purchase',JSON.stringify(items));
+            sessionStorage.setItem('purchase', JSON.stringify(items));
             refresh();
         }
 
 
-        function updateExpires(item, input){
+        function updateExpires(item, input) {
             let items = JSON.parse(sessionStorage.getItem('purchase'));
             const index = items.findIndex(x => x.id == item);
-            if(input <= 0){
-                if (index !== undefined){
+            if (input <= 0) {
+                if (index !== undefined) {
                     items.splice(index, 1);
                 }
-            }else{
-                if (index !== undefined){
+            } else {
+                if (index !== undefined) {
                     items[index].expires_on = input;
                 }
             }
-            sessionStorage.setItem('purchase',JSON.stringify(items));
+            sessionStorage.setItem('purchase', JSON.stringify(items));
             refresh();
         }
 
-        function upDatePrice(item, input){
+        function upDatePrice(item, input) {
             let items = JSON.parse(sessionStorage.getItem('purchase'));
             const index = items.findIndex(x => x.id == item);
-            if(input == 0){
-            }else{
-                if (index !== undefined){
+            if (input == 0) {} else {
+                if (index !== undefined) {
                     items[index].price = input;
                 }
             }
-            sessionStorage.setItem('purchase',JSON.stringify(items));
+            sessionStorage.setItem('purchase', JSON.stringify(items));
             refresh();
         }
 
 
         function removeItem(id) {
             let purchase = JSON.parse(sessionStorage.getItem('purchase'));
-            let item_index = cart.map((product) => {return product.id}).indexOf(`${id}`);
+            let item_index = cart.map((product) => {
+                return product.id
+            }).indexOf(`${id}`);
             purchase.splice(item_index, 1)
-            sessionStorage.setItem('purchase',JSON.stringify(purchase));
+            sessionStorage.setItem('purchase', JSON.stringify(purchase));
             refresh();
 
         }
 
-        function refresh(){
+        function refresh() {
             let html = "";
             let total = 0;
             cart = JSON.parse(sessionStorage.getItem('purchase'));
             for (let i = 0; i < cart.length; i++) {
                 item = cart[i];
                 html += "<tr>" +
-                    "<td class='first-col'>"+item.name.replace(/ /g,"&nbsp;")+"</td>" +
-                    "<td><input  type='number'  step='.01' min=0 value='"+item.price+"' onchange=upDatePrice('"+item.id+"',this.value) class='form-control second-col'></td>" +
-                    "<td><input  type='number' min=1 value='"+item.quantity+"' onchange=upDateQuantity('"+item.id+"',this.value) class='form-control'></td>" +
-                    "<td><input  type='number'  step='.01' min=1 value='"+item.quantity * item.price+"' onchange=upDateQuantityPrice('"+item.id+"',this.value) class='form-control'></td>" +
+                    "<td class='first-col'>" + item.name.replace(/ /g, "&nbsp;") + "</td>" +
+                    "<td><input  type='number'  step='.01' min=0 value='" + item.price + "' onchange=upDatePrice('" + item
+                    .id + "',this.value) class='form-control second-col'></td>" +
+                    "<td><input  type='number' min=1 value='" + item.quantity + "' onchange=upDateQuantity('" + item.id +
+                    "',this.value) class='form-control'></td>" +
+                    "<td><input  type='number'  step='.01' min=1 value='" + item.quantity * item.price +
+                    "' onchange=upDateQuantityPrice('" + item.id + "',this.value) class='form-control'></td>" +
 
                     // "<td>"+( item.quantity * item.price)+"</td>" +
-                    "<td><input onchange=updateExpires('"+item.id+"',this.value) type='date' value='"+item.expires_on+"' placeholder='Expires On 01/01/2014' class='form-control' name='expires_on' ></td>" +
+                    "<td><input onchange=updateExpires('" + item.id + "',this.value) type='date' value='" + item
+                    .expires_on + "' placeholder='Expires On 01/01/2014' class='form-control' name='expires_on' ></td>" +
 
-                    "<td ><button onclick=removeItem('"+item.id +"') class='btn btn-outline-light text-red'><span>@php echo __('general.Delete') @endphp</span> <i  class='mdi mdi-trash-can'></i></button>"+
+                    "<td ><button onclick=removeItem('" + item.id +
+                    "') class='btn btn-outline-light text-red'><span>@php echo __('general.Delete') @endphp</span> <i  class='mdi mdi-trash-can'></i></button>" +
 
                     "</tr>"
 
-                total += ( item.quantity * item.price);
+                total += (item.quantity * item.price);
             }
 
             $('#purchase_body').html(html);
             $('#purchase_total').val(total);
             $('#dataV').val(sessionStorage.getItem('purchase'));
-            if(cart.length == 0 || totalQuantity() == 0){
-                if(!$('#submit').hasClass('d-none')){
+            if (cart.length == 0 || totalQuantity() == 0) {
+                if (!$('#submit').hasClass('d-none')) {
                     $('#submit').addClass('d-none')
                 }
-            }else{
-                if($('#submit').hasClass('d-none')){
+            } else {
+                if ($('#submit').hasClass('d-none')) {
                     $('#submit').removeClass('d-none')
                 }
             }
@@ -245,36 +260,40 @@
             for (let i = 0; i < items.length; i++) {
                 item = items[i];
 
-                if(!hasItemOnCart(item.id)){
+                if (!hasItemOnCart(item.id)) {
                     html += '<tr>' +
-                        '<td><img class="rounded-circle mr-3" src="'+item.image+'" height="32" />'+item.name+'</td>' +
-                        '<td>'+item.price+'</td>' +
-                        '<td>'+item.quantity+'</td>' +
+                        '<td><img class="rounded-circle mr-3" src="' + item.image + '" height="32" />' + item.name +
+                        '</td>' +
+                        '<td>' + item.price + '</td>' +
+                        '<td>' + item.quantity + '</td>' +
                         '<td>' +
-                        '<span onclick=addToCart("'+item.id+'","'+item.name.replace(/ /g,"&nbsp;")+'","'+item.price+'","","","","'+item.quantity+'") class="btn btn-sm btn-primary rounded-circle">+</span>' +
+                        '<span onclick=addToCart("' + item.id + '","' + item.name.replace(/ /g, "&nbsp;") + '","' + item
+                        .price + '","","","","' + item.quantity +
+                        '") class="btn btn-sm btn-primary rounded-circle">+</span>' +
                         '</td>' +
                         '</tr>'
                 }
             }
 
-            if(items.length == 0){
+            if (items.length == 0) {
                 html += "<tr><td colspan='4' align='center'>@php echo __('vendor/create_purchase_order.No Results found') @endphp</td> </tr>"
             }
             $('#product_body').html(html);
         }
 
-        function hasItemOnCart(item_id){
+        function hasItemOnCart(item_id) {
             let items = JSON.parse(sessionStorage.getItem('purchase'));
             let exist = false;
             for (let i = 0; i < items.length; i++) {
                 let item = items[i];
-                if(item.id == item_id){
+                if (item.id == item_id) {
                     exist = true;
                 }
             }
             return exist;
         }
-        function totalQuantity(){
+
+        function totalQuantity() {
             let total = 0;
             let items = JSON.parse(sessionStorage.getItem('purchase'));
             for (let i = 0; i < items.length; i++) {
@@ -283,47 +302,51 @@
             }
             return total;
         }
+
         function search(name) {
-            if(name!=''){
+            if (name != '') {
                 $.ajax({
                     type: "GET",
-                    url: "{{route('search.product')}}",
+                    url: "{{ route('search.product') }}",
                     dataType: 'JSON',
                     data: {
-                        'param':name
+                        'param': name
                     },
-                    success: function (response) {
+                    success: function(response) {
                         let html = "";
                         items = response.data;
-                        sessionStorage.setItem('items',JSON.stringify(items));
+                        console.log(response.data);
+                        sessionStorage.setItem('items', JSON.stringify(items));
                         refresh();
                     },
-                    error: function(e){
+                    error: function(e) {
                         console.log(e);
                     }
                 });
             }
         }
+
         function searchQr(name) {
-            if(name!=''){
+            if (name != '') {
                 $.ajax({
                     type: "GET",
-                    url: "{{route('search.product')}}",
+                    url: "{{ route('search.product') }}",
                     dataType: 'JSON',
                     data: {
-                        'param':name
+                        'param': name
                     },
-                    success: function (response) {
+                    success: function(response) {
                         let html = "";
                         items = response.data;
                         console.log(response.data[0]);
                         console.log('response.data');
-                        sessionStorage.setItem('items',JSON.stringify(items));
+                        sessionStorage.setItem('items', JSON.stringify(items));
                         refresh();
-                        addToCart(response.data[0].id, response.data[0].name, response.data[0].price, response.data[0].image, '', '', response.data[0].quantity)
+                        addToCart(response.data[0].id, response.data[0].name, response.data[0].price, response
+                            .data[0].image, '', '', response.data[0].quantity)
                         document.getElementById('qrcode').value = ''
                     },
-                    error: function(e){
+                    error: function(e) {
                         console.log(e);
                     }
                 });
