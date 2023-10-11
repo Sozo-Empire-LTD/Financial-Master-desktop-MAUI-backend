@@ -46,10 +46,22 @@ class SalesController extends Controller
 
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
+<<<<<<< HEAD
             $search[''] = $request->get('');
             $sales = $sales->with(['user', 'products'])
                 ->where('type', 'NORMAL')
                 ->where(function ($query) use ($search) {
+=======
+            //            $sales  = $sales->with('products')
+//                ->whereHas('products', function($q) use ($search) {
+//                $q->where('name', 'like', '%' . $search['q'] . '%')
+//                    ->orWhere('client_name', $search['q']);
+//            });
+            $sales = $sales->with('products')
+                ->where('type', 'NORMAL')
+                ->where(function ($query) use ($search) {
+
+>>>>>>> 7bf892a (Fixed search by category, quantity, and price to display in alphabetical order of product name.)
                     $columns = ['client_name', 'amount'];
                     foreach ($columns as $column) {
                         $query->orWhere($column, 'LIKE', '%' . $search['q'] . '%');
@@ -83,8 +95,13 @@ class SalesController extends Controller
             }
         }
         $data['search'] = $search;
+<<<<<<< HEAD
         $data['title'] = ucwords(__("general.All Sales from ")) . Carbon::make($search['from'])->format('d M, Y')
             . " to " . Carbon::make($search['to'])->format('d M, Y');
+=======
+        $data['title'] = "All Sales from " . Carbon::make($search['from'])->toDayDateTimeString()
+            . " to " . Carbon::make($search['to'])->toDayDateTimeString();
+>>>>>>> 7bf892a (Fixed search by category, quantity, and price to display in alphabetical order of product name.)
         $data['sales'] = $sales->where('type', 'NORMAL')->orderBy('updated_at', 'DESC')->paginate($search['limit']);
         return view('vendor.shop.sales.index')->with($data);
     }
@@ -122,12 +139,20 @@ class SalesController extends Controller
         }
         try {
             \DB::beginTransaction();
+<<<<<<< HEAD
             $date = new DateTime();
             $slug = \Hash::make($request->name . $date->format('Y-m-d H:i:s'));
             $sale = new Sales();
             $sale->slug = str_replace("/", "", $slug);
             $sale->shop_id = get_b();
             $sale->status = "Paid";
+=======
+            $date = new \DateTime();
+            $slug = \Hash::make($request->name . $date->format('Y-m-d H:i:s'));
+            $sale = new \App\Sales();
+            $sale->slug = str_replace("/", "", $slug);
+            $sale->shop_id = get_b();
+>>>>>>> 7bf892a (Fixed search by category, quantity, and price to display in alphabetical order of product name.)
             $sale->agent_id = \Auth::user()->id;
             $sale->amount = 0;
             if ($request->name) {
@@ -136,9 +161,12 @@ class SalesController extends Controller
 
             if ($request->date) {
                 $sale->created_at = $request->date . " 00:00:00";
+<<<<<<< HEAD
             }
             if ($request->date) {
                 $sale->updated_at = $request->date . " 00:00:00";
+=======
+>>>>>>> 7bf892a (Fixed search by category, quantity, and price to display in alphabetical order of product name.)
             }
 
             $sale->save();
@@ -146,15 +174,25 @@ class SalesController extends Controller
             $sales_item = json_decode($request->data);
             $total = 0;
             foreach ($sales_item as $d) {
+<<<<<<< HEAD
                 $pProduct = new SalesProduct();
+=======
+                $pProduct = new \App\SalesProduct();
+>>>>>>> 7bf892a (Fixed search by category, quantity, and price to display in alphabetical order of product name.)
                 $pProduct->sales_id = $sale->id;
                 $pProduct->product_id = $d->id;
                 $pProduct->quantity = $d->quantity;
                 $pProduct->percentage = $percentage;
                 if ($request->date) {
+<<<<<<< HEAD
                     $pProduct->created_at = $request->date;
                 }
                 if ($d->quantity > Product::find($d->id)->C_quantity()) {
+=======
+                    $pProduct->created_at = $request->date . " 00:00:00";
+                }
+                if ($d->quantity > \App\Product::find($d->id)->C_quantity()) {
+>>>>>>> 7bf892a (Fixed search by category, quantity, and price to display in alphabetical order of product name.)
                     return redirect()->back()->with('error', 'Something Went wrong, refresh page and try again');
                 }
                 $pProduct->price = $d->price;
@@ -171,7 +209,11 @@ class SalesController extends Controller
             $transaction['logged_by'] = \Auth::user()->id;
             $transaction['type_id'] = 1;
             $transaction['slug'] = $sale->slug;
+<<<<<<< HEAD
             Transactions::create($transaction);
+=======
+            \App\Transactions::create($transaction);
+>>>>>>> 7bf892a (Fixed search by category, quantity, and price to display in alphabetical order of product name.)
             if ($customer) {
                 if ($customer->percentage == null) {
                     $paid = (int) $request->payed;
@@ -195,7 +237,11 @@ class SalesController extends Controller
             $data['sales_item'] = $sales_item;
             $data['title'] = "Create new Sales";
 
+<<<<<<< HEAD
             //return $data;
+=======
+            //            return $data;
+>>>>>>> 7bf892a (Fixed search by category, quantity, and price to display in alphabetical order of product name.)
             session()->flash('success', __('code.Sales saved successfully'));
             return view('vendor.shop.sales.create')->with($data);
             return redirect()->to(route('user.shop.sales.create')->with($data));
@@ -207,10 +253,17 @@ class SalesController extends Controller
 
     public function edit(Request $request, $slug)
     {
+<<<<<<< HEAD
         $sales = Sales::whereSlug($slug)->first();
         $data['sales'] = $sales;
         $data['title'] = "Edit " . $sales->name;
         if ((\Auth::user()->hasPermissions(get_b(), 'update_sales') && $sales->created_at->isToday()) || Business::find(get_b())->isMine()) {
+=======
+        $sales = \App\Sales::whereSlug($slug)->first();
+        $data['sales'] = $sales;
+        $data['title'] = "Edit " . $sales->name;
+        if ((\Auth::user()->hasPermissions(get_b(), 'update_sales') && $sales->created_at->isToday()) || \App\Business::find(get_b())->isMine()) {
+>>>>>>> 7bf892a (Fixed search by category, quantity, and price to display in alphabetical order of product name.)
             return view('vendor.shop.sales.edit')->with($data);
         }
         session()->flash("error", "Not allowed to perform this action");
@@ -220,7 +273,11 @@ class SalesController extends Controller
     }
     public function show(Request $request, $slug)
     {
+<<<<<<< HEAD
         $sales = Sales::whereSlug($slug)->first();
+=======
+        $sales = \App\Sales::whereSlug($slug)->first();
+>>>>>>> 7bf892a (Fixed search by category, quantity, and price to display in alphabetical order of product name.)
         $data['sales'] = $sales;
         $data['title'] = "Sales Details";
         return view('vendor.shop.sales.show')->with($data);
@@ -239,8 +296,13 @@ class SalesController extends Controller
 
     public function update(Request $request, $slug)
     {
+<<<<<<< HEAD
         $sale = Sales::whereSlug($slug)->first();
         if ((\Auth::user()->hasPermissions(get_b(), 'update_sales') && $sale->created_at->isToday()) || Business::find(get_b())->isMine()) {
+=======
+        $sale = \App\Sales::whereSlug($slug)->first();
+        if ((\Auth::user()->hasPermissions(get_b(), 'update_sales') && $sale->created_at->isToday()) || \App\Business::find(get_b())->isMine()) {
+>>>>>>> 7bf892a (Fixed search by category, quantity, and price to display in alphabetical order of product name.)
             $this->validate($request, [
                 'date' => 'nullable',
                 'name' => 'nullable',
@@ -269,15 +331,23 @@ class SalesController extends Controller
                 }
                 $total = 0;
                 foreach ($data as $d) {
+<<<<<<< HEAD
                     $pProduct = new SalesProduct();
+=======
+                    $pProduct = new \App\SalesProduct();
+>>>>>>> 7bf892a (Fixed search by category, quantity, and price to display in alphabetical order of product name.)
                     $pProduct->sales_id = $sale->id;
                     $pProduct->product_id = $d->id;
                     $pProduct->quantity = $d->quantity;
                     if ($request->date) {
                         $pProduct->created_at = $request->date . " 00:00:00";
                     }
+<<<<<<< HEAD
                     if ($d->quantity > Product::find($d->id)->C_quantity()) {
 
+=======
+                    if ($d->quantity > \App\Product::find($d->id)->C_quantity()) {
+>>>>>>> 7bf892a (Fixed search by category, quantity, and price to display in alphabetical order of product name.)
                         return redirect()->back()->with('error', 'Something Went wrong, refresh page and try again');
                     }
                     $pProduct->price = $d->price;
@@ -305,7 +375,12 @@ class SalesController extends Controller
 
     public function destroy(Request $request, $slug)
     {
+<<<<<<< HEAD
         $sale = Sales::whereSlug($slug)->first();
+=======
+
+        $sale = \App\Sales::whereSlug($slug)->first();
+>>>>>>> 7bf892a (Fixed search by category, quantity, and price to display in alphabetical order of product name.)
         try {
             \DB::beginTransaction();
             if ($sale) {
@@ -313,7 +388,17 @@ class SalesController extends Controller
                 $message = "";
 
                 foreach ($sale->salesProduct as $product) {
+<<<<<<< HEAD
                     $product->delete();
+=======
+                    //
+//                    if($product->product->C_quantity() < $product->quantity){
+//                        $valid = false;
+//                        $message = "Cant delete purchase, because some ".$product->product->name." has being sold already .";
+//                    }else{
+                    $product->delete();
+                    //}
+>>>>>>> 7bf892a (Fixed search by category, quantity, and price to display in alphabetical order of product name.)
                 }
                 if ($valid) {
                     $sale->delete();
@@ -326,7 +411,11 @@ class SalesController extends Controller
 
             }
 
+<<<<<<< HEAD
         } catch (Exception $e) {
+=======
+        } catch (\Exception $e) {
+>>>>>>> 7bf892a (Fixed search by category, quantity, and price to display in alphabetical order of product name.)
             \DB::rollback();
             session()->flash("error", "Something went wrong");
         }
