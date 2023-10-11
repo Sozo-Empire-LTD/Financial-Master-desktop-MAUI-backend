@@ -83,6 +83,7 @@ class PurchaseController extends Controller
         $data['search'] = $search;
         $data['title'] = ucwords(__("general.All Purchases from ")) . Carbon::make($search['from'])->format('d M, Y') . " to "
             . Carbon::make($search['to'])->format('d M, Y');
+
         $data['purchases'] = $purchases->where('type', 'NORMAL')->orderBy('updated_at', 'DESC')->where('shop_id', get_b())->paginate($search['limit']);
         return view('vendor.shop.purchase.index')->with($data);
     }
@@ -248,7 +249,6 @@ class PurchaseController extends Controller
     {
         $purchase = Purchase::whereSlug($slug)->first();
         try {
-
             DB::beginTransaction();
             if ($purchase) {
                 $valid = true;
