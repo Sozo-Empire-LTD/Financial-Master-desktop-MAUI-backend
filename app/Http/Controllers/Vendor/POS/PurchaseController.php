@@ -9,6 +9,7 @@ use App\Product;
 use App\Purchase;
 use App\PurchaseOrder;
 use App\PurchaseProduct;
+use App\Transactions;
 use App\User;
 use Carbon\Carbon;
 use DateTime;
