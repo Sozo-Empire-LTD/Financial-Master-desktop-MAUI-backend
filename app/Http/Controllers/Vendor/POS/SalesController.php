@@ -209,11 +209,7 @@ class SalesController extends Controller
             $transaction['logged_by'] = \Auth::user()->id;
             $transaction['type_id'] = 1;
             $transaction['slug'] = $sale->slug;
-<<<<<<< HEAD
             Transactions::create($transaction);
-=======
-            \App\Transactions::create($transaction);
->>>>>>> 7bf892a (Fixed search by category, quantity, and price to display in alphabetical order of product name.)
             if ($customer) {
                 if ($customer->percentage == null) {
                     $paid = (int) $request->payed;
