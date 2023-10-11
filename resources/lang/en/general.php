@@ -226,4 +226,10 @@ return [
     "Select Location" => "Select Location",
     "Restore Products" => "Restore Products",
     "Restore" => "Restore"
+<<<<<<< HEAD
+=======
+
+
+
+>>>>>>> 87fdfc7 (Fixed searching products and listing then by last purchase price and not selling price/product price.)
 ];
