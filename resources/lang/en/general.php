@@ -226,5 +226,4 @@ return [
     "Select Location" => "Select Location",
     "Restore Products" => "Restore Products",
     "Restore" => "Restore"
-
 ];
