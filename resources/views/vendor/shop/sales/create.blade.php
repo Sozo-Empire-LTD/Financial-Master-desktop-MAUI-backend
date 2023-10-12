@@ -64,8 +64,16 @@
                             @lang('vendor/shop/transfers/index.Search Item by Name , Category or Description')
                         </p>
                         <div class="col-md-6 form-group">
-                            <input onchange="search(this.value)" on onkeypress="search(this.value)" type="text"
-                                placeholder="@lang('general.Type to search')" class="form-control">
+                            <<<<<<< HEAD <input onchange="search(this.value)" on onkeypress="search(this.value)"
+                                type="text" placeholder="@lang('general.Type to search')" class="form-control">
+                                =======
+                                <<<<<<< HEAD <input onkeyup="search(this.value)" type="text"
+                                    placeholder="@lang('general.Type to search')" class="form-control">
+                                    =======
+                                    <input onchange="search(this.value)" on onkeypress="search(this.value)" type="text"
+                                        placeholder="@lang('general.Type to search')" class="form-control">
+                                    >>>>>>> cd9542f (Fixed dashboard start date)
+                                    >>>>>>> b8a0ad7 (Fixed dashboard start date)
                         </div>
 
                         <p class="col-md-6 text-muted font-13 mb-4">
@@ -564,6 +572,7 @@
         }
 
         function search(name) {
+
             clearItems()
             if (name != '') {
                 searchString = name
@@ -577,6 +586,7 @@
                     success: function(response) {
                         let html = "";
                         items = response.data;
+
                         if (response.query == searchString) {
                             sessionStorage.setItem('items', JSON.stringify(items));
                             refresh();
