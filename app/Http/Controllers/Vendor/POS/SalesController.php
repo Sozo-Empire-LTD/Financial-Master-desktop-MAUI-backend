@@ -139,6 +139,12 @@ class SalesController extends Controller
             }
             if ($request->date) {
                 $sale->updated_at = $request->date . " 00:00:00";
+<<<<<<< HEAD
+=======
+            }
+            if ($request->date) {
+                $sale->updated_at = $request->date . " 00:00:00";
+>>>>>>> 588e1fa (Fixed dashboard start date)
             }
 
             $sale->save();
@@ -194,7 +200,11 @@ class SalesController extends Controller
             $data['sale'] = Sales::with(['debt.customer', 'debt.company', 'salesProduct'])->findOrFail($sale->id);
             $data['sales_item'] = $sales_item;
             $data['title'] = "Create new Sales";
+<<<<<<< HEAD
 
+=======
+            
+>>>>>>> 588e1fa (Fixed dashboard start date)
             //return $data;
             session()->flash('success', __('code.Sales saved successfully'));
             return view('vendor.shop.sales.create')->with($data);
@@ -207,10 +217,21 @@ class SalesController extends Controller
 
     public function edit(Request $request, $slug)
     {
+<<<<<<< HEAD
+=======
+
+>>>>>>> 588e1fa (Fixed dashboard start date)
         $sales = Sales::whereSlug($slug)->first();
         $data['sales'] = $sales;
         $data['title'] = "Edit " . $sales->name;
         if ((\Auth::user()->hasPermissions(get_b(), 'update_sales') && $sales->created_at->isToday()) || Business::find(get_b())->isMine()) {
+<<<<<<< HEAD
+=======
+        $sales = \App\Sales::whereSlug($slug)->first();
+        $data['sales'] = $sales;
+        $data['title'] = "Edit " . $sales->name;
+        if ((\Auth::user()->hasPermissions(get_b(), 'update_sales') && $sales->created_at->isToday()) || \App\Business::find(get_b())->isMine()) {
+>>>>>>> 588e1fa (Fixed dashboard start date)
             return view('vendor.shop.sales.edit')->with($data);
         }
         session()->flash("error", "Not allowed to perform this action");
@@ -221,6 +242,10 @@ class SalesController extends Controller
     public function show(Request $request, $slug)
     {
         $sales = Sales::whereSlug($slug)->first();
+<<<<<<< HEAD
+=======
+        $sales = \App\Sales::whereSlug($slug)->first();
+>>>>>>> 588e1fa (Fixed dashboard start date)
         $data['sales'] = $sales;
         $data['title'] = "Sales Details";
         return view('vendor.shop.sales.show')->with($data);
@@ -241,6 +266,10 @@ class SalesController extends Controller
     {
         $sale = Sales::whereSlug($slug)->first();
         if ((\Auth::user()->hasPermissions(get_b(), 'update_sales') && $sale->created_at->isToday()) || Business::find(get_b())->isMine()) {
+<<<<<<< HEAD
+=======
+
+>>>>>>> 588e1fa (Fixed dashboard start date)
             $this->validate($request, [
                 'date' => 'nullable',
                 'name' => 'nullable',
@@ -276,6 +305,10 @@ class SalesController extends Controller
                     if ($request->date) {
                         $pProduct->created_at = $request->date . " 00:00:00";
                     }
+<<<<<<< HEAD
+=======
+
+>>>>>>> 588e1fa (Fixed dashboard start date)
                     if ($d->quantity > Product::find($d->id)->C_quantity()) {
 
                         return redirect()->back()->with('error', 'Something Went wrong, refresh page and try again');
@@ -306,6 +339,10 @@ class SalesController extends Controller
     public function destroy(Request $request, $slug)
     {
         $sale = Sales::whereSlug($slug)->first();
+<<<<<<< HEAD
+=======
+
+>>>>>>> 588e1fa (Fixed dashboard start date)
         try {
             \DB::beginTransaction();
             if ($sale) {
@@ -313,7 +350,21 @@ class SalesController extends Controller
                 $message = "";
 
                 foreach ($sale->salesProduct as $product) {
+<<<<<<< HEAD
                     $product->delete();
+=======
+
+                    $product->delete();
+
+                    //
+//                    if($product->product->C_quantity() < $product->quantity){
+//                        $valid = false;
+//                        $message = "Cant delete purchase, because some ".$product->product->name." has being sold already .";
+//                    }else{
+                    $product->delete();
+                    //}
+
+>>>>>>> 588e1fa (Fixed dashboard start date)
                 }
                 if ($valid) {
                     $sale->delete();
