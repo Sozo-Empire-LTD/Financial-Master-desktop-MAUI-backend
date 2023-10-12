@@ -11,7 +11,7 @@ class Products extends JsonResource
     public function toArray($request)
     {
         $lastPurchase = $this->purchase->first();
-        $lastPurchasePrice = $lastPurchase ? $lastPurchase->price : $this->quantity;
+        $lastPurchasePrice = $lastPurchase ? $lastPurchase->price : $this->C_quantity();
         $lastPurchaseQuantity = $lastPurchase ? $lastPurchase->quantity : $this->price;
 
         return [
