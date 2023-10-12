@@ -64,8 +64,16 @@
                             @lang('vendor/shop/transfers/index.Search Item by Name , Category or Description')
                         </p>
                         <div class="col-md-6 form-group">
-                            <input onchange="search(this.value)" on onkeypress="search(this.value)" type="text"
-                                placeholder="@lang('general.Type to search')" class="form-control">
+                            <<<<<<< HEAD <input onchange="search(this.value)" on onkeypress="search(this.value)"
+                                type="text" placeholder="@lang('general.Type to search')" class="form-control">
+                                =======
+                                <<<<<<< HEAD <input onkeyup="search(this.value)" type="text"
+                                    placeholder="@lang('general.Type to search')" class="form-control">
+                                    =======
+                                    <input onchange="search(this.value)" on onkeypress="search(this.value)" type="text"
+                                        placeholder="@lang('general.Type to search')" class="form-control">
+                                    >>>>>>> cd9542f (Fixed dashboard start date)
+                                    >>>>>>> b8a0ad7 (Fixed dashboard start date)
                         </div>
 
                         <p class="col-md-6 text-muted font-13 mb-4">
@@ -115,9 +123,12 @@
                                     </tr>
                                 </thead>
                                 <tbody id="sales_body">
-                                    {{-- <script>
+                                    <<<<<<< HEAD {{-- <script>
                                         console.log('#sales_body');
-                                    </script> --}}
+                                    </script> --}}=======<script>
+                                        console.log('#sales_body');
+                                    </script>
+                                    >>>>>>> b8a0ad7 (Fixed dashboard start date)
                                 </tbody>
                             </table>
                         </div>
@@ -561,6 +572,7 @@
         }
 
         function search(name) {
+
             clearItems()
             if (name != '') {
 
@@ -575,6 +587,7 @@
                     success: function(response) {
                         let html = "";
                         items = response.data;
+
                         if (response.query == searchString) {
                             sessionStorage.setItem('items', JSON.stringify(items));
                             refresh();
@@ -614,6 +627,7 @@
         }
 
         function searchQr(name) {
+
             clearItems()
             if (name != '') {
                 $.ajax({
