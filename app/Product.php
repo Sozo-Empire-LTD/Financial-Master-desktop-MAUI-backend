@@ -116,7 +116,7 @@ class Product extends Model
     }
     public function lesPurchaseDateSpecific($date)
     {
-        //        Log::debug(PurchaseProduct::where('product_id', $this->id)->where('created_at', '>=', $date)->get());
+        // Log::debug(PurchaseProduct::where('product_id', $this->id)->where('created_at', '>=', $date)->get());
         $purchase = PurchaseProduct::where('product_id', $this->id)->get();
         $purchases = [];
         foreach ($purchase as $item) {
@@ -129,8 +129,8 @@ class Product extends Model
 
 
         $sales = PurchaseProduct::where('product_id', $this->id)->where('created_at', '<=', $date)->pluck('quantity')->sum();
-        Log::debug($sale);
-        Log::debug('purchase before' . date("Y-m-d h:i:sa", 1649846054));
+        // Log::debug($sale);
+        // Log::debug('purchase before' . date("Y-m-d h:i:sa", 1649846054));
         return $sales == null ? 0 : $sales;
     }
 

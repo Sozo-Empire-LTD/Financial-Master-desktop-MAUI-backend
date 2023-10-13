@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Product;
 use App\PurchaseOrder;
 use App\PurchaseProduct;
+use App\Transactions;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -284,7 +285,7 @@ class PurchaseOrderController extends Controller
             $transaction['logged_by'] = \Auth::user()->id;
             $transaction['type_id'] = 2;
             $transaction['slug'] = $purchase->slug;
-            \App\Transactions::create($transaction);
+            Transactions::create($transaction);
             \DB::commit();
             return redirect()->to(route('user.shop.purchase.index'))->with('success', "Purchase saved successfully");
         }catch(\Exception $e){

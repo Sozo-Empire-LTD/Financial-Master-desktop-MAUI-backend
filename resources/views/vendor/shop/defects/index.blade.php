@@ -63,7 +63,7 @@
                         <thead class="thead-light">
                             <tr>
                                 <th>SN</th>
-                                <th>>@lang("general.Registered By")<</th>
+                                <th>@lang("general.Registered By")</th>
                                 <th>@lang("general.Products")</th>
                                 <th>@lang("general.Actual Date")</th>
                                 <th>@lang("general.Inserted Date")</th>
