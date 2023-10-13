@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers\Vendor\POS;
 
+use App\Business;
 use App\Customer;
 use App\Debt;
 use App\Http\Controllers\Controller;
 use App\Product;
 use App\Purchase;
 use App\Sales;
+use App\SalesProduct;
+use App\Transactions;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
@@ -38,7 +41,7 @@ class SalesController extends Controller
             'to' => Carbon::now(),
             'from' => Carbon::now()->subWeek()
         ];
-        $sales = \App\Business::find(get_b())->sales();
+        $sales = Business::find(get_b())->sales();
 
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
@@ -81,7 +84,7 @@ class SalesController extends Controller
         }
         $data['search'] = $search;
         $data['title'] = "All Sales from " . Carbon::make($search['from'])->toDayDateTimeString()
-            . " to " . Carbon::make($search['to'])->toDayDateTimeString();
+            . " to " . Carbon::make($search['to'])->setTime(23, 59, 59)->toDayDateTimeString();
         $data['sales'] = $sales->where('type', 'NORMAL')->orderBy('updated_at', 'DESC')->paginate($search['limit']);
         return view('vendor.shop.sales.index')->with($data);
     }
@@ -119,9 +122,9 @@ class SalesController extends Controller
         }
         try {
             \DB::beginTransaction();
-            $date = new \DateTime();
+            $date = new DateTime();
             $slug = \Hash::make($request->name . $date->format('Y-m-d H:i:s'));
-            $sale = new \App\Sales();
+            $sale = new Sales();
             $sale->slug = str_replace("/", "", $slug);
             $sale->shop_id = get_b();
             $sale->agent_id = \Auth::user()->id;
@@ -133,12 +136,16 @@ class SalesController extends Controller
             if ($request->date) {
                 $sale->created_at = $request->date . " 00:00:00";
             }
+            if ($request->date) {
+                $sale->updated_at = $request->date . " 00:00:00";
+            }
 
             $sale->save();
+
             $sales_item = json_decode($request->data);
             $total = 0;
             foreach ($sales_item as $d) {
-                $pProduct = new \App\SalesProduct();
+                $pProduct = new SalesProduct();
                 $pProduct->sales_id = $sale->id;
                 $pProduct->product_id = $d->id;
                 $pProduct->quantity = $d->quantity;
@@ -146,7 +153,7 @@ class SalesController extends Controller
                 if ($request->date) {
                     $pProduct->created_at = $request->date . " 00:00:00";
                 }
-                if ($d->quantity > \App\Product::find($d->id)->C_quantity()) {
+                if ($d->quantity > Product::find($d->id)->C_quantity()) {
                     return redirect()->back()->with('error', 'Something Went wrong, refresh page and try again');
                 }
                 $pProduct->price = $d->price;
@@ -163,7 +170,7 @@ class SalesController extends Controller
             $transaction['logged_by'] = \Auth::user()->id;
             $transaction['type_id'] = 1;
             $transaction['slug'] = $sale->slug;
-            \App\Transactions::create($transaction);
+            Transactions::create($transaction);
             if ($customer) {
                 if ($customer->percentage == null) {
                     $paid = (int) $request->payed;
@@ -199,10 +206,10 @@ class SalesController extends Controller
 
     public function edit(Request $request, $slug)
     {
-        $sales = \App\Sales::whereSlug($slug)->first();
+        $sales = Sales::whereSlug($slug)->first();
         $data['sales'] = $sales;
         $data['title'] = "Edit " . $sales->name;
-        if ((\Auth::user()->hasPermissions(get_b(), 'update_sales') && $sales->created_at->isToday()) || \App\Business::find(get_b())->isMine()) {
+        if ((\Auth::user()->hasPermissions(get_b(), 'update_sales') && $sales->created_at->isToday()) || Business::find(get_b())->isMine()) {
             return view('vendor.shop.sales.edit')->with($data);
         }
         session()->flash("error", "Not allowed to perform this action");
@@ -212,7 +219,7 @@ class SalesController extends Controller
     }
     public function show(Request $request, $slug)
     {
-        $sales = \App\Sales::whereSlug($slug)->first();
+        $sales = Sales::whereSlug($slug)->first();
         $data['sales'] = $sales;
         $data['title'] = "Sales Details";
         return view('vendor.shop.sales.show')->with($data);
@@ -230,8 +237,8 @@ class SalesController extends Controller
 
     public function update(Request $request, $slug)
     {
-        $sale = \App\Sales::whereSlug($slug)->first();
-        if ((\Auth::user()->hasPermissions(get_b(), 'update_sales') && $sale->created_at->isToday()) || \App\Business::find(get_b())->isMine()) {
+        $sale = Sales::whereSlug($slug)->first();
+        if ((\Auth::user()->hasPermissions(get_b(), 'update_sales') && $sale->created_at->isToday()) || Business::find(get_b())->isMine()) {
             $this->validate($request, [
                 'date' => 'nullable',
                 'name' => 'nullable',
@@ -260,21 +267,22 @@ class SalesController extends Controller
                 }
                 $total = 0;
                 foreach ($data as $d) {
-                    $pProduct = new \App\SalesProduct();
+                    $pProduct = new SalesProduct();
                     $pProduct->sales_id = $sale->id;
                     $pProduct->product_id = $d->id;
                     $pProduct->quantity = $d->quantity;
                     if ($request->date) {
                         $pProduct->created_at = $request->date . " 00:00:00";
                     }
-                    if ($d->quantity > \App\Product::find($d->id)->C_quantity()) {
+                    if ($d->quantity > Product::find($d->id)->C_quantity()) {
+
                         return redirect()->back()->with('error', 'Something Went wrong, refresh page and try again');
                     }
                     $pProduct->price = $d->price;
                     $pProduct->save();
                     $total += $d->quantity * $d->price;
                 }
-                $transaction = \App\Transactions::where('slug', $slug)->first();
+                $transaction = Transactions::where('slug', $slug)->first();
                 $transaction->amount = $total;
                 $transaction->save();
 
@@ -295,8 +303,7 @@ class SalesController extends Controller
 
     public function destroy(Request $request, $slug)
     {
-
-        $sale = \App\Sales::whereSlug($slug)->first();
+        $sale = Sales::whereSlug($slug)->first();
         try {
             \DB::beginTransaction();
             if ($sale) {

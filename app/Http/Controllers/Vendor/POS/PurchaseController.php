@@ -9,6 +9,7 @@ use App\Product;
 use App\Purchase;
 use App\PurchaseOrder;
 use App\PurchaseProduct;
+use App\Transactions;
 use App\User;
 use Carbon\Carbon;
 use DateTime;
@@ -78,8 +79,8 @@ class PurchaseController extends Controller
             }
         }
         $data['search'] = $search;
-        $data['title'] = "All Purchases from " . Carbon::make($search['from']) . " to "
-            . Carbon::make($search['to']);
+        $data['title'] = "All Purchases from " . Carbon::make($search['from'])->toDayDateTimeString() . " to "
+            . Carbon::make($search['to'])->toDayDateTimeString();
         $data['purchases'] = $purchases->where('type', 'NORMAL')->orderBy('updated_at', 'DESC')->where('shop_id', get_b())->paginate($search['limit']);
         return view('vendor.shop.purchase.index')->with($data);
     }
@@ -97,14 +98,13 @@ class PurchaseController extends Controller
             return redirect()->back()->with('error', "Add at list one product to cart");
         }
         try {
-            \DB::beginTransaction();
-            $date = new \DateTime();
-            $slug = \Hash::make($request->name . $date->format('Y-m-d H:i:s'));
-
+            DB::beginTransaction();
+            $date = new DateTime();
+            $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
             $purchase = new Purchase();
             $purchase->slug = str_replace("/", "", $slug);
             $purchase->shop_id = get_b();
-            $purchase->seller_id = \Auth::user()->id;
+            $purchase->seller_id = Auth::user()->id;
             $purchase->amount = 0;
             if ($request->name) {
                 $purchase->supplier = $request->name;
@@ -145,10 +145,10 @@ class PurchaseController extends Controller
             $transaction['type_id'] = 2;
             $transaction['slug'] = $purchase->slug;
             Transactions::create($transaction);
-            \DB::commit();
+            DB::commit();
             return redirect()->to(route('user.shop.purchase.index'))->with('success', "Purchase saved successfully");
         } catch (\Exception $e) {
-            \DB::rollback();
+            DB::rollback();
             echo ($e);
         }
     }
@@ -158,7 +158,7 @@ class PurchaseController extends Controller
         $purchase = Purchase::whereSlug($slug)->first();
         $data['purchase'] = $purchase;
         $data['title'] = "Edit " . $purchase->name;
-        if ((\Auth::user()->hasPermissions(get_b(), 'update_purchases') && $purchase->created_at->isToday()) || Business::find(get_b())->isMine()) {
+        if ((Auth::user()->hasPermissions(get_b(), 'update_purchases') && $purchase->created_at->isToday()) || Business::find(get_b())->isMine()) {
             return view('vendor.shop.purchase.edit')->with($data);
         }
         session()->flash("error", "Not allowed to perform this action");
@@ -181,7 +181,7 @@ class PurchaseController extends Controller
     public function update(Request $request, $slug)
     {
         $purchase = Purchase::whereSlug($slug)->first();
-        if ((\Auth::user()->hasPermissions(get_b(), 'update_purchases') && $purchase->created_at->isToday()) || Business::find(get_b())->isMine()) {
+        if ((Auth::user()->hasPermissions(get_b(), 'update_purchases') && $purchase->created_at->isToday()) || Business::find(get_b())->isMine()) {
             $this->validate($request, [
                 'date' => 'nullable',
                 'name' => 'nullable',
@@ -246,7 +246,8 @@ class PurchaseController extends Controller
     {
         $purchase = Purchase::whereSlug($slug)->first();
         try {
-            \DB::beginTransaction();
+
+            DB::beginTransaction();
             if ($purchase) {
                 $valid = true;
                 $message = "";
@@ -272,7 +273,7 @@ class PurchaseController extends Controller
                     $purchase->delete();
 
                     session()->flash('success', "Purchase deleted");
-                    \DB::commit();
+                    DB::commit();
                 } else {
                     session()->flash('error', $message);
                 }
@@ -280,7 +281,7 @@ class PurchaseController extends Controller
             }
 
         } catch (\Exception $e) {
-            \DB::rollback();
+            DB::rollback();
             session()->flash("error", "Something went wrong");
         }
 

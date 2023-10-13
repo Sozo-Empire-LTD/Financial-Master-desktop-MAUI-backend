@@ -10,20 +10,26 @@ class PurchaseProduct extends Model
 {
     protected $table = "purchase_product";
     protected $fillable = [
-        'purchase_id','product_id','quantity','price', 'expires_on'
+        'purchase_id',
+        'product_id',
+        'quantity',
+        'price',
+        'expires_on'
     ];
 
 
     public function product()
     {
-        return $this->belongsTo('App\Product','product_id');
+        return $this->belongsTo(Product::class, 'product_id');
     }
 
-    public function purchase(){
+    public function purchase()
+    {
         return $this->belongsTo(Purchase::class);
     }
 
-    public function getCreatedAtAttribute($created_at){
+    public function getCreatedAtAttribute($created_at)
+    {
         return strtotime(Carbon::make($created_at));
     }
 

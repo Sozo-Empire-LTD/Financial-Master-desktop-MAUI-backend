@@ -11,50 +11,21 @@ use Illuminate\Support\Facades\Log;
 
 class SearchController extends Controller
 {
-   public function users(){
+    public function users()
+    {
 
-   }
-   public function topProducts(Request $request){
-       $data = \App\Product::with(['promotions'])
-           ->groupBy('products.name')
-           ->leftJoin('sales_product','products.id','=','sales_product.product_id')
-           ->selectRaw('products.*, COALESCE(sum(sales_product.quantity),0) total')
-           ->selectRaw('name as names')
-           ->selectRaw('group_concat(products.id) as ids')
-           ->orderBy('total','desc')
-           ->where('shop_id',get_b())
-           ->take(5)->get();
-
-
-       return response()->json([
-           'success' => '200',
-           'data' => Products::collection($data)
-       ]);
-   }
-    public function products(Request $request){
-        $param = $request->param;
-        if($request->type && $request->type == 'qr'){
-            $data = \App\Product::with(['promotions'])->where('code', $param)
-                ->where('shop_id',get_b())
-                ->take(1)->get();
-
-            if(empty($data)){
-                $data = \App\Product::with(['promotions'])->where('name', $param)
-                    ->where('shop_id',get_b())
-                    ->take(1)->get();
-            }
-        }
-        else {
-            $data = \App\Product::with(['promotions'])->where('code', $param)
-                ->where('shop_id',get_b())
-                ->get();
-            if(count($data) == 0){
-                $data = \App\Product::with(['promotions'])->where('name', 'like', '%'.$param.'%')
-                    ->where('shop_id',get_b())
-                    ->get();
-            }
-        }
-
+    }
+    public function topProducts(Request $request)
+    {
+        $data = Product::with(['promotions'])
+            ->groupBy('products.name')
+            ->leftJoin('sales_product', 'products.id', '=', 'sales_product.product_id')
+            ->selectRaw('products.*, COALESCE(sum(sales_product.quantity),0) total')
+            ->selectRaw('name as names')
+            ->selectRaw('group_concat(products.id) as ids')
+            ->orderBy('total', 'desc')
+            ->where('shop_id', get_b())
+            ->take(5)->get();
 
 
         return response()->json([
@@ -62,27 +33,84 @@ class SearchController extends Controller
             'data' => Products::collection($data)
         ]);
     }
-    public function customers(Request $request){
+    public function products(Request $request)
+    {
+        $param = $request->param;
+        if ($request->type && $request->type == 'qr') {
+            $data = Product::with([
+                'promotions',
+                'purchase'
+                => function ($query) {
+                    $query->orderBy('created_at', 'desc');
+                }
+            ])
+                ->where(function ($query) use ($param) {
+                    $query->where('code', $param)
+                        ->orWhere('name', $param)
+                        ->orWhere('description', $param);
+                })
+                ->where('shop_id', get_b())
+                ->take(1)
+                ->get();
+
+            if ($data->isEmpty()) {
+                $data = Product::with([
+                    'promotions',
+                    'purchase' => function ($query) {
+                        $query->orderBy('created_at', 'desc');
+                    }
+                ])
+                    ->where('name', $param)
+                    ->where('shop_id', get_b())
+                    ->take(1)
+                    ->get();
+            }
+        } else {
+            $data = Product::with([
+                'promotions',
+                'purchase'
+                => function ($query) {
+                    $query->orderBy('created_at', 'desc');
+                }
+            ])
+                ->where(function ($query) use ($param) {
+                    $query->where('code', $param)
+                        ->orWhere('name', 'like', '%' . $param . '%')
+                        ->orWhere('description', 'like', '%' . $param . '%');
+                })
+                ->where('shop_id', get_b())
+                ->get();
+        }
+
+        return response()->json([
+            'success' => '200',
+            'data' => Products::collection($data),
+            'query' => $param
+        ]);
+    }
+    public function customers(Request $request)
+    {
         $param = $request->param;
 
-        $data = \App\Customer::with(['company'])->where('name', $param)
-            ->where('business_id',get_b())
+        $data = Customer::with(['company'])->where('name', $param)
+            ->where('business_id', get_b())
             ->get();
         return response()->json([
             'success' => '200',
             'data' => Customers::collection($data)
         ]);
     }
-    public function productsPromo(Request $request){
+    public function productsPromo(Request $request)
+    {
         $param = $request->param;
         $final = [];
 
-        $data = \App\Product::with(['promotions'])->where('name', 'like', '%'.$param.'%')
-            ->where('shop_id',get_b())
+        $data = Product::with(['promotions'])->where('name', 'like', '%' . $param . '%')
+            ->where('shop_id', get_b())
             ->get();
 
         foreach ($data as $item) {
-            if(count($item->promotions)== 0){
+            if (count($item->promotions) == 0) {
                 array_push($final, $item);
             }
         }
@@ -93,15 +121,18 @@ class SearchController extends Controller
         ]);
     }
 
-    public function businesses(){
+    public function businesses()
+    {
 
     }
 
-    public function sales(){
+    public function sales()
+    {
 
     }
 
-    public function purchase(){
+    public function purchase()
+    {
 
     }
 }
@@ -119,11 +150,19 @@ use Illuminate\Support\Facades\Log;
 class Product extends Model
 {
     protected $fillable = [
-        'name', 'price', 'category_id', 'shop_id', 'description', 'slug', 'logged_by', 'image',
+        'name',
+        'price',
+        'category_id',
+        'shop_id',
+        'description',
+        'slug',
+        'logged_by',
+        'image',
     ];
 
 
-    public function promotions(){
+    public function promotions()
+    {
         return $this->belongsToMany(Promotion::class);
     }
 

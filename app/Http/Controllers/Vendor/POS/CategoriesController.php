@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Vendor\POS;
 
 use App\Business;
+use App\Category;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
@@ -72,10 +73,10 @@ class CategoriesController extends Controller
 
         foreach ($request->name as $k => $name) {
             if (!empty($name)) {
-                $date = new \DateTime();
+                $date = new DateTime();
                 $slug = \Hash::make($name . $date->format('Y-m-d H:i:s'));
 
-                $category = \App\Category::create([
+                $category = Category::create([
                     'name' => $name,
                     'category_id' => $category_id,
                     'business_id' => get_b(),
@@ -98,13 +99,13 @@ class CategoriesController extends Controller
 
     public function edit(Request $request, $slug)
     {
-        $data['category'] = \App\Category::whereSlug($slug)->first();
+        $data['category'] = Category::whereSlug($slug)->first();
         $data['title'] = "Edit " . $data['category']->name;
         return view('vendor.shop.category.edit')->with($data);
     }
     public function show(Request $request, $slug)
     {
-        $data['category'] = \App\Category::whereSlug($slug)->first();
+        $data['category'] = Category::whereSlug($slug)->first();
         $data['title'] = $data['category']->name;
         return view('vendor.shop.category.show')->with($data);
     }
@@ -123,7 +124,8 @@ class CategoriesController extends Controller
             'name' => 'required',
         ]);
 
-        $category = \App\Category::whereSlug($slug)->first();
+        $category = Category::whereSlug($slug)->first();
+
         $category->name = $request->input('name');
         $category->description = $request->input('description');
         $category->save();
@@ -140,7 +142,8 @@ class CategoriesController extends Controller
      */
     public function destroy(Request $request, $slug)
     {
-        $category = \App\Category::whereSlug($slug)->first();
+
+        $category = Category::whereSlug($slug)->first();
         if ($category->products->count() > 0 || $category->expenses->count() > 0 || $category->incomes->count() > 0) {
             $request->session()->flash('error', "Can not delete this category, it has some saved products and transactions");
         } else {
