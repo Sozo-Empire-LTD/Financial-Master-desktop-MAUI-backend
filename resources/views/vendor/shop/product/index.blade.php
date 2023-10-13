@@ -3,65 +3,78 @@
     <link href="{{ url('/assets') }}/libs/custombox/custombox.min.css" rel="stylesheet">
 @endsection
 @section('section')
-    <x-bread stitle="Products" route="user.shop.products.index" :title="$title"/>
+    <x-bread stitle="Products" route="user.shop.products.index" :title="$title" />
 
-  <div class="row">
+    <div class="row">
         <div class="col-12">
             <div class="card-box">
                 <div class="filter">
                     <div class="d-flex justify-content-between flex-wrap mb-3">
                         <div class="d-flex flex-nowrap align-items-center">
                             <button class="btn btn-outline-danger btn-sm btn-rounded waves-effect mr-2"
-                                    title="Filter results" type="button" data-toggle="collapse"
-                                    data-target="#collapseFilter" aria-expanded="false" aria-controls="collapseFilter">
+                                title="Filter results" type="button" data-toggle="collapse" data-target="#collapseFilter"
+                                aria-expanded="false" aria-controls="collapseFilter">
                                 <i class="fa fa-search"></i>
                             </button>
                             <div class="dropdown">
-                                <button class="btn btn-outline-danger px-2 btn-sm text-nowrap" id="resultCount" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> {{ $search['limit'] ?: 20 }} <i class=" ml-2 fa fa-angle-down"></i></button>
+                                <button class="btn btn-outline-danger px-2 btn-sm text-nowrap" id="resultCount"
+                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    {{ $search['limit'] ?: 20 }} <i class=" ml-2 fa fa-angle-down"></i></button>
                                 <div class="dropdown-menu w-25" aria-labelledby="resultCount">
-                                    <a class="dropdown-item" href="{{ route('user.shop.products.index', ['q'=>$search['q'], 'limit' => 10]) }}">10</a>
-                                    <a class="dropdown-item" href="{{ route('user.shop.products.index', ['q'=>$search['q'], 'limit' => 20]) }}">20</a>
-                                    <a class="dropdown-item" href="{{ route('user.shop.products.index', ['q'=>$search['q'], 'limit' => 50]) }}">50</a>
-                                    <a class="dropdown-item" href="{{ route('user.shop.products.index', ['q'=>$search['q'], 'limit' => 100]) }}">100</a>
+                                    <a class="dropdown-item"
+                                        href="{{ route('user.shop.products.index', ['q' => $search['q'], 'limit' => 10]) }}">10</a>
+                                    <a class="dropdown-item"
+                                        href="{{ route('user.shop.products.index', ['q' => $search['q'], 'limit' => 20]) }}">20</a>
+                                    <a class="dropdown-item"
+                                        href="{{ route('user.shop.products.index', ['q' => $search['q'], 'limit' => 50]) }}">50</a>
+                                    <a class="dropdown-item"
+                                        href="{{ route('user.shop.products.index', ['q' => $search['q'], 'limit' => 100]) }}">100</a>
                                 </div>
                             </div>
                         </div>
 
                         <div class="d-flex flex-nowrap align-items-center">
-                            <small class="mx-2 d-none d-lg-flex">@lang("general.page") {{ $products->currentPage() }} of {{ $products->total() }} @lang("general.result")</small>
-                            @if(\Auth::user()->hasPermissionTo(get_b(),"create_products"))
+                            <small class="mx-2 d-none d-lg-flex">@lang('general.page') {{ $products->currentPage() }} of
+                                {{ $products->total() }} @lang('general.result')</small>
+                            @if (\Auth::user()->hasPermissionTo(get_b(), 'create_products'))
                                 <div class="text-lg-right d-flex flex-nowrap mt-3 mt-lg-0">
-                                    <a href="#import" data-animation="fadein" data-plugin="custommodal" data-overlaycolor="#38414a"
-                                       class="btn btn-success waves-effect m-1 waves-light">
-                                        <i class="mdi mdi-import mr-1"></i> @lang("general.Import")</a>
-                                    <a href="{{route('user.shop.export_product')}}"
-                                       class="btn btn-primary waves-effect m-1 waves-light">
-                                        <i class="mdi mdi-export mr-1"></i> @lang("general.Export")</a>
-                                    <a href="{{route('user.shop.products.create')}}" class="btn btn-danger m-1 waves-effect waves-light">
-                                        <i class="mdi mdi-plus-circle mr-1"></i> @lang("general.Add Product")</a>
+                                    <a href="#import" data-animation="fadein" data-plugin="custommodal"
+                                        data-overlaycolor="#38414a" class="btn btn-success waves-effect m-1 waves-light">
+                                        <i class="mdi mdi-import mr-1"></i> @lang('general.Import')</a>
+                                    <a href="{{ route('user.shop.export_product') }}"
+                                        class="btn btn-primary waves-effect m-1 waves-light">
+                                        <i class="mdi mdi-export mr-1"></i> @lang('general.Export')</a>
+                                    <a href="{{ route('user.shop.products.create') }}"
+                                        class="btn btn-danger m-1 waves-effect waves-light">
+                                        <i class="mdi mdi-plus-circle mr-1"></i> @lang('general.Add Product')</a>
                                 </div>
                             @endif
                         </div>
                     </div>
 
-                    <div class="collapse {{ $search['q'] ? 'show' : ''}}" id="collapseFilter">
+                    <div class="collapse {{ $search['q'] ? 'show' : '' }}" id="collapseFilter">
                         <form action="{{ route('user.shop.products.index') }}">
                             <input type="hidden" name="limit" value="{{ $search['limit'] }}">
                             <div class="row">
                                 <div class="col-md-5 mt-3 mt-md-0">
                                     <input type="text" name="q" value="{{ $search['q'] }}" class="form-control"
-                                           placeholder="@lang("general.Type here to search")...">
+                                        placeholder="@lang('general.Type here to search')...">
                                 </div>
 
                                 <div class="col-md-5 mt-3 mt-md-0">
                                     <select class="custom-select" name="sort" id="status-select">
-                                        <option selected="name">@lang("general.All")</option>
-                                        <option {{ $search['sort'] == 'quantity'?'selected':'' }} value="quantity">@lang("general.Quantity")</option>
-                                        <option {{ $search['sort'] == 'price'?'selected':'' }} value="price">@lang("general.Price")</option>
+                                        <option {{ $search['sort'] == 'all' ? 'selected' : '' }} selected="all"
+                                            value="all">@lang('general.All')</option>
+                                        <option {{ $search['sort'] == 'quantity' ? 'selected' : '' }} value="quantity">
+                                            @lang('general.Quantity')</option>
+                                        <option {{ $search['sort'] == 'price' ? 'selected' : '' }} value="price">
+                                            @lang('general.Price')</option>
+                                        <option {{ $search['sort'] == 'category' ? 'selected' : '' }} value="category">
+                                            @lang('general.Category')</option>
                                     </select>
                                 </div>
                                 <div class="col-md-2 text-right d-flex align-items-end justify-content-end mt-3 mt-md-0">
-                                    <button class="btn btn-success btn-sm" type="submit">@lang("general.Filter")</button>
+                                    <button class="btn btn-success btn-sm" type="submit">@lang('general.Filter')</button>
                                 </div>
                             </div>
                         </form>
@@ -73,90 +86,102 @@
     <!-- end row-->
 
     <div class="row">
-    @foreach($products as $product)
-        @if(\Auth::user()->hasPermissionTo(get_b(),"update_products"))
-            <div class="modal fade" id="modals{{ $product->id }}" role="dialog">
-            <div class="modal-dialog">
-                <!-- Modal content-->
-                <div class="modal-content">
-                    <div class="modal-header d-flex justify-content-between">
-                        <h4 class="modal-title">@lang("general.Confirm action")</h4>
-                        <button type="button" class="close" data-dismiss="modal">&times;</button>
-                    </div>
-                    <div class="modal-body">
-                        <p>@lang("general.Are you sure about this ?")</p>
-                    </div>
-                    <div class="modal-footer">
-                        {!! Form::open(['method'=>'DELETE', 'route' => ['user.shop.products.destroy', $product->slug] ]) !!}
-                        <div onclick="removeItem({{$product->id}})" class="form-group">
-                            {!! Form::submit('Delete', ['class' => 'button btn-primary btn-md']) !!}
+        @foreach ($products as $product)
+            @if (\Auth::user()->hasPermissionTo(get_b(), 'update_products'))
+                <div class="modal fade" id="modals{{ $product->id }}" role="dialog">
+                    <div class="modal-dialog">
+                        <!-- Modal content-->
+                        <div class="modal-content">
+                            <div class="modal-header d-flex justify-content-between">
+                                <h4 class="modal-title">@lang('general.Confirm action')</h4>
+                                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                            </div>
+                            <div class="modal-body">
+                                <p>@lang('general.Are you sure about this ?')</p>
+                            </div>
+                            <div class="modal-footer">
+                                {!! Form::open(['method' => 'DELETE', 'route' => ['user.shop.products.destroy', $product->slug]]) !!}
+                                <div onclick="removeItem({{ $product->id }})" class="form-group">
+                                    {!! Form::submit('Delete', ['class' => 'button btn-primary btn-md']) !!}
+                                </div>
+                                {!! Form::close() !!}
+                            </div>
                         </div>
-                        {!! Form::close() !!}
                     </div>
                 </div>
-            </div>
-        </div>
-        @endif
-        <div class="col-md-6 col-xl-3">
-            <div class="card-box product-box">
-                @if(\Auth::user()->hasPermissionTo(get_b(),"update_products"))
-                    <div class="product-action">
-                        <a href="{{route('user.shop.products.edit', $product->slug)}}" class="btn btn-success btn-xs waves-effect waves-light"><i class="mdi mdi-pencil"></i> @lang("general.Edit")</a>
-                        <a href="{{route('user.shop.products.show', $product->slug)}}" class="btn btn-primary btn-xs waves-effect waves-light"><i class="mdi mdi-eye"></i> @lang("general.View")</a>
-                        <button onclick="addToCart('{{$product->id}}','{{addslashes($product->name)}}','{{$product->price}}','{{$product->image()}}','{{addslashes($product->description)}}','{{addslashes($product->slug)}}','{{$product->C_quantity()}}','{{route('user.shop.sales.create')}}')"  class="btn btn-warning btn-xs waves-effect waves-light"><i class="mdi mdi-cart-plus"></i> @lang("general.Sell")</button>
-                        @if(\Auth::user()->hasPermissions(get_b(),'delete_products'))
-                            <button data-toggle="modal" data-target="#modals{{ $product->id }}"  class="btn btn-danger btn-xs waves-effect waves-light text-white"> <i class="mdi mdi-delete"></i> @lang("general.Delete")</button>
+            @endif
+            <div class="col-md-6 col-xl-3">
+                <div class="card-box product-box">
+                    @if (\Auth::user()->hasPermissionTo(get_b(), 'update_products'))
+                        <div class="product-action">
+                            <a href="{{ route('user.shop.products.edit', $product->slug) }}"
+                                class="btn btn-success btn-xs waves-effect waves-light"><i class="mdi mdi-pencil"></i>
+                                @lang('general.Edit')</a>
+                            <a href="{{ route('user.shop.products.show', $product->slug) }}"
+                                class="btn btn-primary btn-xs waves-effect waves-light"><i class="mdi mdi-eye"></i>
+                                @lang('general.View')</a>
+                            <button
+                                onclick="addToCart('{{ $product->id }}','{{ addslashes($product->name) }}','{{ $product->price }}','{{ $product->image() }}','{{ addslashes($product->description) }}','{{ addslashes($product->slug) }}','{{ $product->C_quantity() }}','{{ route('user.shop.sales.create') }}')"
+                                class="btn btn-warning btn-xs waves-effect waves-light"><i class="mdi mdi-cart-plus"></i>
+                                @lang('general.Sell')</button>
+                            @if (\Auth::user()->hasPermissions(get_b(), 'delete_products'))
+                                <button data-toggle="modal" data-target="#modals{{ $product->id }}"
+                                    class="btn btn-danger btn-xs waves-effect waves-light text-white"> <i
+                                        class="mdi mdi-delete"></i> @lang('general.Delete')</button>
+                            @endif
 
-                        @endif
-
+                        </div>
+                    @endif
+                    <div>
+                        <img src="{{ route('image.render', $product->image ? $product->image : '') }}"
+                            onerror="this.onerror=null; this.src='{{ url('public/') }}/image/product.png'"
+                            alt="product-pic" class="img-fluid" />
                     </div>
-                @endif
-                <div>
-                    <img src="{{route('image.render',$product->image?$product->image:'')}}"  onerror="this.onerror=null; this.src='{{ url('public/') }}/image/product.png'" alt="product-pic" class="img-fluid" />
-                </div>
-                <div class="product-info">
-                    <div class="row align-items-center">
-                        <div  class="col-12">
-                            <h5 class=" m-0">{{$product->name}}</h5>
-                        </div>
-                        <div  class="col-6">
-                            <h5 class="m-0"> <span class="text-muted">{{$product->C_quantity()}}pcs</span></h5>
-                        </div>
-                        <div class="col-6">
-                            XAF {{$product->price}}
-                        </div>
-                    </div> <!-- end row -->
-                </div> <!-- end product info-->
-            </div> <!-- end card-box-->
-        </div> <!-- end col-->
-    @endforeach
+                    <div class="product-info">
+                        <div class="row align-items-center">
+                            <div class="col-12">
+                                <h5 class=" m-0">{{ $product->name }}</h5>
+                            </div>
+                            <div class="col-6">
+                                <h5 class="m-0"> <span class="text-muted">{{ $product->C_quantity() }}pcs</span></h5>
+                            </div>
+                            <div class="col-6">
+                                XAF {{ $product->price }}
+                            </div>
+                        </div> <!-- end row -->
+                    </div> <!-- end product info-->
+                </div> <!-- end card-box-->
+            </div> <!-- end col-->
+        @endforeach
     </div>
 
-    @if(\Auth::user()->hasPermissionTo(get_b(),'create_products'))
+    @if (\Auth::user()->hasPermissionTo(get_b(), 'create_products'))
         <div id="import" class="modal-demo">
             <button type="button" class="close" onclick="Custombox.modal.close();">
-                <span>&times;</span><span class="sr-only">@lang("general.Close")</span>
+                <span>&times;</span><span class="sr-only">@lang('general.Close')</span>
             </button>
-            <h4 class="custom-modal-title">@lang("vendor/shop/purchase/index.Import products from file")</h4>
+            <h4 class="custom-modal-title">@lang('vendor/shop/purchase/index.Import products from file')</h4>
             <div class="custom-modal-text text-left">
                 <form method="post" action="" enctype="multipart/form-data">
                     @csrf
-                    <input type="hidden" class="form-control" value="1" required name="action" id="action" >
+                    <input type="hidden" class="form-control" value="1" required name="action" id="action">
                     <div class="form-group">
                         <p>
-                            <strong class="text-danger">@lang("general.NOTE") :</strong>
-                            @lang("vendor/shop/purchase/index.File must be downloaded from another shop.")
+                            <strong class="text-danger">@lang('general.NOTE') :</strong>
+                            @lang('vendor/shop/purchase/index.File must be downloaded from another shop.')
                         </p>
                     </div>
 
                     <div class="form-group">
-                        <label for="file">@lang("general.Select file")</label>
-                        <input type="file" class="form-control"  required name="file" id="file" >
+                        <label for="file">@lang('general.Select file')</label>
+                        <input type="file" class="form-control" required name="file" id="file">
                     </div>
 
                     <div class="text-right">
-                        <button type="button" class="btn btn-danger waves-effect waves-light m-l-10" onclick="Custombox.modal.close();">@lang("general.Cancel")</button>
-                        <button type="submit" class="btn btn-success waves-effect waves-light">@lang("general.Import")</button>
+                        <button type="button" class="btn btn-danger waves-effect waves-light m-l-10"
+                            onclick="Custombox.modal.close();">@lang('general.Cancel')</button>
+                        <button type="submit"
+                            class="btn btn-success waves-effect waves-light">@lang('general.Import')</button>
                     </div>
                 </form>
             </div>
@@ -166,7 +191,7 @@
 
     <div class="row">
         <div class="col-12">
-            {{$products->withPath(url()->full())->links('vendor.pagination.default')}}
+            {{ $products->withPath(url()->full())->links('vendor.pagination.default') }}
         </div> <!-- end col-->
     </div>
 @endsection
@@ -174,26 +199,29 @@
 @section('script')
     <script src="{{ url('/assets') }}/libs/custombox/custombox.min.js"></script>
     <script>
-
         function removeItem(id) {
             console.log(id);
             cart = JSON.parse(sessionStorage.getItem('cart'));
             console.log("we are heh")
             console.dir(cart);
 
-            let item_index = cart.map((product) => {return product.id}).indexOf(id);
+            let item_index = cart.map((product) => {
+                return product.id
+            }).indexOf(id);
             // cart.splice(item_index, 1);
             cart = []
-            sessionStorage.setItem('cart',JSON.stringify(cart));
+            sessionStorage.setItem('cart', JSON.stringify(cart));
 
             let purchase = JSON.parse(sessionStorage.getItem('purchase'));
             console.log("we are heh")
             console.dir(purchase);
-            item_index = cart.map((product) => {return product.id}).indexOf(id);
+            item_index = cart.map((product) => {
+                return product.id
+            }).indexOf(id);
             // purchase.splice(item_index, 1);
             purchase = []
 
-            sessionStorage.setItem('purchase',JSON.stringify(purchase));
+            sessionStorage.setItem('purchase', JSON.stringify(purchase));
         }
     </script>
 @endsection

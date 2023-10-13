@@ -101,7 +101,6 @@ class PurchaseController extends Controller
             DB::beginTransaction();
             $date = new DateTime();
             $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
-
             $purchase = new Purchase();
             $purchase->slug = str_replace("/", "", $slug);
             $purchase->shop_id = get_b();
@@ -247,6 +246,7 @@ class PurchaseController extends Controller
     {
         $purchase = Purchase::whereSlug($slug)->first();
         try {
+
             DB::beginTransaction();
             if ($purchase) {
                 $valid = true;

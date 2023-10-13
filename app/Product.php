@@ -38,6 +38,11 @@ class Product extends Model
             ]);
     }
 
+    /**
+     * Summary of category
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+
     public function promotions()
     {
         return $this->belongsToMany(Promotion::class);
@@ -233,23 +238,6 @@ class Product extends Model
             return $this->total_defects_range($date, $date);
         }
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     public function salesDated()
     {

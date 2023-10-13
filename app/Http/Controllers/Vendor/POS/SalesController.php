@@ -275,6 +275,7 @@ class SalesController extends Controller
                         $pProduct->created_at = $request->date . " 00:00:00";
                     }
                     if ($d->quantity > Product::find($d->id)->C_quantity()) {
+
                         return redirect()->back()->with('error', 'Something Went wrong, refresh page and try again');
                     }
                     $pProduct->price = $d->price;
@@ -302,7 +303,6 @@ class SalesController extends Controller
 
     public function destroy(Request $request, $slug)
     {
-
         $sale = Sales::whereSlug($slug)->first();
         try {
             \DB::beginTransaction();
