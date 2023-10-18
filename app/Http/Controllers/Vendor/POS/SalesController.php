@@ -83,8 +83,8 @@ class SalesController extends Controller
             }
         }
         $data['search'] = $search;
-        $data['title'] = "All Sales from " . Carbon::make($search['from'])->toDayDateTimeString()
-            . " to " . Carbon::make($search['to'])->setTime(23, 59, 59)->toDayDateTimeString();
+        $data['title'] = "All Sales from " . Carbon::make($search['from'])->format('d M, Y')
+            . " to " . Carbon::make($search['to'])->format('d M, Y');
         $data['sales'] = $sales->where('type', 'NORMAL')->orderBy('updated_at', 'DESC')->paginate($search['limit']);
         return view('vendor.shop.sales.index')->with($data);
     }

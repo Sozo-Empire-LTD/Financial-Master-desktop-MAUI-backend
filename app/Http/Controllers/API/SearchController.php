@@ -50,7 +50,6 @@ class SearchController extends Controller
                         ->orWhere('description', $param);
                 })
                 ->where('shop_id', get_b())
-                ->take(1)
                 ->get();
 
             if ($data->isEmpty()) {

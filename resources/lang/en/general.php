@@ -13,13 +13,16 @@ return [
     |
     */
 
-
     "Edit" => "Edit",
     "Price" => "Price",
     "Category" => "Category",
+    "SN" => "SN",
     "Registered By" => "Registered By",
+    "Average Purchase Price" => "Average Purchase Price",
     "Quantity" => "Quantity",
     "Category" => "Category",
+    "Apply Filter" => "Apply Filter",
+    "Filters" => "Filters",
     "Delete" => "Delete",
     "Print" => "Print",
     "Name" => "Name",

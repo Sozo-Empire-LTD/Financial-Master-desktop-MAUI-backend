@@ -51,25 +51,25 @@
                         <div class="collapse {{ $search['q'] ? 'show' : '' }}" id="collapseFilter">
                             <form action="{{ route('user.shop.purchase.index') }}">
                                 <input type="hidden" name="limit" value="{{ $search['limit'] }}">
-                                <div class="row">
+                                <div class="row mt-3">
                                     <div class="col-md-5">
                                         <input type="text" name="q" value="{{ $search['q'] }}"
-                                            class="form-control" placeholder="@lang('general.Type here to search')...">
+                                            class="form-control m-1 w-75" placeholder="@lang('general.Type here to search')...">
                                     </div>
 
                                     <div class="col-md-5">
                                         <div class="form-group mx-sm-3 mb-2">
-                                            <div class="input-group" data-date="01/01/2014" data-date-format="mm/dd/yyyy">
+                                            <div class="input-group" data-date="01/01/2014" data-date-format="dd/mm/yyyy">
                                                 <input type="date" placeholder="From..." value="{{ $search['from'] }}"
-                                                    class="form-control" name="from">
-                                                <span class="input-group-addon">To</span>
+                                                    class="form-control m-1" name="from">
+                                                <span class="input-group-addon m-1 align-items-center">To</span>
                                                 <input type="date" placeholder="To..." value="{{ $search['to'] }}"
-                                                    class="form-control" name="to">
+                                                    class="form-control m-1" name="to">
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="col-md-2 text-right d-flex align-items-start justify-content-end">
-                                        <button class="btn btn-danger btn-md" type="submit">@lang('general.Filter')</button>
+                                    <div class="col-md-2 text-right d-flex align-items-end mb-4 mt-md-0">
+                                        <button class="btn btn-danger btn-md m-1" type="submit">@lang('general.Filter')</button>
                                     </div>
                                 </div>
                             </form>
@@ -252,7 +252,7 @@
             w = window.open();
             w.document.write('<html><head>');
             w.document.write(
-            '<link rel="stylesheet" href="{{ url('/assets') }}/css/bootstrap.min.css" type="text/css" />');
+                '<link rel="stylesheet" href="{{ url('/assets') }}/css/bootstrap.min.css" type="text/css" />');
             w.document.write('<link rel="stylesheet" href="{{ url('/assets') }}/css/app.min.css" type="text/css" />');
             w.document.write('<style> .btn,a,button{ display: none} </style>');
             w.document.write('</head><body>');

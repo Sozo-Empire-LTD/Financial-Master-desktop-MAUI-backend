@@ -57,12 +57,12 @@
                             <input type="hidden" name="limit" value="{{ $search['limit'] }}">
                             <div class="row">
                                 <div class="col-md-5 mt-3 mt-md-0">
-                                    <input type="text" name="q" value="{{ $search['q'] }}" class="form-control"
+                                    <input type="text" name="q" value="{{ $search['q'] }}" class="form-control m-3"
                                         placeholder="@lang('general.Type here to search')...">
                                 </div>
 
                                 <div class="col-md-5 mt-3 mt-md-0">
-                                    <select class="custom-select" name="sort" id="status-select">
+                                    <select class="custom-select m-3" name="sort" id="status-select">
                                         <option {{ $search['sort'] == 'all' ? 'selected' : '' }} selected="all"
                                             value="all">@lang('general.All')</option>
                                         <option {{ $search['sort'] == 'quantity' ? 'selected' : '' }} value="quantity">
@@ -73,8 +73,8 @@
                                             @lang('general.Category')</option>
                                     </select>
                                 </div>
-                                <div class="col-md-2 text-right d-flex align-items-end justify-content-end mt-3 mt-md-0">
-                                    <button class="btn btn-success btn-sm" type="submit">@lang('general.Filter')</button>
+                                <div class="col-md-2 text-right d-flex align-items-end">
+                                    <button class="btn btn-success btn-sm h-50 m-3" type="submit">@lang('general.Filter')</button>
                                 </div>
                             </div>
                         </form>

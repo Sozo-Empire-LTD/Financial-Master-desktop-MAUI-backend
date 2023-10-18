@@ -35,6 +35,7 @@ class Product extends Model
             ->withPivot([
                 'price',
                 'quantity',
+                'created_at'
             ]);
     }
 

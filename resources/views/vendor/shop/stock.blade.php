@@ -9,11 +9,11 @@
                 <div class="row mb-2">
                     <div class="col-lg-9">
                         <form action="{{route('user.shop.stock')}}"  class="d-flex justify-content-start flex-sm-nowrap">
-                            <div class="form-group mx-sm-3 mb-2">
+                            <div class="form-group m-2">
                                 <input type="date" name="date" value="{{$date}}" id="basic-datepicker" class="form-control" placeholder="yyyy-mm-dd">
                             </div>
-                            <div class="form-group mx-sm-3 mb-2">
-                                <select multiple name="business[]" value="[4,1]" id="business" class="form-control">
+                            <div class="form-group m-2">
+                                <select name="business[]" value="[4,1]" id="business" class="form-control custom-select">
                                     @php
                                         $business_ids = $business
                                         @endphp
@@ -24,7 +24,7 @@
                                     @endforeach
                                 </select>
                             </div>
-                            <div class="form-group mx-sm-3 mb-2">
+                            <div class="form-group m-2">
                                 <select class="custom-select" name="sort" id="status-select">
                                     <option value="">Sort By</option>
                                     <option {{$sort == 'name'?'selected':''}} value="name">@lang("general.Name")</option>
@@ -34,12 +34,12 @@
                                 </select>
                             </div>
 
-                            <button class="btn btn-success waves-effect text-nowrap waves-light">@lang("general.Get")</button>
+                            <button class="btn btn-success waves-effect m-2 text-nowrap waves-light">@lang("general.Get")</button>
 
                         </form>
                     </div>
                     <div class="col-lg-3">
-                        <div class="text-lg-right">
+                        <div class="text-lg-right m-2">
                             <a href="{{route('user.shop.export_product')}}" class="btn btn-danger waves-effect waves-light mb-2 mr-2"><i class="mdi mdi-printer mr-1"></i> @lang("general.Export")</a>
                             <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2">@lang("general.Print")</button>
                         </div>
