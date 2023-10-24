@@ -13,44 +13,74 @@ return [
     |
     */
 
+    //General
+
     "Edit" => "Edit",
     "Price" => "Price",
     "Category" => "Category",
     "SN" => "SN",
-    "Registered By" => "Registered By",
-    "Average Purchase Price" => "Average Purchase Price",
     "Quantity" => "Quantity",
-    "Category" => "Category",
-    "Apply Filter" => "Apply Filter",
     "Filters" => "Filters",
     "Delete" => "Delete",
     "Print" => "Print",
     "Name" => "Name",
-    "Sales Invoice" => "Sales Invoice",
-    "Shop Name" => "Shop Name",
-    "Shop Address" => "Shop Address",
-    "Shop Phone" => "Shop Phone",
-    "Recorded Date" => "Recorded Date",
-    "Sales Time" => "Sales Time",
-    "Sales Status" => "Sales Status",
-    "Sales Id" => "Sales Id",
-    "Total" => "Total",
-    "Product Category" => "Product Category",
-    "Income Category" => "Income Category",
-    "Expenses Category" => "Expenses Category",
+    "Title" => "Title",
+    "Apply Filter" => "Apply Filter",
     "Action" => "Action",
     "Cancel" => "Cancel",
     "Update" => "Update",
     "Get" => "Get",
+    "XAF" => "XAF",
+    "Item" => "Item",
+
+
+    "Registered By" => "Registered By",
+    "Average Purchase Price" => "Average Purchase Price",
+
+    // Expenses
+    "Expense Description" => "Expense Description",
+    "Expense Category" => "Expense Category",
+    "Expense Title" => "Expense Title",
+    "Expenses Category" => "Expenses Category",
+
+    "Amount" => "Amount",
+    "Invoice" => "Invoice",
+    "Sales Invoice" => "Sales Invoice",
+
+    // Shop
+    "Shop Name" => "Shop Name",
+    "Shop Address" => "Shop Address",
+    "Shop Phone" => "Shop Phone",
+
+    //Sales
+    "Sales Time" => "Sales Time",
+    "Sales Status" => "Sales Status",
+    "Sales Id" => "Sales Id",
+
+    //Others
+    "Recorded Date" => "Recorded Date",
+    "Total" => "Total",
+    "Product Category" => "Product Category",
+
+    // Income
+    "Income Title" => "Income Title",
+    "Income Category" => "Income Category",
+    "Income Description" => "Income Description",
+
+    //Product
+    "Product Name" => "Product Name",
+    "Products to purchase" => "Products to purchase",
+
+    //Purchase
+
+
+
     "Expires On" => "Expires On",
     "Search Item by Name , Category or Description" => "Search Item by Name , Category or Description",
     "Supplier" => "Supplier",
-    "Products to purchase" => "Products to purchase",
     "Quantity Purchased" => "Quantity Purchased",
     "Item Times Purchased" => "Item Times Purchased",
-    "Item" => "Item",
     "Purchase Invoice" => "Purchase Invoice",
-    "Product Name" => "Product Name",
     "Average Cost" => "Average Cost",
     "Quantity Available" => "Quantity Available",
     "Sold" => "Sold",

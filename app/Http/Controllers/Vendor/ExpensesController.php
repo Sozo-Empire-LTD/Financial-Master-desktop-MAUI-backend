@@ -2,12 +2,17 @@
 
 namespace App\Http\Controllers\Vendor;
 
+use App\Expenses;
 use App\Http\Controllers\Controller;
+use Exception;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use DateTime;
-class ExpensesController extends Controller{
+
+class ExpensesController extends Controller
+{
 
     public function __construct()
     {
@@ -17,31 +22,35 @@ class ExpensesController extends Controller{
         $this->middleware('permission:delete_expenses', ['only' => ['delete']]);
     }
 
-    public function index(){
+    public function index()
+    {
         $data['title'] = "All Expenses";
-        $data['expenses'] =  \App\Business::find(get_b())->expenses()->orderBy('id','DESC')->paginate(10);
+        $data['expenses'] = \App\Business::find(get_b())->expenses()->orderBy('id', 'DESC')->paginate(10);
         return view('vendor.expenses.index')->with($data);
     }
 
-    public function store(Request $request){
+    public function store(Request $request)
+    {
         $this->validate($request, [
             'amount' => 'required',
             'title' => 'required',
-            'date'=> 'nullable',
-            'expenses_category'=>'required'
+            'date' => 'nullable',
+            'expenses_category' => 'required'
         ]);
-        try{
+        try {
+            $data = $request->all();
             \DB::beginTransaction();
-            $date = new \DateTime();
+            $date = new DateTime();
             $input = $request->all();
-            $slug = \Hash::make($request->name.$date->format('Y-m-d H:i:s'));
-            $input['slug'] = str_replace("/","",$slug);
+            $slug = \Hash::make($request->name . $date->format('Y-m-d H:i:s'));
+            $input['slug'] = str_replace("/", "", $slug);
             $input['logged_by'] = \Auth::user()->id;
             $input['business_id'] = get_b();
-            if(request('date')){
+            if (request('date')) {
                 $input['created_at'] = \request('date');
             }
-            \App\Expenses::create($input);
+
+            Expenses::create($input);
 
             $transaction = [];
             $transaction['amount'] = $request->amount;
@@ -52,7 +61,7 @@ class ExpensesController extends Controller{
             \App\Transactions::create($transaction);
             \DB::commit();
             return redirect()->to(route('user.expenses.index'))->with('success', "New Expense saved successfully");
-        }catch(\Exception $e){
+        } catch (\Exception $e) {
             \DB::rollback();
             echo ($e);
         }
@@ -60,21 +69,23 @@ class ExpensesController extends Controller{
     }
 
 
-    public function show(Request $request, $slug){
+    public function show(Request $request, $slug)
+    {
         $data['expense'] = \App\Expenses::whereSlug($slug)->first();
-        if(!$data['expense']){
+        if (!$data['expense']) {
             abort(404);
         }
         $data['title'] = "Expense Detail";
         return view('vendor.expenses.show')->with($data);
     }
 
-    public function create(){
+    public function create()
+    {
         $data['title'] = "Create expense";
         return view('vendor.expenses.create')->with($data);
     }
 
-     /**
+    /**
      * Update the specified resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
@@ -83,29 +94,29 @@ class ExpensesController extends Controller{
      */
     public function update(Request $request, $slug)
     {
-        $expense = \App\Expenses::whereSlug($slug)->first();
-        if(\Auth::user()->hasPermissions(get_b(),'update_expenses') && $expense->created_at->isToday()){
+        $expense = Expenses::whereSlug($slug)->first();
+        if (\Auth::user()->hasPermissions(get_b(), 'update_expenses') && $expense->created_at->isToday()) {
             $this->validate($request, [
                 'amount' => 'required',
                 'title' => 'required',
-                'date'=> 'nullable',
-                'expenses_category'=>'required'
+                'date' => 'nullable',
+                'expenses_category' => 'required'
             ]);
 
-                $expense->amount = $request->amount;
-                $expense->expenses_category = $request->expenses_category;
-                $expense->comment = $request->comment;
-                $expense->title = $request->title;
+            $expense->amount = $request->amount;
+            $expense->expenses_category = $request->expenses_category;
+            $expense->comment = $request->comment;
+            $expense->title = $request->title;
 
-                $expense ->save();
-            $request->session()->flash('success',"Expense updated successfully");
-        }else{
-            $request->session()->flash('error',"Not permitted to perform this action");
+            $expense->save();
+            $request->session()->flash('success', "Expense updated successfully");
+        } else {
+            $request->session()->flash('error', "Not permitted to perform this action");
         }
-        return redirect()->to(route('user.expenses.show',$expense->slug));
+        return redirect()->to(route('user.expenses.show', $expense->slug));
     }
 
-     /**
+    /**
      * Delete the specified resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
@@ -114,9 +125,26 @@ class ExpensesController extends Controller{
      */
     public function destroy($slug)
     {
-        $expense = \App\Expenses::whereSlug($slug)->first();
-        $expense->delete();
-        return redirect()->to(route('vendor.expenses.index'))->with('s', "expense deleted");
+        $expense = Expenses::whereSlug($slug)->first();
+        try {
+            DB::beginTransaction();
+            if ($expense) {
+                $valid = true;
+                $message = "";
+
+                if ($valid) {
+                    $expense->delete();
+                    session()->flash("success", "Expense deleted");
+                    DB::commit();
+                } else {
+                    session()->flash("error", "$message");
+                }
+            }
+        } catch (Exception $e) {
+            DB::rollBack();
+            session()->flash("error", "Something went wrong");
+        }
+        return redirect()->to(route('user.expenses.index'));
     }
 
 }

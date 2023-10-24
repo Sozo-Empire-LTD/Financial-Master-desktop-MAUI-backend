@@ -3,11 +3,16 @@
 namespace App\Http\Controllers\Vendor;
 
 use App\Http\Controllers\Controller;
+use App\Income;
+use Exception;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use DateTime;
-class IncomeController extends Controller{
+
+class IncomeController extends Controller
+{
 
 
     public function __construct()
@@ -18,28 +23,30 @@ class IncomeController extends Controller{
         $this->middleware('permission:delete_income', ['only' => ['delete']]);
     }
 
-    public function index(){
+    public function index()
+    {
         $data['title'] = "All Income";
-        $data['incomes'] =  \App\Business::find(get_b())->incomes()->orderBy('id','DESC')->paginate(10);
+        $data['incomes'] = \App\Business::find(get_b())->incomes()->orderBy('id', 'DESC')->paginate(10);
         return view('vendor.income.index')->with($data);
     }
 
-    public function store(Request $request){
+    public function store(Request $request)
+    {
         $this->validate($request, [
             'amount' => 'required',
-            'date'=> 'nullable',
+            'date' => 'nullable',
             'title' => 'required',
-            'income_category'=>'required'
+            'income_category' => 'required'
         ]);
-        try{
+        try {
             \DB::beginTransaction();
             $date = new \DateTime();
             $input = $request->all();
-            $slug = \Hash::make($request->name.$date->format('Y-m-d H:i:s'));
-            $input['slug'] =  str_replace("/","",$slug);
+            $slug = \Hash::make($request->name . $date->format('Y-m-d H:i:s'));
+            $input['slug'] = str_replace("/", "", $slug);
             $input['logged_by'] = \Auth::user()->id;
             $input['business_id'] = get_b();
-            if(request('date')){
+            if (request('date')) {
                 $input['created_at'] = \request('date');
             }
             \App\Income::create($input);
@@ -48,31 +55,33 @@ class IncomeController extends Controller{
             $transaction['business_id'] = get_b();
             $transaction['logged_by'] = \Auth::user()->id;
             $transaction['type_id'] = 4;
-            $transaction['slug'] =\Hash::make($request->name.$date->format('Y-m-d H:i:s'));
+            $transaction['slug'] = \Hash::make($request->name . $date->format('Y-m-d H:i:s'));
             \App\Transactions::create($transaction);
             \DB::commit();
             return redirect()->to(route('user.income.index'))->with('success', "New Income saved successfully");
-        }catch(\Exception $e){
+        } catch (\Exception $e) {
             \DB::rollback();
             echo ($e);
         }
     }
 
-    public function show(Request $request, $slug){
-        $data['income'] = \App\Income::whereSlug($slug)->first();
-        if(!$data['income']){
+    public function show(Request $request, $slug)
+    {
+        $data['income'] = Income::whereSlug($slug)->first();
+        if (!$data['income']) {
             abort(404);
         }
         $data['title'] = "Income Details";
         return view('vendor.income.show')->with($data);
     }
 
-    public function create(){
+    public function create()
+    {
         $data['title'] = "Create withdraw";
         return view('vendor.income.create')->with($data);
     }
 
-     /**
+    /**
      * Update the specified resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
@@ -81,13 +90,13 @@ class IncomeController extends Controller{
      */
     public function update(Request $request, $slug)
     {
-        $income = \App\Income::whereSlug($slug)->first();
-        if(\Auth::user()->hasPermissions(get_b(),'update_income') && $income->created_at->isToday()){
+        $income = Income::whereSlug($slug)->first();
+        if (\Auth::user()->hasPermissions(get_b(), 'update_income') && $income->created_at->isToday()) {
             $this->validate($request, [
                 'amount' => 'required',
                 'title' => 'required',
-                'date'=> 'nullable',
-                'income_category'=>'required'
+                'date' => 'nullable',
+                'income_category' => 'required'
             ]);
 
             $income->amount = $request->amount;
@@ -96,15 +105,15 @@ class IncomeController extends Controller{
             $income->title = $request->title;
 
             $income->save();
-            $request->session()->flash('success',"Income updated successfully");
-        }else{
-            $request->session()->flash('error',"Not permitted to perform this action");
+            $request->session()->flash('success', "Income updated successfully");
+        } else {
+            $request->session()->flash('error', "Not permitted to perform this action");
         }
-        return redirect()->to(route('user.income.show',$income->slug));
+        return redirect()->to(route('user.income.show', $income->slug));
 
     }
 
-     /**
+    /**
      * Delete the specified resource in storage.
      *
      * @param  \Illuminate\Http\Request  $request
@@ -113,8 +122,26 @@ class IncomeController extends Controller{
      */
     public function destroy($slug)
     {
-        $withdraw = \App\income::whereSlug($slug)->first();
-        $withdraw->delete();
-        return redirect()->to(route('vendor.income.index'))->with('s', "withdraw deleted");
+        $income = Income::whereSlug($slug)->first();
+
+        try {
+            DB::beginTransaction();
+            if ($income) {
+                $valid = true;
+                $message = "";
+
+                if ($valid) {
+                    $income->delete();
+                    session()->flash("success", "Income deleted");
+                    DB::commit();
+                } else {
+                    session()->flash("error", "$message");
+                }
+            }
+        } catch (Exception $e) {
+            DB::rollBack();
+            session()->flash("error", "Something went wrong");
+        }
+        return redirect()->to(route('user.income.index'));
     }
 }

@@ -3,68 +3,104 @@
     <link href="{{ url('/assets') }}/libs/custombox/custombox.min.css" rel="stylesheet">
 @endsection
 @section('section')
-    <x-bread stitle="Expenses" route="user.expenses.index" :title="$title"/>
+    <x-bread stitle="Expenses" route="user.expenses.index" :title="$title" />
 
     <div class="row">
-         <div class="col-xl-12 order-xl-2 order-1x">
+        <div class="col-xl-12 order-xl-2 order-1x">
             <div class="card-box">
                 <div class="d-flex align-items-center mb-2 justify-content-between">
                     <h4 class="header-title mb-3">Recent Expenses</h4>
-                    <a  class="btn btn-danger waves-effect waves-light" href="#custom-modal" data-animation="fadein"
-                       data-plugin="custommodal" data-overlaycolor="#38414a"><i class="mdi mdi-plus-circle mr-1"></i> Record Expenses </a>
+                    <a class="btn btn-danger waves-effect waves-light" href="#custom-modal" data-animation="fadein"
+                        data-plugin="custommodal" data-overlaycolor="#38414a"><i class="mdi mdi-plus-circle mr-1"></i>
+                        Record Expenses </a>
                 </div>
-                <div class="table-responsive">
-                <table class="table mb-0">
-                    <thead class="thead-dark">
-                    <tr>
-                        <th>SN</th>
-                        <th>@lang("general.Category")</th>
-                        <th>Title</th>
-                        <th>Amount</th>
-                        <th>@lang("general.Actual Date")</th>
-                        <th>@lang("general.Inserted Date")</th>
-                        <th></th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    @php
-                        $total = 0;
-                    @endphp
+                <div id="layout" class="table-responsive">
+                    <table class="table table-centered mb-0">
+                        <thead class="thead-dark">
+                            <tr>
+                                <th>SN</th>
+                                <th>@lang('general.Category')</th>
+                                <th>Title</th>
+                                <th>Amount</th>
+                                <th>@lang('general.Actual Date')</th>
+                                <th>@lang('general.Inserted Date')</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @php
+                                $total = 0;
+                            @endphp
 
-                       @foreach($expenses as $k=>$expense)
-                           <tr>
-                               <td>
-                                   {{$k+1}}
-                               </td>
-                               <td>{{$expense->category->name}}</td>
-                               <td>{{$expense->title}}</td>
-                               @php
-                                   $total += $expense->amount;
-                               @endphp
-                               <td>{{$expense->amount}}</td>
-                               <td>
-                                   {{$expense->created_at->format('d/m/Y')}}
-                               </td>
-                               <td>
-                                   {{$expense->updated_at->format('d/m/Y')}}
-                               </td>
-                               <td> <a href="{{route('user.expenses.show',$expense->slug)}}" class="action-icon"> <span>View</span><i class="mdi mdi-arrow-right-bold-circle"></i></a>
-                               </td>
-                           </tr>
-                       @endforeach
+                            @foreach ($expenses as $k => $expense)
+                                <tr>
+                                    <td>
+                                        {{ $k + 1 }}
+                                    </td>
+                                    <td>{{ $expense->category->name }}</td>
+                                    <td>{{ $expense->title }}</td>
+                                    @php
+                                        $total += $expense->amount;
+                                    @endphp
+                                    <td>{{ $expense->amount }}</td>
+                                    <td>
+                                        {{ $expense->created_at->format('d/m/Y') }}
+                                    </td>
+                                    <td>
+                                        {{ $expense->updated_at->format('d/m/Y') }}
+                                    </td>
+                                    <td>
+                                        <button data-toggle="modal" data-target="#modals{{ $expense->id }}"
+                                            class="btn btn-outline-light action-icon text-red">
+                                            <span>@lang('general.Delete')</span> <i class="mdi mdi-trash-can"></i>
+                                        </button>
+                                        <div class="modal fade" id="modals{{ $expense->id }}" role="dialog">
+                                            <div class="modal-dialog">
 
-                       <tr>
-                           <th></th>
-                           <th>@lang("general.Total")</th>
-                           <th></th>
-                           <th></th>
-                           <th></th>
-                           {{--                                <th>Payment Status</th>--}}
-                           <th>XAF {{$total}}</th>
-                           <th style="width: 125px;"></th>
-                       </tr>
-                    </tbody>
-                </table>
+                                                <!-- Modal content-->
+                                                <div class="modal-content">
+                                                    <div class="modal-header d-flex justify-content-between">
+                                                        <h4 class="modal-title">@lang('general.Confirm action')</h4>
+                                                        <button type="button" class="close"
+                                                            data-dismiss="modal">&times;</button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <p>@lang('general.Are you sure about this ?')</p>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        {!! Form::open(['method' => 'DELETE', 'route' => ['user.expenses.show', $expense->slug]]) !!}
+                                                        <div class="form-group">
+                                                            {!! Form::submit('Delete', ['class' => 'button btn-primary btn-md']) !!}
+                                                        </div>
+                                                        {!! Form::close() !!}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <a href="{{ route('user.expenses.show', $expense->slug) }}"
+                                            class="btn btn-outline-light action-icon">
+                                            <span>@lang('general.View')</span> <i
+                                                class="mdi mdi-arrow-right-bold-circle"></i></a>
+                                    </td>
+                                    {{-- <td>
+                                        <a href="{{ route('user.expenses.show', $expense->slug) }}" class="action-icon">
+                                            <span>View</span><i class="mdi mdi-arrow-right-bold-circle"></i></a>
+                                    </td> --}}
+                                </tr>
+                            @endforeach
+
+                            <tr>
+                                <th></th>
+                                <th>@lang('general.Total')</th>
+                                <th></th>
+                                <th></th>
+                                <th></th>
+                                {{--                                <th>Payment Status</th> --}}
+                                <th>XAF {{ $total }}</th>
+                                <th style="width: 125px;"></th>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
             </div> <!-- end card-box-->
         </div> <!-- end col -->
@@ -72,11 +108,11 @@
 
     <div id="custom-modal" class="modal-demo">
         <button type="button" class="close" onclick="Custombox.modal.close();">
-            <span>&times;</span><span class="sr-only">@lang("general.Close")</span>
+            <span>&times;</span><span class="sr-only">@lang('general.Close')</span>
         </button>
         <div class="order-xl-1 order-2x">
             <div class="card-box mb-2">
-                <form method="post" action="{{route('user.expenses.store')}}">
+                <form method="post" action="{{ route('user.expenses.store') }}">
                     @csrf
                     <div class="row">
 
@@ -86,25 +122,28 @@
                                 <label for="example-select">Expense Category</label>
                                 <select class="form-control" name="expenses_category" id="example-select">
                                     <option selected disabled>--Select category--</option>
-                                    @foreach(\App\Business::find(get_b())->x_categories as $expenseCat)
-                                        <option value="{{$expenseCat->id}}">{{$expenseCat->name}}</option>
+                                    @foreach (\App\Business::find(get_b())->x_categories as $expenseCat)
+                                        <option value="{{ $expenseCat->id }}">{{ $expenseCat->name }}</option>
                                     @endforeach
                                 </select>
                             </div>
 
                             <div class="form-row">
                                 <div class="form-group col-md-12">
-                                    <label  class="col-form-label">Title</label>
+                                    <label class="col-form-label">Title</label>
                                     <input type="text" name="title" class="form-control" placeholder="">
                                 </div>
 
                                 <div class="form-group col-md-6">
                                     <label for="phone-number-1" class="col-form-label">Amount</label>
-                                    <input type="number" name="amount" class="form-control" id="phone-number-1" placeholder="">
+                                    <input type="number" name="amount" class="form-control" id="phone-number-1"
+                                        placeholder="">
                                 </div>
                                 <div class="form-group col-md-6">
-                                    <label for="phoneNumber2" class="col-form-label">@lang("general.Date")</label> <!--TODO: Set default date to today-->
-                                    <input type="date" name="date" id="basic-datepicker" class="form-control" placeholder="yyyy-mm-dd">
+                                    <label for="phoneNumber2" class="col-form-label">@lang('general.Date')</label>
+                                    <!--TODO: Set default date to today-->
+                                    <input type="date" name="date" id="basic-datepicker" class="form-control"
+                                        placeholder="yyyy-mm-dd">
                                 </div>
                             </div>
 
@@ -115,7 +154,8 @@
                         </div>
 
                         <div class="col-lg-12 col-md-12 text-center">
-                            <button type="submit" class="btn btn-primary waves-effect waves-light">@lang("general.Save")</button>
+                            <button type="submit"
+                                class="btn btn-primary waves-effect waves-light">@lang('general.Save')</button>
                         </div>
 
                     </div> <!-- end row-->
@@ -132,8 +172,8 @@
 @section('script')
     <script src="{{ url('/assets') }}/libs/custombox/custombox.min.js"></script>
     <script>
-        @if(count($errors) > 0)
-        $('#custom-modal').modal('show');
+        @if (count($errors) > 0)
+            $('#custom-modal').modal('show');
         @endif
     </script>
 @endsection

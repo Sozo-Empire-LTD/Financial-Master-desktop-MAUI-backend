@@ -12,6 +12,7 @@ use App\Sales;
 use App\SalesProduct;
 use App\Transactions;
 use Carbon\Carbon;
+use Exception;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -311,13 +312,7 @@ class SalesController extends Controller
                 $message = "";
 
                 foreach ($sale->salesProduct as $product) {
-                    //
-//                    if($product->product->C_quantity() < $product->quantity){
-//                        $valid = false;
-//                        $message = "Cant delete purchase, because some ".$product->product->name." has being sold already .";
-//                    }else{
                     $product->delete();
-                    //}
                 }
                 if ($valid) {
                     $sale->delete();
@@ -330,7 +325,7 @@ class SalesController extends Controller
 
             }
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             \DB::rollback();
             session()->flash("error", "Something went wrong");
         }
