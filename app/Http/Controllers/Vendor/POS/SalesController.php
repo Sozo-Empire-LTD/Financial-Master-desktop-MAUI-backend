@@ -152,7 +152,7 @@ class SalesController extends Controller
                 $pProduct->quantity = $d->quantity;
                 $pProduct->percentage = $percentage;
                 if ($request->date) {
-                    $pProduct->created_at = $request->date . " 00:00:00";
+                    $pProduct->created_at = $request->date ;
                 }
                 if ($d->quantity > Product::find($d->id)->C_quantity()) {
                     return redirect()->back()->with('error', 'Something Went wrong, refresh page and try again');
@@ -354,7 +354,7 @@ class SalesController extends Controller
             ->whereDate('updated_at', '>=', Carbon::make($start))
             ->whereDate('updated_at', '<=', Carbon::make($end))
             ->groupBy('product_id')
-            ->orderBy('quantity', 'DESC')
+            ->orderBy('quantity', 'ASC')
             ->get(
                 array(
                     DB::raw('product_id as id'),

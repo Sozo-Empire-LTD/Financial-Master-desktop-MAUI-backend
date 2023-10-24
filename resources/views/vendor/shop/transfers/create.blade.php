@@ -10,17 +10,48 @@
                             <input type="hidden" name="data" id="dataV" readonly>
                             <div class="form-group col-lg-4">
                                 <label for="phone-number-1" class="col-form-label">@lang("general.Select Shop")</label>
-                                <select type="text" required name="name" class="form-control" placeholder="Default Client">
-                                    <option value="null">@lang("general.Select Option")</option>
-                                    @foreach(\Auth::user()->business()->get() as $business)
+                                @php
+                                    $visitedLoggedBy = [];
+                                @endphp
+
+                            <select type="text" required name="name" class="form-control" placeholder="Default Client">
+                                <option value="null">@lang("general.Select Option")</option>
+
+                                @foreach(\Auth::user()->business()->get() as $business)
+                                    @php
+                                        $shop_id = get_b();
+                                    @endphp
+
+                                    @if($business->business_type == 2 && $shop_id !== $business->id)
                                         @php
-                                        $shop_id = get_b()
-                                            @endphp
-                                        @if($business->business_type == 2 && $shop_id !== $business->id)
-                                            <option value="{{$business->id}}">{{ $business->name }}</option>
-                                        @endif
-                                    @endforeach
-                                </select>
+                                            // Get the business_id for the current business
+                                            $businessId = $business->id;
+
+                                            // Find the business with the specific business_id
+                                            $targetBusiness = \App\Business::find($businessId);
+
+                                            // Check if the target business exists and has a logged_by value
+                                            if ($targetBusiness && $targetBusiness->logged_by) {
+                                                $loggedBy = $targetBusiness->logged_by;
+
+                                                // Check if the logged_by value has not been visited yet
+                                                if (!in_array($loggedBy, $visitedLoggedBy)) {
+                                                    $visitedLoggedBy[] = $loggedBy; // Mark it as visited
+
+                                                    // Fetch all businesses with the same logged_by value
+                                                    $businessesWithSameLoggedBy = \App\Business::where('logged_by', $loggedBy)->where('business_type', 2)->get();
+                                                }
+                                            }
+                                        @endphp
+
+                                        @foreach ($businessesWithSameLoggedBy as $relatedBusiness)
+                                            <option value="{{ $relatedBusiness->id }}">{{ $relatedBusiness->name }}</option>
+                                        @endforeach
+                                    @endif
+                                @endforeach
+                            </select>
+
+
                             </div>
                             <div class="form-group col-lg-4">
                                 <label  class="col-form-label">@lang("general.Date")</label>

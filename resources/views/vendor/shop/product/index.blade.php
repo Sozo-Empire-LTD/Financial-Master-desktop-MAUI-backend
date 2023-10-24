@@ -57,8 +57,8 @@
                             <input type="hidden" name="limit" value="{{ $search['limit'] }}">
                             <div class="row">
                                 <div class="col-md-5 mt-3 mt-md-0">
-                                    <input type="text" name="q" value="{{ $search['q'] }}" class="form-control m-3"
-                                        placeholder="@lang('general.Type here to search')...">
+                                    <input type="text" name="q" value="{{ $search['q'] }}"
+                                        class="form-control m-3" placeholder="@lang('general.Type here to search')...">
                                 </div>
 
                                 <div class="col-md-5 mt-3 mt-md-0">
@@ -74,7 +74,8 @@
                                     </select>
                                 </div>
                                 <div class="col-md-2 text-right d-flex align-items-end">
-                                    <button class="btn btn-success btn-sm h-50 m-3" type="submit">@lang('general.Filter')</button>
+                                    <button class="btn btn-success btn-sm h-50 m-3"
+                                        type="submit">@lang('general.Filter')</button>
                                 </div>
                             </div>
                         </form>

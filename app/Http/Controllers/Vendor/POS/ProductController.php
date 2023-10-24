@@ -36,6 +36,11 @@ class ProductController extends Controller
         'sort' => 'All'
     ];
 
+    /**
+     * Summary of index
+     * @param \Illuminate\Http\Request $request
+     * @return \Illuminate\View\View|mixed
+     */
     public function index(Request $request)
     {
         $search = $this->search;
@@ -54,8 +59,10 @@ class ProductController extends Controller
                     });
             });
         }
+
         // $category = Product::with('category')
         //     ->whereHas('category', $query)->where('name', 'q')->get();
+
         if ($request->get('limit')) {
             $search['limit'] = $request->get('limit');
             Session::put('per_page', $request->limit);
@@ -91,6 +98,11 @@ class ProductController extends Controller
         return view('vendor.shop.product.index')->with($data);
     }
 
+    /**
+     * Summary of store
+     * @param \Illuminate\Http\Request $request
+     * @return \Illuminate\Http\RedirectResponse|mixed
+     */
     public function store(Request $request)
     {
         set_time_limit(0);
@@ -222,13 +234,14 @@ class ProductController extends Controller
         $data['title'] = "Edit " . $data['item']->name;
         return view('vendor.shop.product.edit')->with($data);
     }
+
     public function show(Request $request, $slug)
     {
         $search = [
             'limit' => 20,
             'type' => 'sales',
             'from' => Carbon::now(),
-            'to' => Carbon::now()->addDay()
+            'to' => Carbon::now()->addDay(),
         ];
 
         $product = Product::whereSlug($slug)->first();
@@ -261,14 +274,15 @@ class ProductController extends Controller
         if ($request->get('to')) {
             $search['to'] = $request->get('to');
         }
-        $transactions = $transactions->where('updated_at', '>=', Carbon::make($search['from']));
-        $transactions = $transactions->where('updated_at', '<=', Carbon::make($search['to']));
+        $transactions = $transactions
+            ->where('created_at', '>=', Carbon::make($search['from']))
+            ->where('created_at', '<=', Carbon::make($search['to'])->addDay());
 
         $data['search'] = $search;
-        $data['sub_title'] = $search['type'] . " " . "history for " . $product->name . " from   " . Carbon::make($search['from']) . "   to   "
-            . Carbon::make($search['to']);
+        $data['sub_title'] = $search['type'] . " " . "history for " . $product->name . " from   " . Carbon::make($search['from'])->format('d M, Y') . "   to   "
+            . Carbon::make($search['to'])->format('d M, Y');
 
-        $data['transactions'] = $transactions->orderBy('updated_at', 'DESC')->paginate($search['limit']);
+        $data['transactions'] = $transactions->orderBy('created_at')->paginate($search['limit']);
 
 
 
@@ -280,10 +294,12 @@ class ProductController extends Controller
         ;
         $movement_collection = collect($movement1->get())->merge($movement2->get())->merge($movement3->get());
         $data['movements'] = $movement_collection->where('updated_at', '>=', Carbon::make($search['from']))
-            ->where('updated_at', '<=', Carbon::make($search['to']))
-            ->sortByDesc('updated_at');
+            ->where('updated_at', '<=', Carbon::make($search['to'])->addDay())
+            ->sortBy('updated_at');
         /** Movements End */
+
         Log::debug($movement_collection);
+
         return view('vendor.shop.product.show')->with($data);
     }
 
@@ -302,7 +318,7 @@ class ProductController extends Controller
             'category' => 'required'
         ]);
 
-        $item = \App\Product::whereSlug($slug)->first();
+        $item = Product::whereSlug($slug)->first();
         if ($request->code) {
             $product = Product::where('code', $request->code)->where('shop_id', get_b())->first();
             if (!empty($product) && $product->id != $item->id) {
@@ -332,7 +348,7 @@ class ProductController extends Controller
 
     public function destroy(Request $request, $slug)
     {
-        $item = \App\Product::whereSlug($slug)->first();
+        $item = Product::whereSlug($slug)->first();
         if ($item->purchase->count() > 0 || $item->sale->count() > 0 || $item->type->count() > 0) {
             $request->session()->flash('error', "Can not delete this product, it has some saved transactions");
         } else {
@@ -356,7 +372,7 @@ class ProductController extends Controller
         ]);
 
 
-        $date = new \DateTime();
+        $date = new DateTime();
         $input = $request->all();
         if ($request->file('image') != null) {
             $image = explode('/', $request->image->store('files'))[1];
