@@ -55,11 +55,11 @@ class Category extends Model
     {
         $total = 0;
         if ($type == 'income') {
-            foreach ($this->incomes()->whereDate('updated_at', '>=', Carbon::createFromFormat('d/m/Y', $from)->format('Y-m-d'))->whereDate('updated_at', '<=', Carbon::createFromFormat('d/m/Y', $to)->format('Y-m-d'))->get() as $i) {
+            foreach ($this->incomes()->where('created_at', '>=', Carbon::make($from)->format('Y-m-d'))->where('updated_at', '<=', Carbon::make($to)->format('Y-m-d'))->get() as $i) {
                 $total += $i->amount;
             }
         } else {
-            foreach ($this->expenses()->whereDate('updated_at', '>=', Carbon::createFromFormat('d/m/Y', $from)->format('Y-m-d'))->whereDate('updated_at', '<=', Carbon::createFromFormat('d/m/Y', $to)->format('Y-m-d'))->get() as $i) {
+            foreach ($this->expenses()->where('created_at', '>=', Carbon::make($from)->format('Y-m-d'))->where('updated_at', '<=', Carbon::make($to)->format('Y-m-d'))->get() as $i) {
                 $total += $i->amount;
             }
         }

@@ -59,7 +59,6 @@
             </div> <!-- end widget-rounded-circle-->
         </div> <!-- end col-->
     </div>
-
     <div class="row">
         <div class="col-xl-12">
             <div class="card">
@@ -68,17 +67,15 @@
                         <div class="col-lg-9">
                             <form class="form-row">
                                 <div class="form-group col-md-12">
-                                    <div class="input-group">
-                                        <input type="date" placeholder="From..."
-                                            value="{{ \Carbon\Carbon::createFromFormat('d/m/Y', $search['from'])->format('d/m/Y') }}"
+                                    <div class="input-group" data-date-format="dd/mm/yyyy" data-date="01/01/2014">
+                                        <input type="date" placeholder="From..." value="{{ $search['from'] }}"
                                             class="form-control m-2" data-date-format="dd/mm/yyyy" name="from">
                                         <span
                                             class="d-flex
                                         align-items-center
                                         justify-content-center
                                         input-group-addon m-2">To</span>
-                                        <input type="date" placeholder="To..."
-                                            value="{{ \Carbon\Carbon::createFromFormat('d/m/Y', $search['to'])->format('d/m/Y') }}"
+                                        <input type="date" placeholder="To..." value="{{ $search['to'] }}"
                                             class="form-control m-2" data-date-format="dd/mm/yyyy" name="to">
 
                                         <select class="custom-select m-2" name="business[]" value="[4,1]" id="business"
@@ -112,8 +109,8 @@
                                 <tr>
                                     <th>SN</th>
                                     <th>@lang('general.Product Name')</th>
-                                    <th>Quantity Sold</th>
-                                    <th>Average Selling Price</th>
+                                    <th>@lang('general.Quantity Sold')</th>
+                                    <th>@lang('general.Average Selling Price')</th>
                                     <th class="text-right">@lang('general.Total')</th>
                                 </tr>
                                 </tr>

@@ -90,13 +90,11 @@
                             <div class="form-row">
                                 <div class="form-group col-md-12">
                                     <div class="input-group">
-                                        <input type="date" placeholder="From..."
-                                            value="{{ \Carbon\Carbon::createFromFormat('d/m/Y', $search['from'])->format('d/m/Y') }}"
+                                        <input type="date" placeholder="From..." value="{{ $search['from'] }}"
                                             class="form-control m-2" data-date-format="dd/mm/yyyy" name="from">
                                         <span
                                             class="d-flex align-items-center justify-content-center input-group-addon m-2">To</span>
-                                        <input type="date" placeholder="To..."
-                                            value="{{ \Carbon\Carbon::createFromFormat('d/m/Y', $search['to'])->format('d/m/Y') }}"
+                                        <input type="date" placeholder="To..." value="{{ $search['to'] }}"
                                             class="form-control m-2 " data-date-format="dd/mm/yyyy" name="to">
                                     </div>
                                 </div>

@@ -94,7 +94,7 @@
                                         <td>{{ $income->category->name }}</td>
                                         <td>{{ $income->title }}</td>
                                         <td>{{ $income->created_at->format('d/m/Y') }}</td>
-                                        <td>{{ $income->created_at > format('d/m/Y') }}</td>
+                                        <td>{{ $income->created_at->format('d/m/Y') }}</td>
                                         <td class="text-right">{{ $income->amount }} XAF</td>
                                     </tr>
                                     @php

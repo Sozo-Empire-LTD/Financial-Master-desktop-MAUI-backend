@@ -46,11 +46,7 @@ class SalesController extends Controller
 
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
-            //            $sales  = $sales->with('products')
-//                ->whereHas('products', function($q) use ($search) {
-//                $q->where('name', 'like', '%' . $search['q'] . '%')
-//                    ->orWhere('client_name', $search['q']);
-//            });
+            $search[''] = $request->get('');
             $sales = $sales->with('products')
                 ->where('type', 'NORMAL')
                 ->where(function ($query) use ($search) {

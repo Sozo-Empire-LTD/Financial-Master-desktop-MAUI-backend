@@ -65,6 +65,15 @@ return [
     // Income
     "Income Title" => "Income Title",
     "Income Category" => "Income Category",
+
+    "Expenses Category" => "Expenses Category",
+    "Quantity Sold"=> "Quantity Sold",
+    "Average Selling Price"=> "Average Selling Price",
+    "Action" => "Action",
+    "Cancel" => "Cancel",
+    "Update" => "Update",
+    "Get" => "Get",
+
     "Income Description" => "Income Description",
 
     //Product
@@ -72,8 +81,6 @@ return [
     "Products to purchase" => "Products to purchase",
 
     //Purchase
-
-
 
     "Expires On" => "Expires On",
     "Search Item by Name , Category or Description" => "Search Item by Name , Category or Description",

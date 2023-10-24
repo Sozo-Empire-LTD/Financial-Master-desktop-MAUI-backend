@@ -225,7 +225,6 @@ class StockController extends Controller{
         $data['title'] = "All Purchase Orders from ".Carbon::make( $search['from'])." to "
             .Carbon::make( $search['to']);
         $data['purchase_orders'] = $purchaseOrders->orderBy('updated_at','DESC')->where('business_id',get_b())->paginate($search['limit']);
-//        return view('vendor.shop.purchase.index')->with($data);
         return view('vendor.shop.purchase_orders')->with($data);
     }
 
