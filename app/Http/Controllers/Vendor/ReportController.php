@@ -195,7 +195,6 @@ class ReportController extends Controller
 
         $data['title'] = ucwords("Sales report from ") . Carbon::createFromFormat('d/m/Y', $search['from'])->format('d M, Y') . " to " .
             Carbon::createFromFormat('d/m/Y', $search['to'])->format('d M, Y');
-
         $data['products'] = Product::whereIn('shop_id', $data['business'])
             ->groupBy('name')
             ->orderBy('name', 'ASC')
@@ -262,13 +261,12 @@ class ReportController extends Controller
      * @param \Illuminate\Http\Request $request
      * @return \Illuminate\View\View|mixed
      */
-    public function purchase(Request $request)
-    {
+      public function purchase(Request $request)
+      {
         $search = [
             'to' => Carbon::now()->format('d/m/Y'),
             'from' => Carbon::now()->subWeek()->format('d/m/Y')
         ];
-
         $data['business'] = [get_b()];
 
         Product::whereIn('shop_id', $data['business']);
@@ -453,7 +451,11 @@ class ReportController extends Controller
         if ($request->get('type', 'income') == 'income') {
 
             $data['title'] = ucwords("Income category report");
+<<<<<<< HEAD
 
+=======
+
+>>>>>>> 81c25af (Sales report (#8))
             $data['categories'] = Category::whereIn('business_id', $data['business'])
                 ->where('type', 'income')->whereHas(
                     'incomes',
