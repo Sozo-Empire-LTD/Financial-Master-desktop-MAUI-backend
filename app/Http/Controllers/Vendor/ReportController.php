@@ -192,10 +192,10 @@ class ReportController extends Controller
                 array_push($data['business'], $id);
             }
         }
-        
+
         $data['title'] = ucwords("Sales report from ") . Carbon::createFromFormat('Y-m-d', $search['from'])->format('Y-m-d') . " to " .
             Carbon::createFromFormat('Y-m-d', $search['to'])->format('Y-m-d');
-          
+
         $data['products'] = Product::whereIn('shop_id', $data['business'])
             ->groupBy('name')
             ->orderBy('name', 'ASC')
@@ -262,13 +262,12 @@ class ReportController extends Controller
      * @param \Illuminate\Http\Request $request
      * @return \Illuminate\View\View|mixed
      */
-    public function purchase(Request $request)
-    {
+      public function purchase(Request $request)
+      {
         $search = [
             'to' => Carbon::now()->format('Y-m-d'),
             'from' => Carbon::now()->subWeek()->format('Y-m-d')
         ];
-
         $data['business'] = [get_b()];
 
         Product::whereIn('shop_id', $data['business']);
@@ -295,10 +294,10 @@ class ReportController extends Controller
         $data['value2'] = $this->net_purchase(Carbon::now()->startOfWeek(Carbon::MONDAY)->subWeek()->format('d/m/Y'), );
         $data['value3'] = $this->net_purchase(Carbon::now()->startOfMonth()->subMonth()->format('d/m/Y'));
 
-         
+
         $data['title'] = ucwords("Purchase report from ") . Carbon::createFromFormat('Y-m-d', $search['from'])->format('Y-m-d') . " to " .
             Carbon::createFromFormat('Y-m-d', $search['to'])->format('Y-m-d');
-          
+
         $startDate = Carbon::createFromFormat('Y-m-d', $search['from'])->format('Y-m-d');
         // Replace with your desired start date
         $endDate = Carbon::createFromFormat('Y-m-d', $search['to'])->format('Y-m-d');
@@ -454,7 +453,6 @@ class ReportController extends Controller
         if ($request->get('type', 'income') == 'income') {
 
             $data['title'] = ucwords("Income category report");
-
             $data['categories'] = Category::whereIn('business_id', $data['business'])
                 ->where('type', 'income')->whereHas(
                     'incomes',
