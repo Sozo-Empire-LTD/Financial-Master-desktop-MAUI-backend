@@ -74,6 +74,7 @@ return [
     "Income Title" => "Income Title",
     "Income Category" => "Income Category",
 
+    "Registered Date"=> "Registered Date",
     "Expenses Category" => "Expenses Category",
     "Quantity Sold"=> "Quantity Sold",
     "Average Selling Price"=> "Average Selling Price",

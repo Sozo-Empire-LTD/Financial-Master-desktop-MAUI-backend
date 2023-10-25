@@ -61,7 +61,6 @@ class ReportController extends Controller
 
         }
 
-
         if ($request->get('to')) {
             $search['to'] = $request->get('to');
             $expenses = $expenses->where('created_at', '<=', Carbon::make($search['to']));
@@ -130,7 +129,8 @@ class ReportController extends Controller
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
             $incomes = $incomes->where('income.title', 'like', '%' . $search['q'] . '%')
-                ->orWhere('income.comment', 'like', '%' . $search['q'] . '%');
+                ->orWhere('income.comment', 'like', '%' . $search['q'] . '%')
+                ->orWhere('income.category.name', 'like', '%' . $search['q'] . '%');
         }
 
         if ($request->get('limit')) {
@@ -158,8 +158,8 @@ class ReportController extends Controller
 
         //       return $request->get('business');
         $search = [
-            'to' => Carbon::now(),
-            'from' => Carbon::now()->subWeek(),
+            'to' => Carbon::now()->format('d/m/Y'),
+            'from' => Carbon::now()->subWeek()->format('d/m/Y'),
         ];
 
         $now = Carbon::now()->addDay()->toDateString();
@@ -173,15 +173,15 @@ class ReportController extends Controller
 
         if (!empty($request->from)) {
             $search['from'] = $request->get('from');
-            $products = $products->where('created_at', '>=', $search['from']);
+            $products = $products->whereDate('created_at', '>=', $search['from']);
         }
-      
+
         if (!empty($request->to)) {
             $search['to'] = $request->get('to');
-            $products = $products->where('created_at', '<=', $search['to']);
+            $products = $products->whereDate('created_at', '<=', $search['to']);
 
         }
-      
+
         Log::debug($search);
 
         $data['search'] = $search;
@@ -193,8 +193,8 @@ class ReportController extends Controller
             }
         }
 
-        $data['title'] = ucwords("Sales report from ") . Carbon::createFromFormat('Y-m-d', $search['from'])->format('d M, Y') . " to "
-            . Carbon::createFromFormat('Y-m-d', $search['to'])->format('d M, Y');
+        $data['title'] = ucwords("Sales report from ") . Carbon::createFromFormat('d/m/Y', $search['from'])->format('d M, Y') . " to " .
+            Carbon::createFromFormat('d/m/Y', $search['to'])->format('d M, Y');
 
         $data['products'] = Product::whereIn('shop_id', $data['business'])
             ->groupBy('name')
@@ -262,13 +262,13 @@ class ReportController extends Controller
      * @param \Illuminate\Http\Request $request
      * @return \Illuminate\View\View|mixed
      */
-      public function purchase(Request $request)
-      {
+    public function purchase(Request $request)
+    {
         $search = [
             'to' => Carbon::now()->format('d/m/Y'),
             'from' => Carbon::now()->subWeek()->format('d/m/Y')
         ];
-     
+
         $data['business'] = [get_b()];
 
         Product::whereIn('shop_id', $data['business']);
@@ -453,7 +453,7 @@ class ReportController extends Controller
         if ($request->get('type', 'income') == 'income') {
 
             $data['title'] = ucwords("Income category report");
-          
+
             $data['categories'] = Category::whereIn('business_id', $data['business'])
                 ->where('type', 'income')->whereHas(
                     'incomes',
