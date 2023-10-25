@@ -66,7 +66,10 @@
                                                 href="{{ route('user.shop.sales.index', ['q' => $search['q'], 'limit' => 100]) }}">100</a>
                                         </div>
                                     </div>
-                                </div>
+                                    <div class="col-md-2 text-right d-flex align-items-start mb-4 mt-md-0">
+                                        <button class="btn btn-danger btn-md m-1" type="submit">@lang('general.Filter')</button>
+                                    </div>
+                              </div> 
                             </div>
                             <div class="col-md-6 col-sm-12 mt-1 mb-1">
                                 <div class=" align-items-center">

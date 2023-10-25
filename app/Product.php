@@ -36,8 +36,6 @@ class Product extends Model
                 'price',
                 'quantity',
                 'created_at'
-                
-                
             ]);
     }
 

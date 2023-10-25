@@ -67,16 +67,16 @@
                         <div class="col-lg-9">
                             <form class="form-row">
                                 <div class="form-group col-md-12">
-                                    <div class="input-group" data-date-format="dd/mm/yyyy" data-date="01/01/2014">
+                                    <div class="input-group">
                                         <input type="date" placeholder="From..." value="{{ $search['from'] }}"
-                                            class="form-control m-2" data-date-format="dd/mm/yyyy" name="from">
+                                            class="form-control m-2" name="from">
                                         <span
                                             class="d-flex
                                         align-items-center
                                         justify-content-center
                                         input-group-addon m-2">To</span>
                                         <input type="date" placeholder="To..." value="{{ $search['to'] }}"
-                                            class="form-control m-2" data-date-format="dd/mm/yyyy" name="to">
+                                            class="form-control m-2" name="to">
 
                                         <select class="custom-select m-2" name="business[]" value="[4,1]" id="business"
                                             class="form-control">
@@ -120,9 +120,7 @@
                                     $total = 0;
                                     $i = 0;
                                 @endphp
-
-
-                                @foreach ($products as $k => $product)
+                  @foreach ($products as $k => $product)
                                     @php
                                         $sales_id = explode(',', $product->ids);
                                         $sales = ['quantity' => 0, 'total' => 0];
@@ -138,8 +136,8 @@
 
                                     @if ($sales->quantity > 0)
                                         @php
+                                            $i++;
 
-                                            $i = $i + 1;
                                         @endphp
                                         <tr>
                                             <td>{{ $i }}</td>
