@@ -19,6 +19,7 @@ return [
     "Price" => "Price",
     "Category" => "Category",
     "SN" => "SN",
+    "Grand Total"=> "Grand Total",
     "Phone" => "Phone",
     "Registered By" => "Registered By",
     "Average Purchase Price" => "Average Purchase Price",

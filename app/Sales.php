@@ -9,40 +9,50 @@ class Sales extends Model
 {
 
     protected $fillable = [
-        'slug','shop_id','agent_id','status','amount','client_name', 'type'
+        'slug',
+        'shop_id',
+        'agent_id',
+        'status',
+        'amount',
+        'client_name',
+        'type'
     ];
 
     public function products()
     {
-        return $this->belongsToMany(Product::class,'sales_product','sales_id','product_id');
+        return $this->belongsToMany(Product::class, 'sales_product', 'sales_id', 'product_id');
     }
 
     public function salesProduct()
     {
-        return $this->hasMany(SalesProduct::class,'sales_id');
+        return $this->hasMany(SalesProduct::class, 'sales_id');
     }
 
-    public function debt(){
+    public function debt()
+    {
         return $this->hasOne(Debt::class, 'sale_id');
     }
 
-    public function businessTransfer(){
+    public function businessTransfer()
+    {
         return $this->belongsTo(Business::class, 'client_id');
     }
 
-    public function total(){
+    public function total()
+    {
         $total = 0;
-        foreach($this->salesProduct()->get() as $sale){
+        foreach ($this->salesProduct()->get() as $sale) {
             $total += $sale->price * $sale->quantity;
         }
         return $total;
     }
     public function user()
     {
-        return $this->belongsTo('App\User','agent_id');
+        return $this->belongsTo(User::class, 'agent_id');
     }
 
-    public function business(){
-        return $this->belongsTo('App\Business','shop_id');
+    public function business()
+    {
+        return $this->belongsTo(Business::class, 'shop_id');
     }
 }

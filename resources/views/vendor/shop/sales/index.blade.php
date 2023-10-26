@@ -66,7 +66,7 @@
                                                 href="{{ route('user.shop.sales.index', ['q' => $search['q'], 'limit' => 100]) }}">100</a>
                                         </div>
                                     </div>
-                              </div>
+                                </div>
                             </div>
                             <div class="col-md-6 col-sm-12 mt-1 mb-1">
                                 <div class=" align-items-center">
@@ -128,6 +128,7 @@
                             <tbody>
                                 @php
                                     $total = 0;
+                                    $grandTotal = 0;
                                 @endphp
                                 @foreach ($sales as $k => $sale)
                                     <tr>
@@ -154,12 +155,10 @@
                                         <td>
                                             {{ $sale->updated_at->format('d/m/Y') }}
                                         </td>
-                                        {{--                                    <td> --}}
-                                        {{--                                        <x-status :status="$sale->status"/> --}}
-                                        {{--                                    </td> --}}
                                         <td>
                                             @php
                                                 $total += $sale->total();
+                                                $grandTotal += $total;
                                             @endphp
                                             {{ $sale->total() }}
                                         </td>
@@ -199,21 +198,39 @@
                                         </td>
                                     </tr>
                                 @endforeach
+                                @if ($search['q'] && $sale->user && strpos(strtolower($sale->user->name), strtolower($search['q'])) !== false)
+                                    @php
+                                        $grandTotal;
+                                    @endphp
+                                @endif
                                 <tr>
                                     <th></th>
                                     <th>@lang('general.Total')</th>
                                     <th></th>
                                     <th></th>
                                     <th></th>
-                                    {{--                                <th>Payment Status</th> --}}
                                     <th>XAF {{ $total }}</th>
                                     <th style="width: 125px;"></th>
                                 </tr>
+
+                                @if ($search['q'])
+                                    <tr>
+                                        <th></th>
+                                        <th>@lang('general.Grand Total')</th>
+                                        <th></th>
+                                        <th></th>
+                                        <th></th>
+                                        <th>XAF {{ $grandTotal }}</th>
+                                        <th style="width: 125px;"></th>
+                                    </tr>
+                                @endif
                             </tbody>
                         </table>
                     </div>
-                    <div class="container">
-                        {{ $sales->withPath(url()->full())->links('', ['*'], '', 10) }}
+                    <div class="container mt-3">
+                        <div class="d-flex justify-content-center w-100">
+                            {{ $sales->withPath(url()->full())->links('', ['*'], '', 10) }}
+                        </div>
                     </div>
                 </div> <!-- end card-body-->
             </div> <!-- end card-->

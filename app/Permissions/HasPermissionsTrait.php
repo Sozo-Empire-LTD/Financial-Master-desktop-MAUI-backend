@@ -33,7 +33,7 @@ trait HasPermissionsTrait {
   }
 
   public function hasPermissionTo($business,$permission) {
-    $permission = \App\Permission::whereSlug($permission)->first();
+    $permission = Permission::whereSlug($permission)->first();
     if($permission == null){
         return false;
     }
@@ -85,7 +85,7 @@ trait HasPermissionsTrait {
 
   public function hasPermissions($business, ... $permissions) {
       foreach($permissions as $pem){
-            $permission = \App\Permission::whereSlug($pem)->first();
+            $permission = Permission::whereSlug($pem)->first();
             if($permission !== null && $this->hasPermission($business, $permission)){
                 return true;
             }

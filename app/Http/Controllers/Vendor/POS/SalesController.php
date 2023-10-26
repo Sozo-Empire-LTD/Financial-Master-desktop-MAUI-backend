@@ -47,10 +47,9 @@ class SalesController extends Controller
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
             $search[''] = $request->get('');
-            $sales = $sales->with('products')
+            $sales = $sales->with(['user', 'products'])
                 ->where('type', 'NORMAL')
                 ->where(function ($query) use ($search) {
-
                     $columns = ['client_name', 'amount'];
                     foreach ($columns as $column) {
                         $query->orWhere($column, 'LIKE', '%' . $search['q'] . '%');
@@ -58,6 +57,10 @@ class SalesController extends Controller
                     $query->orWhereHas('products', function ($q) use ($search) {
                         $q->where('name', 'like', '%' . $search['q'] . '%');
                     });
+                })
+                ->orWhereHas('user', function ($q) use ($search) {
+                    $q->where('first_name', 'like', '%' . $search['q'] . '%')
+                        ->orWhere('last_name', 'like', '%' . $search['q'] . '%');
                 });
         }
         if ($request->get('from')) {
@@ -148,7 +151,7 @@ class SalesController extends Controller
                 $pProduct->quantity = $d->quantity;
                 $pProduct->percentage = $percentage;
                 if ($request->date) {
-                    $pProduct->created_at = $request->date ;
+                    $pProduct->created_at = $request->date;
                 }
                 if ($d->quantity > Product::find($d->id)->C_quantity()) {
                     return redirect()->back()->with('error', 'Something Went wrong, refresh page and try again');

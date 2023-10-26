@@ -74,11 +74,11 @@ class ProductController extends Controller
 
         if ($request->get('sort')) {
             $search['sort'] = $request->get('sort');
-            if ($search['sort'] == 'all') {
+            if ($search['sort'] === 'all') {
                 $products = $products->orderBy('name');
-            } elseif ($search['sort'] == 'price') {
+            } elseif ($search['sort'] === 'price') {
                 $products = $products->orderBy('price');
-            } elseif ($search['sort'] == 'category') {
+            } elseif ($search['sort'] === 'category') {
                 $products = $products->orderBy('name');
             } else {
                 $new_products = [];

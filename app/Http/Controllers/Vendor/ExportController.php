@@ -10,29 +10,33 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 
-class ExportController extends Controller{
-    public function __construct(){
-       $this->middleware('role:admin')
-           ->only(['index','show','add','activate','suspend']);
+class ExportController extends Controller
+{
+    public function __construct()
+    {
+        $this->middleware('role:admin')
+            ->only(['index', 'show', 'add', 'activate', 'suspend']);
     }
 
-    public function index(Request $request){
-        $data['products']  = \App\Business::find(get_b())->products;
-        $data['title']  = "Export Product";
+    public function index(Request $request)
+    {
+        $data['products'] = Business::find(get_b())->products;
+        $data['title'] = "Export Product";
         return view('vendor.shop.product.export')->with($data);
     }
 
-    public function export(Request $request){
+    public function export(Request $request)
+    {
 
         $business = Business::find(get_b());
-        $filename = $business->name.'-Products'.'.csv';
-        if(!$request->product){
+        $filename = $business->name . '-Products' . '.csv';
+        if (!$request->product) {
             session()->flash("error", "No Product Selected to Export");
             return redirect()->back();
         }
 
         $products = \App\Product::whereIn('id', $request->product)->get();
-        $file_pointer = fopen('php://memory','w');
+        $file_pointer = fopen('php://memory', 'w');
 
         // set column header
         $column_header = array(
@@ -51,13 +55,13 @@ class ExportController extends Controller{
         //output each row of the data ,format as csv and write to file pointer
         $counter = 1;
 
-        foreach($products as $product){
+        foreach ($products as $product) {
             $lineData = array(
                 $counter,
                 $product->name,
                 $product->price,
                 $product->category_id,
-                $request->quantity?$product->C_quantity():0,
+                $request->quantity ? $product->C_quantity() : 0,
                 $product->description ? $product->description : " ",
                 $product->image,
             );
@@ -69,7 +73,7 @@ class ExportController extends Controller{
 
         //set headers to download file rather than displayed
         header('Content-Type: text/cvs');
-        header('Content-Disposition: attachment; filename ="' .$filename . '";');
+        header('Content-Disposition: attachment; filename ="' . $filename . '";');
 
         //output all remaining data on a file pointer
         fpassthru($file_pointer);
