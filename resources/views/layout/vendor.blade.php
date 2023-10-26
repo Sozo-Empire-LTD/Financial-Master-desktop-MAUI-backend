@@ -136,7 +136,7 @@ $unread = $user->unreadNotifications;
 
                 <li class="dropdown notification-list">
                     <a class="nav-link dropdown-toggle nav-user mr-0 waves-effect waves-light" data-toggle="dropdown" href="#" role="button" aria-haspopup="false" aria-expanded="false">
-                        <img src="{{route('image.render',\Auth::user()->photo)}}" alt="" class="rounded-circle">
+                        <img src="{{route('image.render',$user->photo)}}" alt="" class="rounded-circle">
                         <span class="pro-user-name ml-1">
                             {{explode(' ',\Auth::user()->first_name)[0]}}<i class="mdi mdi-chevron-down"></i>
                         </span>

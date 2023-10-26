@@ -19,31 +19,29 @@ return [
     "Price" => "Price",
     "Category" => "Category",
     "SN" => "SN",
-
+    "Phone" => "Phone",
     "Registered By" => "Registered By",
     "Average Purchase Price" => "Average Purchase Price",
     "Quantity" => "Quantity",
-    "Category" => "Category",
     "Apply Filter" => "Apply Filter",
-
-    "Quantity" => "Quantity",
-
     "Filters" => "Filters",
     "Delete" => "Delete",
     "Print" => "Print",
     "Name" => "Name",
+    "Gender" => "Gender",
     "Title" => "Title",
-    "Apply Filter" => "Apply Filter",
     "Action" => "Action",
     "Cancel" => "Cancel",
     "Update" => "Update",
     "Get" => "Get",
     "XAF" => "XAF",
     "Item" => "Item",
+    "Email" => "Email",
+    "Address" => "Address",
+    "Role" => "Role",
+    "Search" => "Search",
+    "Transactions" => "Transactions",
 
-
-    "Registered By" => "Registered By",
-    "Average Purchase Price" => "Average Purchase Price",
 
     // Expenses
     "Expense Description" => "Expense Description",
@@ -74,15 +72,9 @@ return [
     "Income Title" => "Income Title",
     "Income Category" => "Income Category",
 
-    "Registered Date"=> "Registered Date",
-    "Expenses Category" => "Expenses Category",
-    "Quantity Sold"=> "Quantity Sold",
-    "Average Selling Price"=> "Average Selling Price",
-    "Action" => "Action",
-    "Cancel" => "Cancel",
-    "Update" => "Update",
-    "Get" => "Get",
-
+    "Registered Date" => "Registered Date",
+    "Quantity Sold" => "Quantity Sold",
+    "Average Selling Price" => "Average Selling Price",
     "Income Description" => "Income Description",
 
     //Product
@@ -90,6 +82,11 @@ return [
     "Products to purchase" => "Products to purchase",
 
     //Purchase
+
+
+
+    // Transaction
+    "All Transactions" => "All Transactions",
 
     "Expires On" => "Expires On",
     "Search Item by Name , Category or Description" => "Search Item by Name , Category or Description",
