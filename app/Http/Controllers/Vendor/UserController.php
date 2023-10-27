@@ -137,13 +137,13 @@ class UserController extends Controller
 
         if ($request->get('from')) {
             $search['from'] = $request->get('from');
-            $transactions = $transactions->where('updated_at', '>=', Carbon::createFromFormat('d/m/Y', $search['from'])->format('Y-m-d'));
+            $transactions = $transactions->where('updated_at', '>=', Carbon::make($search['from'])->format('Y-m-d'));
         }
 
 
         if ($request->get('to')) {
             $search['to'] = $request->get('to');
-            $transactions = $transactions->where('updated_at', '<=', Carbon::createFromFormat('d/m/Y', $search['to'])->addDay()->format('Y-m-d'));
+            $transactions = $transactions->where('updated_at', '<=', Carbon::make($search['to'])->addDay()->format('Y-m-d'));
         }
 
 
