@@ -517,7 +517,7 @@ $unread = $user->unreadNotifications;
                 </div>
 
 
-
+                
             </div>
             <footer class="footer">
                 <div class="container-fluid">

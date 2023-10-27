@@ -111,6 +111,29 @@
                     </div>
                 </div>
             @endif
+            @if (\Auth::user()->hasPermissionTo(get_b(), 'update_products'))
+                <div class="modal fade" id="modalsTemp{{ $product->id }}" role="dialog">
+                    <div class="modal-dialog">
+                        <!-- Modal content-->
+                        <div class="modal-content">
+                            <div class="modal-header d-flex justify-content-between">
+                                <h4 class="modal-title">@lang('general.Confirm action')</h4>
+                                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                            </div>
+                            <div class="modal-body">
+                                <p>@lang('general.Are you sure about this ?')</p>
+                            </div>
+                            <div class="modal-footer">
+                               
+                                <form action="{{url('pos/products/softDelete/'.$product->id)}}" method="POST">
+                                    @csrf
+                                    <button class="button btn-primary btn-md" type="submit">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @endif
             <div class="col-md-6 col-xl-3">
                 <div class="card-box product-box">
                     @if (\Auth::user()->hasPermissionTo(get_b(), 'update_products'))
@@ -124,12 +147,14 @@
                             <button
                                 onclick="addToCart('{{ $product->id }}','{{ addslashes($product->name) }}','{{ $product->price }}','{{ $product->image() }}','{{ addslashes($product->description) }}','{{ addslashes($product->slug) }}','{{ $product->C_quantity() }}','{{ route('user.shop.sales.create') }}')"
                                 class="btn btn-warning btn-xs waves-effect waves-light"><i class="mdi mdi-cart-plus"></i>
-                                @lang('general.Sell')</button>
+                                @lang('general.Sell')
+                            </button>
                             @if (\Auth::user()->hasPermissions(get_b(), 'delete_products'))
-                                <button data-toggle="modal" data-target="#modals{{ $product->id }}"
+                                <button data-toggle="modal" data-target="#modalsTemp{{ $product->id }}"
                                     class="btn btn-danger btn-xs waves-effect waves-light text-white"> <i
                                         class="mdi mdi-delete"></i> @lang('general.Delete')</button>
                             @endif
+                           
 
                         </div>
                     @endif

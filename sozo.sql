@@ -692,6 +692,7 @@ CREATE TABLE `products` (
   `location` varchar(191) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `shop_id` int(11) NOT NULL,
   `logged_by` int(11) NOT NULL,
+  `deleted_at` timestamp NULL DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
   `min` int(11) DEFAULT NULL,

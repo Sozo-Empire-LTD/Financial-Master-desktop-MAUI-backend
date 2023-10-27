@@ -32,6 +32,7 @@ class ShopProducts extends Migration
             $table->enum('signal', [21, 10, 5, 3, 1])->nullable();
             $table->integer('min')->nullable();
             $table->integer('max')->nullable();
+            $table->timestamp('deleted_at')->nullable();
             $table->timestamps();
         });
     }

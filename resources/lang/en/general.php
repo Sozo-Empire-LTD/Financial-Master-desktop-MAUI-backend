@@ -211,6 +211,7 @@ return [
     "Company Members" => "Company Members",
     "# Of Members" => "# Of Members",
     "Amount Given" => "Amount Given",
-    "Balance" => "Balance"
+    "Balance" => "Balance",
+    "Soft delete"=>"Soft delete"
 
 ];

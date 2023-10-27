@@ -23,6 +23,7 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class ProductController extends Controller
 {
+
     public function __construct()
     {
         $this->middleware('permission:create_products', ['only' => ['create', 'store']]);
@@ -358,6 +359,17 @@ class ProductController extends Controller
         return redirect()->back();
     }
 
+    public function softDelete($request)
+    {
+        $item = Product::find($request);
+        if ($item->purchase->count() > 0 || $item->sale->count() > 0 || $item->type->count() > 0) {
+            session()->flash('error', "Can not delete this product, it has some saved transactions");
+        } else {
+            $item->delete();
+            session()->flash('success', "Product deleted successfully");
+        }
+        return redirect()->back();
+    }
 
     public function addSub(Request $request, $slug)
     {

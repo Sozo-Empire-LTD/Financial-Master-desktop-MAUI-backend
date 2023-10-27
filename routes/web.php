@@ -121,6 +121,9 @@ Route::get('email/verify', 'Auth\VerificationController@show')->name('verificati
 Route::get('email/verify/{id}/{hash}', 'Auth\VerificationController@verify')->name('verification.verify');
 Route::post('email/resend', 'Auth\VerificationController@resend')->name('verification.resend');
 
+// soft delete for products
+Route::post('pos/products/softDelete/{product_id}', 'Vendor\POS\ProductController@softDelete')->name('products.softDelete');
+
 Route::get('/image/{filename}', 'ImageController@renderImage')->name('image.render');
 Route::get('/document/{filename}', 'DocumentController@renderDocument')->name('document.render');
 
