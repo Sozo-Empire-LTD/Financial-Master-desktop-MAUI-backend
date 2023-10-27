@@ -277,43 +277,44 @@ class TransferController extends Controller
             'name' => 'nullable',
             'data' => 'required',
         ]);
-
-        if(count(json_decode($request->data)) == 0){
-            return redirect()->back()->with('error', "Add at list one product to cart");
+    
+        if (count(json_decode($request->data)) == 0) {
+            return redirect()->back()->with('error', "Add at least one product to the cart");
         }
-        try{
+    
+        try {
             \DB::beginTransaction();
             $date = new \DateTime();
             $slug = \Hash::make($request->name.$date->format('Y-m-d H:i:s'));
-
+    
             $purchase = new \App\Purchase();
-            $purchase->slug = str_replace("/","",$slug);
+            $purchase->slug = str_replace("/", "", $slug);
             $purchase->shop_id = $request->shop_id;
-            $purchase->seller_id= get_b();
+            $purchase->seller_id = get_b();
             $purchase->amount = 0;
             $purchase->type = 'TRANSFER';
-            if($request->name){
+            if ($request->name) {
                 $purchase->supplier = $request->name;
             }
-
-            if($request->date){
+    
+            if ($request->date) {
                 $purchase->created_at = $request->date." 00:00:00";
             }
-
-            if($request->date){
+    
+            if ($request->date) {
                 $purchase->updated_at = $request->date." 00:00:00";
             }
             $purchase->save();
-
+    
             $data = json_decode($request->data);
             $total = 0;
-            foreach($data as $d){
+            foreach($data as $d) {
                 $old_product = Product::findOrFail($d->product_id);
                 $product = Product::where('name', $old_product->name)->where('shop_id', $request->shop_id)->first();
-                if(empty($product)){
+                if (empty($product)) {
                     $old_category = Category::findOrFail($old_product->category_id);
                     $category = Category::where('name', $old_category->name)->where('business_id', $request->shop_id)->first();
-                    if (empty($category)){
+                    if (empty($category)) {
                         $categoryRequest = new Request([
                             'name' => $old_category->name,
                             'business_id' => $request->shop_id,
@@ -322,7 +323,7 @@ class TransferController extends Controller
                         ]);
                         $category = $this->createCategory($categoryRequest);
                     }
-
+    
                     $productRequest = new Request([
                         'name' => $old_product->name,
                         'description' => $old_product->description,
@@ -347,8 +348,7 @@ class TransferController extends Controller
             }
             $purchase->amount = $total;
             $purchase->save();
-
-
+    
             $transaction = [];
             $transaction['amount'] = $total;
             $transaction['business_id'] = get_b();
@@ -358,12 +358,11 @@ class TransferController extends Controller
             \App\Transactions::create($transaction);
             \DB::commit();
             return $purchase;
-        }catch(\Exception $e){
+        } catch (\Exception $e) {
             \DB::rollback();
             echo ($e);
         }
-    }
-    public function createProduct(Request $request){
+    }    public function createProduct(Request $request){
         Log::debug('createing product');
         if($request->action == 1){
             $file = $request->file('file');

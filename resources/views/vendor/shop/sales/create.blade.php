@@ -9,16 +9,7 @@
                     <div class="row justify-content-ld-between">
                         <input type="hidden" name="data" id="dataV" readonly>
                         <input type="hidden" name="customer" id="dataC" readonly>
-                        <div class="form-group col-lg-4">
-                            <label for="given" class="col-form-label">@lang('general.Amount Given')</label>
-                            <input id="given" type="text" onchange="changeBalance(this.value)" on
-                                onkeypress="changeBalance(this.value)" class="form-control" placeholder="@lang('general.Amount Given')">
-                        </div>
-                        <div class="form-group col-lg-4">
-                            <label for="balance" class="col-form-label">@lang('general.Balance')</label>
-                            <input id="balance" readonly type="text" class="form-control"
-                                placeholder="@lang('general.Balance')">
-                        </div>
+
                         <div class="form-group col-lg-4">
                             <label for="phone-number-1" class="col-form-label">@lang('general.Client Name')</label>
                             <input id="customer-name" type="text" onchange="searchCustomer(this.value)" on
@@ -38,18 +29,18 @@
                             <label class="col-form-label">@lang('general.Deduction')</label>
                             <input type="text" id="total_removed" name="total_removed" class="form-control" readonly>
                         </div>
-                        <div id="payed-value" style="display:none;" class="form-group col-lg-4">
+                        {{-- <div id="payed-value" style="display:none;" class="form-group col-lg-4">
                             <label class="col-form-label">@lang('general.Amount Payed')</label>
                             <input type="text" id="payed" name="payed" class="form-control">
-                        </div>
+                        </div> --}}
                     </div>
                     <div class="row">
-                        <table class="table dt-responsive nowrap">
+                        {{-- <table class="table dt-responsive nowrap">
                             <thead>
                                 <tr>
                                     <th style="width: 20%;">@lang('general.Name')</th>
                                     <th>@lang('general.Percentage')</th>
-                                    {{--                                <th>Promo Price</th> --}}
+                                    <th>Promo Price</th>
                                     <th>@lang('general.Company')</th>
                                     <th>@lang('general.Action')</th>
                                 </tr>
@@ -57,7 +48,7 @@
                             <tbody id="customers">
 
                             </tbody>
-                        </table>
+                        </table> --}}
                     </div>
                     <div class="row mt-4">
                         <p class="col-md-6 text-muted font-13 mb-4">
@@ -122,8 +113,6 @@
                             </table>
                         </div>
                     </div>
-
-
                 </div> <!-- end card-box-->
             </div> <!-- end col -->
         </div>

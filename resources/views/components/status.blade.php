@@ -6,6 +6,9 @@
     <span class="badge bg-soft-danger text-danger">Suspended</span>
 @endif
 
+@if($status == 'awaiting approval')
+    <span class="badge badge-success px-3">Awaiting Approval</span>
+@endif
 
 @if($status == 'paid')
     <span class="badge badge-success px-3">Paid</span>

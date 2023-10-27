@@ -19,7 +19,7 @@ return [
     "Price" => "Price",
     "Category" => "Category",
     "SN" => "SN",
-    "Grand Total"=> "Grand Total",
+    "Grand Total" => "Grand Total",
     "Phone" => "Phone",
     "Registered By" => "Registered By",
     "Average Purchase Price" => "Average Purchase Price",
@@ -42,6 +42,8 @@ return [
     "Role" => "Role",
     "Search" => "Search",
     "Transactions" => "Transactions",
+    "Deny" => "Deny",
+    "Approve" => "Approve",
 
 
     // Expenses
@@ -53,6 +55,7 @@ return [
     "Amount" => "Amount",
     "Invoice" => "Invoice",
     "Sales Invoice" => "Sales Invoice",
+    "Order Invoice" => "Order Invoice",
 
     // Shop
     "Shop Name" => "Shop Name",
@@ -212,6 +215,7 @@ return [
     "# Of Members" => "# Of Members",
     "Amount Given" => "Amount Given",
     "Balance" => "Balance",
+    "Cashier" => "Cashier"
     "Soft delete"=>"Soft delete"
 
 ];

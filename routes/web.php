@@ -41,6 +41,7 @@ Route::name('user.')->group(function () {
                 Route::get('products/{slug}/addSub', 'Vendor\POS\ProductController@show')->name('products.addSub');
                 Route::resource('categories', 'Vendor\POS\CategoriesController');
                 Route::resource('sales', 'Vendor\POS\SalesController');
+                Route::resource('cashier', 'Vendor\POS\CashierController');
                 Route::resource('defects', 'Vendor\POS\DefectController');
                 Route::resource('purchase', 'Vendor\POS\PurchaseController');
                 Route::resource('promotions', 'Vendor\POS\PromotionController');

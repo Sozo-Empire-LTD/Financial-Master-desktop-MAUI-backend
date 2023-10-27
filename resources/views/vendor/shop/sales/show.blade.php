@@ -130,7 +130,7 @@
             w = window.open();
             w.document.write('<html><head>');
             w.document.write(
-            '<link rel="stylesheet" href="{{ url('/assets') }}/css/bootstrap.min.css" type="text/css" />');
+                '<link rel="stylesheet" href="{{ url('/assets') }}/css/bootstrap.min.css" type="text/css" />');
             w.document.write('<link rel="stylesheet" href="{{ url('/assets') }}/css/app.min.css" type="text/css" />');
             w.document.write('</head><body>');
             w.document.write(printContents);
