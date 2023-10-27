@@ -113,7 +113,7 @@
                                    <td>{{$transaction->created_at->format('d/m/y')}}</td>
                                    <td>{{$transaction->amount}} XAF</td>
                                    <td>
-                                       <x-transaction_detail :type="$transaction->type_id" :slug="$transaction->slug"/>
+                                       <x-transaction-detail :type="$transaction->type_id" :slug="$transaction->slug"/>
                                    </td>
                                </tr>
                            @empty

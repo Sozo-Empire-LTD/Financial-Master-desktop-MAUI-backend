@@ -30,7 +30,7 @@ class AppServiceProvider extends ServiceProvider
         Schema::defaultStringLength(191);
         Blade::component('components.status', 'status');
         Blade::component('components.bread-crump', 'bread');
-        Blade::component('components.transaction_detail', 'transaction_detail');
+        Blade::component('components.transaction-detail', 'transaction-detail');
         Collection::macro('paginate', function ($perPage, $total = null, $page = null, $pageName = 'page') {
             $page = $page ?: LengthAwarePaginator::resolveCurrentPage($pageName);
 
