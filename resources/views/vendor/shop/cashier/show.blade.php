@@ -49,7 +49,8 @@
 
                             <br />
                             <div class="container">
-                                <button class="btn btn-success" style="width: 100px;">@lang('general.Approve')</button>
+                                <button class="btn btn-success approve-btn" data-sale-id="{{ $sales->id }}"
+                                    style="width: 100px;">@lang('general.Approve')</button>
                                 <button class="btn btn-danger" style="width: 100px;">@lang('general.Deny')</button>
                             </div>
                         </div>
@@ -149,5 +150,28 @@
             w.focus();
             return true;
         }
+        $(document).ready(function() {
+            $('.approve-btn').click(function() {
+                var saleId = $(this).data('sale-id');
+
+                // Send an AJAX request to update the sales status
+                $.ajax({
+                    url: '/sales/' + saleId + '/update',
+                    type: 'POST',
+                    data: {
+                        _token: '{{ csrf_token() }}',
+                        status: 'paid'
+                    },
+                    success: function(response) {
+                        // Handle the response if needed
+                        console.log(response);
+                    },
+                    error: function(xhr) {
+                        // Handle the error if needed
+                        console.log(xhr.responseText);
+                    }
+                });
+            });
+        });
     </script>
 @endsection

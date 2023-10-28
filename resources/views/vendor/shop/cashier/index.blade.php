@@ -310,8 +310,6 @@
         function print() {
             var printContents = $('#print').html();
 
-
-
             w = window.open();
             w.document.write('<html><head>');
             w.document.write(

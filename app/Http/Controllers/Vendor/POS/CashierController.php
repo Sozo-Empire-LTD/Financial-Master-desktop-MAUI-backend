@@ -27,10 +27,10 @@ class CashierController extends Controller
 
     public function __construct()
     {
-        $this->middleware('permission:create_shops', ['only' => ['create', 'store']]);
-        $this->middleware('permission:see_shops', ['only' => ['index', 'show']]);
-        $this->middleware('permission:update_shops', ['only' => ['update']]);
-        $this->middleware('permission:delete_shops', ['only' => ['delete']]);
+        // $this->middleware('permission:create_cashier', ['only' => ['create', 'store']]);
+        $this->middleware('permission:see_cashier', ['only' => ['index', 'show']]);
+        $this->middleware('permission:update_cashier', ['only' => ['update']]);
+        $this->middleware('permission:delete_cashier', ['only' => ['delete']]);
     }
 
     public function index(Request $request)
@@ -95,6 +95,15 @@ class CashierController extends Controller
         $data['title'] = "Order Details";
         return view('vendor.shop.cashier.show')->with($data);
 
+    }
+
+    public function updateStatus($sale)
+    {
+        $sale = Sales::find($sale->id);
+        $sale->status = 'paid';
+        $sale->save();
+
+        return response()->json(['message' => 'Sale status updated']);
     }
 
 }
