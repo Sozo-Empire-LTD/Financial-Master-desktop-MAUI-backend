@@ -37,7 +37,7 @@ if (get_b() == null && $user->business()->count() > 0) {
     ?>
     <div id="wrapper">
         <div class="navbar-custom">
-            <ul class="list-unstyled topnav-menu float-right mb-0">
+            <ul class="list-unstyled topnav-menu float-right mb-3">
 
                 <li class="dropdown dropdown-toggle d-lg-block">
                     <a class="nav-link dropdown-toggle waves-effect waves-light" data-toggle="dropdown" href="#"
@@ -225,7 +225,7 @@ if (get_b() == null && $user->business()->count() > 0) {
             <ul class="list-unstyled topnav-menu topnav-menu-left m-0">
                 @if (!Route::is('user.org.create'))
                     <li>
-                        <button class="button-menu-mobile waves-effect waves-light">
+                        <button class="button-menu-mobile waves-light">
                             <i class="fe-menu"></i>
                         </button>
                     </li>
@@ -288,12 +288,15 @@ if (get_b() == null && $user->business()->count() > 0) {
             </ul>
         </div>
         @if (!Route::is('user.org.create'))
-            <div class="left-side-menu">
+            <div class="left-side-menu justify-content-center">
                 <div class="slimscroll-menu">
                     <div id="sidebar-menu">
-                        <ul class="metismenu" id="side-menu">
+                        <ul class="metismenu mt-3" id="side-menu">
                             <li class="mm-active" id="sidebar-menu">
-                                <a href="#" aria-expanded="true">Main</a>
+                                <a href="#" aria-expanded="true">
+                                    <i class="fa fa-home"></i>
+                                    <span>Main</span>
+                                </a>
                                 <ul>
                                     <li>
                                         <a
@@ -370,7 +373,10 @@ if (get_b() == null && $user->business()->count() > 0) {
                                 @if (get_b() != null && \App\Business::find(get_b()) != null)
 
                                     @if (\Auth::user()->hasPermissions(get_b(), 'see_expenses', 'see_income'))
-                                        <a href="#" aria-expanded="false">Income & Expenses</a>
+                                        <a href="#" aria-expanded="false">
+                                            <i class="fas fa-money-bill"></i>
+                                            <span>Income & Expenses</span>
+                                        </a>
                                         <ul>
                                             @if (\Auth::user()->hasPermissions(get_b(), 'see_income'))
                                                 <li>
@@ -397,7 +403,10 @@ if (get_b() == null && $user->business()->count() > 0) {
                             </li>
                             <li id="sidebar-menu">
                                 @if (get_b() != null && \App\Business::find(get_b()) != null)
-                                    <a href="#" aria-expanded="false">@lang('general.Categories')</a>
+                                    <a href="#" aria-expanded="false">
+                                        <i class="fas fa-shapes"></i>
+                                        <span>@lang('general.Categories')</span>
+                                    </a>
                                     <ul>
                                         @if (\App\Business::find(get_b())->isShop())
                                             <li>
@@ -425,7 +434,10 @@ if (get_b() == null && $user->business()->count() > 0) {
                             </li>
                             <li id="sidebar-menu">
                                 @if (get_b() != null && \Auth::user()->hasPermissions(get_b(), 'see_report') && \App\Business::find(get_b()) != null)
-                                    <a href="#" aria-expanded="false">Reports</a>
+                                    <a href="#" aria-expanded="false">
+                                        <i class="fas fa-book"></i>
+                                        <span>Reports</span>
+                                    </a>
                                     <ul>
                                         @if (\App\Business::find(get_b())->isShop())
                                             <li>
@@ -494,7 +506,10 @@ if (get_b() == null && $user->business()->count() > 0) {
 
                             </li>
                             <li class="mm-active" id="sidebar-menu">
-                                <a href="#" aria-expanded="true">Debts & Companies</a>
+                                <a href="#" aria-expanded="true">
+                                    <i class="fas fa-store"></i>
+                                    <span>Debts & Companies</span>
+                                </a>
                                 <ul>
                                     @if (get_b() != null && \App\Business::find(get_b()) != null)
                                         @if (\App\Business::find(get_b())->isShop())
@@ -524,7 +539,10 @@ if (get_b() == null && $user->business()->count() > 0) {
                             @if (\Auth::user()->hasRole(get_b(), 'admin'))
                                 <li id="sidebar-menu">
                                     @if (get_b() != null && \App\Business::find(get_b()) != null)
-                                        <a href="#" aria-expanded="false">Users, Roles & Pemission</a>
+                                        <a href="#" aria-expanded="false" aria>
+                                            <i class="fas fa-lock"></i>
+                                            <span>Users, Roles & Pemission</span>
+                                        </a>
                                         <ul>
                                             <li>
                                                 <a href="{{ route('user.users.index') }}">
@@ -556,7 +574,7 @@ if (get_b() == null && $user->business()->count() > 0) {
                 </div>
 
 
-                
+
             </div>
             <footer class="footer">
                 <div class="container-fluid">
@@ -646,6 +664,26 @@ if (get_b() == null && $user->business()->count() > 0) {
                 }
             });
         }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            var button = document.querySelector('.button-menu-mobile');
+            var menuItems = document.querySelectorAll('#side-bar-menu li');
+
+            button.addEventListener('click', function() {
+                for (var i = 0; i < menuItems.length; i++) {
+                    var spanElement = menuItems[i].querySelector('span');
+                    var iconElement = menuItems[i].querySelector('i');
+
+                    if (spanElement.style.display === 'none') {
+                        spanElement.style.display = '';
+                        iconElement.style.display = '';
+                    } else {
+                        spanElement.style.display = 'none';
+                        iconElement.style.display = 'inline';
+                    }
+                }
+            });
+        });
     </script>
 
 </body>

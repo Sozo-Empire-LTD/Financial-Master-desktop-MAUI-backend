@@ -326,14 +326,14 @@
                                     <td>
 
                                         @if ($transaction->sales_id)
-                                            <span>{{ $transaction->sale->user->first_name }}
-                                                {{ $transaction->sale->user->last_name }}</span>
+                                            <span>{{ ucwords($transaction->sale->user->first_name) }}
+                                                {{ ucwords($transaction->sale->user->last_name) }}</span>
                                         @elseif ($transaction->purchase_id)
-                                            <span>{{ $transaction->purchase->user->first_name }}
-                                                {{ $transaction->purchase->user->last_name }}</span>
+                                            <span>{{ ucwords($transaction->purchase->user->first_name) }}
+                                                {{ ucwords($transaction->purchase->user->last_name) }}</span>
                                         @else
-                                            <span>{{ $transaction->defect->user->first_name }}
-                                                {{ $transaction->defect->user->last_name }}</span>
+                                            <span>{{ ucwords($transaction->defect->user->first_name) }}
+                                                {{ ucwords($transaction->defect->user->last_name) }}</span>
                                         @endif
                                     </td>
                                     <td>

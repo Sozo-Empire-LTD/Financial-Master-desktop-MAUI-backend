@@ -83,7 +83,7 @@ class SalesController extends Controller
             }
         }
         $data['search'] = $search;
-        $data['title'] = "All Sales from " . Carbon::make($search['from'])->format('d M, Y')
+        $data['title'] = ucwords(__("general.All Sales from ")) . Carbon::make($search['from'])->format('d M, Y')
             . " to " . Carbon::make($search['to'])->format('d M, Y');
         $data['sales'] = $sales->where('type', 'NORMAL')->orderBy('updated_at', 'DESC')->paginate($search['limit']);
         return view('vendor.shop.sales.index')->with($data);
@@ -194,7 +194,7 @@ class SalesController extends Controller
             $data['sales_item'] = $sales_item;
             $data['title'] = "Create new Sales";
 
-            //            return $data;
+            //return $data;
             session()->flash('success', __('code.Sales saved successfully'));
             return view('vendor.shop.sales.create')->with($data);
             return redirect()->to(route('user.shop.sales.create')->with($data));

@@ -66,6 +66,7 @@ return [
     "Sales Time" => "Sales Time",
     "Sales Status" => "Sales Status",
     "Sales Id" => "Sales Id",
+    "All Sales from "=> "All Sales from ",
 
     //Others
     "Recorded Date" => "Recorded Date",
@@ -86,7 +87,7 @@ return [
     "Products to purchase" => "Products to purchase",
 
     //Purchase
-
+    "All Purchases from "=> "All Purchases from ",
 
 
     // Transaction

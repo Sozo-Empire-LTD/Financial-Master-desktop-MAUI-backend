@@ -250,16 +250,15 @@ class ProductController extends Controller
         $data['title'] = $data['item']->name;
 
 
-        if ($request->type == 'sales') {
+        if ($request->type === 'sales') {
             $transactions = $product->sale();
-        } else if ($request->type == 'purchases') {
+        } else if ($request->type === 'purchases') {
             $transactions = $product->purchase();
-        } else if ($request->type == 'defect') {
+        } else if ($request->type === 'defect') {
             $transactions = $product->defect();
         } else {
             $transactions = $product->sale();
         }
-
 
         if ($request->type) {
             $search['type'] = $request->type;

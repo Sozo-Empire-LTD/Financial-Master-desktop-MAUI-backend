@@ -44,7 +44,7 @@ class PurchaseController extends Controller
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
 
-            $purchases = $purchases->with('products')
+            $purchases = $purchases->with(['user', 'products'])
                 ->where('type', 'NORMAL')
                 ->where(function ($query) use ($search) {
 
@@ -55,7 +55,10 @@ class PurchaseController extends Controller
                     $query->orWhereHas('products', function ($q) use ($search) {
                         $q->where('name', 'like', '%' . $search['q'] . '%');
                     });
-                });
+                })->orWhereHas('user', function ($q) use ($search) {
+                $q->where('first_name', 'like', '%' . $search['q'] . '%')
+                    ->orWhere('last_name', 'like', '%' . $search['q'] . '%');
+            });
         }
 
         if ($request->get('from')) {
@@ -78,7 +81,7 @@ class PurchaseController extends Controller
             }
         }
         $data['search'] = $search;
-        $data['title'] = "All Purchases from " . Carbon::make($search['from'])->format('d M, Y') . " to "
+        $data['title'] = ucwords(__("general.All Purchases from ")) . Carbon::make($search['from'])->format('d M, Y') . " to "
             . Carbon::make($search['to'])->format('d M, Y');
         $data['purchases'] = $purchases->where('type', 'NORMAL')->orderBy('updated_at', 'DESC')->where('shop_id', get_b())->paginate($search['limit']);
         return view('vendor.shop.purchase.index')->with($data);
