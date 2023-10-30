@@ -40,7 +40,7 @@ if (get_b() == null && $user->business()->count() > 0) {
             <ul class="list-unstyled topnav-menu float-right mb-3">
 
                 <li class="dropdown dropdown-toggle d-lg-block">
-                    <a class="nav-link dropdown-toggle waves-effect waves-light" data-toggle="dropdown" href="#"
+                    <a class="nav-link dropdown-toggle waves-light" data-toggle="dropdown" href="#"
                         role="button" aria-haspopup="false" aria-expanded="false">
                         {{ \App\Business::find(get_b()) == null ? 'Create Organisation' : \App\Business::find(get_b())->name }}
                         <i class="mdi mdi-chevron-down"></i>
