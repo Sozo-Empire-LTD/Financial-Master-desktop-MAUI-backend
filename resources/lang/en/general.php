@@ -72,6 +72,7 @@ return [
     "Recorded Date" => "Recorded Date",
     "Total" => "Total",
     "Product Category" => "Product Category",
+    "Select Company"=> "Select Company",
 
     // Income
     "Income Title" => "Income Title",

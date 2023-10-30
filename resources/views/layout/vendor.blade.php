@@ -369,7 +369,7 @@ if (get_b() == null && $user->business()->count() > 0) {
 
                                 </ul>
                             </li>
-                            <li id="sidebar-menu">
+                            <li class="mm-active" id="sidebar-menu">
                                 @if (get_b() != null && \App\Business::find(get_b()) != null)
 
                                     @if (\Auth::user()->hasPermissions(get_b(), 'see_expenses', 'see_income'))
@@ -401,8 +401,8 @@ if (get_b() == null && $user->business()->count() > 0) {
                                 @endif
 
                             </li>
-                            <li id="sidebar-menu">
-                                @if (get_b() != null && \App\Business::find(get_b()) != null)
+                            <li class="mm-active" id="sidebar-menu">
+                                @if (get_b() != null && \Auth::user()->hasPermissions(get_b(), 'see_categories') && \App\Business::find(get_b()) != null)
                                     <a href="#" aria-expanded="false">
                                         <i class="fas fa-shapes"></i>
                                         <span>@lang('general.Categories')</span>
@@ -432,7 +432,7 @@ if (get_b() == null && $user->business()->count() > 0) {
                                 @endif
 
                             </li>
-                            <li id="sidebar-menu">
+                            <li class="mm-active" id="sidebar-menu">
                                 @if (get_b() != null && \Auth::user()->hasPermissions(get_b(), 'see_report') && \App\Business::find(get_b()) != null)
                                     <a href="#" aria-expanded="false">
                                         <i class="fas fa-book"></i>
@@ -537,7 +537,7 @@ if (get_b() == null && $user->business()->count() > 0) {
                                 </ul>
                             </li>
                             @if (\Auth::user()->hasRole(get_b(), 'admin'))
-                                <li id="sidebar-menu">
+                                <li class="mm-active" id="sidebar-menu">
                                     @if (get_b() != null && \App\Business::find(get_b()) != null)
                                         <a href="#" aria-expanded="false" aria>
                                             <i class="fas fa-lock"></i>

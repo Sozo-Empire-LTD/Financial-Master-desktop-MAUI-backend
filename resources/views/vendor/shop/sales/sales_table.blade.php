@@ -11,7 +11,7 @@
                             <div class="form-group mx-sm-3 mb-2">
                                 <input type="date" name="start" value="{{$start}}" id="basic-datepicker" class="form-control" placeholder="yyyy-mm-dd">
                             </div>
-                            <div>To</div>
+                            <span class="input-group-addon align-items-center">To</span>
                             <div class="form-group mx-sm-3 mb-2">
                                 <input type="date" name="end" value="{{$end}}" id="basic-datepicker" class="form-control" placeholder="yyyy-mm-dd">
                             </div>
