@@ -321,13 +321,14 @@ if (get_b() == null && $user->business()->count() > 0) {
                                                     <span>@lang('general.Sales')</span>
                                                 </a>
                                             </li>
-                                            <li>
-                                                <a href="{{ route('user.shop.cashier.index') }}">
-                                                    <i class="fas fa-money-bill "></i>
-                                                    <span>@lang('general.Cashier')</span>
-                                                </a>
-                                            </li>
-
+                                            @if (Auth::user()->hasPermissions(get_b(), 'see_cashier'))
+                                                <li>
+                                                    <a href="{{ route('user.shop.cashier.index') }}">
+                                                        <i class="fas fa-money-bill "></i>
+                                                        <span>@lang('general.Cashier')</span>
+                                                    </a>
+                                                </li>
+                                            @endif
                                             <li>
                                                 <a href="{{ route('user.shop.purchase.index') }}">
                                                     <i class=" far fa-credit-card "></i>
