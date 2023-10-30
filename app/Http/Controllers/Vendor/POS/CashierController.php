@@ -97,13 +97,26 @@ class CashierController extends Controller
 
     }
 
-    public function updateStatus($sale)
+    public function accept_order($id)
     {
-        $sale = Sales::find($sale->id);
-        $sale->status = 'paid';
-        $sale->save();
-
-        return response()->json(['message' => 'Sale status updated']);
+        $data = Sales::find($id);
+        $data->status = 'Paid';
+        $data->save();
+        return redirect()->back();
+    }
+    public function deny_order($id)
+    {
+        $data = Sales::find($id);
+        $data->status = 'Payment failed';
+        $data->save();
+        return redirect()->back();
+    }
+    public function cancel_order($id)
+    {
+        $data = Sales::find($id);
+        $data->status = 'Cancelled';
+        $data->save();
+        return redirect()->back();
     }
 
 }

@@ -3,7 +3,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     Route::group(['middleware' => 'admin'], function () {
         Route::get('dashboard', ['as' => 'dashboard', 'uses' => 'Admin\DashboardController@index']);
-
+        
         Route::get('business/pending', 'Admin\BusinessController@pending')->name('business.pending');
         Route::post('business/{status}', 'Admin\BusinessController@update')->name('business.status.update');
         Route::get('business/{status}', 'Admin\BusinessController@status')->name('business.status');
@@ -24,7 +24,7 @@ Route::name('user.')->group(function () {
     Route::post('register', 'Auth\RegisterController@register')->name('register.submit');
     Route::get('register', 'Auth\RegisterController@registerForm')->name('register');
     Route::get('logout', 'Auth\LoginController@logout')->name('logout');
-
+    
     Route::get('/forgot-password', 'Auth\ForgotPasswordController@showLinkRequestForm')->name('password.request');
     Route::post('/forgot-password', 'Auth\ForgotPasswordController@sendResetLinkEmail')->name('password.request');
 
@@ -42,6 +42,8 @@ Route::name('user.')->group(function () {
                 Route::resource('categories', 'Vendor\POS\CategoriesController');
                 Route::resource('sales', 'Vendor\POS\SalesController');
                 Route::resource('cashier', 'Vendor\POS\CashierController');
+                
+
                 Route::resource('defects', 'Vendor\POS\DefectController');
                 Route::resource('purchase', 'Vendor\POS\PurchaseController');
                 Route::resource('promotions', 'Vendor\POS\PromotionController');
@@ -118,6 +120,7 @@ Route::name('user.')->group(function () {
 
 });
 
+
 Route::get('email/verify', 'Auth\VerificationController@show')->name('verification.notice');
 Route::get('email/verify/{id}/{hash}', 'Auth\VerificationController@verify')->name('verification.verify');
 Route::post('email/resend', 'Auth\VerificationController@resend')->name('verification.resend');
@@ -155,4 +158,9 @@ Route::get('search/product_q', 'API\SearchController@productsQ')->name('search.p
 Route::get('search/product_promotion', 'API\SearchController@productsPromo')->name('search.product_promotion');
 Route::get('products/profits_month', 'TransactionController@oneMonth');
 Route::get('products/profits_week', 'TransactionController@oneWeek');
-Route::get('products/profits_day', 'TransactionController@oneDay');
+Route::get('products/profits_day', 'App\Http\Controllers\TransactionController@oneDay');
+
+// Cashier Order manipulation
+Route::get('/accept_order/{id}', 'Vendor\POS\CashierController@accept_order');
+Route::get('/deny_order/{id}', 'Vendor\POS\CashierController@deny_order');
+Route::get('/cancel_order/{id}', 'Vendor\POS\CashierController@cancel_order');

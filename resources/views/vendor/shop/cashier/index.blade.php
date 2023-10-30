@@ -194,10 +194,14 @@
                                                     </div>
                                                 </div>
                                             </div>
-                                            <a href="{{ route('user.shop.cashier.show', $sale->slug) }}"
-                                                class="btn btn-outline-light action-icon">
-                                                <span>@lang('general.View')</span> <i
-                                                    class="mdi mdi-arrow-right-bold-circle"></i></a>
+                                            <div style="display: flex; justify-content: space-between;">
+                                                <!-- <a href="{{url('accept_order', $sale->id)}}" class="btn btn-success approve-btn" style="width: 100px;">@lang('general.Approve')</a>
+                                                <a href="{{url('deny_order', $sale->id)}}" class="btn btn-danger" style="width: 100px;">@lang('general.Deny')</a> -->
+                                                <a href="{{ route('user.shop.cashier.show', $sale->slug) }}" class="btn btn-outline-light action-icon">
+                                                    <span>@lang('general.View')</span> <i class="mdi mdi-arrow-right-bold-circle"></i>
+                                                </a>
+                                            </div>
+                                            
 
                                         </td>
                                     </tr>
@@ -210,6 +214,7 @@
                                 <tr>
                                     <th></th>
                                     <th>@lang('general.Total')</th>
+                                    <th></th>
                                     <th></th>
                                     <th></th>
                                     <th></th>

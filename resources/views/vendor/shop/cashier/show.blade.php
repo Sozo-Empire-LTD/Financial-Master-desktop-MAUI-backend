@@ -22,6 +22,20 @@
                             <p><b>@lang('general.Client Name'): {{ $sales->client_name }}</b></p>
                         </div>
 
+
+                        <div class="form-group col-lg-4">
+                            <label for="given" class="col-form-label">@lang('general.Amount Given')</label>
+                            <input id="given" type="text" onchange="changeBalance(this.value)" on
+                                onkeypress="changeBalance(this.value)" class="form-control w-100"
+                                placeholder="@lang('general.Amount Given')">
+                        </div>
+                        <div class="form-group col-lg-4">
+                            <label for="balance" class="col-form-label">@lang('general.Balance')</label>
+                            <input id="balance" readonly type="text" class="form-control w-100"
+                                placeholder="@lang('general.Balance')">
+                        </div>
+
+
                     </div><!-- end col -->
                     <div class="col-md-4">
                         <div class="mt-3">
@@ -48,11 +62,18 @@
                                     {{ ucwords($sales->user->last_name) }}</span></p>
 
                             <br />
-                            <div class="container">
-                                <button class="btn btn-success approve-btn" data-sale-id="{{ $sales->id }}"
-                                    style="width: 100px;">@lang('general.Approve')</button>
-                                <button class="btn btn-danger" style="width: 100px;">@lang('general.Deny')</button>
-                            </div>
+                            @if ($sales->status === 'Awaiting Approval')
+                                <div class="container">
+                                    <a href="{{ url('accept_order', $sales->id) }}" class="btn btn-success"
+                                        style="width: 75px;">@lang('general.Approve')</a>
+                                    <a href="{{ url('deny_order', $sales->id) }}" class="btn btn-secondary"
+                                        style="width: 75px;">@lang('general.Deny')</a>
+                                    <a href="{{ url('cancel_order', $sales->id) }}" class="btn btn-danger"
+                                        style="width: 75px;">@lang('general.Cancel')</a>
+                                </div>
+                            @endif
+
+
                         </div>
 
                     </div><!-- end col -->
@@ -89,7 +110,8 @@
                                                 </td>
                                                 <td>{{ $product->quantity }}</td>
                                                 <td>XAF {{ $product->price }}</td>
-                                                <td class="text-right">XAF {{ $product->price * $product->quantity }}</td>
+                                                <td class="text-right" id="sales_total">XAF
+                                                    {{ $product->price * $product->quantity }}</td>
                                             </tr>
                                         @endif
                                     @endforeach
@@ -150,28 +172,12 @@
             w.focus();
             return true;
         }
-        $(document).ready(function() {
-            $('.approve-btn').click(function() {
-                var saleId = $(this).data('sale-id');
 
-                // Send an AJAX request to update the sales status
-                $.ajax({
-                    url: '/sales/' + saleId + '/update',
-                    type: 'POST',
-                    data: {
-                        _token: '{{ csrf_token() }}',
-                        status: 'paid'
-                    },
-                    success: function(response) {
-                        // Handle the response if needed
-                        console.log(response);
-                    },
-                    error: function(xhr) {
-                        // Handle the error if needed
-                        console.log(xhr.responseText);
-                    }
-                });
-            });
-        });
+        function changeBalance() {
+            let given_amount = $('#given').val();
+            let sales_total = $('#sales_total').val();
+            let balance = given_amount - sales_total;
+            $('#balance').val(balance)
+        }
     </script>
 @endsection

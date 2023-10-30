@@ -567,9 +567,10 @@
             }
         }
 
-        function changeBalance(amount) {
+        function changeBalance() {
+            let given_amount = $('#given').val();
             let sales_total = $('#sales_total').val();
-            let balance = amount - sales_total;
+            let balance = given_amount - sales_total;
             $('#balance').val(balance)
         }
 
