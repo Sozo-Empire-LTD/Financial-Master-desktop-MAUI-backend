@@ -295,7 +295,7 @@ class ProductController extends Controller
         $movement_collection = collect($movement1->get())->merge($movement2->get())->merge($movement3->get());
         $data['movements'] = $movement_collection->where('updated_at', '>=', Carbon::make($search['from']))
             ->where('updated_at', '<=', Carbon::make($search['to'])->addDay())
-            ->sortBy('updated_at');
+            ->sortBy('created_at');
         /** Movements End */
 
         Log::debug($movement_collection);
