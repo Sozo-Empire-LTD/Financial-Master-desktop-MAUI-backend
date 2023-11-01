@@ -219,6 +219,9 @@ return [
     "Balance" => "Balance",
     "Cashier" => "Cashier",
     "Soft delete" => "Soft delete",
+    "Transferred In" => "Transferred In",
+    "Transfered Out" => "Transferred Out",
     "Select Location"=>"Select Location"
+
 
 ];

@@ -55,8 +55,10 @@
                                 <th>@lang("general.Average Cost")</th>
                                 <th>@lang("general.Quantity Available")</th>
 
-                                <th>@lang("general.Sold/T.Out")</th>
-                                <th>@lang("general.Purchased/T.In")</th>
+                                <th>@lang("general.Sold")</th>
+                                <th>@lang("general.Transfer In")</th>
+                                <th>@lang("general.Purchased")</th>
+                                <th>@lang("general.Transfer Out")</th>
                                 <th>@lang("general.Defect")</th>
 
                                 <th>@lang("general.Profit") (XAF)</th>
@@ -103,6 +105,8 @@
                                            $purchase->quantity += $purchaseW->quantity;
                                            $purchase->price +=  $purchaseW->price;
 
+                                           
+
                                            $defectW = $product->t_defect($date);
                                            $defect->quantity += $defectW->quantity;
                                            $defect->price += $defectW->price;
@@ -128,7 +132,11 @@
                                            <td>{{$product->price}}</td>
                                            <td>{{$totalPQuantity}}</td>
                                            <td><b>{{$sales->quantity}}</b> <div> {{round($sales->price, 2)}}</div></td>
+
+                                           <td> </td>
                                            <td><b>{{$purchase->quantity}}</b> <div> {{round($purchase->price, 2)}}</div></td>
+
+                                           <td></td>
                                            <td><b>{{$defect->quantity}}</b> <div> {{round($defect->price, 2)}}</div></td>
                                            <td>{{round($profit, 2)}}</td>
                                            <td>{{round($loss, 2)}}</td>
@@ -154,7 +162,11 @@
                                 <td colspan="3"><b>@lang("general.Total")</b></td>
                                 <td><b>{{$totalQuantity}}</b></td>
                                 <td><b>{{$totalQuantitySoled}}</b> <div> {{round($totalSales, 2)}}</div></td>
+
+                                <td></td>
                                 <td><b>{{$totalQuantityPurchased}}</b> <div> {{round($totalPurchases, 2)}}</div></td>
+                                
+                                <td></td>
                                 <td><b>{{$totalQuantityDefected}}</b> <div> {{round($totalDefects, 2)}}</div></td>
                                 <td><b>{{ round($totalProfit, 2) }}</b></td>
                                 <td> <b>{{ round($totalLoss, 2) }}</b></td>

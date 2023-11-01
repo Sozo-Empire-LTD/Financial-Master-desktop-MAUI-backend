@@ -309,15 +309,26 @@ class ProductController extends Controller
 
 
         /** Movements Start */
+        // Retrieve the movements data
         $movement1 = $product->sale()->with(['sale.user']);
         $movement2 = $product->purchase()->with(['purchase.user']);
-        ;
         $movement3 = $product->defect()->with(['defect.user']);
-        ;
+
         $movement_collection = collect($movement1->get())->merge($movement2->get())->merge($movement3->get());
-        $data['movements'] = $movement_collection->where('updated_at', '>=', Carbon::make($search['from']))
-            ->where('updated_at', '<=', Carbon::make($search['to'])->addDay())
-            ->sortBy('created_at');
+
+        // Filter and sort the movements collection based on the updated_at attribute
+        $filtered_movements = $movement_collection->where('updated_at', '>=', Carbon::make($search['from']))
+            ->where('updated_at', '<=', Carbon::make($search['to'])->addDay())->sortBy('created_at');
+
+        // Sort the filtered movements collection based on the actual date from the sales table
+        $sorted_movements = $filtered_movements->sortBy(function ($movement) {
+            if ($movement->sales_id) {
+                return $movement->sale->created_at;
+            }
+        });
+
+    // Re-index the movements collection
+    $data['movements'] = $sorted_movements->values();
         /** Movements End */
 
         Log::debug($movement_collection);
