@@ -218,6 +218,7 @@ return [
     "Amount Given" => "Amount Given",
     "Balance" => "Balance",
     "Cashier" => "Cashier",
-    "Soft delete" => "Soft delete"
+    "Soft delete" => "Soft delete",
+    "Select Location"=>"Select Location"
 
 ];

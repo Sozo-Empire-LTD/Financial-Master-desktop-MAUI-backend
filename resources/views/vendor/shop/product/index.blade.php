@@ -56,12 +56,23 @@
                         <form action="{{ route('user.shop.products.index') }}">
                             <input type="hidden" name="limit" value="{{ $search['limit'] }}">
                             <div class="row">
-                                <div class="col-md-5 mt-3 mt-md-0">
+                                <div class="col-md-4 mt-3 mt-md-0">
                                     <input type="text" name="q" value="{{ $search['q'] }}"
                                         class="form-control m-3" placeholder="@lang('general.Type here to search')...">
                                 </div>
-
-                                <div class="col-md-5 mt-3 mt-md-0">
+                                
+                                <div class="col-md-3 mt-3 mt-md-0">
+                                    <select class="custom-select m-3" name="location" id="status-select">
+                                            <option  selected="all"
+                                            value="">@lang('general.Select Location')</option>
+                                            @foreach($locations as $location)
+                                                <option
+                                                    value="{{$location}}">{{$location}}
+                                                </option>
+                                            @endforeach
+                                    </select>
+                                </div>
+                                <div class="col-md-3 mt-3 mt-md-0">
                                     <select class="custom-select m-3" name="sort" id="status-select">
                                         <option {{ $search['sort'] == 'all' ? 'selected' : '' }} selected="all"
                                             value="all">@lang('general.All')</option>
