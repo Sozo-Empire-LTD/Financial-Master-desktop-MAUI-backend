@@ -12,7 +12,7 @@
                                 <input type="date" name="start" value="{{ $start }}" id="basic-datepicker"
                                     class="form-control" placeholder="yyyy-mm-dd">
                             </div>
-                            <div>To</div>
+                            <span class="input-group-addon align-items-center">To</span>
                             <div class="form-group mx-sm-3 mb-2 col-lg-6 col-md-12 col-sm-12 col-xs-12">
                                 <input type="date" name="end" value="{{ $end }}" id="basic-datepicker"
                                     class="form-control" placeholder="yyyy-mm-dd">
@@ -100,7 +100,7 @@
             w = window.open();
             w.document.write('<html><head>');
             w.document.write(
-            '<link rel="stylesheet" href="{{ url('/assets') }}/css/bootstrap.min.css" type="text/css" />');
+                '<link rel="stylesheet" href="{{ url('/assets') }}/css/bootstrap.min.css" type="text/css" />');
             w.document.write('<link rel="stylesheet" href="{{ url('/assets') }}/css/app.min.css" type="text/css" />');
             w.document.write('</head><body>');
             w.document.write(printContents);

@@ -233,6 +233,7 @@ class SalesController extends Controller
         $data['sale'] = null;
         $data['sales_item'] = null;
         return view('vendor.shop.sales.create')->with($data);
+        return view('vendor.shop.sales.create')->with($data);
     }
 
     public function update(Request $request, $slug)

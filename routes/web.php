@@ -3,7 +3,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     Route::group(['middleware' => 'admin'], function () {
         Route::get('dashboard', ['as' => 'dashboard', 'uses' => 'Admin\DashboardController@index']);
-        
+
         Route::get('business/pending', 'Admin\BusinessController@pending')->name('business.pending');
         Route::post('business/{status}', 'Admin\BusinessController@update')->name('business.status.update');
         Route::get('business/{status}', 'Admin\BusinessController@status')->name('business.status');
@@ -24,7 +24,7 @@ Route::name('user.')->group(function () {
     Route::post('register', 'Auth\RegisterController@register')->name('register.submit');
     Route::get('register', 'Auth\RegisterController@registerForm')->name('register');
     Route::get('logout', 'Auth\LoginController@logout')->name('logout');
-    
+
     Route::get('/forgot-password', 'Auth\ForgotPasswordController@showLinkRequestForm')->name('password.request');
     Route::post('/forgot-password', 'Auth\ForgotPasswordController@sendResetLinkEmail')->name('password.request');
 
@@ -41,8 +41,9 @@ Route::name('user.')->group(function () {
                 Route::get('products/{slug}/addSub', 'Vendor\POS\ProductController@show')->name('products.addSub');
                 Route::resource('categories', 'Vendor\POS\CategoriesController');
                 Route::resource('sales', 'Vendor\POS\SalesController');
+                Route::resource('attendant', 'Vendor\POS\AttendantController');
                 Route::resource('cashier', 'Vendor\POS\CashierController');
-                
+
 
                 Route::resource('defects', 'Vendor\POS\DefectController');
                 Route::resource('purchase', 'Vendor\POS\PurchaseController');

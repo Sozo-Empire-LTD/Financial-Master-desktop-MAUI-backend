@@ -40,8 +40,8 @@ if (get_b() == null && $user->business()->count() > 0) {
             <ul class="list-unstyled topnav-menu float-right mb-3">
 
                 <li class="dropdown dropdown-toggle d-lg-block">
-                    <a class="nav-link dropdown-toggle waves-light" data-toggle="dropdown" href="#"
-                        role="button" aria-haspopup="false" aria-expanded="false">
+                    <a class="nav-link dropdown-toggle waves-light" data-toggle="dropdown" href="#" role="button"
+                        aria-haspopup="false" aria-expanded="false">
                         {{ \App\Business::find(get_b()) == null ? 'Create Organisation' : \App\Business::find(get_b())->name }}
                         <i class="mdi mdi-chevron-down"></i>
                     </a>
@@ -328,10 +328,16 @@ if (get_b() == null && $user->business()->count() > 0) {
                                                         <span>@lang('general.Cashier')</span>
                                                     </a>
                                                 </li>
+                                                <li>
+                                                    <a href="{{ route('user.shop.attendant.index') }}">
+                                                        <i class="fas fa-bell"></i>
+                                                        <span>@lang('general.Attendant')</span>
+                                                    </a>
+                                                </li>
                                             @endif
                                             <li>
                                                 <a href="{{ route('user.shop.purchase.index') }}">
-                                                    <i class=" far fa-credit-card "></i>
+                                                    <i class="far fa-credit-card "></i>
                                                     <span>@lang('general.Purchases')</span>
                                                 </a>
                                             </li>

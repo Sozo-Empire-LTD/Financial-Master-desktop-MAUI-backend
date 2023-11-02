@@ -44,6 +44,7 @@ return [
     "Transactions" => "Transactions",
     "Deny" => "Deny",
     "Approve" => "Approve",
+    "Attendant"=> "Attendant",
 
 
     // Expenses

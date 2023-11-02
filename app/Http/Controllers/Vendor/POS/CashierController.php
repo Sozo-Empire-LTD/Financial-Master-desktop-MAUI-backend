@@ -119,31 +119,4 @@ class CashierController extends Controller
         return redirect()->back();
     }
 
-    public function accept_order($id)
-    {
-        $data = Sales::find($id);
-        $data->status='Paid';
-        $data->save();
-        return redirect()->back();
-    }
-    public function deny_order($id)
-    {
-        $data = Sales::find($id);
-        $data->status='Denied';
-        $data->save();
-        return redirect()->back();
-    }
-    public function cancel_order($id)
-    {
-        $data = Sales::find($id);
-        $data->status='Cancelled';
-        $data->save();
-        return redirect()->back();
-    }
-
-
-
-    
-
-
 }
