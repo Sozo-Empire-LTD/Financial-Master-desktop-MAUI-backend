@@ -165,3 +165,8 @@ Route::get('products/profits_day', 'App\Http\Controllers\TransactionController@o
 Route::get('/accept_order/{id}', 'Vendor\POS\CashierController@accept_order');
 Route::get('/deny_order/{id}', 'Vendor\POS\CashierController@deny_order');
 Route::get('/cancel_order/{id}', 'Vendor\POS\CashierController@cancel_order');
+
+// split sales
+Route::post('/user/split-sales', 'RolesController@splitSales')->name('user.splitSales');
+
+
