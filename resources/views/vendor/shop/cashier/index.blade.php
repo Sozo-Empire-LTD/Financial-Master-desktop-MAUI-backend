@@ -1,48 +1,12 @@
 @extends('layout.vendor')
 @section('section')
-    <x-bread stitle="home" route="user.dashboard" :title="$title" />
+    <x-bread stitle="Cashier" route="user.shop.cashier.index" :title="$title" />
 
     <div class="row">
         <div class="col-12">
             <div class="card">
                 <div class="card-body">
                     <div class="filter">
-                        {{-- <div class="d-flex justify-content-sm-between justify-content-end mb-3">
-                            <div class="d-flex">
-                                <button class="btn btn-outline-danger btn-sm btn-rounded waves-effect mr-2"
-                                    title="Filter results" type="button" data-toggle="collapse"
-                                    data-target="#collapseFilter" aria-expanded="false" aria-controls="collapseFilter">
-                                    <i class="mdi mdi-filter"></i>
-                                </button>
-                                <div class="dropdown">
-                                    <button class="btn btn-outline-danger px-2 btn-sm" id="resultCount"
-                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                        {{ $search['limit'] ?: 20 }} <i class=" ml-2 fa fa-angle-down"></i></button>
-                                    <div class="dropdown-menu w-25" aria-labelledby="resultCount">
-                                        <a class="dropdown-item"
-                                            href="{{ route('user.shop.sales.index', ['q' => $search['q'], 'limit' => 10]) }}">10</a>
-                                        <a class="dropdown-item"
-                                            href="{{ route('user.shop.sales.index', ['q' => $search['q'], 'limit' => 20]) }}">20</a>
-                                        <a class="dropdown-item"
-                                            href="{{ route('user.shop.sales.index', ['q' => $search['q'], 'limit' => 50]) }}">50</a>
-                                        <a class="dropdown-item"
-                                            href="{{ route('user.shop.sales.index', ['q' => $search['q'], 'limit' => 100]) }}">100</a>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="d-flex align-items-center">
-                                <small>page {{ $sales->currentPage() }} of {{ $sales->total() }} result</small>
-                                <a href="{{ route('user.shop.sales.purchaseTable') }}"
-                                    class="btn btn-info waves-effect waves-light mb-2 mx-2"><i
-                                        class="mdi mdi-table mr-1"></i> Sales Table</a>
-                                <a href="{{ route('user.shop.sales.create') }}"
-                                    class="btn btn-danger waves-effect waves-light mb-2 mx-2"><i
-                                        class="mdi mdi-basket mr-1"></i> Add</a>
-                                <button type="button" onclick="print()"
-                                    class="btn btn-light waves-effect mb-2">@lang('general.Print')</button>
-                            </div>
-                        </div> --}}
                         <div class="row">
                             <div class="col-md-6 col-sm-12 mb-1 mt-1">
                                 <div class="d-flex">
@@ -76,8 +40,8 @@
                                         class="btn btn-info waves-effect waves-light mb-2 mx-2"><i
                                             class="mdi mdi-table mr-1"></i> @lang('general.Sales Table')</a>
                                     <!-- <a href="{{ route('user.shop.sales.create') }}"
-                                        class="btn btn-danger waves-effect waves-light mb-2 mx-2"><i
-                                            class="mdi mdi-basket mr-1 "></i> @lang('general.Add')</a> -->
+                                                    class="btn btn-danger waves-effect waves-light mb-2 mx-2"><i
+                                                        class="mdi mdi-basket mr-1 "></i> @lang('general.Add')</a> -->
                                     <button type="button" onclick="print()"
                                         class="btn btn-light waves-effect mr-1 mb-2">@lang('general.Print')</button>
                                 </div>
@@ -132,79 +96,83 @@
                                     $grandTotal = 0;
                                 @endphp
                                 @foreach ($sales as $k => $sale)
-                                    <tr>
-                                        <td>
-                                            {{ $k + 1 }}
-                                        </td>
-                                        <td><a href="{{ route('user.shop.sales.show', $sale->slug) }}"
-                                                class="text-body font-weight-bold">{{ $sale->client_name }}</a> </td>
-                                        <td>
-                                            @foreach ($sale->salesProduct()->paginate(5) as $product)
-                                                @if ($product->product)
-                                                    <a
-                                                        href="{{ route('user.shop.products.show', $product->product->slug) }}">
-                                                        <img src="{{ route('image.render', $product->product->image ? $product->product->image : '') }}"
-                                                            onerror="this.onerror=null; this.src='{{ url('public/') }}/image/product.png'"
-                                                            alt="product-img" height="32" />
-                                                    </a>
-                                                @endif
-                                            @endforeach
-                                        </td>
-                                        <td>
-                                            {{ $sale->created_at->format('d/m/Y') }}
-                                        </td>
-                                        <td>
-                                            {{ $sale->updated_at->format('d/m/Y') }}
-                                        </td>
-                                        <td>
-                                            {{ $sale->status }}
-                                        </td>
-                                        <td>
-                                            @php
-                                                $total += $sale->total();
-                                                $grandTotal += $total;
-                                            @endphp
-                                            {{ $sale->total() }}
-                                        </td>
-                                        <td>
-                                            <!-- <button data-toggle="modal" data-target="#modals{{ $sale->id }}"
-                                                class="btn btn-outline-light action-icon text-red">
-                                                <span>@lang('general.Delete')</span> <i class="mdi mdi-trash-can"></i>
-                                            </button> -->
-                                            <div class="modal fade" id="modals{{ $sale->id }}" role="dialog">
-                                                <div class="modal-dialog">
+                                    @if ($sale->status === 'Awaiting Approval')
+                                        <tr>
+                                            <td>
+                                                {{ $k + 1 }}
+                                            </td>
+                                            <td><a href="{{ route('user.shop.sales.show', $sale->slug) }}"
+                                                    class="text-body font-weight-bold">{{ $sale->client_name }}</a> </td>
+                                            <td>
+                                                @foreach ($sale->salesProduct()->paginate(5) as $product)
+                                                    @if ($product->product)
+                                                        <a
+                                                            href="{{ route('user.shop.products.show', $product->product->slug) }}">
+                                                            <img src="{{ route('image.render', $product->product->image ? $product->product->image : '') }}"
+                                                                onerror="this.onerror=null; this.src='{{ url('public/') }}/image/product.png'"
+                                                                alt="product-img" height="32" />
+                                                        </a>
+                                                    @endif
+                                                @endforeach
+                                            </td>
+                                            <td>
+                                                {{ $sale->created_at->format('d/m/Y') }}
+                                            </td>
+                                            <td>
+                                                {{ $sale->updated_at->format('d/m/Y') }}
+                                            </td>
+                                            <td>
+                                                {{ $sale->status }}
+                                            </td>
+                                            <td>
+                                                @php
+                                                    $total += $sale->total();
+                                                    $grandTotal += $total;
+                                                @endphp
+                                                {{ $sale->total() }}
+                                            </td>
+                                            <td>
+                                                <!-- <button data-toggle="modal" data-target="#modals{{ $sale->id }}"
+                                                            class="btn btn-outline-light action-icon text-red">
+                                                            <span>@lang('general.Delete')</span> <i class="mdi mdi-trash-can"></i>
+                                                        </button> -->
+                                                <div class="modal fade" id="modals{{ $sale->id }}" role="dialog">
+                                                    <div class="modal-dialog">
 
-                                                    <!-- Modal content-->
-                                                    <div class="modal-content">
-                                                        <div class="modal-header d-flex justify-content-between">
-                                                            <h4 class="modal-title">@lang('general.Confirm action')</h4>
-                                                            <button type="button" class="close"
-                                                                data-dismiss="modal">&times;</button>
-                                                        </div>
-                                                        <div class="modal-body">
-                                                            <p>@lang('general.Are you sure about this ?')</p>
-                                                        </div>
-                                                        <div class="modal-footer">
-                                                            {!! Form::open(['method' => 'DELETE', 'route' => ['user.shop.cashier.show', $sale->slug]]) !!}
-                                                            <div class="form-group">
-                                                                {!! Form::submit('Delete', ['class' => 'button btn-primary btn-md']) !!}
+                                                        <!-- Modal content-->
+                                                        <div class="modal-content">
+                                                            <div class="modal-header d-flex justify-content-between">
+                                                                <h4 class="modal-title">@lang('general.Confirm action')</h4>
+                                                                <button type="button" class="close"
+                                                                    data-dismiss="modal">&times;</button>
                                                             </div>
-                                                            {!! Form::close() !!}
+                                                            <div class="modal-body">
+                                                                <p>@lang('general.Are you sure about this ?')</p>
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                {!! Form::open(['method' => 'DELETE', 'route' => ['user.shop.cashier.show', $sale->slug]]) !!}
+                                                                <div class="form-group">
+                                                                    {!! Form::submit('Delete', ['class' => 'button btn-primary btn-md']) !!}
+                                                                </div>
+                                                                {!! Form::close() !!}
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 </div>
-                                            </div>
-                                            <div style="display: flex; justify-content: space-between;">
-                                                <!-- <a href="{{url('accept_order', $sale->id)}}" class="btn btn-success approve-btn" style="width: 100px;">@lang('general.Approve')</a>
-                                                <a href="{{url('deny_order', $sale->id)}}" class="btn btn-danger" style="width: 100px;">@lang('general.Deny')</a> -->
-                                                <a href="{{ route('user.shop.cashier.show', $sale->slug) }}" class="btn btn-outline-light action-icon">
-                                                    <span>@lang('general.View')</span> <i class="mdi mdi-arrow-right-bold-circle"></i>
-                                                </a>
-                                            </div>
-                                            
+                                                <div style="display: flex; justify-content: space-between;">
+                                                    <!-- <a href="{{ url('accept_order', $sale->id) }}" class="btn btn-success approve-btn" style="width: 100px;">@lang('general.Approve')</a>
+                                                            <a href="{{ url('deny_order', $sale->id) }}" class="btn btn-danger" style="width: 100px;">@lang('general.Deny')</a> -->
+                                                    <a href="{{ route('user.shop.cashier.show', $sale->slug) }}"
+                                                        class="btn btn-outline-light action-icon">
+                                                        <span>@lang('general.View')</span> <i
+                                                            class="mdi mdi-arrow-right-bold-circle"></i>
+                                                    </a>
+                                                </div>
 
-                                        </td>
-                                    </tr>
+
+                                            </td>
+                                        </tr>
+                                    @endif
                                 @endforeach
                                 @if ($search['q'] && $sale->user && strpos(strtolower($sale->user->name), strtolower($search['q'])) !== false)
                                     @php

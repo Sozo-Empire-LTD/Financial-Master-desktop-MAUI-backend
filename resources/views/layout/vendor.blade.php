@@ -586,8 +586,6 @@ if (get_b() == null && $user->business()->count() > 0) {
                     @yield('section')
                 </div>
 
-
-
             </div>
             <footer class="footer">
                 <div class="container-fluid">

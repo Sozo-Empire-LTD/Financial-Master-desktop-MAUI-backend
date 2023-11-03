@@ -1,7 +1,7 @@
 @extends('layout.vendor')
 @section('section')
-    <x-bread stitle="New Sales" route="user.shop.sales.index" :title="$title" />
-    <form onkeydown="return event.key != 'Enter';" method="post" action="{{ route('user.shop.sales.store') }}">
+    <x-bread stitle="New Sales" route="user.shop.attendant.index" :title="$title" />
+    <form onkeydown="return event.key != 'Enter';" method="post" action="{{ route('user.shop.attendant.store') }}">
         <div class="row">
             @csrf
             <div class="col-xl-5 order-xl-1 order-2x">
@@ -29,13 +29,9 @@
                             <label class="col-form-label">@lang('general.Deduction')</label>
                             <input type="text" id="total_removed" name="total_removed" class="form-control" readonly>
                         </div>
-                        {{-- <div id="payed-value" style="display:none;" class="form-group col-lg-4">
-                            <label class="col-form-label">@lang('general.Amount Payed')</label>
-                            <input type="text" id="payed" name="payed" class="form-control">
-                        </div> --}}
                     </div>
                     <div class="row">
-                        {{-- <table class="table dt-responsive nowrap">
+                        <table class="table dt-responsive nowrap">
                             <thead>
                                 <tr>
                                     <th style="width: 20%;">@lang('general.Name')</th>
@@ -48,7 +44,7 @@
                             <tbody id="customers">
 
                             </tbody>
-                        </table> --}}
+                        </table>
                     </div>
                     <div class="row mt-4">
                         <p class="col-md-6 text-muted font-13 mb-4">
@@ -120,7 +116,7 @@
         <div class="row">
             <div class="col-12">
                 <div class="text-center mb-3">
-                    <a onclick="clearItems()" href="{{ route('user.shop.sales.index') }}" type="button"
+                    <a onclick="clearItems()" href="{{ route('user.shop.attendant.index') }}" type="button"
                         class="btn w-sm btn-light waves-effect">@lang('general.Cancel')</a>
                     <button id="submit" type="submit"
                         class="btn w-sm btn-success waves-effect waves-light">@lang('general.Check out')</button>
@@ -129,7 +125,8 @@
         </div>
         <!-- end row -->
     </form>
-    @if ($sale)
+
+    {{-- @if ($sale)
         <div class="d-none">
             <div id="print" class="table-responsive print-content">
                 <div style="font-size: 70px; font-weight: bold; font-family: monospace; ">
@@ -138,10 +135,7 @@
                 <table style="font-size: 70px; font-family: monospace; " class="table table-bordered table-centered mb-0">
                     <thead class="thead-light">
                         <tr>
-                            {{--                <th>SN</th> --}}
-                            {{--                        <th>@lang("general.Client Name")</th> --}}
                             <th>@lang('general.Product')</th>
-                            {{--                <th>@lang("general.Actual Date")</th> --}}
                             <th>#</th>
                             <th>@lang('general.Price')</th>
                             <th>@lang('general.Total')</th>
@@ -158,10 +152,6 @@
                             <tr>
                                 <td>{{ $item->name }}</td>
                                 <td style="font-size: 70px; font-family: monospace; ">{{ $item->quantity }} </td>
-                                {{--                    <td> --}}
-                                {{--                        {{$item->created_at->format('d/m/Y')}} --}}
-                                {{--                    </td> --}}
-
                                 <td style="font-size: 70px; font-family: monospace; ">
                                     @php
                                         $total += $item->price * $item->quantity;
@@ -223,7 +213,8 @@
                 </div>
             </div>
         </div>
-    @endif
+    @endif--}}
+
 
 @endsection
 
@@ -255,7 +246,7 @@
 
         }
 
-        
+
 
         function addToCart(id, name, price, image, description, slug, max, promotion) {
             if (!hasItemOnCart(id)) {
@@ -501,12 +492,12 @@
             }
         }
 
-        function changeBalance() {
-            let given_amount = $('#given').val();
-            let sales_total = $('#sales_total').val();
-            let balance = given_amount - sales_total;
-            $('#balance').val(balance)
-        }
+        // function changeBalance() {
+        //     let given_amount = $('#given').val();
+        //     let sales_total = $('#sales_total').val();
+        //     let balance = given_amount - sales_total;
+        //     $('#balance').val(balance)
+        // }
 
         function searchCustomer(name) {
             if (name != '') {

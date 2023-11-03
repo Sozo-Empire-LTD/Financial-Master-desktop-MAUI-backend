@@ -1,6 +1,6 @@
 @extends('layout.vendor')
 @section('section')
-    <x-bread stitle="Cashier" route="user.shop.sales.index" :title="$title" />
+    <x-bread stitle="Cashier" route="user.shop.cashier.index" :title="$title" />
 
     <div id="layout" class="row">
         <div class="col-12">
@@ -18,7 +18,7 @@
                         <div class="mt-3">
                             <p><b>@lang('general.Shop Name'): {{ $sales->business->name }}</b></p>
                             <p><b>@lang('general.Shop Address'): {{ $sales->business->address }}</b></p>
-                            <p><b>@lang('general.Shop Phonezz'): {{ $sales->business->phone }}</b></p>
+                            <p><b>@lang('general.Shop Phone'): {{ $sales->business->phone }}</b></p>
                             <p><b>@lang('general.Client Name'): {{ $sales->client_name }}</b></p>
                         </div>
                         @if ($sales->status === 'Awaiting Approval')
@@ -64,7 +64,7 @@
                             @if ($sales->status === 'Awaiting Approval')
                                 <div class="container">
                                     <a href="{{ url('accept_order', $sales->id) }}" class="btn btn-success"
-                                        style="width: 75px;">@lang('general.Approve')</a>
+                                        style="width: 75px;" onclick="print()">@lang('general.Approve')</a>
                                     <a href="{{ url('deny_order', $sales->id) }}" class="btn btn-secondary"
                                         style="width: 75px;">@lang('general.Deny')</a>
                                     <a href="{{ url('cancel_order', $sales->id) }}" class="btn btn-danger"
@@ -154,7 +154,7 @@
         </div> <!-- end col -->
     </div>
     <!-- end row -->
-     @if ($sale->status === 'Paid')
+    @if ($sales)
         <div class="d-none">
             <div id="print" class="table-responsive print-content">
                 <div style="font-size: 70px; font-weight: bold; font-family: monospace; ">
@@ -163,10 +163,7 @@
                 <table style="font-size: 70px; font-family: monospace; " class="table table-bordered table-centered mb-0">
                     <thead class="thead-light">
                         <tr>
-                            {{--                <th>SN</th> --}}
-                            {{--                        <th>@lang("general.Client Name")</th> --}}
                             <th>@lang('general.Product')</th>
-                            {{--                <th>@lang("general.Actual Date")</th> --}}
                             <th>#</th>
                             <th>@lang('general.Price')</th>
                             <th>@lang('general.Total')</th>
@@ -179,14 +176,11 @@
                         @php
                             $total = 0;
                         @endphp
-                        @foreach ($sales_item as $k => $item)
+                        @foreach ($sales->salesProduct as $k => $item)
                             <tr>
                                 <td>{{ $item->name }}</td>
-                                <td style="font-size: 70px; font-family: monospace; ">{{ $item->quantity }} </td>
-                                {{--                    <td> --}}
-                                {{--                        {{$item->created_at->format('d/m/Y')}} --}}
-                                {{--                    </td> --}}
-
+                                <td style="font-size: 70px; font-family: monospace; ">
+                                    {{ $item->quantity }} </td>
                                 <td style="font-size: 70px; font-family: monospace; ">
                                     @php
                                         $total += $item->price * $item->quantity;
@@ -211,27 +205,27 @@
                             <th style="font-size: 70px; font-family: monospace; " colspan="4">
                                 ============================</th>
                         </tr>
-                        @if ($sale->debt != null)
+                        @if ($sales->debt != null)
                             <tr>
                                 <th>@lang('general.Amount Payed')</th>
                                 <th></th>
                                 <th></th>
-                                <th>XAF {{ $sale->debt->paid }}</th>
+                                <th>XAF {{ $sales->debt->paid }}</th>
                             </tr>
                         @endif
-                        @if ($sale->debt != null && $sale->debt->company != null)
+                        @if ($sales->debt != null && $sales->debt->company != null)
                             <tr>
                                 <th>@lang('general.Insurance')</th>
                                 <th></th>
                                 <th></th>
-                                <th>{{ $sale->debt->customer->percentage }}%</th>
+                                <th>{{ $sales->debt->customer->percentage }}%</th>
                             </tr>
-                        @elseif($sale->debt != null && $sale->debt->company == null)
+                        @elseif($sales->debt != null && $sales->debt->company == null)
                             <tr>
                                 <th>@lang('general.Debt')</th>
                                 <th></th>
                                 <th></th>
-                                <th>XAF -{{ $total - $sale->debt->paid }}</th>
+                                <th>XAF -{{ $total - $sales->debt->paid }}</th>
                             </tr>
                         @endif
                     </tbody>
@@ -254,23 +248,23 @@
 
 @section('script')
     <script>
-        function print1() {
-            var printContents = $('#layout').html();
-            w = window.open();
-            w.document.write('<html><head>');
-            w.document.write(
-                '<link rel="stylesheet" href="{{ url('/assets') }}/css/bootstrap.min.css" type="text/css" />');
-            w.document.write('<link rel="stylesheet" href="{{ url('/assets') }}/css/app.min.css" type="text/css" />');
-            w.document.write('</head><body>');
-            w.document.write(printContents);
-            w.document.write('</body>');
-            w.document.write('<scr' + 'ipt type="text/javascript">' +
-                'window.onload = function() { window.print(); window.close(); };' + '</sc' + 'ript>');
-            w.document.write('</html>');
-            w.document.close();
-            w.focus();
-            return true;
-        }
+        // function print() {
+        //     var printContents = $('#layout').html();
+        //     w = window.open();
+        //     w.document.write('<html><head>');
+        //     w.document.write(
+        //         '<link rel="stylesheet" href="{{ url('/assets') }}/css/bootstrap.min.css" type="text/css" />');
+        //     w.document.write('<link rel="stylesheet" href="{{ url('/assets') }}/css/app.min.css" type="text/css" />');
+        //     w.document.write('</head><body>');
+        //     w.document.write(printContents);
+        //     w.document.write('</body>');
+        //     w.document.write('<scr' + 'ipt type="text/javascript">' +
+        //         'window.onload = function() { window.print(); window.close(); };' + '</sc' + 'ript>');
+        //     w.document.write('</html>');
+        //     w.document.close();
+        //     w.focus();
+        //     return true;
+        // }
 
         function print() {
             var printContents = $('#print').html();

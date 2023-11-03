@@ -1,6 +1,6 @@
 @extends('layout.vendor')
 @section('section')
-    <x-bread stitle="home" route="user.dashboard" :title="$title" />
+    <x-bread stitle="Attendant" route="user.dashboard" :title="$title" />
 
     <div class="row">
         <div class="col-12">

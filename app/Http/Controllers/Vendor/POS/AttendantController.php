@@ -28,10 +28,10 @@ class AttendantController extends Controller
 
     public function __construct()
     {
-        $this->middleware('permission:create_sales', ['only' => ['create', 'store']]);
-        $this->middleware('permission:see_sales', ['only' => ['index', 'show']]);
-        $this->middleware('permission:update_sales', ['only' => ['update']]);
-        $this->middleware('permission:delete_sales', ['only' => ['delete']]);
+        $this->middleware('permission:create_attendant', ['only' => ['create', 'store']]);
+        $this->middleware('permission:see_attendant', ['only' => ['index', 'show', 'create', 'store']]);
+        $this->middleware('permission:update_attendant', ['only' => ['update']]);
+        $this->middleware('permission:delete_attendant', ['only' => ['delete']]);
     }
 
     public function index(Request $request)
@@ -121,13 +121,13 @@ class AttendantController extends Controller
             return redirect()->back()->with('error', "Add at list one product to cart");
         }
         try {
-            \DB::beginTransaction();
+            DB::beginTransaction();
             $date = new DateTime();
-            $slug = \Hash::make($request->name . $date->format('Y-m-d H:i:s'));
+            $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
             $sale = new Sales();
             $sale->slug = str_replace("/", "", $slug);
             $sale->shop_id = get_b();
-            $sale->agent_id = \Auth::user()->id;
+            $sale->agent_id = Auth::user()->id;
             $sale->amount = 0;
             if ($request->name) {
                 $sale->client_name = $request->name;
@@ -167,7 +167,7 @@ class AttendantController extends Controller
             $transaction = [];
             $transaction['amount'] = $total;
             $transaction['business_id'] = get_b();
-            $transaction['logged_by'] = \Auth::user()->id;
+            $transaction['logged_by'] = Auth::user()->id;
             $transaction['type_id'] = 1;
             $transaction['slug'] = $sale->slug;
             Transactions::create($transaction);
@@ -188,7 +188,7 @@ class AttendantController extends Controller
                     'company_id' => $customer->company_id
                 ]);
             }
-            \DB::commit();
+            DB::commit();
             $data['debt'] = $debt;
             $data['sale'] = Sales::with(['debt.customer', 'debt.company', 'salesProduct'])->findOrFail($sale->id);
             $data['sales_item'] = $sales_item;
@@ -199,7 +199,7 @@ class AttendantController extends Controller
             return view('vendor.shop.attendant.create')->with($data);
             return redirect()->to(route('user.shop.attendant.create')->with($data));
         } catch (\Exception $e) {
-            \DB::rollback();
+            DB::rollback();
             echo ($e);
         }
     }
@@ -209,7 +209,7 @@ class AttendantController extends Controller
         $sales = Sales::whereSlug($slug)->first();
         $data['sales'] = $sales;
         $data['title'] = "Edit " . $sales->name;
-        if ((\Auth::user()->hasPermissions(get_b(), 'update_sales') && $sales->created_at->isToday()) || Business::find(get_b())->isMine()) {
+        if ((\Auth::user()->hasPermissions(get_b(), 'update_attendant') && $sales->created_at->isToday()) || Business::find(get_b())->isMine()) {
             return view('vendor.shop.attendant.edit')->with($data);
         }
         session()->flash("error", "Not allowed to perform this action");
@@ -233,13 +233,13 @@ class AttendantController extends Controller
         $data['sale'] = null;
         $data['sales_item'] = null;
         return view('vendor.shop.attendant.create')->with($data);
-        return view('vendor.shop.attendant.create')->with($data);
+        // return view('vendor.shop.attendant.create')->with($data);
     }
 
     public function update(Request $request, $slug)
     {
         $sale = Sales::whereSlug($slug)->first();
-        if ((\Auth::user()->hasPermissions(get_b(), 'update_sales') && $sale->created_at->isToday()) || Business::find(get_b())->isMine()) {
+        if ((\Auth::user()->hasPermissions(get_b(), 'update_attendant') && $sale->created_at->isToday()) || Business::find(get_b())->isMine()) {
             $this->validate($request, [
                 'date' => 'nullable',
                 'name' => 'nullable',
@@ -252,7 +252,7 @@ class AttendantController extends Controller
             }
 
             try {
-                \DB::beginTransaction();
+                DB::beginTransaction();
                 if ($request->name) {
                     $sale->client_name = $request->name;
                 }
@@ -326,7 +326,7 @@ class AttendantController extends Controller
             }
 
         } catch (Exception $e) {
-            \DB::rollback();
+            DB::rollback();
             session()->flash("error", "Something went wrong");
         }
         return redirect()->to(route('user.shop.attendant.index'));
