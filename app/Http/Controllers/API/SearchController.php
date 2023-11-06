@@ -37,6 +37,58 @@ class SearchController extends Controller
             'query' => $param
         ]);
     }
+
+    public function salesProducts(Request $request)
+    {
+        $param = $request->param;
+        if ($request->type && $request->type == 'qr') {
+            $data = Product::with([
+                'promotions',
+                'purchase' => function ($query) {
+                    $query->orderBy('created_at', 'desc')->take(1);
+                }
+            ])->where(function ($query) use ($param) {
+                $query->where('code', $param)
+                    ->orWhere('name', $param)
+                    ->orWhere('description', $param);
+            })->where('shop_id', get_b())->get();
+
+        } else {
+
+            $data = Product::with([
+                'promotions',
+                'purchase' => function ($query) {
+                    $query->orderBy('created_at', 'desc')->take(1);
+                }
+            ])->where(function ($query) use ($param) {
+                $query->where('code', $param)
+                    ->orWhere('name', 'like', '%' . $param . '%')
+                    ->orWhere('description', 'like', '%' . $param . '%');
+            })->where('shop_id', get_b())
+                ->get();
+        }
+
+        $data = $data->map(function ($product) {
+            $salesPrice = $this->$product->first();
+            $sales_price = $salesPrice->price;
+
+            return [
+                'id' => $product->id,
+                'name' => htmlspecialchars($product->name),
+                'image' => $product->image ? route('image.render', $product->image) : url('/image/product.png'),
+                'quantity' => $product->C_quantity(),
+                'price' => $sales_price,
+                'promotions' => $product->promotions,
+            ];
+        });
+
+        return response()->json([
+            'success' => '200',
+            'data' => Product::collection($data),
+            'query' => $param
+        ]);
+    }
+
     public function products(Request $request)
     {
         $param = $request->param;
@@ -63,12 +115,12 @@ class SearchController extends Controller
                     'purchase' => function ($query) {
                         $query->orderBy('created_at', 'desc');
                     }
-                ])
-                    ->where('name', $param)
+                ])->where('name', $param)
                     ->where('shop_id', get_b())
                     ->take(1)
                     ->get();
             }
+
         } else {
             $data = Product::with([
                 'promotions',
@@ -76,13 +128,11 @@ class SearchController extends Controller
                 => function ($query) {
                     $query->orderBy('created_at', 'desc');
                 }
-            ])
-                ->where(function ($query) use ($param) {
-                    $query->where('code', $param)
-                        ->orWhere('name', 'like', '%' . $param . '%')
-                        ->orWhere('description', 'like', '%' . $param . '%');
-                })
-                ->where('shop_id', get_b())
+            ])->where(function ($query) use ($param) {
+                $query->where('code', $param)
+                    ->orWhere('name', 'like', '%' . $param . '%')
+                    ->orWhere('description', 'like', '%' . $param . '%');
+            })->where('shop_id', get_b())
                 ->get();
         }
 
