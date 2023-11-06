@@ -64,16 +64,8 @@
                             @lang('vendor/shop/transfers/index.Search Item by Name , Category or Description')
                         </p>
                         <div class="col-md-6 form-group">
-                            <<<<<<< HEAD <input onchange="search(this.value)" on onkeypress="search(this.value)"
-                                type="text" placeholder="@lang('general.Type to search')" class="form-control">
-                                =======
-                                <<<<<<< HEAD <input onkeyup="search(this.value)" type="text"
-                                    placeholder="@lang('general.Type to search')" class="form-control">
-                                    =======
-                                    <input onchange="search(this.value)" on onkeypress="search(this.value)" type="text"
-                                        placeholder="@lang('general.Type to search')" class="form-control">
-                                    >>>>>>> cd9542f (Fixed dashboard start date)
-                                    >>>>>>> b8a0ad7 (Fixed dashboard start date)
+                            <input onchange="search(this.value)" on onkeypress="search(this.value)" type="text"
+                                placeholder="@lang('general.Type to search')" class="form-control">
                         </div>
 
                         <p class="col-md-6 text-muted font-13 mb-4">
@@ -572,11 +564,27 @@
         }
 
         function search(name) {
+<<<<<<< HEAD
 
             clearItems()
             if (name != '') {
                 searchString = name
                 searchValue = $.ajax({
+=======
+<<<<<<< HEAD
+<<<<<<< HEAD
+            if(name!=''){
+
+                searchString = name
+                searchValue = $.ajax({
+=======
+=======
+            clearItems()
+>>>>>>> 49e90e1 (Auto Printing (#26))
+            if (name != '') {
+                $.ajax({
+>>>>>>> cd9542f (Fixed dashboard start date)
+>>>>>>> 6f6ff43 (Auto Printing (#26))
                     type: "GET",
                     url: "{{ route('search.saleproduct') }}",
                     dataType: 'JSON',
@@ -629,6 +637,13 @@
         }
 
         function searchQr(name) {
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+
+=======
+>>>>>>> 6f6ff43 (Auto Printing (#26))
+>>>>>>> 2ceaf13 (Auto Printing (#26))
             clearItems()
             if (name != '') {
                 $.ajax({
