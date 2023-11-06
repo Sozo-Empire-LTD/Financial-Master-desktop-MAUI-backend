@@ -22,8 +22,7 @@ class Sales extends Migration
             $table->enum('type', config('constants.TYPES'))->default('NORMAL')->nullable();
             $table->string('client_name')->default('Default Client');
             $table->float('amount');
-            $table->enum('status', config('constants.SALES_STATUS'))->default('awaiting approval');
-            $table->timestamps();
+            $table->enum('status', config('constants.SALES_STATUS'))->default('awaiting approval')->nullable();
         });
     }
 

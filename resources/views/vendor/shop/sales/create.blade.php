@@ -559,10 +559,11 @@
         }
 
         function search(name) {
+            clearItems()
             if (name != '') {
                 $.ajax({
                     type: "GET",
-                    url: "{{ route('search.product') }}",
+                    url: "{{ route('search.saleproduct') }}",
                     dataType: 'JSON',
                     data: {
                         'param': name
@@ -607,10 +608,11 @@
         }
 
         function searchQr(name) {
+            clearItems()
             if (name != '') {
                 $.ajax({
                     type: "GET",
-                    url: "{{ route('search.product') }}",
+                    url: "{{ route('search.saleproduct') }}",
                     dataType: 'JSON',
                     data: {
                         'param': name,

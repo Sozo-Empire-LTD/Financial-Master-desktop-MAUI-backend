@@ -38,14 +38,14 @@
                             <p class="m-b-10"><strong>@lang('general.Recorded Date') : </strong>
                                 {{ $sales->updated_at->format('d/m/Y') }}
                             <p class="m-b-10"><strong>@lang('general.Sales Time') : </strong> {{ $sales->created_at->format('H:i') }}
-                            <p class="m-b-10"><strong>@lang('general.Sales Status') : </strong> <x-status :status="$sales->status" /></p>
+                            <p class="m-b-10"><strong>@lang('general.Sales Status') : </strong> {{ $sales->status }}</p>
 
                             {{--                            <p class="m-b-10"><strong>Sales Status : </strong> <x-status :status="$sales->status"/></p> --}}
                             <p class="m-b-10"><strong>@lang('general.Sales Id'). : </strong> <span
-                                    class="float-right">{{ $sales->id }}</span></p>
+                                    class="float-center">{{ $sales->id }}</span></p>
                             <p class="m-b-10"><strong>@lang('general.Agent Name'). : </strong> <span
-                                    class="float-right">{{ $sales->user->first_name }}
-                                    {{ $sales->user->last_name }}</span></p>
+                                    class="float-center">{{ ucwords($sales->user->first_name) }}
+                                    {{ ucwords($sales->user->last_name) }}</span></p>
                         </div>
                     </div><!-- end col -->
                 </div>
@@ -121,18 +121,159 @@
         </div> <!-- end col -->
     </div>
     <!-- end row -->
+    @if ($sales)
+        <div class="d-none">
+            <div id="print" class="table-responsive print-content">
+                <div style="font-size: 70px; font-weight: bold; font-family: monospace; ">
+                    ============================
+                </div>
+                <table style="font-size: 70px; font-family: monospace; " class="table table-bordered table-centered mb-0">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>@lang('general.Product')</th>
+                            <th>#</th>
+                            <th>@lang('general.Price')</th>
+                            <th>@lang('general.Total')</th>
+                        </tr>
+                        <tr>
+                            <th colspan="4"> ----------------------------</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @php
+                            $total = 0;
+                        @endphp
+                        @foreach ($sales->salesProduct as $k => $item)
+                            <tr>
+                                <td>{{ $item->name }}</td>
+                                <td style="font-size: 70px; font-family: monospace; ">
+                                    {{ $item->quantity }} </td>
+                                <td style="font-size: 70px; font-family: monospace; ">
+                                    @php
+                                        $total += $item->price * $item->quantity;
+                                    @endphp
+                                    {{ $item->price }}
+                                </td>
+                                <td style="font-size: 70px; font-family: monospace; ">
+                                    {{ $item->price * $item->quantity }}
+                                </td>
+                            </tr>
+                        @endforeach
+                        <tr>
+                            <td colspan="4">----------------------------</td>
+                        </tr>
+                        <tr>
+                            <th>@lang('general.Total')</th>
+                            <th></th>
+                            <th style="font-size: 70px; font-family: monospace; " colspan="2">XAF {{ $total }}
+                            </th>
+                        </tr>
+                        <tr>
+                            <th style="font-size: 70px; font-family: monospace; " colspan="4">
+                                ============================</th>
+                        </tr>
+                        @if ($sales->debt != null)
+                            <tr>
+                                <th>@lang('general.Amount Payed')</th>
+                                <th></th>
+                                <th></th>
+                                <th>XAF {{ $sales->debt->paid }}</th>
+                            </tr>
+                        @endif
+                        @if ($sales->debt != null && $sales->debt->company != null)
+                            <tr>
+                                <th>@lang('general.Insurance')</th>
+                                <th></th>
+                                <th></th>
+                                <th>{{ $sales->debt->customer->percentage }}%</th>
+                            </tr>
+                        @elseif($sales->debt != null && $sales->debt->company == null)
+                            <tr>
+                                <th>@lang('general.Debt')</th>
+                                <th></th>
+                                <th></th>
+                                <th>XAF -{{ $total - $sales->debt->paid }}</th>
+                            </tr>
+                        @endif
+                    </tbody>
+                </table>
+                <div style="font-size: 50px; font-family: monospace; " class="row">
+                    <div class="col-md-12">
+                        &copy;
+                        <script>
+                            let CurrentYear = new Date().getFullYear();
+                            document.write(CurrentYear)
+                        </script> Sozo Empire Ltd. All Rights Reserved.
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    @endif
 @endsection
 
 @section('script')
     <script>
+        var $sale = {!! json_encode($sales) !!};
+
         function print() {
-            var printContents = $('#layout').html();
+            var printContents = $('#print').html();
+
+
+
             w = window.open();
             w.document.write('<html><head>');
             w.document.write(
                 '<link rel="stylesheet" href="{{ url('/assets') }}/css/bootstrap.min.css" type="text/css" />');
             w.document.write('<link rel="stylesheet" href="{{ url('/assets') }}/css/app.min.css" type="text/css" />');
+            w.document.write('<link rel="stylesheet" href="{{ url('/assets') }}/css/xeus.css" type="text/css" />');
+            w.document.write('<style> .btn,a,button{ display: none} </style>');
             w.document.write('</head><body>');
+            if ($sale != null) {
+
+                w.document.write('<div class="clearfix">' +
+                    '                    <div class="float-left">' +
+                    {{--                '                        <img src="{{ url('public/image/logo-clr.png') }}" alt="" height="35">' + --}} '                    </div>' +
+                    '                    <div class="float-right">' +
+                    // '                        <h4 class="m-0 d-print-none">Sales Invoice</h4>' +
+                    '                    </div>' +
+                    '                </div>' +
+                    '' +
+                    '                <div style="font-size: 60px; font-family: monospace;"  class="row">' +
+                    '                    <div class="col-md-8">' +
+                    '                        <div class="mt-3">' +
+                    '                            <p><b>{{ \App\Business::find(get_b())->name }}</b></p>' +
+                    '                            <p><b>Address: {{ \App\Business::find(get_b())->address }}</b></p>' +
+                    '                            <p><b>Phone: {{ \App\Business::find(get_b())->phone }}</b></p>' +
+                    '                            <p><b>Date: {{ \Illuminate\Support\Carbon::now()->toDayDateTimeString() }}</b></p>' +
+                    '                        </div>' +
+                    '' +
+                    '                    </div><!-- end col -->' +
+                    '                    <div class="col-md-4">' +
+                    '                        <div class="mt-3">' +
+                    {{-- '                            <img class="d-flex align-self-center mr-3 rounded-circle" src="{{route('image.render',\App\Business::find(get_b())->logo)}}" onerror="this.onerror=null; this.src=\'{{url('/assets/images/avatar.png') }}\'"  height="120">' + --}} '                        </div>' +
+                    '                    </div><!-- end col -->' +
+                    '                    <div class="col-md-4">' +
+                    '                    </div><!-- end col -->' +
+                    '                   </div>' +
+                    '                     <div class="row">' +
+                    '                    <div style="font-size: 60px; font-family: monospace;" class="col-md-8">' +
+                    '                        <div class="mt-3">' +
+                    {{-- '                            <p><b>Shop Name: {{\App\Business::find(get_b())->name}}</b></p>' + --}} {{-- '                            <p><b>Shop Address: {{\App\Business::find(get_b())->address}}</b></p>' + --}} {{-- '                            <p><b>Shop Phone: {{\App\Business::find(get_b())->phone}}</b></p>' + --}} '                            <p><b>Client: ' +
+                    $sale.client_name + '</b></p>' +
+                    '                            <p><b>Agent: {{ \Illuminate\Support\Facades\Auth::user()->first_name }} {{ \Illuminate\Support\Facades\Auth::user()->last_name }}</b></p>' +
+                    '                        </div>' +
+                    '' +
+                    '                    </div><!-- end col -->' +
+                    '                    <div class="col-md-4">' +
+                    '                        <div class="mt-3">' +
+                    {{-- '                            <img class="d-flex align-self-center mr-3 rounded-circle" src="{{route('image.render',\App\Business::find(get_b())->logo)}}" onerror="this.onerror=null; this.src=\'{{url('/assets/images/avatar.png') }}\'"  height="120">' + --}} '                        </div>' +
+                    '                    </div><!-- end col -->' +
+                    '                    <div class="col-md-4">' +
+                    '                    </div><!-- end col -->' +
+                    '                </div>')
+                {{--            w.document.write('<h2 class="mt-4">{{$title}}</h2>'); --}}
+            }
             w.document.write(printContents);
             w.document.write('</body>');
             w.document.write('<scr' + 'ipt type="text/javascript">' +

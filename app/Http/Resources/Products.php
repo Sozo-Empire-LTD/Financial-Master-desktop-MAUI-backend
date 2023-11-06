@@ -11,16 +11,18 @@ class Products extends JsonResource
     public function toArray($request)
     {
         $lastPurchase = $this->purchase->first();
-        $lastPurchasePrice = $lastPurchase ? $lastPurchase->price : $this->C_quantity();
-        $lastPurchaseQuantity = $lastPurchase ? $lastPurchase->quantity : $this->price;
+        $lastPurchasePrice = $lastPurchase ? $lastPurchase->price : $this->price;
+        // $lastPurchaseQuantity = $lastPurchase ? $lastPurchase->quantity : $this->price;
 
         return [
             'id' => $this->id,
             'name' => htmlspecialchars($this->name),
             'image' => $this->image ? route('image.render', $this->image) : url('/image/product.png'),
-            'quantity' => $lastPurchaseQuantity,
+            'quantity' => $this->C_quantity(),
+            // $lastPurchaseQuantity,
             'price' => $lastPurchasePrice,
             'promotions' => $this->promotions,
         ];
     }
 }
+

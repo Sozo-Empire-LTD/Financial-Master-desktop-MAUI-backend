@@ -14,16 +14,15 @@ class Customers extends JsonResource
      */
     public function toArray($request)
     {
-        if($this->company){
+        if ($this->company) {
             return [
                 'id' => $this->id,
-                'company'=>$this->company->name,
-                'company_id'=>$this->company->id,
+                'company' => $this->company->name,
+                'company_id' => $this->company->id,
                 'name' => htmlspecialchars($this->name),
                 'percentage' => $this->percentage,
             ];
-        }
-        else {
+        } else {
             return [
                 'id' => $this->id,
                 'name' => htmlspecialchars($this->name),

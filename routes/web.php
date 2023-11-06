@@ -152,7 +152,9 @@ Route::get('/language/{locale}', function ($locale) {
 
 Route::get('', ['as' => 'home', 'uses' => 'WelcomeController@index']);
 
+// API
 Route::get('search/product', 'API\SearchController@products')->name('search.product');
+Route::get('search/saleproduct', 'API\SearchController@salesProducts')->name('search.saleproduct');
 Route::get('search/customers', 'API\SearchController@customers')->name('search.customers');
 Route::get('top/product', 'API\SearchController@topProducts')->name('top.product');
 Route::get('search/product_q', 'API\SearchController@productsQ')->name('search.productQ');

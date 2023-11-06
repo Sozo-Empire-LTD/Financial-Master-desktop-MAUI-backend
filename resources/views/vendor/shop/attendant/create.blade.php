@@ -127,7 +127,7 @@
     </form>
 
     {{-- @if ($sale)
-        <div class="d-none">
+        <!-- <div class="d-none">
             <div id="print" class="table-responsive print-content">
                 <div style="font-size: 70px; font-weight: bold; font-family: monospace; ">
                     ============================
@@ -212,7 +212,7 @@
 
                 </div>
             </div>
-        </div>
+        </div> -->
     @endif--}}
 
 
@@ -234,7 +234,7 @@
         sessionStorage.setItem('customers', JSON.stringify(customers));
         if ($sale != null) {
             sessionStorage.setItem('cart', JSON.stringify([]));
-            print()
+            // print()
         }
         refresh();
         refreshCustomers();
