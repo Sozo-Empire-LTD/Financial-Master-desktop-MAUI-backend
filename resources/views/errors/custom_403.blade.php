@@ -8,7 +8,7 @@
 
     <div class="container">
         <div class="align-itmes-center justify-content-center">
-            <h1 class="text-center ">You Don't Have Permission to Access this Page</h1>
+            <h1 class="text-center ">You Don't Have Permission to Access this Page. Please Contact Admin.</h1>
         </div>
     </div>
 @endsection

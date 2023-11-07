@@ -27,7 +27,7 @@ return [
         ['id' => '15', 'name' => 'PurchaseOrder'],
         ['id' => '16', 'name' => 'Cashier'],
         ['id' => '17', 'name' => 'Attendant'],
-        ['id' => '18', 'name' => 'split'],
+        ['id' => '18', 'name' => 'Split'],
     ],
     'COMMON_PERMISSION' => ['See', 'Create', 'Update', 'Delete', 'Suspend', 'Activate'],
     'TRANSACTION_PERMISSION' => ['Validate', 'Activate'],

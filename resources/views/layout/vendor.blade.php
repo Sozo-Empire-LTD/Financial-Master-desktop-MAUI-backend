@@ -115,8 +115,8 @@ if (get_b() == null && $user->business()->count() > 0) {
                                         <img src="{{ route('image.render', $inv->sender->photo) }}"
                                             class="img-fluid rounded-circle" alt="" />
                                     </div>
-                                    <p class="notify-details">{{ $inv->sender->first_name }}
-                                        {{ $inv->sender->last_name }}</p>
+                                    <p class="notify-details">{{ ucwords($inv->sender->first_name) }}
+                                        {{ ucwords($inv->sender->last_name) }}</p>
                                     <p class="text-muted mb-0 user-msg">
                                         <small>{{ $inv->message }}</small>
                                     </p>
@@ -161,7 +161,8 @@ if (get_b() == null && $user->business()->count() > 0) {
                         href="#" role="button" aria-haspopup="false" aria-expanded="false">
                         <img src="{{ route('image.render', $user->photo) }}" alt="" class="rounded-circle">
                         <span class="pro-user-name ml-1">
-                            {{ explode(' ', \Auth::user()->first_name)[0] }}<i class="mdi mdi-chevron-down"></i>
+                            {{ ucwords(explode(' ', \Auth::user()->first_name)[0]) }}<i
+                                class="mdi mdi-chevron-down"></i>
                         </span>
                     </a>
                     <div class="dropdown-menu dropdown-menu-right ">

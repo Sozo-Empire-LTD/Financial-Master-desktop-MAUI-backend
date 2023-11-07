@@ -1,154 +1,158 @@
 @extends('layout.vendor')
 @section('section')
- <x-bread stitle="Home" route="user.users.index" :title="$title"/>
-
-<div class="row">
-    <div class="col-md-6 col-xl-3">
-        <div class="widget-rounded-circle card-box">
-            <div class="row">
-                <div class="col-6">
-                    <div class="avatar-lg rounded-circle bg-soft-primary border">
-                        <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
-                    </div>
-                </div>
-                <div class="col-6">
-                    <div class="text-right">
-                        <h3 class="text-dark mt-1"><span data-plugin="counterup">{{round($value1, 2)}}</span></h3>
-                        <p class="text-muted mb-0">@lang("vendor/index.Today's Income")</p>
-                    </div>
-                </div>
-            </div> <!-- end row-->
-        </div> <!-- end widget-rounded-circle-->
-    </div> <!-- end col-->
-
-    <div onclick="dated(7)" class="col-md-6 col-xl-3">
-        <div class="widget-rounded-circle card-box">
-            <div data-toggle="tooltip" data-placement="bottom" title="Click to View Weekly Chart" class="row">
-                <div class="col-6">
-                    <div class="avatar-lg rounded-circle bg-soft-success border">
-                         <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
-                    </div>
-                </div>
-                <div class="col-6">
-                    <div class="text-right">
-                        <h3 class="text-dark mt-1"><span data-plugin="counterup">{{round($value2, 2)}}</span></h3>
-                        <p class="text-muted  mb-0">@lang('vendor/index.Weekly Income')</p>
-                    </div>
-                </div>
-            </div> <!-- end row-->
-        </div> <!-- end widget-rounded-circle-->
-    </div> <!-- end col-->
-
-    <div onclick="dated(30)" class="col-md-6 col-xl-3">
-        <div class="widget-rounded-circle card-box">
-            <div data-toggle="tooltip" data-placement="bottom" title="Click to View Monthly Chart" class="row">
-                <div class="col-6">
-                    <div class="avatar-lg rounded-circle bg-soft-info border">
-                        <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
-                    </div>
-                </div>
-                <div class="col-6">
-                    <div class="text-right">
-                        <h3 class="text-dark mt-1"><span data-plugin="counterup">{{round($value3, 2)}}</span></h3>
-                        <p class="text-muted  mb-0">@lang('vendor/index.Monthly Income')</p>
-                    </div>
-                </div>
-            </div> <!-- end row-->
-        </div> <!-- end widget-rounded-circle-->
-    </div> <!-- end col-->
-
-    <div class="col-md-6 col-xl-3">
-        <div class="widget-rounded-circle card-box">
-            <div class="row">
-                <div class="col-6">
-                    <div class="avatar-lg rounded-circle bg-soft-warning border">
-                        <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
-                    </div>
-                </div>
-                <div class="col-6">
-                    <div class="text-right">
-                        <h3 class="text-dark mt-1"><span data-plugin="counterup">{{round($value4, 2)}}</span></h3>
-                        <p class="text-muted  mb-0">@lang('vendor/index.Annual Income')</p>
-                    </div>
-                </div>
-            </div> <!-- end row-->
-        </div> <!-- end widget-rounded-circle-->
-    </div> <!-- end col-->
-    </div>
-    <!-- end row -->
- @if(\App\Business::find(get_b()) && \App\Business::find(get_b())->isShop())
- <div class="row">
-     <div class="col-xl-12">
-         <div class="card-box">
-             <canvas id="myChart" style="width:100%;max-width:100%"></canvas>
-
-
-         </div>
-     </div>
- </div>
-@endif
+    <x-bread stitle="Home" route="user.users.index" :title="$title" />
 
     <div class="row">
-    <div class="col-xl-12">
-        <div class="card-box">
-            <h4 class="header-title mb-3">@lang('vendor/index.Recent Transactions')</h4>
+        <div class="col-md-6 col-xl-3">
+            <div class="widget-rounded-circle card-box">
+                <div class="row">
+                    <div class="col-6">
+                        <div class="avatar-lg rounded-circle bg-soft-primary border">
+                            <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="text-right">
+                            <h3 class="text-dark mt-1"><span data-plugin="counterup">{{ round($value1, 2) }}</span></h3>
+                            <p class="text-muted mb-0">@lang("vendor/index.Today's Income")</p>
+                        </div>
+                    </div>
+                </div> <!-- end row-->
+            </div> <!-- end widget-rounded-circle-->
+        </div> <!-- end col-->
 
-            <div class="table-responsive">
-                <table class="table table-centered table-hover mb-0">
-                    <thead>
-                        <tr>
-                            <th class="border-top-0">@lang('vendor/index.User Name')</th>
-                            <th class="border-top-0">@lang('vendor/index.Type')</th>
-                            <th class="border-top-0">@lang('vendor/index.Date')</th>
-                            <th class="border-top-0">@lang('vendor/index.Amount')</th>
-                            <th class="border-top-0"></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                       @if(App\Business::find(get_b()) != null)
-                           @forelse(App\Business::find(get_b())->transactions()->latest()->paginate(20) as $transaction)
-                               <tr>
-                                   <td>{{$transaction->user->first_name}} {{$transaction->user->last_name}}</td>
-                                   <td>{{$transaction->type->name}}</td>
-                                   <td>{{$transaction->created_at->format('d/m/y')}}</td>
-                                   <td>{{$transaction->amount}} XAF</td>
-                                   <td>
-                                       <x-transaction-detail :type="$transaction->type_id" :slug="$transaction->slug"/>
-                                   </td>
-                               </tr>
-                           @empty
-                               <tr>
-                                   <td colspan="6" align="center">@lang('vendor/index.No Recent Transactions') </td>
-                               </tr>
-                           @endforelse
-                       @else
-                           <tr>
-                               <td colspan="6" align="center">@lang('vendor/index.No Recent Transactions') </td>
-                           </tr>
-                    @endif
-                    </tbody>
-                </table>
-            </div> <!-- end table-responsive -->
+        <div onclick="dated(7)" class="col-md-6 col-xl-3">
+            <div class="widget-rounded-circle card-box">
+                <div data-toggle="tooltip" data-placement="bottom" title="Click to View Weekly Chart" class="row">
+                    <div class="col-6">
+                        <div class="avatar-lg rounded-circle bg-soft-success border">
+                            <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="text-right">
+                            <h3 class="text-dark mt-1"><span data-plugin="counterup">{{ round($value2, 2) }}</span></h3>
+                            <p class="text-muted  mb-0">@lang('vendor/index.Weekly Income')</p>
+                        </div>
+                    </div>
+                </div> <!-- end row-->
+            </div> <!-- end widget-rounded-circle-->
+        </div> <!-- end col-->
 
-        </div> <!-- end card-box-->
-    </div> <!-- end col-->
+        <div onclick="dated(30)" class="col-md-6 col-xl-3">
+            <div class="widget-rounded-circle card-box">
+                <div data-toggle="tooltip" data-placement="bottom" title="Click to View Monthly Chart" class="row">
+                    <div class="col-6">
+                        <div class="avatar-lg rounded-circle bg-soft-info border">
+                            <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="text-right">
+                            <h3 class="text-dark mt-1"><span data-plugin="counterup">{{ round($value3, 2) }}</span></h3>
+                            <p class="text-muted  mb-0">@lang('vendor/index.Monthly Income')</p>
+                        </div>
+                    </div>
+                </div> <!-- end row-->
+            </div> <!-- end widget-rounded-circle-->
+        </div> <!-- end col-->
+
+        <div class="col-md-6 col-xl-3">
+            <div class="widget-rounded-circle card-box">
+                <div class="row">
+                    <div class="col-6">
+                        <div class="avatar-lg rounded-circle bg-soft-warning border">
+                            <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="text-right">
+                            <h3 class="text-dark mt-1"><span data-plugin="counterup">{{ round($value4, 2) }}</span></h3>
+                            <p class="text-muted  mb-0">@lang('vendor/index.Annual Income')</p>
+                        </div>
+                    </div>
+                </div> <!-- end row-->
+            </div> <!-- end widget-rounded-circle-->
+        </div> <!-- end col-->
+    </div>
+    <!-- end row -->
+    @if (\Auth::user()->hasPermissionTo(get_b(), ['create_roles', 'see_roles', 'see_users']))
+        @if (\App\Business::find(get_b()) && \App\Business::find(get_b())->isShop())
+            <div class="row">
+                <div class="col-xl-12">
+                    <div class="card-box">
+                        <canvas id="myChart" style="width:100%;max-width:100%"></canvas>
+
+
+                    </div>
+                </div>
+            </div>
+        @endif
+    @endif
+
+    <div class="row">
+        <div class="col-xl-12">
+            <div class="card-box">
+                <h4 class="header-title mb-3">@lang('vendor/index.Recent Transactions')</h4>
+
+                <div class="table-responsive">
+                    <table class="table table-centered table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th class="border-top-0">@lang('vendor/index.User Name')</th>
+                                <th class="border-top-0">@lang('vendor/index.Type')</th>
+                                <th class="border-top-0">@lang('vendor/index.Date')</th>
+                                <th class="border-top-0">@lang('vendor/index.Amount')</th>
+                                <th class="border-top-0"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (App\Business::find(get_b()) != null)
+                                @forelse(App\Business::find(get_b())->transactions()->latest()->paginate(20) as $transaction)
+                                    <tr>
+                                        <td>{{ ucwords($transaction->user->first_name) }}
+                                            {{ ucwords($transaction->user->last_name) }}</td>
+                                        <td>{{ $transaction->type->name }}</td>
+                                        <td>{{ $transaction->created_at->format('d/m/y') }}</td>
+                                        <td>{{ $transaction->amount }} XAF</td>
+                                        <td>
+                                            <x-transaction-detail :type="$transaction->type_id" :slug="$transaction->slug" />
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="6" align="center">@lang('vendor/index.No Recent Transactions') </td>
+                                    </tr>
+                                @endforelse
+                            @else
+                                <tr>
+                                    <td colspan="6" align="center">@lang('vendor/index.No Recent Transactions') </td>
+                                </tr>
+                            @endif
+                        </tbody>
+                    </table>
+                </div> <!-- end table-responsive -->
+
+            </div> <!-- end card-box-->
+        </div> <!-- end col-->
     </div>
     <!-- end row-->
 @endsection
 @section('script')
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.5.0/Chart.min.js"></script>
     <script>
-        $(document).ready(function(){
+        $(document).ready(function() {
             $('[data-toggle="tooltip"]').tooltip();
         });
         clearItems();
         datedWeek();
+
         function clearItems() {
-            sessionStorage.setItem('items',JSON.stringify([]));
-            sessionStorage.setItem('purchase',JSON.stringify([]));
-            sessionStorage.setItem('cart',JSON.stringify([]));
-            sessionStorage.setItem('defect',JSON.stringify([]));
-            sessionStorage.setItem('promotion',JSON.stringify([]));
+            sessionStorage.setItem('items', JSON.stringify([]));
+            sessionStorage.setItem('purchase', JSON.stringify([]));
+            sessionStorage.setItem('cart', JSON.stringify([]));
+            sessionStorage.setItem('defect', JSON.stringify([]));
+            sessionStorage.setItem('promotion', JSON.stringify([]));
 
         }
         var label = [];
@@ -158,16 +162,15 @@
         var items = {};
         dated(value);
 
-        function dated(value){
+        function dated(value) {
             label = [];
             purchase = [];
             sales = [];
             profit = [];
             items = {};
-            if(value === 30){
+            if (value === 30) {
                 return datedMonth(value)
-            }
-            else if(value === 7){
+            } else if (value === 7) {
                 return datedWeek(value)
 
             }
@@ -179,9 +182,9 @@
                 url: "/products/profits_week",
                 dataType: 'JSON',
                 data: {
-                    'param':name
+                    'param': name
                 },
-                success: function (response) {
+                success: function(response) {
                     let html = "";
                     items = response;
                     // purchase = items.purchases;
@@ -190,22 +193,23 @@
                     console.dir(items.purchases)
                     calculate(7)
                 },
-                error: function(e){
+                error: function(e) {
                     console.log(e);
                 }
             });
 
 
         }
+
         function datedMonth(value) {
             $.ajax({
                 type: "GET",
                 url: "/products/profits_month",
                 dataType: 'JSON',
                 data: {
-                    'param':value
+                    'param': value
                 },
-                success: function (response) {
+                success: function(response) {
                     let html = "";
                     items = response;
                     // purchase = items.purchases;
@@ -214,7 +218,7 @@
                     console.dir(items.purchases)
                     calculate(value)
                 },
-                error: function(e){
+                error: function(e) {
                     console.log(e);
                 }
             });
@@ -222,22 +226,21 @@
 
         }
 
-        function calculate(value){
+        function calculate(value) {
 
-            if(value === 7){
-                let weekdays = [ "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+            if (value === 7) {
+                let weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
                 //Use the getDay() method to get the day.
                 let date = new Date();
                 let day = date.getDay();
                 console.log(day);
-                for(let i = day; i > day-7; i--){
-                    if(i < 0){
-                        label.push(weekdays[7+i]);
-                    }
-                    else
+                for (let i = day; i > day - 7; i--) {
+                    if (i < 0) {
+                        label.push(weekdays[7 + i]);
+                    } else
                         label.push(weekdays[i]);
                 }
-                for(let i = 0; i < 7; i++){
+                for (let i = 0; i < 7; i++) {
                     console.log(i);
                     purchase.push(0);
                     sales.push(0);
@@ -291,31 +294,28 @@
                 console.dir(sales);
                 console.dir(profit);
                 setGraph()
-            }
-            else if(value === 30){
+            } else if (value === 30) {
 
                 let date = new Date();
                 let year = date.getFullYear();
                 let month = date.getMonth();
                 let day = date.getDate();
                 console.log(month);
-                if(month === 0){
+                if (month === 0) {
                     month = 12
                 }
                 let month_days = new Date(year, month, 0).getDate();
                 console.log(month_days)
-                for(let i = day; i > day-30; i--){
-                    if(i < 0){
+                for (let i = day; i > day - 30; i--) {
+                    if (i < 0) {
                         label.push(month_days + i);
-                    }
-                    else if(i === 0){
+                    } else if (i === 0) {
                         label.push(month_days);
 
-                    }
-                    else
+                    } else
                         label.push(i);
                 }
-                for(let i = 0; i < 30; i++){
+                for (let i = 0; i < 30; i++) {
                     console.log(i);
                     purchase.push(0);
                     sales.push(0);
@@ -352,7 +352,7 @@
 
         }
 
-        function setGraph(){
+        function setGraph() {
 
             new Chart("myChart", {
                 type: "line",
@@ -376,12 +376,12 @@
                     }]
                 },
                 options: {
-                    legend: {display: true}
+                    legend: {
+                        display: true
+                    }
                 }
             });
 
         }
     </script>
-
-
 @endsection

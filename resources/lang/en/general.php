@@ -45,6 +45,7 @@ return [
     "Deny" => "Deny",
     "Approve" => "Approve",
     "Attendant" => "Attendant",
+    "Invite User"=> "Invite User",
 
 
     // Expenses

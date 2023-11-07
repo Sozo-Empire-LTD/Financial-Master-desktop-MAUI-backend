@@ -17,6 +17,19 @@ if (!function_exists('get_b')) {
     }
 }
 
+if (!function_exists('get_r')) {
+    function get_r()
+    {
+        $slug = \Session::get('current_role');
+        if (\App\Roles::whereSlug($slug)->first() == null) {
+            return null;
+        } else {
+            return \App\Roles::whereSlug($slug)->first()->id;
+        }
+
+    }
+}
+
 if (!function_exists('net_income')) {
     function net_income($id){
         $business = \App\Business::find($id);

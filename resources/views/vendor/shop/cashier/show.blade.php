@@ -292,7 +292,8 @@
                     '                        <div class="mt-3">' +
                     {{-- '                            <p><b>Shop Name: {{\App\Business::find(get_b())->name}}</b></p>' + --}} {{-- '                            <p><b>Shop Address: {{\App\Business::find(get_b())->address}}</b></p>' + --}} {{-- '                            <p><b>Shop Phone: {{\App\Business::find(get_b())->phone}}</b></p>' + --}} '                            <p><b>Client: ' +
                     $sale.client_name + '</b></p>' +
-                    '                            <p><b>Agent: {{ \Illuminate\Support\Facades\Auth::user()->first_name }} {{ \Illuminate\Support\Facades\Auth::user()->last_name }}</b></p>' +
+                    '                            <p><b>Agent: {{ ucwords(\Illuminate\Support\Facades\Auth::user()->first_name) }} {{ ucwords(\Illuminate\Support\Facades\Auth::user()->last_name) }}</b></p>' +
+                    // '                            <p><b>Cashier: {{ \Illuminate\Support\Facades\Auth::user()->first_name }} {{ \Illuminate\Support\Facades\Auth::user()->last_name }}</b></p>' +
                     '                        </div>' +
                     '' +
                     '                    </div><!-- end col -->' +
