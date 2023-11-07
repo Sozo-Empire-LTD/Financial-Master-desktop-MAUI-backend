@@ -6,11 +6,15 @@ use App\Business;
 use App\Category;
 use App\Http\Controllers\Controller;
 use App\Product;
+use App\Sales;
+use App\SalesProduct;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
 
@@ -31,8 +35,8 @@ class TransferController extends Controller
             'to' => date('d/m/Y'),
             'from' => Carbon::now()->subWeek()->format('d/m/Y')
         ];
-        $sales = \App\Business::find(get_b())->sales()->where('type', 'TRANSFER');
-        $purchases = \App\Business::find(get_b())->purchases()->where('type', 'TRANSFER');
+        $sales = Business::find(get_b())->sales()->where('type', 'TRANSFER');
+        $purchases = Business::find(get_b())->purchases()->where('type', 'TRANSFER');
 //        $sales = new Collection($sales);
 //        $sales = (object)$sales;
 
@@ -128,10 +132,10 @@ class TransferController extends Controller
             if($receiver->id !== get_b())
             {
 
-            \DB::beginTransaction();
+            DB::beginTransaction();
             $date = new \DateTime();
-            $slug = \Hash::make($request->name.$date->format('Y-m-d H:i:s'));
-            $sale = new \App\Sales();
+            $slug = Hash::make($request->name.$date->format('Y-m-d H:i:s'));
+            $sale = new Sales();
             $sale->slug = str_replace("/","",$slug);
             $sale->shop_id = get_b();
             $sale->agent_id= \Auth::user()->id;
@@ -155,7 +159,7 @@ class TransferController extends Controller
             $total = 0;
             $new_purchase = [];
             foreach($data as $d){
-                $pProduct = new \App\SalesProduct();
+                $pProduct = new SalesProduct();
                 $pProduct->sales_id = $sale->id;
                 $pProduct->product_id = $d->id;
 
@@ -169,7 +173,7 @@ class TransferController extends Controller
                     $tTheProduct->quantity = $d->quantity - $costPrice['quantity'];
                     array_push($new_data, $tTheProduct);
                 }
-                if($d->quantity > \App\Product::find($d->id)->C_quantity()){
+                if($d->quantity > Product::find($d->id)->C_quantity()){
                     return redirect()->back()->with('error', 'Something Went wrong, refresh page and try again');
                 }
                 $pProduct->price = $costPrice['price'];
@@ -285,16 +289,16 @@ class TransferController extends Controller
             'name' => 'nullable',
             'data' => 'required',
         ]);
-    
+
         if (count(json_decode($request->data)) == 0) {
             return redirect()->back()->with('error', "Add at least one product to the cart");
         }
-    
+
         try {
             \DB::beginTransaction();
             $date = new \DateTime();
             $slug = \Hash::make($request->name.$date->format('Y-m-d H:i:s'));
-    
+
             $purchase = new \App\Purchase();
             $purchase->slug = str_replace("/", "", $slug);
             $purchase->shop_id = $request->shop_id;
@@ -304,16 +308,16 @@ class TransferController extends Controller
             if ($request->name) {
                 $purchase->supplier = $request->name;
             }
-    
+
             if ($request->date) {
                 $purchase->created_at = $request->date." 00:00:00";
             }
-    
+
             if ($request->date) {
                 $purchase->updated_at = $request->date." 00:00:00";
             }
             $purchase->save();
-    
+
             $data = json_decode($request->data);
             $total = 0;
             foreach($data as $d) {
@@ -331,7 +335,7 @@ class TransferController extends Controller
                         ]);
                         $category = $this->createCategory($categoryRequest);
                     }
-    
+
                     $productRequest = new Request([
                         'name' => $old_product->name,
                         'description' => $old_product->description,
@@ -356,7 +360,7 @@ class TransferController extends Controller
             }
             $purchase->amount = $total;
             $purchase->save();
-    
+
             $transaction = [];
             $transaction['amount'] = $total;
             $transaction['business_id'] = get_b();
