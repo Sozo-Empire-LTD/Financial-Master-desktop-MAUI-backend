@@ -47,6 +47,9 @@
                                     <a href="{{ route('user.shop.products.create') }}"
                                         class="btn btn-danger m-1 waves-effect waves-light">
                                         <i class="mdi mdi-plus-circle mr-1"></i> @lang('general.Add Product')</a>
+                                    <a href="{{ url('pos/products/restore') }}"
+                                        class="btn btn-info m-1 waves-effect waves-light">
+                                        <i class="mdi mdi-plus-circle mr-1"></i> @lang('general.Restore Products')</a>
                                 </div>
                             @endif
                         </div>
@@ -60,16 +63,14 @@
                                     <input type="text" name="q" value="{{ $search['q'] }}"
                                         class="form-control m-3" placeholder="@lang('general.Type here to search')...">
                                 </div>
-                                
+
                                 <div class="col-md-3 mt-3 mt-md-0">
                                     <select class="custom-select m-3" name="location" id="status-select">
-                                            <option  selected="all"
-                                            value="">@lang('general.Select Location')</option>
-                                            @foreach($locations as $location)
-                                                <option
-                                                    value="{{$location}}">{{$location}}
-                                                </option>
-                                            @endforeach
+                                        <option selected="all" value="">@lang('general.Select Location')</option>
+                                        @foreach ($locations as $location)
+                                            <option value="{{ $location }}">{{ $location }}
+                                            </option>
+                                        @endforeach
                                     </select>
                                 </div>
                                 <div class="col-md-3 mt-3 mt-md-0">
@@ -135,8 +136,8 @@
                                 <p>@lang('general.Are you sure about this ?')</p>
                             </div>
                             <div class="modal-footer">
-                               
-                                <form action="{{url('pos/products/softDelete/'.$product->id)}}" method="POST">
+
+                                <form action="{{ url('pos/products/softDelete/' . $product->id) }}" method="POST">
                                     @csrf
                                     <button class="button btn-primary btn-md" type="submit">Delete</button>
                                 </form>
@@ -148,7 +149,7 @@
             <div class="col-md-6 col-xl-3">
                 <div class="card-box product-box">
                     @if (\Auth::user()->hasPermissionTo(get_b(), 'update_products'))
-                        <div class="product-action">
+                        <div class="product-action justify-content-between">
                             <a href="{{ route('user.shop.products.edit', $product->slug) }}"
                                 class="btn btn-success btn-xs waves-effect waves-light"><i class="mdi mdi-pencil"></i>
                                 @lang('general.Edit')</a>
@@ -163,9 +164,14 @@
                             @if (\Auth::user()->hasPermissions(get_b(), 'delete_products'))
                                 <button data-toggle="modal" data-target="#modalsTemp{{ $product->id }}"
                                     class="btn btn-danger btn-xs waves-effect waves-light text-white"> <i
+                                        class="mdi mdi-delete"></i> @lang('general.Soft delete')</button>
+                            @endif
+                            @if (\Auth::user()->hasPermissions(get_b(), 'delete_products'))
+                                <button data-toggle="modal" data-target="#modals{{ $product->id }}"
+                                    class="btn btn-danger btn-xs waves-effect waves-light text-white mt-1"> <i
                                         class="mdi mdi-delete"></i> @lang('general.Delete')</button>
                             @endif
-                           
+
 
                         </div>
                     @endif

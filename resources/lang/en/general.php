@@ -222,7 +222,10 @@ return [
     "Soft delete" => "Soft delete",
     "Transferred In" => "Transferred In",
     "Transfered Out" => "Transferred Out",
-    "Select Location"=>"Select Location"
+    "Select Location"=>"Select Location",
+    "Restore Products"=> "Restore Products",
+    "Restore"=> "Restore"
+
 
 
 ];

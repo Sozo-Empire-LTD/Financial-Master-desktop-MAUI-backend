@@ -30,12 +30,16 @@ Route::name('user.')->group(function () {
 
     Route::get('/reset-password/{token}', 'Auth\ResetPasswordController@showResetForm')->name('password.reset');
     Route::post('/reset-password/{token}', 'Auth\ResetPasswordController@reset')->name('password.reset');
-
+    // restore products 
+    Route::post('pos/products/restore/{product_id}','Vendor\POS\ProductController@restore')->name('products.restore');
+    Route::get('pos/products/restore','Vendor\POS\ProductController@restoreProduct');
+   
     Route::group(['middleware' => ['auth:user' /**, 'verified'**/]], function () {
         Route::get('dashboard', ['as' => 'dashboard', 'uses' => 'Vendor\DashboardController@index']);
         Route::resource('org', 'Vendor\OrganisationController');
         Route::group(['middleware' => ['active_shop']], function () {
             Route::group(['as' => 'shop.', 'prefix' => 'pos'], function () {
+              
                 Route::resource('products', 'Vendor\POS\ProductController');
                 Route::post('products/{slug}/addSub', 'Vendor\POS\ProductController@addSub')->name('products.addSub');
                 Route::get('products/{slug}/addSub', 'Vendor\POS\ProductController@show')->name('products.addSub');
@@ -43,6 +47,7 @@ Route::name('user.')->group(function () {
                 Route::resource('sales', 'Vendor\POS\SalesController');
                 Route::resource('attendant', 'Vendor\POS\AttendantController');
                 Route::resource('cashier', 'Vendor\POS\CashierController');
+               
 
 
                 Route::resource('defects', 'Vendor\POS\DefectController');
@@ -162,7 +167,6 @@ Route::get('search/product_promotion', 'API\SearchController@productsPromo')->na
 Route::get('products/profits_month', 'TransactionController@oneMonth');
 Route::get('products/profits_week', 'TransactionController@oneWeek');
 Route::get('products/profits_day', 'App\Http\Controllers\TransactionController@oneDay');
-
 // Cashier Order manipulation
 Route::get('/accept_order/{id}', 'Vendor\POS\CashierController@accept_order');
 Route::get('/deny_order/{id}', 'Vendor\POS\CashierController@deny_order');
@@ -173,6 +177,4 @@ Route::post('/user/split-sales', 'RolesController@splitSales')->name('user.split
 
 // Errors
 Route::get('/denied', 'Admin\UserController@custom403ErrorPage')->name('custom_403_error');
-
-
 

@@ -258,7 +258,7 @@ class ProductController extends Controller
         return view('vendor.shop.product.edit')->with($data);
     }
 
-    public function show(Request $request, $slug)
+    public function show(Request $request,$slug)
     {
         $search = [
             'limit' => 20,
@@ -267,6 +267,7 @@ class ProductController extends Controller
             'to' => Carbon::now()->addDay(),
         ];
 
+        // dd( $slug);
         $product = Product::whereSlug($slug)->first();
         $data['item'] = $product;
         $data['title'] = $data['item']->name;
@@ -326,7 +327,7 @@ class ProductController extends Controller
                 return $movement->sale->created_at;
             }
         });
-
+    
     // Re-index the movements collection
     $data['movements'] = $sorted_movements->values();
         /** Movements End */
@@ -385,7 +386,7 @@ class ProductController extends Controller
         if ($item->purchase->count() > 0 || $item->sale->count() > 0 || $item->type->count() > 0) {
             $request->session()->flash('error', "Can not delete this product, it has some saved transactions");
         } else {
-            $item->delete();
+            $item->forceDelete();
             $request->session()->flash('success', "Product deleted successfully");
         }
         return redirect()->back();
@@ -400,6 +401,22 @@ class ProductController extends Controller
             $item->delete();
             session()->flash('success', "Product deleted successfully");
         }
+        return redirect()->back();
+    }
+    public function restoreProduct()
+    {
+        $trashedProducts = Product::onlyTrashed()->get();
+        $data['title']="Restore Products";
+        $data['products']=$trashedProducts;
+        return view('vendor.shop.product.restore')->with($data);
+    }
+
+    public function restore($productId)
+    {
+        $allTrashedProducts=Product::onlyTrashed()->get();
+        $product=$allTrashedProducts->where('id',$productId)->first();
+        $product->restore();
+        session()->flash('success', "Product restored successfully");
         return redirect()->back();
     }
 

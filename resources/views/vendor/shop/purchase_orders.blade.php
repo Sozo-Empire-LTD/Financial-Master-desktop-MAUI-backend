@@ -98,8 +98,10 @@
                                         {{$purchase_order->total}}
                                     </td>
                                     <td>
+                                        @if (Auth::user()->hasPermissions(get_b(), 'delete_transactions'))
                                         <button  data-toggle="modal" data-target="#modals{{ $purchase_order->id }}"  class="btn btn-outline-light action-icon text-red">
                                             <span>@lang("general.Delete")</span>    <i  class="mdi mdi-trash-can"></i></button>
+                                        @endif
                                         <div class="modal fade" id="modals{{ $purchase_order->id }}" role="dialog">
                                             <div class="modal-dialog">
 
