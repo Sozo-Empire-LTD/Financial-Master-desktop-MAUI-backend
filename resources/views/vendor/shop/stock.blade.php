@@ -71,6 +71,11 @@
                                 $totalQuantityPurchased = 0;
                                 $totalQuantityDefected = 0;
 
+                                $totalTransferInQ = 0;
+                                $totalTransferInP = 0;
+                                $totalTransferOutQ = 0;
+                                $totalTransferOutP = 0;
+
                                 $totalSales = 0;
                                 $totalPurchases = 0;
                                 $totalDefects = 0;
@@ -79,94 +84,118 @@
                                 $i = 0;
                             ?>
 
-                            @foreach($products as $k=>$product)
+                        @foreach($products as $k => $product)
+                            <?php
+                            $sales = ['quantity' => 0, 'price' => 0];
+                            $purchase = ['quantity' => 0, 'price' => 0];
+                            $defect = ['quantity' => 0, 'price' => 0];
+                            $totalPQuantity = 0;
+                            $loss = 0;
+                            $profit = 0;
+                            $sales = (object) $sales;
+                            $purchase = (object) $purchase;
+                            $defect = (object) $defect;
+                            $transfer_in = (object) ['quantity' => 0, 'price' => 0];
+                            $transfer_out = (object) ['quantity' => 0, 'price' => 0];
+                            
+                            $ids = collect(explode(',', $product->ids));
+                            $ids = $ids->unique()->all();
+                            
+                            foreach ($ids as $id) {
+                                $productForLoop = \App\Product::find($id);
+                                $salesW = $productForLoop->t_sales($date);
+                                $sales->quantity += $salesW->quantity;
+                                $sales->price += $salesW->price;
 
-                                   <?php
-                                       $sales = ['quantity' => 0, 'price' => 0];
-                                       $purchase = ['quantity' => 0, 'price' => 0];
-                                       $defect = ['quantity' => 0, 'price' => 0];
-                                       $totalPQuantity = 0;
-                                        $loss = 0;
-                                        $profit = 0;
-                                       $sales = (object)$sales;
-                                       $purchase = (object)$purchase;
-                                       $defect = (object)$defect;
+                               
+                                $salesProductEntries = \App\SalesProduct::where('product_id', $id)->get();
+                                $salesIds = $salesProductEntries->pluck('sales_id')->toArray();
+                                foreach ($salesIds as $salemId) {
+                                    $sale = \App\Sales::find($salemId);
+                                    
+                                    if ($sale && $sale->type === "TRANSFER") {
+                                        $transfer_in->quantity += $salesW->quantity;
+                                        $transfer_in->price += $salesW->price;
+                                    }
+                                }
+                                
 
-                                       $ids = collect(explode(',', $product->ids));
-                                       $ids = $ids->unique()->all();
-                                       foreach ($ids as $id){
-                                           $product = \App\Product::find($id);
-                                           $salesW = $product->t_sales($date);
-                                           $sales->quantity += $salesW->quantity;
-                                           $sales->price += $salesW->price;
+                                $purchaseW = $productForLoop->t_purchase($date);
+                                $purchase->quantity += $purchaseW->quantity;
+                                $purchase->price += $purchaseW->price;
+                                
+                                $purchaseProductEntries = \App\PurchaseProduct::where('product_id', $id)->get();
+                                $purchaseIds = $purchaseProductEntries->pluck('purchase_id')->toArray();
+                                foreach ($purchaseIds as $purchaseId) {
+                                    $purchasez = \App\Purchase::find($purchaseId);
+                                    
+                                    if ($purchasez && $purchasez->type === "TRANSFER") {
+                                        $transfer_out->quantity += $purchaseW->quantity;
+                                        $transfer_out->price += $purchaseW->price;
+                                    }
+                                }
+                                
+                                $defectW = $productForLoop->t_defect($date);
+                                $defect->quantity += $defectW->quantity;
+                                $defect->price += $defectW->price;
 
+                                $profit += getProfit2($date, $productForLoop);
+                                $totalPQuantity += $productForLoop->C_quantityDated($date);
+                            }
 
-                                           $purchaseW = $product->t_purchase($date);
-                                           $purchase->quantity += $purchaseW->quantity;
-                                           $purchase->price +=  $purchaseW->price;
+                            if ($profit < 0) {
+                                $loss = -$profit;
+                                $totalLoss += -$profit;
+                                $profit = 0;
+                            } else {
+                                $totalProfit += $profit;
+                            }
+                            ?>
 
-                                           
+                            @if ($sales->quantity > 0)
+                                <tr>
+                                    <td>{{ $k + 1 }}</td>
+                                    <td>{{ $product->name }}</td>
+                                    <td>{{ $product->price }}</td>
+                                    <td>{{ $totalPQuantity }}</td>
+                                    <td><b>{{ $sales->quantity }}</b> <div>{{ round($sales->price, 2) }}</div></td>
+                                    <td><b>{{ $transfer_in->quantity }}</b> <div>{{ round($transfer_in->price, 2) }}</div></td>
+                                    <td><b>{{ $purchase->quantity }}</b> <div>{{ round($purchase->price, 2) }}</div></td>
+                                    <td><b>{{ $transfer_out->quantity }}</b> <div>{{ round($transfer_out->price, 2) }}</div></td>
+                                    <td><b>{{ $defect->quantity }}</b> <div>{{ round($defect->price, 2) }}</div></td>
+                                    <td>{{ round($profit, 2) }}</td>
+                                    <td>{{ round($loss, 2) }}</td>
+                                </tr>
+                            @endif
 
-                                           $defectW = $product->t_defect($date);
-                                           $defect->quantity += $defectW->quantity;
-                                           $defect->price += $defectW->price;
+                            @if ($sales->quantity > 0)
+                                <?php
+                                $totalQuantity += $totalPQuantity;
+                                $totalQuantitySoled += $sales->quantity;
+                                $totalTransferInQ += $transfer_in->quantity;
+                                $totalTransferInP += $transfer_in->price;
+                                $totalTransferOutQ += $transfer_out->quantity;
+                                $totalTransferOutP += $transfer_out->price;
 
-                                           $profit += getProfit2($date, $product);
-                                           $totalPQuantity += $product->C_quantityDated($date);
-                                       }
+                                $totalQuantityPurchased += $purchase->quantity;
+                                $totalQuantityDefected += $defect->quantity;
+                                $totalSales += $sales->price;
+                                $totalPurchases += $purchase->price;
+                                $totalDefects += $defect->price;
+                                ?>
+                            @endif
+                        @endforeach
 
-                                   if($profit < 0){
-                                       $loss = -$profit;
-                                       $totalLoss += -$profit;
-                                       $profit = 0;
-                                   }else{
-                                       $totalProfit += $profit;
-                                   }
-                                   ?>
-
-{{--                                   @if($sales->quantity > 0 || $purchase->quantity > 0 || $defect->quantity > 0 || $totalPQuantity > 0)--}}
-                                   @if($sales->quantity > 0)
-                                       <tr>
-                                           <td>{{$i + 1}}</td>
-                                           <td>{{$product->name}}</td>
-                                           <td>{{$product->price}}</td>
-                                           <td>{{$totalPQuantity}}</td>
-                                           <td><b>{{$sales->quantity}}</b> <div> {{round($sales->price, 2)}}</div></td>
-
-                                           <td> </td>
-                                           <td><b>{{$purchase->quantity}}</b> <div> {{round($purchase->price, 2)}}</div></td>
-
-                                           <td></td>
-                                           <td><b>{{$defect->quantity}}</b> <div> {{round($defect->price, 2)}}</div></td>
-                                           <td>{{round($profit, 2)}}</td>
-                                           <td>{{round($loss, 2)}}</td>
-                                       </tr>
-                                       @php($i++)
-                                   @endif
-
-                                   <?php
-                                       if($sales->quantity > 0){
-                                           $totalQuantity +=  $totalPQuantity;
-                                           $totalQuantitySoled += $sales->quantity;
-                                           $totalQuantityPurchased += $purchase->quantity;
-                                           $totalQuantityDefected += $defect->quantity;
-                                           $totalSales += $sales->price;
-                                           $totalPurchases += $purchase->price;
-                                           $totalDefects += $defect->price;
-                                       }
-                                   ?>
-
-                            @endforeach
 
                             <tr>
                                 <td colspan="3"><b>@lang("general.Total")</b></td>
                                 <td><b>{{$totalQuantity}}</b></td>
                                 <td><b>{{$totalQuantitySoled}}</b> <div> {{round($totalSales, 2)}}</div></td>
 
-                                <td></td>
+                                <td><b>{{$totalTransferInQ}}</b> <div> {{round($totalTransferInP, 2)}}</div></td>
                                 <td><b>{{$totalQuantityPurchased}}</b> <div> {{round($totalPurchases, 2)}}</div></td>
                                 
-                                <td></td>
+                                <td><b>{{$totalTransferOutQ}}</b> <div> {{round($totalTransferOutP, 2)}}</div></td>
                                 <td><b>{{$totalQuantityDefected}}</b> <div> {{round($totalDefects, 2)}}</div></td>
                                 <td><b>{{ round($totalProfit, 2) }}</b></td>
                                 <td> <b>{{ round($totalLoss, 2) }}</b></td>
