@@ -127,6 +127,7 @@ class AttendantController extends Controller
             $sale = new Sales();
             $sale->slug = str_replace("/", "", $slug);
             $sale->shop_id = get_b();
+            $sale->status = "Awaiting Approval";
             $sale->agent_id = Auth::user()->id;
             $sale->amount = 0;
             if ($request->name) {
@@ -306,7 +307,7 @@ class AttendantController extends Controller
     {
         $sale = Sales::whereSlug($slug)->first();
         try {
-            \DB::beginTransaction();
+            DB::beginTransaction();
             if ($sale) {
                 $valid = true;
                 $message = "";

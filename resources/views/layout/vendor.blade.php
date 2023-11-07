@@ -340,7 +340,6 @@ if (get_b() == null && $user->business()->count() > 0) {
                                                 </li>
 
                                             @endif
-                                            
 
                                             <li>
                                                 <a href="{{ route('user.shop.purchase.index') }}">

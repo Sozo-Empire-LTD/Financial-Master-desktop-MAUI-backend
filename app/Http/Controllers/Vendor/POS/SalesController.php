@@ -127,6 +127,7 @@ class SalesController extends Controller
             $sale = new Sales();
             $sale->slug = str_replace("/", "", $slug);
             $sale->shop_id = get_b();
+            $sale->status = "Paid";
             $sale->agent_id = \Auth::user()->id;
             $sale->amount = 0;
             if ($request->name) {
