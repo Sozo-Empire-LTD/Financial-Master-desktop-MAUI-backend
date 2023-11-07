@@ -4,7 +4,7 @@
 
 - Updating the databse with new permmissions and permission groups
 
-  `php artisan seed:db`
+  `php artisan db:seed`
 
 - Updating the table data
 
