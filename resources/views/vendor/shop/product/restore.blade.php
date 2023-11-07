@@ -1,10 +1,13 @@
 @extends('layout.vendor')
+@section('style')
+    <link href="{{ url('/assets') }}/libs/dropzone/dropzone.min.css" rel="stylesheet" type="text/css" />
+    <link href="{{ url('/assets') }}/libs/dropify/dropify.min.css" rel="stylesheet" type="text/css" />
+@endsection
 @section('section')
-<div class="text-center align-items-center mt-3"><h3>Restore Products</h3></div>
-<div class="row">
-        
+    <x-bread stitle="Restore Product" route="user.shop.products.index" :title="$title" />
+    <div class="row">
+
         @foreach ($products as $product)
-           
             @if (\Auth::user()->hasPermissionTo(get_b(), 'update_products'))
                 <div class="modal fade" id="modalsRestore{{ $product->id }}" role="dialog">
                     <div class="modal-dialog">
@@ -18,8 +21,8 @@
                                 <p>@lang('general.Are you sure about this ?')</p>
                             </div>
                             <div class="modal-footer">
-                               
-                                <form action="{{url('pos/products/restore/'.$product->id)}}" method="POST">
+
+                                <form action="{{ url('pos/products/restore/' . $product->id) }}" method="POST">
                                     @csrf
                                     <button class="button btn-primary btn-md" type="submit">Restore</button>
                                 </form>
@@ -32,20 +35,18 @@
                 <div class="card-box product-box">
                     @if (\Auth::user()->hasPermissionTo(get_b(), 'update_products'))
                         <div class="product-action">
-                        
+
                             @if (\Auth::user()->hasPermissions(get_b(), 'delete_products'))
                                 <button data-toggle="modal" data-target="#modalsRestore{{ $product->id }}"
-                                    class="btn btn-success btn-xs waves-effect waves-light"> <i
-                                        class="mdi "></i> @lang('general.Restore')</button>
+                                    class="btn btn-success btn-xs waves-effect waves-light"> <i class="mdi "></i>
+                                    @lang('general.Restore')</button>
                             @endif
-                           
-
                         </div>
                     @endif
                     <div>
                         <img src="{{ route('image.render', $product->image ? $product->image : '') }}"
-                            onerror="this.onerror=null; this.src='{{ url('public/') }}/image/product.png'"
-                            alt="product-pic" class="img-fluid " />
+                            onerror="this.onerror=null; this.src='{{ url('public/') }}/image/product.png'" alt="product-pic"
+                            class="img-fluid " />
                     </div>
                     <div class="product-info">
                         <div class="row align-items-center">
@@ -64,5 +65,4 @@
             </div> <!-- end col-->
         @endforeach
     </div>
-
 @endsection

@@ -94,29 +94,28 @@ class ProductController extends Controller
         }
 
         $locations = Product::where('shop_id', get_b())
-        ->pluck('location')
-        ->unique();
+            ->pluck('location')
+            ->unique();
         if ($request->get('location')) {
             $search['location'] = $request->get('location');
-            $all_products=Product::all();
-            $shop_products=$all_products->where('shop_id',get_b());
+            $all_products = Product::all();
+            $shop_products = $all_products->where('shop_id', get_b());
             // dd($shop_products);
             $new_products = [];
-            foreach($shop_products as $shop_product)
-            {
+            foreach ($shop_products as $shop_product) {
 
-                if ($search['location']==$shop_product->location) {
+                if ($search['location'] == $shop_product->location) {
                     array_push($new_products, $shop_product);
                 }
-             }
-             $products = collect($new_products);
-             $products = $products->sortBy('name');
+            }
+            $products = collect($new_products);
+            $products = $products->sortBy('name');
             //    Log::debug($products->get());
         }
 
         $data['title'] = "Products";
         $data['products'] = $products->paginate($search['limit']);
-        $data['locations']=$locations;
+        $data['locations'] = $locations;
         $data['search'] = $search;
         return view('vendor.shop.product.index')->with($data);
     }
@@ -258,7 +257,7 @@ class ProductController extends Controller
         return view('vendor.shop.product.edit')->with($data);
     }
 
-    public function show(Request $request,$slug)
+    public function show(Request $request, $slug)
     {
         $search = [
             'limit' => 20,
@@ -327,9 +326,9 @@ class ProductController extends Controller
                 return $movement->sale->created_at;
             }
         });
-    
-    // Re-index the movements collection
-    $data['movements'] = $sorted_movements->values();
+
+        // Re-index the movements collection
+        $data['movements'] = $sorted_movements->values();
         /** Movements End */
 
         Log::debug($movement_collection);
@@ -406,15 +405,15 @@ class ProductController extends Controller
     public function restoreProduct()
     {
         $trashedProducts = Product::onlyTrashed()->get();
-        $data['title']="Restore Products";
-        $data['products']=$trashedProducts;
+        $data['title'] = "Restore Products";
+        $data['products'] = $trashedProducts;
         return view('vendor.shop.product.restore')->with($data);
     }
 
     public function restore($productId)
     {
-        $allTrashedProducts=Product::onlyTrashed()->get();
-        $product=$allTrashedProducts->where('id',$productId)->first();
+        $allTrashedProducts = Product::onlyTrashed()->get();
+        $product = $allTrashedProducts->where('id', $productId)->first();
         $product->restore();
         session()->flash('success', "Product restored successfully");
         return redirect()->back();
