@@ -124,6 +124,10 @@ class TransferController extends Controller
             return redirect()->back()->with('error', 'Please Select A Shop');
         }
         try{
+
+            if($receiver->id !== get_b())
+            {
+
             \DB::beginTransaction();
             $date = new \DateTime();
             $slug = \Hash::make($request->name.$date->format('Y-m-d H:i:s'));
@@ -143,6 +147,10 @@ class TransferController extends Controller
             }
 
             $sale->save();
+            }
+            else{
+                return redirect()->back()->with('error', 'Something Went wrong, refresh page and try again');
+            }
             $data = json_decode($request->data);
             $total = 0;
             $new_purchase = [];

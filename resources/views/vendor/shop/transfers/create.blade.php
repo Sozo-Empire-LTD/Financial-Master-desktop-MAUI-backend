@@ -22,7 +22,7 @@
                                         $shop_id = get_b();
                                     @endphp
 
-                                    @if($business->business_type == 2 && $shop_id !== $business->id)
+                                    @if($business->business_type == 2 && $shop_id == $business->id)
                                         @php
                                             // Get the business_id for the current business
                                             $businessId = $business->id;
