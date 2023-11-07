@@ -171,4 +171,8 @@ Route::get('/cancel_order/{id}', 'Vendor\POS\CashierController@cancel_order');
 // split sales
 Route::post('/user/split-sales', 'RolesController@splitSales')->name('user.splitSales');
 
+// Errors
+Route::get('/denied', 'Admin\UserController@custom403ErrorPage')->name('custom_403_error');
+
+
 
