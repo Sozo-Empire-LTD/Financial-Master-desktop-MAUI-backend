@@ -44,7 +44,7 @@ return [
     "Transactions" => "Transactions",
     "Deny" => "Deny",
     "Approve" => "Approve",
-    "Attendant"=> "Attendant",
+    "Attendant" => "Attendant",
 
 
     // Expenses
@@ -67,13 +67,13 @@ return [
     "Sales Time" => "Sales Time",
     "Sales Status" => "Sales Status",
     "Sales Id" => "Sales Id",
-    "All Sales from "=> "All Sales from ",
+    "All Sales from " => "All Sales from ",
 
     //Others
     "Recorded Date" => "Recorded Date",
     "Total" => "Total",
     "Product Category" => "Product Category",
-    "Select Company"=> "Select Company",
+    "Select Company" => "Select Company",
 
     // Income
     "Income Title" => "Income Title",
@@ -89,7 +89,7 @@ return [
     "Products to purchase" => "Products to purchase",
 
     //Purchase
-    "All Purchases from "=> "All Purchases from ",
+    "All Purchases from " => "All Purchases from ",
 
 
     // Transaction
@@ -222,9 +222,9 @@ return [
     "Soft delete" => "Soft delete",
     "Transferred In" => "Transferred In",
     "Transfered Out" => "Transferred Out",
-    "Select Location"=>"Select Location",
-    "Restore Products"=> "Restore Products",
-    "Restore"=> "Restore"
+    "Select Location" => "Select Location",
+    "Restore Products" => "Restore Products",
+    "Restore" => "Restore"
 
 
 
