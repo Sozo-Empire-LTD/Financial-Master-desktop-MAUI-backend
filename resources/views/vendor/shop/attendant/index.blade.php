@@ -128,11 +128,13 @@
                                                 {{ $sale->total() }}
                                             </td>
                                             <td>
-                                                <button data-toggle="modal" data-target="#modals{{ $sale->id }}"
+
+                                                {{-- <button data-toggle="modal" data-target="#modals{{ $sale->id }}"
                                                     class="btn btn-outline-light action-icon text-red">
                                                     <span>@lang('general.Delete')</span> <i class="mdi mdi-trash-can"></i>
-                                                </button>
-                                                <div class="modal fade" id="modals{{ $sale->id }}" role="dialog">
+                                                </button> --}}
+
+                                                {{-- <div class="modal fade" id="modals{{ $sale->id }}" role="dialog">
                                                     <div class="modal-dialog">
 
                                                         <!-- Modal content-->
@@ -154,7 +156,7 @@
                                                             </div>
                                                         </div>
                                                     </div>
-                                                </div>
+                                                </div> --}}
                                                 <a href="{{ route('user.shop.attendant.show', $sale->slug) }}"
                                                     class="btn btn-outline-light action-icon">
                                                     <span>@lang('general.View')</span> <i

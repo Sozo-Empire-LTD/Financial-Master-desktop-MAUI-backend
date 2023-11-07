@@ -27,7 +27,7 @@ class CashierController extends Controller
 
     public function __construct()
     {
-        // $this->middleware('permission:create_cashier', ['only' => ['create', 'store']]);
+        $this->middleware('permission:create_cashier', ['only' => ['create', 'store']]);
         $this->middleware('permission:see_cashier', ['only' => ['index', 'show']]);
         $this->middleware('permission:update_cashier', ['only' => ['update']]);
         $this->middleware('permission:delete_cashier', ['only' => ['delete']]);
