@@ -115,9 +115,9 @@
                                     </tr>
                                 </thead>
                                 <tbody id="sales_body">
-                                    <script>
+                                    {{-- <script>
                                         console.log('#sales_body');
-                                    </script>
+                                    </script> --}}
                                 </tbody>
                             </table>
                         </div>

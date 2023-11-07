@@ -65,7 +65,7 @@
                                         <td>1</td>
                                         <td>{{ $expense->category->name }}</td>
                                         <td>{{ $expense->title }}</td>
-                                        <td>{{ $expense->comments }}</td>
+                                        <td>{{ $expense->comment }}</td>
                                         <td>XAF {{ $expense->amount }}</td>
                                     </tr>
                                 </tbody>

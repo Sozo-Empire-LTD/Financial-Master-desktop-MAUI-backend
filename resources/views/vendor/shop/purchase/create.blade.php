@@ -6,7 +6,7 @@
             @csrf
             <div class="col-xl-5 order-xl-1 order-2x">
                 <div class="card-box mb-2">
-                    <div class="row justify-content-ld-between">
+                    <div class="row justify-content-lg-between">
                         <input type="hidden" name="data" id="dataV" readonly>
                         <div class="form-group col-lg-4">
                             <label for="phone-number-1" class="col-form-label">@lang('general.Client Name')</label>
@@ -50,9 +50,9 @@
                                     </tr>
                                 </thead>
                                 <tbody id="product_body">
-                                    <script>
+                                    {{-- <script>
                                         console.log('#product_body');
-                                    </script>
+                                    </script> --}}
                                 </tbody>
                             </table>
                         </div>
