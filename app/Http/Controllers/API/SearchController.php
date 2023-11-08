@@ -34,7 +34,7 @@ class SearchController extends Controller
         return response()->json([
             'success' => '200',
             'data' => Products::collection($data),
-            'query' => $param
+            // 'query' => $param
         ]);
     }
 

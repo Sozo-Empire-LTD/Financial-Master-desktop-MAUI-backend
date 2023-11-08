@@ -73,6 +73,7 @@
                                         @endforeach
                                 <div class="col-md-5 mt-3 mt-md-0">
                                     <select class="custom-select" name="sort" id="status-select">
+
                                         <option {{ $search['sort'] == 'all' ? 'selected' : '' }} selected="all"
                                             value="all">@lang('general.All')</option>
                                         <option {{ $search['sort'] == 'quantity' ? 'selected' : '' }} value="quantity">

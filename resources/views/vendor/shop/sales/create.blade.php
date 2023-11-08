@@ -619,73 +619,54 @@
         }
 
         function searchQr(name) {
-            <<
-            << << < HEAD
-                <<
-                << << < HEAD
 
-                ===
-                === = >>>
-                >>> > 588e1 fa(Fixed dashboard start date) ===
-                === = >>>
-                >>> > 0 a6bbc6(Release v1(#37))
-                clearItems()
-                if (name != '') {
-                        $.ajax({
-                                type: "GET",
-                                url: "{{ route('search.saleproduct') }}",
-                                dataType: 'JSON',
-                                data: {
-                                    'param': name,
-                                    'type': 'qr'
-                                },
-                                success: function(response) {
-                                    let html = "";
-                                    items = response.data; <<
-                                    << << < HEAD
-                                    sessionStorage.setItem('items', JSON.stringify(items));
-                                    let final_price = promos(response.data[0]);
-                                    refresh();
+            clearItems()
+            if (name != '') {
+                $.ajax({
+                    type: "GET",
+                    url: "{{ route('search.saleproduct') }}",
+                    dataType: 'JSON',
+                    data: {
+                        'param': name,
+                        'type': 'qr'
+                    },
+                    success: function(response) {
+                        let html = "";
+                        items = response.data;
+                        sessionStorage.setItem('items', JSON.stringify(
+                            items));
+                        let final_price = promos(response.data[0]);
+                        refresh();
+                        addToCart(response.data[0].id, response.data[0]
+                            .name, promos(response.data[0]),
+                            response
+                            .data[0].image, '', '', response.data[0]
+                            .quantity, final_price);
+                        document.getElementById('qrcode').value = ''
+                    },
+                    error: function(e) {}
+                });
+            }
+        }
 
-                                    addToCart(response.data[0]
-                                        .id, response.data[0].name, promos(response.data[0]), response
-                                        .data[0].image, '', '', response.data[0].quantity, final_price); ===
-                                    === =
-                                    sessionStorage.setItem('items', JSON.stringify(
-                                        items));
-                                    let final_price = promos(response.data[0]);
-                                    refresh();
-                                    addToCart(response.data[0].id, response.data[0]
-                                        .name, promos(response.data[0]),
-                                        response
-                                        .data[0].image, '', '', response.data[0]
-                                        .quantity, final_price); >>>
-                                    >>> > 0 a6bbc6(Release v1(#37))
-                            document.getElementById('qrcode').value = ''
-                                        },
-                                        error: function(e) {}
-                                    });
-                            }
-                        }
-
-                        function topProducts() {
-                            clearItems()
-                            $.ajax({
-                                type: "GET",
-                                url: "{{ route('top.product') }}",
-                                dataType: 'JSON',
-                                data: {
-                                    'param': name
-                                },
-                                success: function(response) {
-                                    let html = "";
-                                    items = response.data;
-                                    sessionStorage.setItem('items', JSON.stringify(
-                                        items));
-                                    refresh();
-                                },
-                                error: function(e) {}
-                            });
-                        }
+        function topProducts() {
+            clearItems()
+            $.ajax({
+                type: "GET",
+                url: "{{ route('top.product') }}",
+                dataType: 'JSON',
+                data: {
+                    'param': name
+                },
+                success: function(response) {
+                    let html = "";
+                    items = response.data;
+                    sessionStorage.setItem('items', JSON.stringify(
+                        items));
+                    refresh();
+                },
+                error: function(e) {}
+            });
+        }
     </script>
 @endsection
