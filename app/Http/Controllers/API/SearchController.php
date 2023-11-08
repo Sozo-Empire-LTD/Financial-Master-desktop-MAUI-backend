@@ -38,6 +38,11 @@ class SearchController extends Controller
         ]);
     }
 
+    /**
+     * Summary of salesProducts
+     * @param \Illuminate\Http\Request $request
+     * @return \Illuminate\Http\JsonResponse|mixed
+     */
     public function salesProducts(Request $request)
     {
         $param = $request->param;
