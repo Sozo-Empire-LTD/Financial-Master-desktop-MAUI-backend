@@ -564,27 +564,10 @@
         }
 
         function search(name) {
-<<<<<<< HEAD
-
             clearItems()
             if (name != '') {
                 searchString = name
                 searchValue = $.ajax({
-=======
-<<<<<<< HEAD
-<<<<<<< HEAD
-            if(name!=''){
-
-                searchString = name
-                searchValue = $.ajax({
-=======
-=======
-            clearItems()
->>>>>>> 49e90e1 (Auto Printing (#26))
-            if (name != '') {
-                $.ajax({
->>>>>>> cd9542f (Fixed dashboard start date)
->>>>>>> 6f6ff43 (Auto Printing (#26))
                     type: "GET",
                     url: "{{ route('search.saleproduct') }}",
                     dataType: 'JSON',
@@ -596,7 +579,8 @@
                         items = response.data;
 
                         if (response.query == searchString) {
-                            sessionStorage.setItem('items', JSON.stringify(items));
+                            sessionStorage.setItem('items', JSON.stringify(
+                                items));
                             refresh();
                         }
                     },
@@ -605,14 +589,10 @@
             }
         }
 
-        }
-
-
         function changeBalance(amount) {
             let sales_total = $('#sales_total').val();
             let balance = amount - sales_total;
-            $('#balance').val(
-                balance)
+            $('#balance').val(balance)
         }
 
         function searchCustomer(name) {
@@ -629,8 +609,8 @@
                     success: function(response) {
                         let html = "";
                         items = response.data;
-                        sessionStorage.setItem('customers',
-                            JSON.stringify(items));
+                        sessionStorage.setItem('customers', JSON
+                            .stringify(items));
                         refreshCustomers();
                     },
                     error: function(e) {}
@@ -639,13 +619,6 @@
         }
 
         function searchQr(name) {
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-
-=======
->>>>>>> 6f6ff43 (Auto Printing (#26))
->>>>>>> 2ceaf13 (Auto Printing (#26))
             clearItems()
             if (name != '') {
                 $.ajax({
@@ -659,24 +632,16 @@
                     success: function(response) {
                         let html = "";
                         items = response.data;
-                        sessionStorage.setItem(
-                            'items', JSON
-                            .stringify(items));
-                        let final_price = promos(
-                            response.data[0]);
+                        sessionStorage.setItem('items', JSON.stringify(
+                            items));
+                        let final_price = promos(response.data[0]);
                         refresh();
-                        addToCart(response.data[0]
-                            .id, response.data[
-                                0].name, promos(
-                                response
-                                .data[0]),
+                        addToCart(response.data[0].id, response.data[0]
+                            .name, promos(response.data[0]),
                             response
-                            .data[0].image, '',
-                            '', response.data[0]
-                            .quantity,
-                            final_price);
-                        document.getElementById(
-                            'qrcode').value = ''
+                            .data[0].image, '', '', response.data[0]
+                            .quantity, final_price);
+                        document.getElementById('qrcode').value = ''
                     },
                     error: function(e) {}
                 });
@@ -695,8 +660,8 @@
                 success: function(response) {
                     let html = "";
                     items = response.data;
-                    sessionStorage.setItem('items', JSON
-                        .stringify(items));
+                    sessionStorage.setItem('items', JSON.stringify(
+                        items));
                     refresh();
                 },
                 error: function(e) {}
