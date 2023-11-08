@@ -158,8 +158,8 @@ class ReportController extends Controller
 
         //       return $request->get('business');
         $search = [
-            'to' => Carbon::now()->format('d/m/Y'),
-            'from' => Carbon::now()->subWeek()->format('d/m/Y'),
+            'to' => Carbon::now()->format('Y-m-d'),
+            'from' => Carbon::now()->subWeek()->format('Y-m-d'),
         ];
 
         $now = Carbon::now()->addDay()->toDateString();
@@ -192,10 +192,10 @@ class ReportController extends Controller
                 array_push($data['business'], $id);
             }
         }
-
-        $data['title'] = ucwords("Sales report from ") . Carbon::createFromFormat('d/m/Y', $search['from'])->format('d M, Y') . " to " .
-            Carbon::createFromFormat('d/m/Y', $search['to'])->format('d M, Y');
-
+        
+        $data['title'] = ucwords("Sales report from ") . Carbon::createFromFormat('Y-m-d', $search['from'])->format('Y-m-d') . " to " .
+            Carbon::createFromFormat('Y-m-d', $search['to'])->format('Y-m-d');
+          
         $data['products'] = Product::whereIn('shop_id', $data['business'])
             ->groupBy('name')
             ->orderBy('name', 'ASC')
@@ -210,7 +210,7 @@ class ReportController extends Controller
                     DB::raw('SUM(price) as "price"')
                 )
             );
-
+            // dd($search);
         // return $data['products'];
         return view('vendor.report.sales_report')->with($data);
     }
@@ -265,8 +265,8 @@ class ReportController extends Controller
     public function purchase(Request $request)
     {
         $search = [
-            'to' => Carbon::now()->format('d/m/Y'),
-            'from' => Carbon::now()->subWeek()->format('d/m/Y')
+            'to' => Carbon::now()->format('Y-m-d'),
+            'from' => Carbon::now()->subWeek()->format('Y-m-d')
         ];
 
         $data['business'] = [get_b()];
@@ -295,12 +295,13 @@ class ReportController extends Controller
         $data['value2'] = $this->net_purchase(Carbon::now()->startOfWeek(Carbon::MONDAY)->subWeek()->format('d/m/Y'), );
         $data['value3'] = $this->net_purchase(Carbon::now()->startOfMonth()->subMonth()->format('d/m/Y'));
 
-        $data['title'] = "Purchase report from " . Carbon::createFromFormat('d/m/Y', $search['from'])->format('d M, Y') . " to " .
-            Carbon::createFromFormat('d/m/Y', $search['to'])->format('d M, Y');
-
-        $startDate = Carbon::createFromFormat('d/m/Y', $search['from'])->format('Y-m-d');
+         
+        $data['title'] = ucwords("Purchase report from ") . Carbon::createFromFormat('Y-m-d', $search['from'])->format('Y-m-d') . " to " .
+            Carbon::createFromFormat('Y-m-d', $search['to'])->format('Y-m-d');
+          
+        $startDate = Carbon::createFromFormat('Y-m-d', $search['from'])->format('Y-m-d');
         // Replace with your desired start date
-        $endDate = Carbon::createFromFormat('d/m/Y', $search['to'])->format('Y-m-d');
+        $endDate = Carbon::createFromFormat('Y-m-d', $search['to'])->format('Y-m-d');
         // Replace with your desired end date
 
         $data['products'] = Product::where('shop_id', $data['business'])
