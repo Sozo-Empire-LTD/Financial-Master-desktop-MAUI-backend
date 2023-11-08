@@ -67,7 +67,7 @@ class Product extends Model
 
     public function C_quantity()
     {
-    
+
         return ($this->purchases() - $this->sales() - $this->defects());
     }
 
@@ -215,11 +215,6 @@ class Product extends Model
             ->pluck('quantity')->sum();
         return $sales == null ? 0 : $sales;
     }
-
-
-
-
-
 
     public function t_sales($date)
     {

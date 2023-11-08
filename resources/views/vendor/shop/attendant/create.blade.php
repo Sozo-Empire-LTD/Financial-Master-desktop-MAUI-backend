@@ -213,9 +213,7 @@
                 </div>
             </div>
         </div> -->
-    @endif--}}
-
-
+    @endif --}}
 @endsection
 
 @section('script')
