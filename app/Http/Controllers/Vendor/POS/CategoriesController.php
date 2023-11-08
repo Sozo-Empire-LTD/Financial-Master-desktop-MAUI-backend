@@ -43,7 +43,7 @@ class CategoriesController extends Controller
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
             $categories = $categories->where('name', 'like', '%' . $search['q'] . '%')
-                ->orWhere('description', 'like', '%' . $search['q'] . '%');
+                ->orWhere('description', 'like', '%' . $search['q'] . '%')->orderBy('name');
         }
 
         if ($request->get('limit')) {
@@ -125,6 +125,7 @@ class CategoriesController extends Controller
         ]);
 
         $category = Category::whereSlug($slug)->first();
+
         $category->name = $request->input('name');
         $category->description = $request->input('description');
         $category->save();

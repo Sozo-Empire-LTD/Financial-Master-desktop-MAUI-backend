@@ -5,7 +5,10 @@ namespace App\Http\Controllers\Vendor\POS;
 use App\Business;
 use App\Category;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Carbon;
+use App\Income;
+use App\Product;
+use App\TransactionType;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -63,157 +66,59 @@ class CategoriesController extends Controller
 
     public function store(Request $request)
     {
+        if ($request->category_id == 'null') {
+            $category_id = null;
+        } else
+            $category_id = $request->category_id;
+        $this->validate($request, [
+            'name' => 'required',
+            'description' => 'nullable',
+            'type' => 'nullable'
+        ]);
 
-        //       return $request->get('business');
-        $search = [
-            'to' => Carbon::now()->format('d/m/Y'),
-            'from' => Carbon::now()->subWeek()->format('d/m/Y'),
-        ];
+        foreach ($request->name as $k => $name) {
+            if (!empty($name)) {
+                $date = new DateTime();
+                $slug = \Hash::make($name . $date->format('Y-m-d H:i:s'));
 
-        $now = Carbon::now()->addDay()->toDateString();
-        $data['value1'] = $this->net_sales2(Carbon::now());
-        $data['value2'] = $this->net_sales3(Carbon::now()->endOfWeek()->subWeek()->toDateString(), $now);
-        $data['value3'] = $this->net_sales3(Carbon::now()->startOfMonth()->toDateString(), $now);
-
-
-        $data['business'] = [get_b()];
-        $products = Product::whereIn('shop_id', $data['business']);
-
-        if (!empty($request->from)) {
-            $search['from'] = $request->get('from');
-            $products = $products->whereDate('created_at', '>=', $search['from']);
-        }
-
-        if (!empty($request->to)) {
-            $search['to'] = $request->get('to');
-            $products = $products->whereDate('created_at', '<=', $search['to']);
-
-        }
-
-        Log::debug($search);
-
-        $data['search'] = $search;
-        if (!empty($request->business)) {
-            $data['business'] = [];
-
-            foreach ($request->business as $id) {
-                array_push($data['business'], $id);
+                $category = Category::create([
+                    'name' => $name,
+                    'category_id' => $category_id,
+                    'business_id' => get_b(),
+                    'description' => $request->description[$k],
+                    'slug' => str_replace("/", "", $slug),
+                    'type' => \request('type') ? \request('type') : 'product',
+                    'logged_by' => \Auth::user()->id
+                ]);
             }
         }
 
-        $data['title'] = ucwords("Sales report from ") . Carbon::createFromFormat('d/m/Y', $search['from'])->format('d M, Y') . " to " .
-            Carbon::createFromFormat('d/m/Y', $search['to'])->format('d M, Y');
-        $data['products'] = Product::whereIn('shop_id', $data['business'])
-            ->groupBy('name')
-            ->orderBy('name', 'ASC')
-            ->get(
-                array(
-                    DB::raw('name as name'),
-                    DB::raw('shop_id as shop_id'),
-                    DB::raw('date(created_at) as date'),
-                    DB::raw('group_concat(id) as ids'),
-                    DB::raw('COUNT(*) as "number"'),
-                    DB::raw('SUM(quantity) as "quantity"'),
-                    DB::raw('SUM(price) as "price"')
-                )
-            );
-
-        // return $data['products'];
-        return view('vendor.report.sales_report')->with($data);
-    }
-
-
-    /**
-     * Summary of net_sales3
-     * @param mixed $date
-     * @param mixed $now
-     * @return mixed
-     */
-    function net_sales3($date, $now)
-    {
-        $business = Business::find(get_b());
-        if ($business) {
-            $sales = $business->sales()->selectRaw('COALESCE(sum(amount),0) total')->
-                whereDate('created_at', '>=', $date)->
-                whereDate('created_at', '<=', $now)
-                ->get();
-            return $sales->first()->total;
+        if (\request('type') == "income") {
+            return redirect()->to(route('user.shop.categories.index') . "?type=income")->with('success', "Income category creates successfully!");
+        } else if (\request('type') == "expense") {
+            return redirect()->to(route('user.shop.categories.index') . "?type=expense")->with('success', "Expense Category created successfully");
         } else {
             return redirect()->to(route('user.shop.categories.index'))->with('success', "Product Category created successfully");
         }
     }
 
+    public function edit(Request $request, $slug)
+    {
+        $data['category'] = Category::whereSlug($slug)->first();
+        $data['title'] = "Edit " . $data['category']->name;
+        return view('vendor.shop.category.edit')->with($data);
+    }
+    public function show(Request $request, $slug)
+    {
+        $data['category'] = Category::whereSlug($slug)->first();
+        $data['title'] = $data['category']->name;
+        return view('vendor.shop.category.show')->with($data);
+    }
 
-    /**
-     * Summary of purchase
-     * @param \Illuminate\Http\Request $request
-     * @return \Illuminate\View\View|mixed
-     */
-      public function purchase(Request $request)
-      {
-        $search = [
-            'to' => Carbon::now()->format('d/m/Y'),
-            'from' => Carbon::now()->subWeek()->format('d/m/Y')
-        ];
-        $data['business'] = [get_b()];
-
-        Product::whereIn('shop_id', $data['business']);
-
-        if (!empty($request->business)) {
-            $data['business'] = [];
-
-            foreach ($request->business as $id) {
-                array_push($data['business'], $id);
-            }
-        }
-
-        if ($request->get('from')) {
-            $search['from'] = $request->get('from');
-        }
-
-        if ($request->get('to')) {
-            $search['to'] = $request->get('to');
-        }
-
-        $data['search'] = $search;
-
-        $data['value1'] = $this->net_purchase2(Carbon::now());
-        $data['value2'] = $this->net_purchase(Carbon::now()->startOfWeek(Carbon::MONDAY)->subWeek()->format('d/m/Y'), );
-        $data['value3'] = $this->net_purchase(Carbon::now()->startOfMonth()->subMonth()->format('d/m/Y'));
-
-        $data['title'] = "Purchase report from " . Carbon::createFromFormat('d/m/Y', $search['from'])->format('d M, Y') . " to " .
-            Carbon::createFromFormat('d/m/Y', $search['to'])->format('d M, Y');
-
-        $startDate = Carbon::createFromFormat('d/m/Y', $search['from'])->format('Y-m-d');
-        // Replace with your desired start date
-        $endDate = Carbon::createFromFormat('d/m/Y', $search['to'])->format('Y-m-d');
-        // Replace with your desired end date
-
-        $data['products'] = Product::where('shop_id', $data['business'])
-            ->groupBy('name')
-            ->orderBy('name', 'ASC')
-            ->get([
-                DB::raw('name as name'),
-                DB::raw('date(created_at) as date'),
-                DB::raw('group_concat(id) as ids'),
-                DB::raw('COUNT(*) as "number"'),
-                DB::raw('SUM(quantity) as "quantity"'),
-                DB::raw('SUM(price) as "price"')
-            ])
-            ->map(function ($product) use ($startDate, $endDate) {
-
-                $purchasedWithinDateRange = $product->where('created_at', '>=', $startDate)->where('created_at', '<=', $endDate)->
-                    whereDate(DB::raw('DATE(created_at)'), [$startDate, $endDate])
-                    ->get();
-                $product->quantity = $purchasedWithinDateRange->sum('pivot.quantity');
-                $product->price = $purchasedWithinDateRange->sum('pivot.price');
-                $product->number = $purchasedWithinDateRange->count('pivot.number');
-                $product->id = $purchasedWithinDateRange->find('pivot.id');
-
-                return $product;
-            });
-
-        return view('vendor.report.purchase_report')->with($data);
+    public function create()
+    {
+        $data['title'] = "Create Category";
+        return view('vendor.shop.category.create')->with($data);
     }
 
 
