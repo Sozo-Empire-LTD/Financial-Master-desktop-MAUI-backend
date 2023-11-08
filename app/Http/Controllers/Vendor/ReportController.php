@@ -98,52 +98,52 @@ class ReportController extends Controller
             'limit' => 20,
             'to' => Carbon::now(),
             'from' => Carbon::now()->startOfWeek()->subWeek()
+
         ];
-        foreach ($request->name as $k => $name) {
-            if (!empty($name)) {
-                $date = new DateTime();
-                $slug = \Hash::make($name . $date->format('Y-m-d H:i:s'));
-                foreach ($request->business as $id) {
-                    array_push($data['business'], $id);
-                }
+        $data['business'] = [get_b()];
+        if (!empty($request->business)) {
+            $data['business'] = [];
+
+            foreach ($request->business as $id) {
+                array_push($data['business'], $id);
             }
-            $incomes = Income::whereIn('business_id', $data['business']);
-
-            if ($request->get('category')) {
-                $search['category'] = $request->get('category');
-                $incomes = $incomes->where('income_category', $search['category']);
-            }
-            if ($request->get('from')) {
-                $search['from'] = $request->get('from');
-                $incomes = $incomes->where('created_at', '>=', Carbon::make($search['from']));
-
-            }
-
-
-            if ($request->get('to')) {
-                $search['to'] = $request->get('to');
-                $incomes = $incomes->where('created_at', '<=', Carbon::make($search['to']));
-            }
-
-            if ($request->get('q')) {
-                $search['q'] = $request->get('q');
-                $incomes = $incomes->where('income.title', 'like', '%' . $search['q'] . '%')
-                    ->orWhere('income.comment', 'like', '%' . $search['q'] . '%')
-                    ->orWhere('income.category.name', 'like', '%' . $search['q'] . '%');
-            }
-
-            if ($request->get('limit')) {
-                $search['limit'] = $request->get('limit');
-            }
-
-            $data['search'] = $search;
-            $data['title'] = "All Income from " . Carbon::make($search['from'])->format('d M, Y') . " to "
-                . Carbon::make($search['to'])->format('d M, Y');
-
-            $data['value1'] = $this->net_sales2(Carbon::now());
-            $data['incomes'] = $incomes->paginate($search['limit']);
-            return view('vendor.report.income_report')->with($data);
         }
+        $incomes = Income::whereIn('business_id', $data['business']);
+
+        if ($request->get('category')) {
+            $search['category'] = $request->get('category');
+            $incomes = $incomes->where('income_category', $search['category']);
+        }
+        if ($request->get('from')) {
+            $search['from'] = $request->get('from');
+            $incomes = $incomes->where('created_at', '>=', Carbon::make($search['from']));
+
+        }
+
+
+        if ($request->get('to')) {
+            $search['to'] = $request->get('to');
+            $incomes = $incomes->where('created_at', '<=', Carbon::make($search['to']));
+        }
+
+        if ($request->get('q')) {
+            $search['q'] = $request->get('q');
+            $incomes = $incomes->where('income.title', 'like', '%' . $search['q'] . '%')
+                ->orWhere('income.comment', 'like', '%' . $search['q'] . '%')
+                ->orWhere('income.category.name', 'like', '%' . $search['q'] . '%');
+        }
+
+        if ($request->get('limit')) {
+            $search['limit'] = $request->get('limit');
+        }
+
+        $data['search'] = $search;
+        $data['title'] = "All Income from " . Carbon::make($search['from'])->format('d M, Y') . " to "
+            . Carbon::make($search['to'])->format('d M, Y');
+
+        $data['value1'] = $this->net_sales2(Carbon::now());
+        $data['incomes'] = $incomes->paginate($search['limit']);
+        return view('vendor.report.income_report')->with($data);
     }
 
 
@@ -158,9 +158,8 @@ class ReportController extends Controller
 
         //       return $request->get('business');
         $search = [
-            'to' => Carbon::now()->format('d/m/Y'),
-            'from' => Carbon::now()->subWeek()->format('d/m/Y'),
-
+            'to' => Carbon::now()->format('Y-m-d'),
+            'from' => Carbon::now()->subWeek()->format('Y-m-d'),
         ];
 
         $now = Carbon::now()->addDay()->toDateString();
@@ -194,8 +193,8 @@ class ReportController extends Controller
             }
         }
 
-        $data['title'] = ucwords("Sales report from ") . Carbon::createFromFormat('d/m/Y', $search['from'])->format('d M, Y') . " to " .
-            Carbon::createFromFormat('d/m/Y', $search['to'])->format('d M, Y');
+        $data['title'] = ucwords("Sales report from ") . Carbon::createFromFormat('Y-m-d', $search['from'])->format('Y-m-d') . " to " .
+            Carbon::createFromFormat('Y-m-d', $search['to'])->format('Y-m-d');
 
         $data['products'] = Product::whereIn('shop_id', $data['business'])
             ->groupBy('name')
@@ -211,7 +210,7 @@ class ReportController extends Controller
                     DB::raw('SUM(price) as "price"')
                 )
             );
-
+        // dd($search);
         // return $data['products'];
         return view('vendor.report.sales_report')->with($data);
     }
@@ -256,6 +255,7 @@ class ReportController extends Controller
             return 0;
         }
     }
+
 
     /**
      * Summary of purchase
@@ -517,5 +517,6 @@ class ReportController extends Controller
         //        return $data['products'];
         return view('vendor.report.valuation')->with($data);
     }
+
 
 }

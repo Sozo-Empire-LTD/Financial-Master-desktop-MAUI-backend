@@ -125,7 +125,7 @@
                                         $sales_id = explode(',', $product->ids);
                                         $sales = ['quantity' => 0, 'total' => 0];
                                         $sales = (object) $sales;
-                                        
+
                                         foreach ($sales_id as $id) {
                                         $salesS = sales($id,$search['from'], $search['to'], $business_ids);
                                             $sales->quantity += $salesS->quantity;
