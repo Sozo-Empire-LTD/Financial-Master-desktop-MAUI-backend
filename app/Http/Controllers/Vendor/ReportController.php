@@ -1,158 +1,259 @@
 <?php
 
-namespace App\Http\Controllers\Vendor\POS;
+namespace App\Http\Controllers\Vendor;
 
 use App\Business;
 use App\Category;
+use App\Expenses;
 use App\Http\Controllers\Controller;
+use App\Income;
+use App\Product;
+use App\TransactionType;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
-use DateTime;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
-class CategoriesController extends Controller
+class ReportController extends Controller
 {
-    protected $search = [
-        'q' => null,
-        'limit' => 20,
-        'type' => 'product'
-    ];
+
     public function __construct()
     {
-        $this->middleware('permission:create_categories', ['only' => ['create', 'store']]);
-        $this->middleware('permission:see_categories', ['only' => ['index', 'show']]);
-        $this->middleware('permission:update_categories', ['only' => ['update']]);
-        $this->middleware('permission:update_categories', ['only' => ['update']]);
-        $this->middleware('permission:delete_categories', ['only' => ['delete']]);
         $this->middleware('permission:see_reports');
+
     }
-    public function index(Request $request)
+
+
+    /**
+     * Summary of expenses
+     * @param \Illuminate\Http\Request $request
+     * @return \Illuminate\View\View|mixed
+     */
+
+    public function expenses(Request $request)
     {
-        $search = $this->search;
-        $categories = [];
-        if (\request('type') == 'income') {
-            $data['title'] = "Income Categories";
-            $categories = Business::find(get_b())->i_categories();
-        } else if (\request('type') == 'expense') {
-            $data['title'] = "Expense Categories";
-            $categories = Business::find(get_b())->x_categories();
-        } else {
-            $data['title'] = "Product Categories";
-            $categories = Business::find(get_b())->categories();
+        $search = [
+            'q' => '',
+            'category' => 0,
+            'limit' => 20,
+            'to' => Carbon::now(),
+            'from' => Carbon::now()->subWeek()
+        ];
+        $data['business'] = [get_b()];
+        if (!empty($request->business)) {
+            $data['business'] = [];
+
+            foreach ($request->business as $id) {
+                array_push($data['business'], $id);
+            }
+        }
+        $expenses = Expenses::whereIn('business_id', $data['business']);
+
+        if ($request->get('category')) {
+            $search['category'] = $request->get('category');
+            $expenses = $expenses->where('expenses_category', $search['category']);
+        }
+
+        if ($request->get('from')) {
+            $search['from'] = $request->get('from');
+            $expenses = $expenses->where('created_at', '>=', Carbon::make($search['from']));
+
+        }
+
+        if ($request->get('to')) {
+            $search['to'] = $request->get('to');
+            $expenses = $expenses->where('created_at', '<=', Carbon::make($search['to']));
         }
 
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
-            $categories = $categories->where('name', 'like', '%' . $search['q'] . '%')
-                ->orWhere('description', 'like', '%' . $search['q'] . '%')->orderBy('name');
+            $expenses = $expenses->where('expenses.title', 'like', '%' . $search['q'] . '%')
+                ->orWhere('expenses.comment', 'like', '%' . $search['q'] . '%');
         }
 
         if ($request->get('limit')) {
             $search['limit'] = $request->get('limit');
         }
 
-        if ($request->get('type')) {
-            $search['type'] = $request->get('type');
-        }
-
-        $data['categories'] = $categories->paginate($search['limit']);
         $data['search'] = $search;
-        return view('vendor.shop.category.index')->with($data);
+        $data['title'] = "All Expenses from " . Carbon::make($search['from'])->format('d M, Y') . " to "
+            . Carbon::make($search['to'])->format('d M, Y');
+        $data['expenses'] = $expenses->paginate($search['limit']);
+        return view('vendor.report.expense_report')->with($data);
     }
 
-    public function store(Request $request)
+
+    /**
+     * Summary of income
+     * @param \Illuminate\Http\Request $request
+     * @return \Illuminate\View\View|mixed
+     */
+
+    public function income(Request $request)
     {
-        if ($request->category_id == 'null') {
-            $category_id = null;
-        } else
-            $category_id = $request->category_id;
-        $this->validate($request, [
-            'name' => 'required',
-            'description' => 'nullable',
-            'type' => 'nullable'
-        ]);
+        $search = [
+            'q' => '',
+            'category' => 0,
+            'limit' => 20,
+            'to' => Carbon::now(),
+            'from' => Carbon::now()->startOfWeek()->subWeek()
 
-        foreach ($request->name as $k => $name) {
-            if (!empty($name)) {
-                $date = new DateTime();
-                $slug = \Hash::make($name . $date->format('Y-m-d H:i:s'));
+        ];
+        $data['business'] = [get_b()];
+        if (!empty($request->business)) {
+            $data['business'] = [];
 
-                $category = Category::create([
-                    'name' => $name,
-                    'category_id' => $category_id,
-                    'business_id' => get_b(),
-                    'description' => $request->description[$k],
-                    'slug' => str_replace("/", "", $slug),
-                    'type' => \request('type') ? \request('type') : 'product',
-                    'logged_by' => \Auth::user()->id
-                ]);
+            foreach ($request->business as $id) {
+                array_push($data['business'], $id);
+            }
+        }
+        $incomes = Income::whereIn('business_id', $data['business']);
+
+        if ($request->get('category')) {
+            $search['category'] = $request->get('category');
+            $incomes = $incomes->where('income_category', $search['category']);
+        }
+        if ($request->get('from')) {
+            $search['from'] = $request->get('from');
+            $incomes = $incomes->where('created_at', '>=', Carbon::make($search['from']));
+
+        }
+
+
+        if ($request->get('to')) {
+            $search['to'] = $request->get('to');
+            $incomes = $incomes->where('created_at', '<=', Carbon::make($search['to']));
+        }
+
+        if ($request->get('q')) {
+            $search['q'] = $request->get('q');
+            $incomes = $incomes->where('income.title', 'like', '%' . $search['q'] . '%')
+                ->orWhere('income.comment', 'like', '%' . $search['q'] . '%')
+                ->orWhere('income.category.name', 'like', '%' . $search['q'] . '%');
+        }
+
+        if ($request->get('limit')) {
+            $search['limit'] = $request->get('limit');
+        }
+
+        $data['search'] = $search;
+        $data['title'] = "All Income from " . Carbon::make($search['from'])->format('d M, Y') . " to "
+            . Carbon::make($search['to'])->format('d M, Y');
+
+        $data['value1'] = $this->net_sales2(Carbon::now());
+        $data['incomes'] = $incomes->paginate($search['limit']);
+        return view('vendor.report.income_report')->with($data);
+    }
+
+
+    /**
+     * Summary of sales
+     * @param \Illuminate\Http\Request $request
+     * @return \Illuminate\View\View|mixed
+     */
+
+    public function sales(Request $request)
+    {
+
+        //       return $request->get('business');
+        $search = [
+            'to' => Carbon::now()->format('d/m/Y'),
+            'from' => Carbon::now()->subWeek()->format('d/m/Y'),
+        ];
+
+        $now = Carbon::now()->addDay()->toDateString();
+        $data['value1'] = $this->net_sales2(Carbon::now());
+        $data['value2'] = $this->net_sales3(Carbon::now()->endOfWeek()->subWeek()->toDateString(), $now);
+        $data['value3'] = $this->net_sales3(Carbon::now()->startOfMonth()->toDateString(), $now);
+
+
+        $data['business'] = [get_b()];
+        $products = Product::whereIn('shop_id', $data['business']);
+
+        if (!empty($request->from)) {
+            $search['from'] = $request->get('from');
+            $products = $products->whereDate('created_at', '>=', $search['from']);
+        }
+
+        if (!empty($request->to)) {
+            $search['to'] = $request->get('to');
+            $products = $products->whereDate('created_at', '<=', $search['to']);
+
+        }
+
+        Log::debug($search);
+
+        $data['search'] = $search;
+        if (!empty($request->business)) {
+            $data['business'] = [];
+
+            foreach ($request->business as $id) {
+                array_push($data['business'], $id);
             }
         }
 
-        if (\request('type') == "income") {
-            return redirect()->to(route('user.shop.categories.index') . "?type=income")->with('success', "Income category creates successfully!");
-        } else if (\request('type') == "expense") {
-            return redirect()->to(route('user.shop.categories.index') . "?type=expense")->with('success', "Expense Category created successfully");
-        } else {
-            return redirect()->to(route('user.shop.categories.index'))->with('success', "Product Category created successfully");
-        }
+        $data['title'] = ucwords("Sales report from ") . Carbon::createFromFormat('d/m/Y', $search['from'])->format('d M, Y') . " to " .
+            Carbon::createFromFormat('d/m/Y', $search['to'])->format('d M, Y');
+
+        $data['products'] = Product::whereIn('shop_id', $data['business'])
+            ->groupBy('name')
+            ->orderBy('name', 'ASC')
+            ->get(
+                array(
+                    DB::raw('name as name'),
+                    DB::raw('shop_id as shop_id'),
+                    DB::raw('date(created_at) as date'),
+                    DB::raw('group_concat(id) as ids'),
+                    DB::raw('COUNT(*) as "number"'),
+                    DB::raw('SUM(quantity) as "quantity"'),
+                    DB::raw('SUM(price) as "price"')
+                )
+            );
+
+        // return $data['products'];
+        return view('vendor.report.sales_report')->with($data);
     }
 
-    public function edit(Request $request, $slug)
-    {
-        $data['category'] = Category::whereSlug($slug)->first();
-        $data['title'] = "Edit " . $data['category']->name;
-        return view('vendor.shop.category.edit')->with($data);
-    }
-    public function show(Request $request, $slug)
-    {
-        $data['category'] = Category::whereSlug($slug)->first();
-        $data['title'] = $data['category']->name;
-        return view('vendor.shop.category.show')->with($data);
-    }
-
-    public function create()
-    {
-        $data['title'] = "Create Category";
-        return view('vendor.shop.category.create')->with($data);
-    }
-
-
-    public function update(Request $request, $slug)
-    {
-        //
-        $this->validate($request, [
-            'name' => 'required',
-        ]);
-
-        $category = Category::whereSlug($slug)->first();
-
-        $category->name = $request->input('name');
-        $category->description = $request->input('description');
-        $category->save();
-
-        return redirect()->to(route('user.shop.categories.index', ['type' => $category->type]))->with('s', "Update was done successfully");
-    }
 
     /**
-     * Delete the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $slug
-     * @return \Illuminate\Http\Response
+     * Summary of net_sales3
+     * @param mixed $date
+     * @param mixed $now
+     * @return mixed
      */
-    public function destroy(Request $request, $slug)
+    function net_sales3($date, $now)
     {
-
-        $category = Category::whereSlug($slug)->first();
-        if ($category->products->count() > 0 || $category->expenses->count() > 0 || $category->incomes->count() > 0) {
-            $request->session()->flash('error', "Can not delete this category, it has some saved products and transactions");
+        $business = Business::find(get_b());
+        if ($business) {
+            $sales = $business->sales()->selectRaw('COALESCE(sum(amount),0) total')->
+                whereDate('created_at', '>=', $date)->
+                whereDate('created_at', '<=', $now)
+                ->get();
+            return $sales->first()->total;
         } else {
-            $category->delete();
-            $request->session()->flash('success', "Category deleted successfully");
+            return 0;
         }
+    }
 
-        return redirect()->back();
+
+    /**
+     * Summary of net_sales2
+     * @param mixed $date
+     * @return mixed
+     */
+    function net_sales2($date)
+    {
+        Log::debug($date);
+        $business = Business::find(get_b());
+        if ($business) {
+            $sales = $business->sales()->selectRaw('COALESCE(sum(amount),0) total')->
+                whereDate('created_at', $date)
+                ->get();
+            return $sales->first()->total;
+        } else {
+            return 0;
+        }
     }
 
 
@@ -167,6 +268,7 @@ class CategoriesController extends Controller
             'to' => Carbon::now()->format('d/m/Y'),
             'from' => Carbon::now()->subWeek()->format('d/m/Y')
         ];
+
         $data['business'] = [get_b()];
 
         Product::whereIn('shop_id', $data['business']);
@@ -351,6 +453,7 @@ class CategoriesController extends Controller
         if ($request->get('type', 'income') == 'income') {
 
             $data['title'] = ucwords("Income category report");
+
             $data['categories'] = Category::whereIn('business_id', $data['business'])
                 ->where('type', 'income')->whereHas(
                     'incomes',
@@ -413,5 +516,6 @@ class CategoriesController extends Controller
         //        return $data['products'];
         return view('vendor.report.valuation')->with($data);
     }
+
 
 }
