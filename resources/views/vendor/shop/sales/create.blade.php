@@ -564,20 +564,19 @@
         }
 
         function search(name) {
-
-
             clearItems()
             if (name != '') {
                 searchString = name
                 searchValue = $.ajax({
-                        type: "GET",
-                        url: "{{ route('search.saleproduct') }}",
-                        dataType: 'JSON',
-                        data: {
-                            'param': name
-                        },
-                        success: function(response) {
-                            let html = ""; items = response.data;
+                    type: "GET",
+                    url: "{{ route('search.saleproduct') }}",
+                    dataType: 'JSON',
+                    data: {
+                        'param': name
+                    },
+                    success: function(response) {
+                        let html = "";
+                        items = response.data;
 
                         if (response.query == searchString) {
                             sessionStorage.setItem('items', JSON.stringify(
@@ -588,6 +587,7 @@
                     error: function(e) {}
                 });
             }
+        }
 
 
         function changeBalance(amount) {
@@ -597,9 +597,9 @@
                 balance)
         }
 
-                                                            function searchCustomer(name) {
-                                                                if (name != '') {
-                                                                    $('#payed-value').show();
+        function searchCustomer(name) {
+            if (name != '') {
+                $('#payed-value').show();
 
                 $.ajax({
                     type: "GET",
@@ -620,13 +620,8 @@
             }
         }
 
-                                                            function searchQr(name) {
-                                                                <<
-                                                                << << < HEAD
+        function searchQr(name) {
 
-<<<<<<< HEAD
-=======
->>>>>>> 6f6ff43 (Auto Printing (#26))
             clearItems()
             if (name != '') {
                 $.ajax({
@@ -654,36 +649,6 @@
             }
         }
 
-        // function topProducts() {
-        //     clearItems()
-        //     $.ajax({
-        //         type: "GET",
-        //         url: "{{ route('top.product') }}",
-        //         dataType: 'JSON',
-        //         data: {
-        //             'param': name
-        //         },
-        //         success: function(response) {
-        //             let html = "";
-        //             items = response.data;
-        //             sessionStorage.setItem('items', JSON.stringify(
-        //                 items));
-        //             let final_price = promos(response.data[0]);
-        //             refresh();
-        //             addToCart(response.data[0].id, response.data[0]
-        //                 .name, promos(response.data[0]),
-        //                 response
-        //                 .data[0].image, '', '', response.data[0]
-        //                 .quantity, final_price);
-        //             document.getElementById('qrcode').value = ''
-        //             sessionStorage.setItem('items', JSON
-        //                 .stringify(items));
-        //             refresh();
-        //         },
-        //         error: function(e) {}
-        //     });
-        // }
-
         function topProducts() {
             clearItems()
             $.ajax({
@@ -703,66 +668,5 @@
                 error: function(e) {}
             });
         }
-=======
-                                                                    ===
-                                                                    === = >>>
-                                                                    >>> > 6 f6ff43(Auto Printing(#26))
-                clearItems()
-                if (name != '') {
-                                                                            $.ajax({
-                                                                                type: "GET",
-                                                                                url: "{{ route('search.saleproduct') }}",
-                                                                                dataType: 'JSON',
-                                                                                data: {
-                                                                                    'param': name,
-                                                                                    'type': 'qr'
-                                                                                },
-                                                                                success: function(response) {
-                                                                                    let html = "";
-                                                                                    items = response.data;
-                                                                                    sessionStorage.setItem(
-                                                                                        'items', JSON
-                                                                                        .stringify(items));
-                                                                                    let final_price = promos(
-                                                                                        response.data[0]);
-                                                                                    refresh();
-                                                                                    addToCart(response.data[0]
-                                                                                        .id, response.data[
-                                                                                            0].name, promos(
-                                                                                            response
-                                                                                            .data[0]),
-                                                                                        response
-                                                                                        .data[0].image, '',
-                                                                                        '', response.data[0]
-                                                                                        .quantity,
-                                                                                        final_price);
-                                                                                    document.getElementById(
-                                                                                        'qrcode').value = ''
-                                                                                },
-                                                                                error: function(e) {}
-                                                                            });
-                                                                        }
-                                                                    }
-
-                                                                function topProducts() {
-                                                                    clearItems()
-                                                                    $.ajax({
-                                                                        type: "GET",
-                                                                        url: "{{ route('top.product') }}",
-                                                                        dataType: 'JSON',
-                                                                        data: {
-                                                                            'param': name
-                                                                        },
-                                                                        success: function(response) {
-                                                                            let html = "";
-                                                                            items = response.data;
-                                                                            sessionStorage.setItem('items', JSON
-                                                                                .stringify(items));
-                                                                            refresh();
-                                                                        },
-                                                                        error: function(e) {}
-                                                                    });
-                                                                }
->>>>>>> 44640ae (Release v1 (#37))
     </script>
 @endsection
