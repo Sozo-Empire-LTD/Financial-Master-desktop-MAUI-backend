@@ -38,6 +38,11 @@ class SearchController extends Controller
         ]);
     }
 
+    /**
+     * Summary of salesProducts
+     * @param \Illuminate\Http\Request $request
+     * @return \Illuminate\Http\JsonResponse|mixed
+     */
     public function salesProducts(Request $request)
     {
         $param = $request->param;
@@ -108,93 +113,6 @@ class SearchController extends Controller
                 ->where('shop_id', get_b())
                 ->take(1)
                 ->get();
-
-            if ($data->isEmpty()) {
-                $data = Product::with([
-                    'promotions',
-                    'purchase' => function ($query) {
-                        $query->orderBy('created_at', 'desc');
-                    }
-                ])->where('name', $param)
-                    ->where('shop_id', get_b())
-                    ->take(1)
-                    ->get();
-            }
-
-        } else {
-            $data = Product::with([
-                'promotions',
-                'purchase'
-                => function ($query) {
-                    $query->orderBy('created_at', 'desc');
-                }
-            ])->where(function ($query) use ($param) {
-                $query->where('code', $param)
-                    ->orWhere('name', 'like', '%' . $param . '%')
-                    ->orWhere('description', 'like', '%' . $param . '%');
-            })->where('shop_id', get_b())
-                ->get();
-        }
-
-        return response()->json([
-            'success' => '200',
-            'data' => Products::collection($data),
-            'query' => $param
-        ]);
-    }
-
-    public function salesProducts(Request $request)
-    {
-        $param = $request->param;
-        if ($request->type && $request->type == 'qr') {
-            $data = Product::with([
-                'promotions',
-                'purchase' => function ($query) {
-                    $query->orderBy('created_at', 'desc')->take(1);
-                }
-            ])->where(function ($query) use ($param) {
-                $query->where('code', $param)
-                    ->orWhere('name', $param)
-                    ->orWhere('description', $param);
-            })->where('shop_id', get_b())->get();
-
-        } else {
-
-            $data = Product::with([
-                'promotions',
-                'purchase' => function ($query) {
-                    $query->orderBy('created_at', 'desc')->take(1);
-                }
-            ])->where(function ($query) use ($param) {
-                $query->where('code', $param)
-                    ->orWhere('name', 'like', '%' . $param . '%')
-                    ->orWhere('description', 'like', '%' . $param . '%');
-            })->where('shop_id', get_b())
-                ->get();
-        }
-
-        return response()->json([
-            'success' => '200',
-            'data' => Sales::collection($data),
-            'query' => $param
-        ]);
-    }
-
-    public function products(Request $request)
-    {
-        $param = $request->param;
-        if ($request->type && $request->type == 'qr') {
-            $data = Product::with([
-                'promotions',
-                'purchase'
-                => function ($query) {
-                    $query->orderBy('created_at', 'desc');
-                }
-            ])->where(function ($query) use ($param) {
-                $query->where('code', $param)
-                    ->orWhere('name', $param)
-                    ->orWhere('description', $param);
-            })->where('shop_id', get_b())->get();
 
             if ($data->isEmpty()) {
                 $data = Product::with([
