@@ -572,7 +572,6 @@
         }
 
         function search(name) {
-
             clearItems()
             if (name != '') {
                 searchString = name
@@ -598,12 +597,10 @@
             }
         }
 
-
         function changeBalance(amount) {
             let sales_total = $('#sales_total').val();
             let balance = amount - sales_total;
-            $('#balance').val(
-                balance)
+            $('#balance').val(balance)
         }
 
         function searchCustomer(name) {
@@ -631,9 +628,12 @@
 
         function searchQr(name) {
 <<<<<<< HEAD
+<<<<<<< HEAD
 
 =======
 >>>>>>> 588e1fa (Fixed dashboard start date)
+=======
+>>>>>>> 0a6bbc6 (Release v1 (#37))
             clearItems()
             if (name != '') {
                 $.ajax({
@@ -647,6 +647,7 @@
                     success: function(response) {
                         let html = "";
                         items = response.data;
+<<<<<<< HEAD
                         sessionStorage.setItem('items', JSON.stringify(items));
                         let final_price = promos(response.data[0]);
                         refresh();
@@ -654,6 +655,17 @@
                         addToCart(response.data[0]
                             .id, response.data[0].name, promos(response.data[0]), response
                             .data[0].image, '', '', response.data[0].quantity, final_price);
+=======
+                        sessionStorage.setItem('items', JSON.stringify(
+                            items));
+                        let final_price = promos(response.data[0]);
+                        refresh();
+                        addToCart(response.data[0].id, response.data[0]
+                            .name, promos(response.data[0]),
+                            response
+                            .data[0].image, '', '', response.data[0]
+                            .quantity, final_price);
+>>>>>>> 0a6bbc6 (Release v1 (#37))
                         document.getElementById('qrcode').value = ''
                     },
                     error: function(e) {}
