@@ -93,43 +93,10 @@ class CategoriesController extends Controller
             }
         }
 
-        $data['title'] = ucwords("Sales report from ") . Carbon::createFromFormat('d/m/Y', $search['from'])->format('d M, Y') . " to " .
-            Carbon::createFromFormat('d/m/Y', $search['to'])->format('d M, Y');
-        $data['products'] = Product::whereIn('shop_id', $data['business'])
-            ->groupBy('name')
-            ->orderBy('name', 'ASC')
-            ->get(
-                array(
-                    DB::raw('name as name'),
-                    DB::raw('shop_id as shop_id'),
-                    DB::raw('date(created_at) as date'),
-                    DB::raw('group_concat(id) as ids'),
-                    DB::raw('COUNT(*) as "number"'),
-                    DB::raw('SUM(quantity) as "quantity"'),
-                    DB::raw('SUM(price) as "price"')
-                )
-            );
-
-        // return $data['products'];
-        return view('vendor.report.sales_report')->with($data);
-    }
-
-
-    /**
-     * Summary of net_sales3
-     * @param mixed $date
-     * @param mixed $now
-     * @return mixed
-     */
-    function net_sales3($date, $now)
-    {
-        $business = Business::find(get_b());
-        if ($business) {
-            $sales = $business->sales()->selectRaw('COALESCE(sum(amount),0) total')->
-                whereDate('created_at', '>=', $date)->
-                whereDate('created_at', '<=', $now)
-                ->get();
-            return $sales->first()->total;
+        if (\request('type') == "income") {
+            return redirect()->to(route('user.shop.categories.index') . "?type=income")->with('success', "Income category creates successfully!");
+        } else if (\request('type') == "expense") {
+            return redirect()->to(route('user.shop.categories.index') . "?type=expense")->with('success', "Expense Category created successfully");
         } else {
             return redirect()->to(route('user.shop.categories.index'))->with('success', "Product Category created successfully");
         }
@@ -226,6 +193,7 @@ class CategoriesController extends Controller
         return redirect()->back();
     }
 
+<<<<<<< HEAD
 <<<<<<< HEAD
 =======
 
@@ -494,4 +462,6 @@ class CategoriesController extends Controller
 
 
 >>>>>>> f16f954 (Sales report (#8))
+=======
+>>>>>>> 4700d95 (fixing controller errors after merging)
 }
