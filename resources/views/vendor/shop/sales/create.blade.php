@@ -115,9 +115,12 @@
                                     </tr>
                                 </thead>
                                 <tbody id="sales_body">
-                                    {{-- <script>
+                                    <<<<<<< HEAD {{-- <script>
                                         console.log('#sales_body');
-                                    </script> --}}
+                                    </script> --}}=======<script>
+                                        console.log('#sales_body');
+                                    </script>
+                                    >>>>>>> b8a0ad7 (Fixed dashboard start date)
                                 </tbody>
                             </table>
                         </div>
@@ -563,7 +566,6 @@
         function search(name) {
             clearItems()
             if (name != '') {
-
                 searchString = name
                 searchValue = $.ajax({
                     type: "GET",
@@ -575,10 +577,9 @@
                     success: function(response) {
                         let html = "";
                         items = response.data;
-                        if(response.query == searchString){
+                        if (response.query == searchString) {
                             sessionStorage.setItem('items', JSON.stringify(items));
                             refresh();
-
                         }
                     },
                     error: function(e) {}
@@ -586,10 +587,12 @@
             }
         }
 
+
         function changeBalance(amount) {
             let sales_total = $('#sales_total').val();
             let balance = amount - sales_total;
-            $('#balance').val(balance)
+            $('#balance').val(
+                balance)
         }
 
         function searchCustomer(name) {
@@ -606,7 +609,8 @@
                     success: function(response) {
                         let html = "";
                         items = response.data;
-                        sessionStorage.setItem('customers', JSON.stringify(items));
+                        sessionStorage.setItem('customers',
+                            JSON.stringify(items));
                         refreshCustomers();
                     },
                     error: function(e) {}
@@ -615,48 +619,73 @@
         }
 
         function searchQr(name) {
-            clearItems()
-            if (name != '') {
+            <<
+            <<
+            <<
+            <
+            HEAD
+
+                ===
+                ===
+                = >>>
+                >>>
+                >
+                6 f6ff43(Auto Printing(#26))
+                                            clearItems()
+                                            if (name != '') {
+                        $.ajax({
+                            type: "GET",
+                            url: "{{ route('search.saleproduct') }}",
+                            dataType: 'JSON',
+                            data: {
+                                'param': name,
+                                'type': 'qr'
+                            },
+                            success: function(response) {
+                                let html = "";
+                                items = response.data;
+                                sessionStorage.setItem(
+                                    'items', JSON
+                                    .stringify(items));
+                                let final_price = promos(
+                                    response.data[0]);
+                                refresh();
+                                addToCart(response.data[0]
+                                    .id, response.data[
+                                        0].name, promos(
+                                        response
+                                        .data[0]),
+                                    response
+                                    .data[0].image, '',
+                                    '', response.data[0]
+                                    .quantity,
+                                    final_price);
+                                document.getElementById(
+                                    'qrcode').value = ''
+                            },
+                            error: function(e) {}
+                        });
+                    }
+                }
+
+            function topProducts() {
+                clearItems()
                 $.ajax({
                     type: "GET",
-                    url: "{{ route('search.saleproduct') }}",
+                    url: "{{ route('top.product') }}",
                     dataType: 'JSON',
                     data: {
-                        'param': name,
-                        'type': 'qr'
+                        'param': name
                     },
                     success: function(response) {
                         let html = "";
                         items = response.data;
-                        sessionStorage.setItem('items', JSON.stringify(items));
-                        let final_price = promos(response.data[0]);
+                        sessionStorage.setItem('items', JSON
+                            .stringify(items));
                         refresh();
-                        addToCart(response.data[0].id, response.data[0].name, promos(response.data[0]), response
-                            .data[0].image, '', '', response.data[0].quantity, final_price);
-                        document.getElementById('qrcode').value = ''
                     },
                     error: function(e) {}
                 });
             }
-        }
-
-        function topProducts() {
-            clearItems()
-            $.ajax({
-                type: "GET",
-                url: "{{ route('top.product') }}",
-                dataType: 'JSON',
-                data: {
-                    'param': name
-                },
-                success: function(response) {
-                    let html = "";
-                    items = response.data;
-                    sessionStorage.setItem('items', JSON.stringify(items));
-                    refresh();
-                },
-                error: function(e) {}
-            });
-        }
     </script>
 @endsection

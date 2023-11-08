@@ -321,7 +321,6 @@
                         if(response.query == searchString){
                             sessionStorage.setItem('items', JSON.stringify(items));
                             refresh();
-
                         }
                     },
                     error: function(e) {

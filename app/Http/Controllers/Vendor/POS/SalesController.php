@@ -420,7 +420,4 @@ class SalesController extends Controller
 
         return $sales_id;
     }
-
-
-
 }

@@ -7787,7 +7787,11 @@
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
+<<<<<<< HEAD
         "php": "^7.2",
+=======
+        "php": "^7.2|^8.0",
+>>>>>>> 7bf892a (Fixed search by category, quantity, and price to display in alphabetical order of product name.)
         "ext-json": "*"
     },
     "platform-dev": [],
