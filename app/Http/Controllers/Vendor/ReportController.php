@@ -20,7 +20,7 @@ class ReportController extends Controller
 
     public function __construct()
     {
-        $this->middleware('permission:see_report');
+        $this->middleware('permission:see_reports');
 
     }
 
