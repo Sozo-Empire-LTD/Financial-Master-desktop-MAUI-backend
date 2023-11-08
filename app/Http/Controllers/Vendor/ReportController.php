@@ -193,17 +193,14 @@ class CategoriesController extends Controller
         return redirect()->back();
     }
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
 
     /**
      * Summary of purchase
      * @param \Illuminate\Http\Request $request
      * @return \Illuminate\View\View|mixed
      */
-      public function purchase(Request $request)
-      {
+    public function purchase(Request $request)
+    {
         $search = [
             'to' => Carbon::now()->format('d/m/Y'),
             'from' => Carbon::now()->subWeek()->format('d/m/Y')
@@ -392,11 +389,6 @@ class CategoriesController extends Controller
         if ($request->get('type', 'income') == 'income') {
 
             $data['title'] = ucwords("Income category report");
-<<<<<<< HEAD
-
-=======
-
->>>>>>> 81c25af (Sales report (#8))
             $data['categories'] = Category::whereIn('business_id', $data['business'])
                 ->where('type', 'income')->whereHas(
                     'incomes',
@@ -460,8 +452,4 @@ class CategoriesController extends Controller
         return view('vendor.report.valuation')->with($data);
     }
 
-
->>>>>>> f16f954 (Sales report (#8))
-=======
->>>>>>> 4700d95 (fixing controller errors after merging)
 }
