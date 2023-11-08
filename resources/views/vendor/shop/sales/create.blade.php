@@ -564,27 +564,11 @@
         }
 
         function search(name) {
-<<<<<<< HEAD
-
             clearItems()
             if (name != '') {
                 searchString = name
                 searchValue = $.ajax({
-=======
-<<<<<<< HEAD
-<<<<<<< HEAD
-            if(name!=''){
 
-                searchString = name
-                searchValue = $.ajax({
-=======
-=======
-            clearItems()
->>>>>>> 49e90e1 (Auto Printing (#26))
-            if (name != '') {
-                $.ajax({
->>>>>>> cd9542f (Fixed dashboard start date)
->>>>>>> 6f6ff43 (Auto Printing (#26))
                     type: "GET",
                     url: "{{ route('search.saleproduct') }}",
                     dataType: 'JSON',
@@ -602,7 +586,9 @@
                     },
                     error: function(e) {}
                 });
+
             }
+
         }
 
 
@@ -637,13 +623,6 @@
         }
 
         function searchQr(name) {
-<<<<<<< HEAD
-=======
-<<<<<<< HEAD
-
-=======
->>>>>>> 6f6ff43 (Auto Printing (#26))
->>>>>>> 2ceaf13 (Auto Printing (#26))
             clearItems()
             if (name != '') {
                 $.ajax({
