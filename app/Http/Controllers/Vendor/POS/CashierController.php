@@ -2,25 +2,14 @@
 
 namespace App\Http\Controllers\Vendor\POS;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Http\Request;
 use App\Business;
-use App\Customer;
-use App\Debt;
+use App\Http\Controllers\Controller;
 use App\Product;
-use App\Purchase;
 use App\Sales;
 use App\SalesProduct;
-use App\Transactions;
 use Carbon\Carbon;
-use Exception;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
-use Intervention\Image\ImageManagerStatic as Image;
-use DateTime;
 
 class CashierController extends Controller
 {
@@ -114,7 +103,7 @@ class CashierController extends Controller
 
         foreach ($salesProducts as $salesP) {
             $product = Product::find($salesP->product_id);
-            
+
             // Calculate the new C_quantity by subtracting the sales quantity
             $newCQuantity = $product->C_quantity() - $salesP->quantity;
 
