@@ -3,6 +3,7 @@
 namespace App;
 
 use App\PurchaseProduct;
+use App\SalesProduct;
 use Carbon\Carbon;
 use Carbon\Traits\Date;
 use Cviebrock\EloquentSluggable\Sluggable;
@@ -51,8 +52,22 @@ class Product extends Model
         return $this->belongsToMany(Promotion::class);
     }
 
+    // public function C_quantity()
+    // {
+    //     return ($this->purchases() - $this->sales() - $this->defects());
+    // }
+
+    public function sales()
+    {
+        return $this->hasMany(SalesProduct::class, 'product_id')
+            ->join('sales', 'sales_product.sales_id', '=', 'sales.id')
+            ->where('sales.status', '<>', 'Denied')
+            ->sum('sales_product.quantity');
+    }
+
     public function C_quantity()
     {
+    
         return ($this->purchases() - $this->sales() - $this->defects());
     }
 
@@ -263,11 +278,11 @@ class Product extends Model
 
 
 
-    public function sales()
-    {
-        $sale = DB::select("SELECT sum(quantity) as total FROM sales_product where product_id = " . $this->id)[0];
-        return $sale->total == null ? 0 : $sale->total;
-    }
+    // public function sales()
+    // {
+    //     $sale = DB::select("SELECT sum(quantity) as total FROM sales_product where product_id = " . $this->id)[0];
+    //     return $sale->total == null ? 0 : $sale->total;
+    // }
 
     public function purchaseQuantities($date)
     {

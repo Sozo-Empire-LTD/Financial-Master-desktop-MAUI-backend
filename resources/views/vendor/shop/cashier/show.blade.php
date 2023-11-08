@@ -65,10 +65,9 @@
                                 <div class="container">
                                     <a href="{{ url('accept_order', $sales->id) }}" class="btn btn-success"
                                         style="width: 75px;" onclick="print()">@lang('general.Approve')</a>
-                                    <a href="{{ url('deny_order', $sales->id) }}" class="btn btn-secondary"
-                                        style="width: 75px;">@lang('general.Deny')</a>
-                                    <a href="{{ url('cancel_order', $sales->id) }}" class="btn btn-danger"
-                                        style="width: 75px;">@lang('general.Cancel')</a>
+                                    <a href="{{ url('deny_order', $sales->id, ) }}" class="btn btn-secondary"
+                                        style="width: 80px;">@lang('general.Deny')</a>
+                                   
                                 </div>
                             @endif
 

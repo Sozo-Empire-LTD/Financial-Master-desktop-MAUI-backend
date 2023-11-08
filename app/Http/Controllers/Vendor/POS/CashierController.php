@@ -104,19 +104,32 @@ class CashierController extends Controller
         $data->save();
         return redirect()->back();
     }
+
     public function deny_order($id)
     {
         $data = Sales::find($id);
-        $data->status = 'Payment failed';
+        $data->status = 'Denied';
+    
+        $salesProducts = SalesProduct::where('sales_id', $id)->get();
+    
+        foreach ($salesProducts as $salesP) {
+            $product = Product::find($salesP->product_id);
+    
+            // Calculate the new C_quantity by subtracting the sales quantity
+            $newCQuantity = $product->C_quantity() - $salesP->quantity;
+    
+            // No need to save C_quantity to the database
+        }
+    
         $data->save();
-        return redirect()->back();
+    
+        return redirect()->back()->with('success', 'Sales order denied successfully.');
     }
-    public function cancel_order($id)
-    {
-        $data = Sales::find($id);
-        $data->status = 'Cancelled';
-        $data->save();
-        return redirect()->back();
-    }
+    
+    
+    
+    
+ 
+    
 
 }
