@@ -619,6 +619,7 @@
         }
 
         function searchQr(name) {
+
             clearItems()
             if (name != '') {
                 $.ajax({
