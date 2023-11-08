@@ -75,8 +75,8 @@ if (!function_exists('sales')) {
             ->whereHas('sale', function($query) {
                 $query->where('type','NORMAL');
             })
-            ->whereDate('updated_at', '>=', Carbon::createFromFormat('d/m/Y', $from))
-            ->whereDate('updated_at', '<=', Carbon::createFromFormat('d/m/Y', $to)->addDay()->format('Y-m-d'))
+            ->whereDate('updated_at', '>=', Carbon::createFromFormat('Y-m-d', $from))
+            ->whereDate('updated_at', '<=', Carbon::createFromFormat('Y-m-d', $to)->addDay()->format('Y-m-d'))
             ->get(array(
                 DB::raw('sales_id as sales'),
                 DB::raw('SUM(quantity) as "quantity"'),
@@ -113,8 +113,8 @@ if (!function_exists('purchase')) {
             ->whereHas('purchase', function($query) {
                 $query->where('type','NORMAL');
             })
-            ->where('updated_at', '>=', Carbon::createFromFormat('d/m/Y', $from))
-            ->where('updated_at', '<=', Carbon::createFromFormat('d/m/Y', $to)->addDay()->format('Y-m-d'))
+            ->where('updated_at', '>=', Carbon::createFromFormat('Y-m-d', $from))
+            ->where('updated_at', '<=', Carbon::createFromFormat('Y-m-d', $to)->addDay()->format('Y-m-d'))
             ->selectRaw('COALESCE(sum(quantity),0) quantity, COALESCE(sum(quantity*price),0) total')
             ->get();
         return $sales->first();
