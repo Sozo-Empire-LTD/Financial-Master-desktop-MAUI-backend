@@ -34,7 +34,7 @@ class SearchController extends Controller
         return response()->json([
             'success' => '200',
             'data' => Products::collection($data),
-            'query' => $param
+            // 'query' => $param
         ]);
     }
 
@@ -73,23 +73,9 @@ class SearchController extends Controller
                 ->get();
         }
 
-        $data = $data->map(function ($product) {
-            $salesPrice = $this->$product->first();
-            $sales_price = $salesPrice->price;
-
-            return [
-                'id' => $product->id,
-                'name' => htmlspecialchars($product->name),
-                'image' => $product->image ? route('image.render', $product->image) : url('/image/product.png'),
-                'quantity' => $product->C_quantity(),
-                'price' => $sales_price,
-                'promotions' => $product->promotions,
-            ];
-        });
-
         return response()->json([
             'success' => '200',
-            'data' => Product::collection($data),
+            'data' => Sales::collection($data),
             'query' => $param
         ]);
     }
