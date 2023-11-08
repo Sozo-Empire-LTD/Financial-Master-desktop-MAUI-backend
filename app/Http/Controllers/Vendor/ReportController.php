@@ -19,8 +19,12 @@ class CategoriesController extends Controller
     ];
     public function __construct()
     {
+        $this->middleware('permission:create_categories', ['only' => ['create', 'store']]);
+        $this->middleware('permission:see_categories', ['only' => ['index', 'show']]);
+        $this->middleware('permission:update_categories', ['only' => ['update']]);
+        $this->middleware('permission:update_categories', ['only' => ['update']]);
+        $this->middleware('permission:delete_categories', ['only' => ['delete']]);
         $this->middleware('permission:see_reports');
-
     }
     public function index(Request $request)
     {
