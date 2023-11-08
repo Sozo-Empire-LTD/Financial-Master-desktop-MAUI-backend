@@ -240,6 +240,9 @@
 
 @section('script')
     <script>
+        topProducts();
+        searchString = '';
+        var searchValue = null
         var $sale = {!! json_encode($sale) !!};
         var gCustomer = null;
         $(document).ready(function() {
@@ -258,7 +261,6 @@
         }
         refresh();
         refreshCustomers();
-        topProducts();
         console.log($sale)
 
         function clearItems() {
@@ -561,7 +563,9 @@
         function search(name) {
             clearItems()
             if (name != '') {
-                $.ajax({
+
+                searchString = name
+                searchValue = $.ajax({
                     type: "GET",
                     url: "{{ route('search.saleproduct') }}",
                     dataType: 'JSON',
@@ -571,8 +575,11 @@
                     success: function(response) {
                         let html = "";
                         items = response.data;
-                        sessionStorage.setItem('items', JSON.stringify(items));
-                        refresh();
+                        if(response.query == searchString){
+                            sessionStorage.setItem('items', JSON.stringify(items));
+                            refresh();
+
+                        }
                     },
                     error: function(e) {}
                 });

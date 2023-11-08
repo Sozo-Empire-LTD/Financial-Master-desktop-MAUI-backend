@@ -109,6 +109,7 @@
 
 @section('script')
     <script>
+        searchString = '';
         $(document).ready(function() {
             $('[data-toggle="tooltip"]').tooltip();
         });
@@ -305,6 +306,7 @@
 
         function search(name) {
             if (name != '') {
+                searchString = name
                 $.ajax({
                     type: "GET",
                     url: "{{ route('search.product') }}",
@@ -316,8 +318,11 @@
                         let html = "";
                         items = response.data;
                         console.log(response.data);
-                        sessionStorage.setItem('items', JSON.stringify(items));
-                        refresh();
+                        if(response.query == searchString){
+                            sessionStorage.setItem('items', JSON.stringify(items));
+                            refresh();
+
+                        }
                     },
                     error: function(e) {
                         console.log(e);

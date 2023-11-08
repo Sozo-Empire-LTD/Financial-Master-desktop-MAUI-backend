@@ -447,7 +447,7 @@ if (get_b() == null && $user->business()->count() > 0) {
 
                             </li>
                             <li class="mm-active" id="sidebar-menu">
-                                @if (get_b() != null && \Auth::user()->hasPermissions(get_b(), 'see_report') && \App\Business::find(get_b()) != null)
+                                @if (get_b() != null && \Auth::user()->hasPermissions(get_b(), 'see_reports') && \App\Business::find(get_b()) != null)
                                     <a href="#" aria-expanded="false">
                                         <i class="fas fa-book"></i>
                                         <span>Reports</span>
