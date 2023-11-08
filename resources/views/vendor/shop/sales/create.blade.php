@@ -115,12 +115,9 @@
                                     </tr>
                                 </thead>
                                 <tbody id="sales_body">
-                                    <<<<<<< HEAD {{-- <script>
+                                    {{-- <script>
                                         console.log('#sales_body');
-                                    </script> --}}=======<script>
-                                        console.log('#sales_body');
-                                    </script>
-                                    >>>>>>> b8a0ad7 (Fixed dashboard start date)
+                                    </script> --}}
                                 </tbody>
                             </table>
                         </div>
@@ -314,7 +311,7 @@
                     '                     <div class="row">' +
                     '                    <div style="font-size: 60px; font-family: monospace;" class="col-md-8">' +
                     '                        <div class="mt-3">' +
-                    {{-- '                            <p><b>Shop Name: {{\App\Business::find(get_b())->name}}</b></p>' + --}} {{-- '                            <p><b>Shop Address: {{\App\Business::find(get_b())->address}}</b></p>' + --}} {{-- '                            <p><b>Shop Phone: {{\App\Business::find(get_b())->phone}}</b></p>' + --}} '                            <p><b>Client: ' +
+                    {{-- '                            <p><b>Shop Name: {{\App\Business::find(get_b())->name}}</b></p>' + --}} {{-- '                            <p><b>Shop Address: {{\App\Business::find(get_b())->address}}</b></p>' + --}} {{-- '                            <p><b>Shop Phone: {{\App\Business::find(get_b())->phone}}</b></p>' + --}} ' <p><b>Client: ' +
                     $sale.client_name + '</b></p>' +
                     '                            <p><b>Agent: {{ \Illuminate\Support\Facades\Auth::user()->first_name }} {{ \Illuminate\Support\Facades\Auth::user()->last_name }}</b></p>' +
                     '                        </div>' +

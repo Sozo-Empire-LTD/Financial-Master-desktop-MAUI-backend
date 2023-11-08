@@ -67,7 +67,7 @@
                                         style="width: 75px;" onclick="print()">@lang('general.Approve')</a>
                                     <a href="{{ url('deny_order', $sales->id, ) }}" class="btn btn-secondary"
                                         style="width: 80px;">@lang('general.Deny')</a>
-                                   
+
                                 </div>
                             @endif
 
@@ -177,7 +177,7 @@
                         @endphp
                         @foreach ($sales->salesProduct as $k => $item)
                             <tr>
-                                <td>{{ $item->name }}</td>
+                                <td>{{ $item->product->name }}</td>
                                 <td style="font-size: 70px; font-family: monospace; ">
                                     {{ $item->quantity }} </td>
                                 <td style="font-size: 70px; font-family: monospace; ">
