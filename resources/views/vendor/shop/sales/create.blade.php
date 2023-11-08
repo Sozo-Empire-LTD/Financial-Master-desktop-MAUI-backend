@@ -115,12 +115,9 @@
                                     </tr>
                                 </thead>
                                 <tbody id="sales_body">
-                                    <<<<<<< HEAD {{-- <script>
+                                    {{-- <script>
                                         console.log('#sales_body');
-                                    </script> --}}=======<script>
-                                        console.log('#sales_body');
-                                    </script>
-                                    >>>>>>> b8a0ad7 (Fixed dashboard start date)
+                                    </script> --}}
                                 </tbody>
                             </table>
                         </div>

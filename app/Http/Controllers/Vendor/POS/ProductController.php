@@ -75,7 +75,7 @@ class ProductController extends Controller
 
         if ($request->get('sort')) {
             $search['sort'] = $request->get('sort');
-<<<<<<< HEAD
+
             if ($search['sort'] === 'all') {
                 $products = $products->orderBy('name');
             } elseif ($search['sort'] === 'price') {
@@ -83,16 +83,6 @@ class ProductController extends Controller
             } elseif ($search['sort'] === 'category') {
                 $products = $products->orderBy('name');
             } else {
-=======
-            if($search['sort'] == 'price'){
-                $products = $products->orderBy('price','desc');;
-            }
-<<<<<<< HEAD
-            elseif($search['sort'] == 'price'){
->>>>>>> b2b0be6 (seach change)
-=======
-            elseif($search['sort'] == 'quantity'){
->>>>>>> 803d536 (seach change)
                 $new_products = [];
                 foreach ($products->get() as $product) {
                     $product->quantity = $product->C_quantity();
