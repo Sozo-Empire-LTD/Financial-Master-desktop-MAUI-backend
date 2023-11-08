@@ -568,7 +568,6 @@
             if (name != '') {
                 searchString = name
                 searchValue = $.ajax({
-
                     type: "GET",
                     url: "{{ route('search.saleproduct') }}",
                     dataType: 'JSON',
@@ -578,7 +577,6 @@
                     success: function(response) {
                         let html = "";
                         items = response.data;
-
                         if (response.query == searchString) {
                             sessionStorage.setItem('items', JSON.stringify(items));
                             refresh();
@@ -586,8 +584,8 @@
                     },
                     error: function(e) {}
                 });
-
             }
+        }
 
         }
 
