@@ -79,7 +79,7 @@ class SearchController extends Controller
 
         return response()->json([
             'success' => '200',
-            'data' => Sales::collection($data),
+            'data' => Product::collection($data),
             'query' => $param
         ]);
     }
