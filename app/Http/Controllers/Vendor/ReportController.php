@@ -320,7 +320,7 @@ class ReportController extends Controller
     {
         $business = Business::find(get_b());
         if ($business) {
-            $sales = $business->sales()->selectRaw('COALESCE(sum(amount),0) total')->
+            $sales = $business->sales()->where('type','=','NORMAL')->selectRaw('COALESCE(sum(amount),0) total')->
                 whereDate('created_at', '>=', $date)->
                 whereDate('created_at', '<=', $now) 
                 ->get();
@@ -341,7 +341,7 @@ class ReportController extends Controller
         Log::debug($date);
         $business = Business::find(get_b());
         if ($business) {
-            $sales = $business->sales()->selectRaw('COALESCE(sum(amount),0) total')->
+            $sales = $business->sales()->where('type','=','NORMAL')->selectRaw('COALESCE(sum(amount),0) total')->
                 whereDate('created_at', $date)
                 ->get();
             return $sales->first()->total;
@@ -520,7 +520,7 @@ class ReportController extends Controller
         $now = Carbon::now()->addDay()->format('d/m/Y');
         $business = Business::find(get_b());
         if ($business) {
-            $sales = $business->purchases()->selectRaw('COALESCE(sum(amount),0) total')
+            $sales = $business->purchases()->where('type','=','NORMAL')->selectRaw('COALESCE(sum(amount),0) total')
                 ->whereDate('created_at', '>=', Carbon::createFromFormat('d/m/Y', $date))
                 ->whereDate('created_at', '<=', Carbon::createFromFormat('d/m/Y', $now)
                     ->addDay()->format('Y-m-d'))
@@ -543,7 +543,7 @@ class ReportController extends Controller
         Log::debug($date);
         $business = Business::find(get_b());
         if ($business) {
-            $sales = $business->purchases()->selectRaw('COALESCE(sum(amount),0) total')->
+            $sales = $business->purchases()->where('type','=','NORMAL')->selectRaw('COALESCE(sum(amount),0) total')->
                 whereDate('created_at', $date)
                 ->get();
             return $sales->first()->total;
