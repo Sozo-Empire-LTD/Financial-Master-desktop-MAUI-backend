@@ -156,7 +156,6 @@ class ReportController extends Controller
     public function sales(Request $request)
     {
 
-        //       return $request->get('business');
         $search = [
             'to' => Carbon::now()->format('Y-m-d'),
             'from' => Carbon::now()->subWeek()->format('Y-m-d'),
@@ -166,7 +165,6 @@ class ReportController extends Controller
         $data['value1'] = $this->net_sales2(Carbon::now());
         $data['value2'] = $this->net_sales3(Carbon::now()->endOfWeek()->subWeek()->toDateString(), $now);
         $data['value3'] = $this->net_sales3(Carbon::now()->startOfMonth()->toDateString(), $now);
-
 
         $data['business'] = [get_b()];
         $products = Product::whereIn('shop_id', $data['business']);
@@ -193,8 +191,8 @@ class ReportController extends Controller
             }
         }
 
-        $data['title'] = ucwords("Sales report from ") . Carbon::createFromFormat('Y-m-d', $search['from'])->format('Y-m-d') . " to " .
-            Carbon::createFromFormat('Y-m-d', $search['to'])->format('Y-m-d');
+        $data['title'] = ucwords("Sales report from ") . Carbon::createFromFormat('Y-m-d', $search['from'])->format('d M, Y') . " to " .
+            Carbon::createFromFormat('Y-m-d', $search['to'])->format('d M, Y');
 
         $data['products'] = Product::whereIn('shop_id', $data['business'])
             ->groupBy('name')
@@ -296,8 +294,8 @@ class ReportController extends Controller
         $data['value3'] = $this->net_purchase(Carbon::now()->startOfMonth()->subMonth()->format('d/m/Y'));
 
 
-        $data['title'] = ucwords("Purchase report from ") . Carbon::createFromFormat('Y-m-d', $search['from'])->format('Y-m-d') . " to " .
-            Carbon::createFromFormat('Y-m-d', $search['to'])->format('Y-m-d');
+        $data['title'] = ucwords("Purchase report from ") . Carbon::createFromFormat('Y-m-d', $search['from'])->format('d M, Y') . " to " .
+            Carbon::createFromFormat('Y-m-d', $search['to'])->format('d M, Y');
 
         $startDate = Carbon::createFromFormat('Y-m-d', $search['from'])->format('Y-m-d');
         // Replace with your desired start date
