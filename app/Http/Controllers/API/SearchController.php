@@ -50,7 +50,7 @@ class SearchController extends Controller
             $data = Product::with([
                 'promotions',
                 'purchase' => function ($query) {
-                    $query->orderBy('created_at', 'desc')->take(1);
+                    $query->orderBy('created_at', 'desc');
                 }
             ])->where(function ($query) use ($param) {
                 $query->where('code', $param)
@@ -58,12 +58,23 @@ class SearchController extends Controller
                     ->orWhere('description', $param);
             })->where('shop_id', get_b())->get();
 
+            if ($data->isEmpty()) {
+                $data = Product::with([
+                    'promotions',
+                    'purchase' => function ($query) {
+                        $query->orderBy('created_at', 'desc');
+                    }
+                ])->where('name', $param)
+                    ->where('shop_id', get_b())
+                    ->get();
+            }
+
         } else {
 
             $data = Product::with([
                 'promotions',
                 'purchase' => function ($query) {
-                    $query->orderBy('created_at', 'desc')->take(1);
+                    $query->orderBy('created_at', 'desc');
                 }
             ])->where(function ($query) use ($param) {
                 $query->where('code', $param)
@@ -85,19 +96,14 @@ class SearchController extends Controller
         if ($request->type && $request->type == 'qr') {
             $data = Product::with([
                 'promotions',
-                'purchase'
-                => function ($query) {
+                'purchase' => function ($query) {
                     $query->orderBy('created_at', 'desc');
                 }
-            ])
-                ->where(function ($query) use ($param) {
-                    $query->where('code', $param)
-                        ->orWhere('name', $param)
-                        ->orWhere('description', $param);
-                })
-                ->where('shop_id', get_b())
-                ->take(1)
-                ->get();
+            ])->where(function ($query) use ($param) {
+                $query->where('code', $param)
+                    ->orWhere('name', $param)
+                    ->orWhere('description', $param);
+            })->where('shop_id', get_b())->get();
 
             if ($data->isEmpty()) {
                 $data = Product::with([
@@ -106,9 +112,7 @@ class SearchController extends Controller
                         $query->orderBy('created_at', 'desc');
                     }
                 ])->where('name', $param)
-                    ->where('shop_id', get_b())
-                    ->take(1)
-                    ->get();
+                    ->where('shop_id', get_b())->get();
             }
 
         } else {
@@ -122,8 +126,7 @@ class SearchController extends Controller
                 $query->where('code', $param)
                     ->orWhere('name', 'like', '%' . $param . '%')
                     ->orWhere('description', 'like', '%' . $param . '%');
-            })->where('shop_id', get_b())
-                ->get();
+            })->where('shop_id', get_b())->get();
         }
 
         return response()->json([
