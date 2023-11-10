@@ -15,7 +15,7 @@ class UpdateSalesStatusColumn extends Migration
     {
         Schema::table('sales', function (Blueprint $table) {
             $table->dropColumn('status');
-            $table->enum('status', config('constants.SALES_STATUS'))->default('paid')->nullable();
+            $table->enum('status_new', config('constants.SALES_STATUS'))->default('paid')->nullable();
         });
     }
 

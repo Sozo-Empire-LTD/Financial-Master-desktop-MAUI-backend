@@ -33,8 +33,8 @@ class TransferController extends Controller
         $search = [
             'q' => null,
             'limit' => 20,
-            'to' => date('d/m/Y'),
-            'from' => Carbon::now()->subWeek()->format('d/m/Y')
+            'to' => date('Y-m-d'),
+            'from' => Carbon::now()->subWeek()->format('Y-m-d')
         ];
         $sales = Business::find(get_b())->sales()->where('type', 'TRANSFER');
         $purchases = Business::find(get_b())->purchases()->where('type', 'TRANSFER');
@@ -69,7 +69,7 @@ class TransferController extends Controller
         }
         $data['search'] = $search;
         $data['title'] = "All Transfers from " . Carbon::createFromFormat('Y-m-d', $search['from'])->format('d M, Y') . " to "
-            . Carbon::createFromFormat('Y-m-d', $search['to'])->format('d, M Y');
+            . Carbon::createFromFormat('Y-m-d', $search['to'])->format('d M, Y');
         $sales = $sales->where('type', 'TRANSFER')->orderBy('updated_at', 'DESC')->get();
         $purchases = $purchases->where('type', 'TRANSFER')->orderBy('updated_at', 'DESC')->get();
 
