@@ -48,15 +48,15 @@ class TransferController extends Controller
         }
         if ($request->get('from')) {
             $search['from'] = $request->get('from');
-            $sales = $sales->where('updated_at', '>=', Carbon::createFromFormat('d/m/Y', $search['from'])->format('Y-m-d'));
-            $purchases = $purchases->where('updated_at', '>=', Carbon::createFromFormat('d/m/Y', $search['from'])->format('Y-m-d'));
+            $sales = $sales->where('updated_at', '>=', Carbon::createFromFormat('Y-m-d', $search['from'])->format('Y-m-d'));
+            $purchases = $purchases->where('updated_at', '>=', Carbon::createFromFormat('Y-m-d', $search['from'])->format('Y-m-d'));
         }
 
 
         if ($request->get('to')) {
             $search['to'] = $request->get('to');
-            $sales = $sales->where('updated_at', '<=', Carbon::createFromFormat('d/m/Y', $search['to'])->addDay()->format('Y-m-d'));
-            $purchases = $purchases->where('updated_at', '<=', Carbon::createFromFormat('d/m/Y', $search['to'])->addDay()->format('Y-m-d'));
+            $sales = $sales->where('updated_at', '<=', Carbon::createFromFormat('Y-m-d', $search['to'])->addDay()->format('Y-m-d'));
+            $purchases = $purchases->where('updated_at', '<=', Carbon::createFromFormat('Y-m-d', $search['to'])->addDay()->format('Y-m-d'));
         }
 
         if ($request->get('limit')) {
@@ -68,8 +68,8 @@ class TransferController extends Controller
             }
         }
         $data['search'] = $search;
-        $data['title'] = "All Transfers from " . Carbon::createFromFormat('d/m/Y', $search['from'])->format('d, M Y') . " to "
-            . Carbon::createFromFormat('d/m/Y', $search['to'])->format('d, M Y');
+        $data['title'] = "All Transfers from " . Carbon::createFromFormat('Y-m-d', $search['from'])->format('d M, Y') . " to "
+            . Carbon::createFromFormat('Y-m-d', $search['to'])->format('d, M Y');
         $sales = $sales->where('type', 'TRANSFER')->orderBy('updated_at', 'DESC')->get();
         $purchases = $purchases->where('type', 'TRANSFER')->orderBy('updated_at', 'DESC')->get();
 

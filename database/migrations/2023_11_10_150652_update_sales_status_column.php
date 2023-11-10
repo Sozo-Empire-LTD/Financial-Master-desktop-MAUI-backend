@@ -14,6 +14,7 @@ class UpdateSalesStatusColumn extends Migration
     public function up()
     {
         Schema::table('sales', function (Blueprint $table) {
+            $table->dropColumn('status');
             $table->enum('status', config('constants.SALES_STATUS'))->default('paid')->nullable();
         });
     }
@@ -26,7 +27,7 @@ class UpdateSalesStatusColumn extends Migration
     public function down()
     {
         Schema::table('sales', function (Blueprint $table) {
-            //
+            $table->renameColumn('status', 'status_new');
         });
     }
 }

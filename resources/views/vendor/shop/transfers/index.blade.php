@@ -41,21 +41,21 @@
                             <input type="hidden" name="limit" value="{{ $search['limit'] }}">
                             <div class="row">
                                 <div class="col-md-5">
-                                    <input type="text" name="q" value="{{ $search['q'] }}" class="form-control"
+                                    <input type="text" name="q" value="{{ $search['q'] }}" class="form-control m-2 w-75"
                                            placeholder="@lang("general.Type here to search")...">
                                 </div>
 
                                 <div class="col-md-5">
                                     <div class="form-group mx-sm-3 mb-2">
                                         <div class="input-group" data-date="01/01/2014" data-date-format="mm/dd/yyyy">
-                                            <input type="text" placeholder="From..." value="{{ $search['from'] }}" class="form-control dpd1" name="from">
-                                            <span class="input-group-addon">To</span>
-                                            <input type="text" placeholder="To..." value="{{ $search['to'] }}"  class="form-control dpd2" name="to">
+                                            <input type="date" placeholder="From..." value="{{ $search['from'] }}" class="form-control m-2" name="from">
+                                            <span class="input-group-addon m-2">To</span>
+                                            <input type="date" placeholder="To..." value="{{ $search['to'] }}"  class="form-control m-2" name="to">
                                         </div>
                                     </div>
                                 </div>
-                                <div class="col-md-2 text-right d-flex align-items-start justify-content-end">
-                                    <button class="btn btn-danger btn-md" type="submit">@lang("general.Filter")</button>
+                                <div class="text-right d-flex align-items-start justify-content-end">
+                                    <button class="btn btn-danger btn-md m-2" type="submit">@lang("general.Filter")</button>
                                 </div>
                             </div>
                         </form>
