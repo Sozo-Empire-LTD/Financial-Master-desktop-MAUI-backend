@@ -180,7 +180,6 @@ class RolesController extends Controller
     public function splitSales(Request $request)
     {
         if (Auth::user()->hasPermissionTo(get_b(), 'create_roles')) {
-
             $rolesToCheck = ['Cashier', 'Attendant'];
 
             foreach ($rolesToCheck as $roleName) {
