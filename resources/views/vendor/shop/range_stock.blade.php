@@ -73,11 +73,11 @@
                                     <th>@lang('general.Product Name')</th>
                                     <th>@lang('general.Average Cost')</th>
                                     <th>@lang('general.Quantity Available')</th>
-
+                                    <th>@lang("general.Transfer In")</th>
                                     <th>@lang('general.Sold')</th>
                                     <th>@lang('general.Purchased')</th>
                                     <th>@lang('general.Defect')</th>
-
+                                    <th>@lang("general.Transfer Out")</th>
                                     <th>@lang('general.Profit') (XAF)</th>
                                     <th>@lang('general.Loss') (XAF)</th>
                                 </tr>
@@ -109,6 +109,8 @@
                                     $sales = (object) $sales;
                                     $purchase = (object) $purchase;
                                     $defect = (object) $defect;
+                                    $transfer_in = (object) ['quantity' => 0, 'price' => 0];
+                                    $transfer_out = (object) ['quantity' => 0, 'price' => 0];
 
                                     $ids = collect(explode(',', $product->ids));
                                     $ids = $ids->unique()->all();
@@ -118,10 +120,32 @@
                                         $sales->quantity += $salesW->quantity;
                                         $sales->price += $salesW->price;
 
+  
+                                        $salesProductEntries = \App\SalesProduct::where('product_id', $id)->get();
+                                        $salesIds = $salesProductEntries->pluck('sales_id')->toArray();
+                                        foreach ($salesIds as $salemId) {
+                                            $sale = \App\Sales::find($salemId);
+                                            
+                                            if ($sale && $sale->type === "TRANSFER") {
+                                                $transfer_out->quantity += $salesW->quantity ;
+                                                $transfer_out->price += $salesW->price;
+                                            }
+                                        }
+
                                         $purchaseW = $product->total_purchases_range($start, $end);
                                         $purchase->quantity += $purchaseW->quantity;
                                         $purchase->price += $purchaseW->price;
 
+                                        $purchaseProductEntries = \App\PurchaseProduct::where('product_id', $id)->get();
+                                        $purchaseIds = $purchaseProductEntries->pluck('purchase_id')->toArray();
+                                            foreach ($purchaseIds as $purchaseId) {
+                                            $purchasez = \App\Purchase::find($purchaseId);
+                                            
+                                            if ($purchasez && $purchasez->type === "TRANSFER") {
+                                                $transfer_in->quantity += $purchaseW->quantity;;
+                                                $transfer_in->price += $purchaseW->price;
+                                            }
+                                        }
                                         $defectW = $product->total_defects_range($start, $end);
                                         $defect->quantity += $defectW->quantity;
                                         $defect->price += $defectW->price;
@@ -151,12 +175,14 @@
                                             <td><b>{{ $sales->quantity }}</b>
                                                 <div> {{ round($sales->price, 2) }}</div>
                                             </td>
+                                            <td><b>{{ $transfer_in->quantity }}</b> <div>{{ round($transfer_in->price, 2) }}</div></td>
                                             <td><b>{{ $purchase->quantity }}</b>
                                                 <div> {{ round($purchase->price, 2) }}</div>
                                             </td>
                                             <td><b>{{ $defect->quantity }}</b>
                                                 <div> {{ round($defect->price, 2) }}</div>
                                             </td>
+                                            <td><b>{{ $transfer_out->quantity }}</b> <div>{{ round($transfer_out->price, 2) }}</div></td>
                                             <td>{{ round($profit, 2) }}</td>
                                             <td>{{ round($loss, 2) }}</td>
                                         </tr>

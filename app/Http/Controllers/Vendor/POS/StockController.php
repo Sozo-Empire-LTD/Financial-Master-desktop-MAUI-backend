@@ -27,6 +27,7 @@ class StockController extends Controller{
             $data['business'] = [];
 
             foreach ($request->business as $id){
+                
                 array_push($data['business'], $id);
             }
         }

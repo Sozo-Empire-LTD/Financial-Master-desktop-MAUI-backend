@@ -114,8 +114,8 @@
                                     $sale = \App\Sales::find($salemId);
                                     
                                     if ($sale && $sale->type === "TRANSFER") {
-                                        $transfer_in->quantity += $salesW->quantity;
-                                        $transfer_in->price += $salesW->price;
+                                        $transfer_out->quantity += $salesW->quantity ;
+                                        $transfer_out->price += $salesW->price;
                                     }
                                 }
                                 
@@ -130,8 +130,8 @@
                                     $purchasez = \App\Purchase::find($purchaseId);
                                     
                                     if ($purchasez && $purchasez->type === "TRANSFER") {
-                                        $transfer_out->quantity += $purchaseW->quantity;
-                                        $transfer_out->price += $purchaseW->price;
+                                        $transfer_in->quantity += $purchaseW->quantity;;
+                                        $transfer_in->price += $purchaseW->price;
                                     }
                                 }
                                 
