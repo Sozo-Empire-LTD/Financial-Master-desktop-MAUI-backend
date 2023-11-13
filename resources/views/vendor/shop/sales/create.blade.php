@@ -252,7 +252,7 @@
         }
         refresh();
         refreshCustomers();
-        console.log($sale)
+        // console.log($sale)
 
         function clearItems() {
             sessionStorage.setItem('items', JSON.stringify([]));
