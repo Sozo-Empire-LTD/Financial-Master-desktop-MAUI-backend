@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\RolePermission;
 
+
 class RolesController extends Controller
 {
 
@@ -141,7 +142,7 @@ class RolesController extends Controller
                 'permissions' => 'required',
             ]);
 
-            \DB::beginTransaction();
+            DB::beginTransaction();
             try {
                 $role = Business::find(get_b())->roles()->whereSlug($slug)->first();
                 $role->name = $request->name;
@@ -179,6 +180,7 @@ class RolesController extends Controller
     public function splitSales(Request $request)
     {
         if (Auth::user()->hasPermissionTo(get_b(), 'create_roles')) {
+
             $rolesToCheck = ['Cashier', 'Attendant'];
 
             foreach ($rolesToCheck as $roleName) {
@@ -226,6 +228,5 @@ class RolesController extends Controller
             return redirect(route('user.roles'));
         }
     }
+
 }
-
-
