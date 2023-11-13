@@ -100,41 +100,13 @@
                             
                             $ids = collect(explode(',', $product->ids));
                             $ids = $ids->unique()->all();
-                            
+
                             foreach ($ids as $id) {
                                 $productForLoop = \App\Product::find($id);
                                 $salesW = $productForLoop->t_sales($date);
                                 $sales->quantity += $salesW->quantity;
                                 $sales->price += $salesW->price;
 
-                               
-                                $salesProductEntries = \App\SalesProduct::where('product_id', $id)->get();
-                                $salesIds = $salesProductEntries->pluck('sales_id')->toArray();
-                                foreach ($salesIds as $salemId) {
-                                    $sale = \App\Sales::find($salemId);
-                                    
-                                    if ($sale && $sale->type === "TRANSFER") {
-                                        $transfer_out->quantity += $salesW->quantity ;
-                                        $transfer_out->price += $salesW->price;
-                                    }
-                                }
-                                
-
-                                $purchaseW = $productForLoop->t_purchase($date);
-                                $purchase->quantity += $purchaseW->quantity;
-                                $purchase->price += $purchaseW->price;
-                                
-                                $purchaseProductEntries = \App\PurchaseProduct::where('product_id', $id)->get();
-                                $purchaseIds = $purchaseProductEntries->pluck('purchase_id')->toArray();
-                                foreach ($purchaseIds as $purchaseId) {
-                                    $purchasez = \App\Purchase::find($purchaseId);
-                                    
-                                    if ($purchasez && $purchasez->type === "TRANSFER") {
-                                        $transfer_in->quantity += $purchaseW->quantity;;
-                                        $transfer_in->price += $purchaseW->price;
-                                    }
-                                }
-                                
                                 $defectW = $productForLoop->t_defect($date);
                                 $defect->quantity += $defectW->quantity;
                                 $defect->price += $defectW->price;
@@ -192,10 +164,10 @@
                                 <td><b>{{$totalQuantity}}</b></td>
                                 <td><b>{{$totalQuantitySoled}}</b> <div> {{round($totalSales, 2)}}</div></td>
 
-                                <!-- <td><b>{{$totalTransferInQ}}</b> <div> {{round($totalTransferInP, 2)}}</div></td> -->
+                                <td><b>{{$totalTransferInQ}}</b> <div> {{round($totalTransferInP, 2)}}</div></td>
                                 <td><b>{{$totalQuantityPurchased}}</b> <div> {{round($totalPurchases, 2)}}</div></td>
                                 
-                                <!-- <td><b>{{$totalTransferOutQ}}</b> <div> {{round($totalTransferOutP, 2)}}</div></td> -->
+                                <td><b>{{$totalTransferOutQ}}</b> <div> {{round($totalTransferOutP, 2)}}</div></td>
                                 <td><b>{{$totalQuantityDefected}}</b> <div> {{round($totalDefects, 2)}}</div></td>
                                 <td><b>{{ round($totalProfit, 2) }}</b></td>
                                 <td> <b>{{ round($totalLoss, 2) }}</b></td>
