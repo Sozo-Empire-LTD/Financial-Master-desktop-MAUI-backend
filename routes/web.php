@@ -101,6 +101,7 @@ Route::name('user.')->group(function () {
             Route::get('report/expenses', 'Vendor\ReportController@expenses')->name('expense_report');
             Route::get('report/income', 'Vendor\ReportController@income')->name('income_report');
             Route::get('report/sales', 'Vendor\ReportController@sales')->name('sales_report');
+            Route::get('report/transfers', 'Vendor\ReportController@transfers')->name('transfers_report');
             Route::get('report/purchase', 'Vendor\ReportController@purchase')->name('purchase_report');
             Route::get('report/general', 'Vendor\ReportController@general')->name('general_report');
             Route::get('report/valuation', 'Vendor\ReportController@valuation')->name('valuation_report');

@@ -225,6 +225,11 @@ return [
     "Transfered Out" => "Transferred Out",
     "Select Location" => "Select Location",
     "Restore Products" => "Restore Products",
-    "Restore" => "Restore"
+    "Restore" => "Restore",
+    "Transfers In" => "Transfers In",
+    "Transfers Out" => "Transfers Out",
+    "TI Total" => "TI Total",
+    "TO Total" => "TO Total",
+    "Product Price" => "Product Price"
 
 ];
