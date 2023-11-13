@@ -14,7 +14,7 @@ class DropStatusColumnOnSalesTable extends Migration
     public function up()
     {
         Schema::table('sales', function (Blueprint $table) {
-            $table->dropColumn('status');
+            $table->dropColumn('status_new');
         });
     }
 
