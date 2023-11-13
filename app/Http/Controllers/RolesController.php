@@ -219,7 +219,6 @@ class RolesController extends Controller
                     }
                 }
             }
-
             $request->session()->flash('success', 'Roles saved successfully');
             return redirect(route('user.roles'));
         } else {
@@ -227,9 +226,6 @@ class RolesController extends Controller
             return redirect(route('user.roles'));
         }
     }
-
-
-
-
-
 }
+
+
