@@ -107,6 +107,9 @@
 <script>
     function print() {
         var printContents = $('#layout').html();
+        var thisYear = new Date().getFullYear();
+        var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear + ' Sozo Empire Ltd. All Rights Reserved.</div>';
+
         w = window.open();
         w.document.write('<html><head>');
         w.document.write('<link rel="stylesheet" href="{{ url('/assets') }}/css/bootstrap.min.css" type="text/css" />');
@@ -114,6 +117,7 @@
         w.document.write('<style> .btn,a,button{ display: none} </style>');
         w.document.write('</head><body>');
         w.document.write(printContents);
+        w.document.write(copyrightText);
         w.document.write('</body>');
         w.document.write('<scr' + 'ipt type="text/javascript">' + 'window.onload = function() { window.print(); window.close(); };' + '</sc' + 'ript>');
         w.document.write('</html>');

@@ -145,7 +145,7 @@
                         @endphp
                         @foreach ($sales->salesProduct as $k => $item)
                             <tr>
-                                <td>{{ $item->name }}</td>
+                                <td>{{ $item->product->name }}</td>
                                 <td style="font-size: 70px; font-family: monospace; ">
                                     {{ $item->quantity }} </td>
                                 <td style="font-size: 70px; font-family: monospace; ">
@@ -197,16 +197,7 @@
                         @endif
                     </tbody>
                 </table>
-                <div style="font-size: 50px; font-family: monospace; " class="row">
-                    <div class="col-md-12">
-                        &copy;
-                        <script>
-                            let CurrentYear = new Date().getFullYear();
-                            document.write(CurrentYear)
-                        </script> Sozo Empire Ltd. All Rights Reserved.
-                    </div>
-
-                </div>
+                
             </div>
         </div>
     @endif
@@ -218,6 +209,8 @@
 
         function print() {
             var printContents = $('#print').html();
+            var thisYear = new Date().getFullYear();
+            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear + ' Sozo Empire Ltd. All Rights Reserved.</div>';
 
 
 
@@ -259,7 +252,7 @@
                     '                     <div class="row">' +
                     '                    <div style="font-size: 60px; font-family: monospace;" class="col-md-8">' +
                     '                        <div class="mt-3">' +
-                    {{-- '                            <p><b>Shop Name: {{\App\Business::find(get_b())->name}}</b></p>' + --}} {{-- '                            <p><b>Shop Address: {{\App\Business::find(get_b())->address}}</b></p>' + --}} {{-- '                            <p><b>Shop Phone: {{\App\Business::find(get_b())->phone}}</b></p>' + --}} '                            <p><b>Client: ' +
+                    {{-- '                            <p><b>Shop Name: {{\App\Business::find(get_b())->name}}</b></p>' + --}} {{-- '                            <p><b>Shop Address: {{\App\Business::find(get_b())->address}}</b></p>' + --}} {{-- '                            <p><b>Shop Phone: {{\App\Business::find(get_b())->phone}}</b></p>' + --}} ' <p><b>Client: ' +
                     $sale.client_name + '</b></p>' +
                     '                            <p><b>Agent: {{ \Illuminate\Support\Facades\Auth::user()->first_name }} {{ \Illuminate\Support\Facades\Auth::user()->last_name }}</b></p>' +
                     '                        </div>' +
@@ -275,6 +268,7 @@
                 {{--            w.document.write('<h2 class="mt-4">{{$title}}</h2>'); --}}
             }
             w.document.write(printContents);
+            w.document.write(copyrightText);
             w.document.write('</body>');
             w.document.write('<scr' + 'ipt type="text/javascript">' +
                 'window.onload = function() { window.print(); window.close(); };' + '</sc' + 'ript>');

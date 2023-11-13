@@ -56,9 +56,9 @@
                                 <th>@lang("general.Quantity Available")</th>
 
                                 <th>@lang("general.Sold")</th>
-                                <th>@lang("general.Transfer In")</th>
+                                <!-- <th>@lang("general.Transfer In")</th> -->
                                 <th>@lang("general.Purchased")</th>
-                                <th>@lang("general.Transfer Out")</th>
+                                <!-- <th>@lang("general.Transfer Out")</th> -->
                                 <th>@lang("general.Defect")</th>
 
                                 <th>@lang("general.Profit") (XAF)</th>
@@ -131,9 +131,9 @@
                                     <td>{{ $product->price }}</td>
                                     <td>{{ $totalPQuantity }}</td>
                                     <td><b>{{ $sales->quantity }}</b> <div>{{ round($sales->price, 2) }}</div></td>
-                                    <td><b>{{ $transfer_in->quantity }}</b> <div>{{ round($transfer_in->price, 2) }}</div></td>
+                                    <!-- <td><b>{{ $transfer_in->quantity }}</b> <div>{{ round($transfer_in->price, 2) }}</div></td> -->
                                     <td><b>{{ $purchase->quantity }}</b> <div>{{ round($purchase->price, 2) }}</div></td>
-                                    <td><b>{{ $transfer_out->quantity }}</b> <div>{{ round($transfer_out->price, 2) }}</div></td>
+                                    <!-- <td><b>{{ $transfer_out->quantity }}</b> <div>{{ round($transfer_out->price, 2) }}</div></td> -->
                                     <td><b>{{ $defect->quantity }}</b> <div>{{ round($defect->price, 2) }}</div></td>
                                     <td>{{ round($profit, 2) }}</td>
                                     <td>{{ round($loss, 2) }}</td>
@@ -144,10 +144,10 @@
                                 <?php
                                 $totalQuantity += $totalPQuantity;
                                 $totalQuantitySoled += $sales->quantity;
-                                $totalTransferInQ += $transfer_in->quantity;
-                                $totalTransferInP += $transfer_in->price;
-                                $totalTransferOutQ += $transfer_out->quantity;
-                                $totalTransferOutP += $transfer_out->price;
+                                // $totalTransferInQ += $transfer_in->quantity;
+                                // $totalTransferInP += $transfer_in->price;
+                                // $totalTransferOutQ += $transfer_out->quantity;
+                                // $totalTransferOutP += $transfer_out->price;
 
                                 $totalQuantityPurchased += $purchase->quantity;
                                 $totalQuantityDefected += $defect->quantity;
@@ -190,6 +190,9 @@
         $("#business").val(business_ids);
         function print() {
             var printContents = $('#layout').html();
+            var thisYear = new Date().getFullYear();
+            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear + ' Sozo Empire Ltd. All Rights Reserved.</div>';
+
             w = window.open();
             w.document.write('<html><head>');
             w.document.write('<link rel="stylesheet" href="{{ url('/assets') }}/css/bootstrap.min.css" type="text/css" />');
@@ -227,6 +230,7 @@
                 '                </div>')
             w.document.write('<h2 class="mt-4">Product Report</h2>');
             w.document.write(printContents);
+            w.document.write(copyrightText);
             w.document.write('</body>');
             w.document.write('<scr' + 'ipt type="text/javascript">' + 'window.onload = function() { window.print(); window.close(); };' + '</sc' + 'ript>');
             w.document.write('</html>');
