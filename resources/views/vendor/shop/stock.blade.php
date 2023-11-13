@@ -164,10 +164,10 @@
                                 <td><b>{{$totalQuantity}}</b></td>
                                 <td><b>{{$totalQuantitySoled}}</b> <div> {{round($totalSales, 2)}}</div></td>
 
-                                <td><b>{{$totalTransferInQ}}</b> <div> {{round($totalTransferInP, 2)}}</div></td>
+                                <!-- <td><b>{{$totalTransferInQ}}</b> <div> {{round($totalTransferInP, 2)}}</div></td> -->
                                 <td><b>{{$totalQuantityPurchased}}</b> <div> {{round($totalPurchases, 2)}}</div></td>
                                 
-                                <td><b>{{$totalTransferOutQ}}</b> <div> {{round($totalTransferOutP, 2)}}</div></td>
+                                <!-- <td><b>{{$totalTransferOutQ}}</b> <div> {{round($totalTransferOutP, 2)}}</div></td> -->
                                 <td><b>{{$totalQuantityDefected}}</b> <div> {{round($totalDefects, 2)}}</div></td>
                                 <td><b>{{ round($totalProfit, 2) }}</b></td>
                                 <td> <b>{{ round($totalLoss, 2) }}</b></td>
