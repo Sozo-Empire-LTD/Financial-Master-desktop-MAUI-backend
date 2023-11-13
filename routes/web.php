@@ -171,7 +171,12 @@ Route::get('/accept_order/{id}', 'Vendor\POS\CashierController@accept_order');
 Route::get('/deny_order/{id}', 'Vendor\POS\CashierController@deny_order');
 
 // split sales
-Route::post('/user/split-sales', 'RolesController@splitSales')->name('user.splitSales');
+Route::group(['prefix' => 'user', 'as' => 'user.'], function () {
+    // ... other routes ...
+
+    Route::post('roles/split-sales', 'RolesController@splitSales')->name('roles.splitSales');
+});
+
 
 // Errors
 Route::get('/denied', 'Admin\UserController@custom403ErrorPage')->name('custom_403_error');
