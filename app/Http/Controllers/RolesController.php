@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\RolePermission;
 
 class RolesController extends Controller
 {
@@ -95,7 +96,7 @@ class RolesController extends Controller
 
     public function update(Request $request, $slug)
     {
-        if (\Auth::user()->hasPermissionTo(get_b(), 'update_roles')) {
+        if (Auth::user()->hasPermissionTo(get_b(), 'update_roles')) {
             //           if($slug== 'admin'){
 //               $request->session()->flash('error', "Cannot alter this role");
 //               return redirect()->back();
@@ -160,11 +161,11 @@ class RolesController extends Controller
                     ]);
                 }
 
-                \DB::commit();
+                DB::commit();
                 $request->session()->flash('success', $role->name . ' saved successfully');
                 return redirect(route('user.roles'));
             } catch (\Exception $e) {
-                \DB::rollback();
+                DB::rollback();
                 echo ($e);
             }
         } else {
@@ -177,7 +178,7 @@ class RolesController extends Controller
 
     public function splitSales(Request $request)
     {
-        if (\Auth::user()->hasPermissionTo(get_b(), 'create_roles')) {
+        if (Auth::user()->hasPermissionTo(get_b(), 'create_roles')) {
             $rolesToCheck = ['Cashier', 'Attendant'];
 
             foreach ($rolesToCheck as $roleName) {

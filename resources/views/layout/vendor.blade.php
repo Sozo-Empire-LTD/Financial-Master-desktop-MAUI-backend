@@ -341,7 +341,7 @@ if (get_b() == null && $user->business()->count() > 0) {
                                                 </li>
 
                                             @endif
-                                            
+
 
                                             <li>
                                                 <a href="{{ route('user.shop.purchase.index') }}">
@@ -595,9 +595,6 @@ if (get_b() == null && $user->business()->count() > 0) {
                 <div class="container-fluid">
                     @yield('section')
                 </div>
-
-
-
             </div>
             <footer class="footer">
                 <div class="container-fluid">
