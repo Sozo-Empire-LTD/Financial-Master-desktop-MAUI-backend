@@ -56,9 +56,9 @@
                                 <th>@lang("general.Quantity Available")</th>
 
                                 <th>@lang("general.Sold")</th>
-                                <!-- <th>@lang("general.Transfer In")</th> -->
+                                <th>@lang("general.Transfer In")</th>
                                 <th>@lang("general.Purchased")</th>
-                                <!-- <th>@lang("general.Transfer Out")</th> -->
+                                <th>@lang("general.Transfer Out")</th>
                                 <th>@lang("general.Defect")</th>
 
                                 <th>@lang("general.Profit") (XAF)</th>
@@ -114,8 +114,8 @@
                                     $sale = \App\Sales::find($salemId);
                                     
                                     if ($sale && $sale->type === "TRANSFER") {
-                                        $transfer_in->quantity += $salesW->quantity;
-                                        $transfer_in->price += $salesW->price;
+                                        $transfer_out->quantity += $salesW->quantity ;
+                                        $transfer_out->price += $salesW->price;
                                     }
                                 }
                                 
@@ -130,8 +130,8 @@
                                     $purchasez = \App\Purchase::find($purchaseId);
                                     
                                     if ($purchasez && $purchasez->type === "TRANSFER") {
-                                        $transfer_out->quantity += $purchaseW->quantity;
-                                        $transfer_out->price += $purchaseW->price;
+                                        $transfer_in->quantity += $purchaseW->quantity;;
+                                        $transfer_in->price += $purchaseW->price;
                                     }
                                 }
                                 
@@ -159,9 +159,9 @@
                                     <td>{{ $product->price }}</td>
                                     <td>{{ $totalPQuantity }}</td>
                                     <td><b>{{ $sales->quantity }}</b> <div>{{ round($sales->price, 2) }}</div></td>
-                                    <!-- <td><b>{{ $transfer_in->quantity }}</b> <div>{{ round($transfer_in->price, 2) }}</div></td> -->
+                                    <td><b>{{ $transfer_in->quantity }}</b> <div>{{ round($transfer_in->price, 2) }}</div></td>
                                     <td><b>{{ $purchase->quantity }}</b> <div>{{ round($purchase->price, 2) }}</div></td>
-                                    <!-- <td><b>{{ $transfer_out->quantity }}</b> <div>{{ round($transfer_out->price, 2) }}</div></td> -->
+                                    <td><b>{{ $transfer_out->quantity }}</b> <div>{{ round($transfer_out->price, 2) }}</div></td>
                                     <td><b>{{ $defect->quantity }}</b> <div>{{ round($defect->price, 2) }}</div></td>
                                     <td>{{ round($profit, 2) }}</td>
                                     <td>{{ round($loss, 2) }}</td>
@@ -172,10 +172,10 @@
                                 <?php
                                 $totalQuantity += $totalPQuantity;
                                 $totalQuantitySoled += $sales->quantity;
-                                // $totalTransferInQ += $transfer_in->quantity;
-                                // $totalTransferInP += $transfer_in->price;
-                                // $totalTransferOutQ += $transfer_out->quantity;
-                                // $totalTransferOutP += $transfer_out->price;
+                                $totalTransferInQ += $transfer_in->quantity;
+                                $totalTransferInP += $transfer_in->price;
+                                $totalTransferOutQ += $transfer_out->quantity;
+                                $totalTransferOutP += $transfer_out->price;
 
                                 $totalQuantityPurchased += $purchase->quantity;
                                 $totalQuantityDefected += $defect->quantity;
