@@ -175,30 +175,23 @@ class RolesController extends Controller
 
 
     public function splitSales(Request $request)
-    {
-        $this->validate($request, [
-            'cashierEmail' => 'required|email',
-            'attendantEmail' => 'required|email',
-        ]);
+{
+    if (\Auth::user()->hasPermissionTo(get_b(), 'create_roles')) {
+        $rolesToCheck = ['Cashier', 'Attendant'];
 
-        if (\Auth::user()->hasPermissionTo(get_b(), 'create_roles')) {
-            $cashierData = [
-                'name' => 'Cashier',
-                'content' => 'This is Cashier Role',
-                'permissions' => [1, 2, 3],
-                'email' => $request->input('cashierEmail'),
-                // Get the cashier's email from the request
-            ];
+        foreach ($rolesToCheck as $roleName) {
+            $existingRole = Roles::where('business_id', get_b())
+                ->where('name', $roleName)
+                ->first();
 
-            $attendantData = [
-                'name' => 'Attendant',
-                'content' => 'This is Attendant Role',
-                'permissions' => [1, 2, 3],
-                'email' => $request->input('attendantEmail'),
-                // Get the attendant's email from the request
-            ];
+            if (!$existingRole) {
+                // The role doesn't exist, create it
+                $data = [
+                    'name' => $roleName,
+                    'content' => "This is $roleName Role",
+                    'permissions' => $roleName === 'Cashier' ? [73] : [77],
+                ];
 
-            foreach ([$cashierData, $attendantData] as $data) {
                 \DB::beginTransaction();
                 try {
                     $role = new Roles();
@@ -208,6 +201,7 @@ class RolesController extends Controller
                     $role->business_id = get_b();
                     $role->slug = str_replace(" ", "_", strtolower($data['name']));
                     $role->save();
+
                     foreach ($data['permissions'] as $perm) {
                         \DB::table('role_permission')->insert([
                             'role_id' => $role->id,
@@ -215,20 +209,23 @@ class RolesController extends Controller
                             'business_id' => get_b(),
                         ]);
                     }
+
                     \DB::commit();
                 } catch (\Exception $e) {
                     \DB::rollback();
                     return response()->json(['error' => 'Role creation failed']);
                 }
             }
-
-            $request->session()->flash('success', 'Roles saved successfully');
-            return redirect(route('user.roles'));
-        } else {
-            $request->session()->flash('error', "Not Permitted to perform this action");
-            return redirect(route('user.roles'));
         }
+
+        $request->session()->flash('success', 'Roles saved successfully');
+        return redirect(route('user.roles'));
+    } else {
+        $request->session()->flash('error', "Not Permitted to perform this action");
+        return redirect(route('user.roles'));
     }
+}
+
 
 
 

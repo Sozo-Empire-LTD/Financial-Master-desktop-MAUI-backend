@@ -12,10 +12,14 @@
                                 <a href="{{ route('user.roles.create') }}" class="btn btn-danger waves-effect waves-light"><i
                                         class="mdi mdi-plus-circle mr-1"></i>Add Role</a>
                                 {{-- @if ($roles === ['Cashier', 'Attendant']) --}}
-                                    <a href="" class="btn btn-primary waves-effect waves-light" data-toggle="modal"
-                                        data-target="#splitSalesModal" data-toggle="tooltip"
-                                        title="Get an Attendant and Cashier">
-                                        <i class="mdi mdi-account-group mr-1"></i>Split Sales</a>
+                                <form action="{{ route('user.roles.splitSales') }}" class="btn" method="POST">
+                                    @csrf
+                                    <button type="submit" class="btn btn-primary"
+                                            data-toggle="tooltip" title="Get an Attendant and Cashier">
+                                        <i class="mdi mdi-account-group mr-1"></i>Split Sales
+                                    </button>
+                                </form>
+
                                 {{-- @endif --}}
                             @endif
                         </div>
@@ -53,37 +57,7 @@
 
 
 
-        <!-- Split Sales Modal -->
-
-        <div class="modal fade" id="splitSalesModal" tabindex="-1" role="dialog" aria-labelledby="splitSalesModalLabel"
-            aria-hidden="true">
-            <div class="modal-dialog" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="splitSalesModalLabel">Split Sales</h5>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
-                    <div class="modal-body">
-                        <form id="splitSalesForm" action="{{ route('user.splitSales') }}" method="POST">
-                            @csrf
-                            <div class="form-group">
-                                <label for="cashierEmail">Cashier's Email:</label>
-                                <input type="email" class="form-control" name="cashierEmail" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="attendantEmail">Attendant's Email:</label>
-                                <input type="email" class="form-control" name="attendantEmail" required>
-                            </div>
-                            <button type="submit" class="btn btn-primary" id="splitSalesButton">Split</button>
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                        </form>
-                    </div>
-
-                </div>
-            </div>
-        </div>
+      
 
 
 
