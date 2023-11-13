@@ -8,6 +8,8 @@ use App\Expenses;
 use App\Http\Controllers\Controller;
 use App\Income;
 use App\Product;
+use App\SalesProduct;
+use App\PurchaseProduct;
 use App\TransactionType;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -213,6 +215,100 @@ class ReportController extends Controller
         return view('vendor.report.sales_report')->with($data);
     }
 
+    public function transfers(Request $request)
+    {
+        $search = [
+            'to' => Carbon::now()->format('Y-m-d'),
+            'from' => Carbon::now()->subWeek()->format('Y-m-d'),
+        ];
+
+        $now = Carbon::now()->addDay()->toDateString();
+            $data['value1'] = $this->net_transfer_in2(Carbon::now());
+            $data['value2'] = $this->net_transfer_in1(Carbon::now()->endOfWeek()->subWeek()->toDateString(), $now);
+            $data['value3'] = $this->net_transfer_in1(Carbon::now()->startOfMonth()->toDateString(), $now);
+    
+            $data['value4'] = $this->net_transfer_out2(Carbon::now());
+            $data['value5'] = $this->net_transfer_out1(Carbon::now()->startOfWeek(Carbon::MONDAY)->subWeek()->format('d/m/Y'), );
+            $data['value6'] = $this->net_transfer_out1(Carbon::now()->startOfMonth()->subMonth()->format('d/m/Y'));
+
+        $data['business'] = [get_b()];
+        $products = Product::whereIn('shop_id', $data['business']);
+
+        if (!empty($request->from)) {
+            $search['from'] = $request->get('from');
+            $products = $products->whereDate('created_at', '>=', $search['from']);
+        }
+
+        if (!empty($request->to)) {
+            $search['to'] = $request->get('to');
+            $products = $products->whereDate('created_at', '<=', $search['to']);
+        }
+
+        Log::debug($search);
+
+        $data['search'] = $search;
+        if (!empty($request->business)) {
+            $data['business'] = [];
+
+            foreach ($request->business as $id) {
+                array_push($data['business'], $id);
+            }
+        }
+
+        $data['title'] = ucwords("Transfer Report from ") . Carbon::createFromFormat('Y-m-d', $search['from'])->format('d M, Y') . " to " .
+            Carbon::createFromFormat('Y-m-d', $search['to'])->format('d M, Y');
+
+        $data['products'] = Product::whereIn('shop_id', $data['business'])
+            ->groupBy('name')
+            ->orderBy('name', 'ASC')
+            ->get([
+                DB::raw('name as name'),
+                DB::raw('shop_id as shop_id'),
+                DB::raw('date(created_at) as date'),
+                DB::raw('group_concat(id) as ids'),
+                DB::raw('COUNT(*) as "number"'),
+                DB::raw('SUM(quantity) as "quantity"'),
+                DB::raw('SUM(price) as "price"')
+            ]);
+
+        $startDate = Carbon::createFromFormat('Y-m-d', $search['from'])->format('Y-m-d');
+        $endDate = Carbon::createFromFormat('Y-m-d', $search['to'])->format('Y-m-d');
+
+        $data['products'] = $data['products']->map(function ($product) use ($startDate, $endDate) {
+            $productIds = explode(',', $product->ids);
+        
+            $purchasedWithinDateRange = PurchaseProduct::whereIn('product_id', $productIds)
+                ->whereDate('created_at', '>=', $startDate)
+                ->whereDate('created_at', '<=', $endDate)
+                ->whereHas('purchase', function ($query) {
+                    $query->where('type', 'Transfer');
+                })
+                ->get();
+        
+            $soldWithinDateRange = SalesProduct::whereIn('product_id', $productIds)
+                ->whereDate('created_at', '>=', $startDate)
+                ->whereDate('created_at', '<=', $endDate)
+                ->whereHas('sale', function ($query) {
+                    $query->where('type', 'Transfer');
+                })
+                ->get();
+        
+            $product->purchase_quantity = $purchasedWithinDateRange->sum('quantity');
+            $product->purchase_price = $purchasedWithinDateRange->sum('price');
+        
+            $product->sales_quantity = $soldWithinDateRange->sum('quantity');
+            $product->sales_price = $soldWithinDateRange->sum('price');
+            $product->price = $soldWithinDateRange->isNotEmpty() ? $soldWithinDateRange->first()->price : 0;
+
+        
+            return $product;
+        });
+        
+
+        return view('vendor.report.transfers_report')->with($data);
+    }
+
+
 
     /**
      * Summary of net_sales3
@@ -226,7 +322,7 @@ class ReportController extends Controller
         if ($business) {
             $sales = $business->sales()->selectRaw('COALESCE(sum(amount),0) total')->
                 whereDate('created_at', '>=', $date)->
-                whereDate('created_at', '<=', $now)
+                whereDate('created_at', '<=', $now) 
                 ->get();
             return $sales->first()->total;
         } else {
@@ -254,7 +350,89 @@ class ReportController extends Controller
         }
     }
 
+    function net_transfer_in1($date, $now)
+    {
+        $business = Business::find(get_b());
+        if ($business) {
+            $sales = $business->sales()->selectRaw('COALESCE(sum(amount),0) total')->
+                whereDate('created_at', '>=', $date)->
+                whereDate('created_at', '<=', $now)->
+                where('type', 'Transfer') 
+                ->get();
+            return $sales->first()->total;
+        } else {
+            return 0;
+        }
+    }
 
+
+    /**
+     * Summary of net_sales2
+     * @param mixed $date
+     * @return mixed
+     */
+    function net_transfer_in2($date)
+    {
+        Log::debug($date);
+        $business = Business::find(get_b());
+        if ($business) {
+            $sales = $business->sales()->selectRaw('COALESCE(sum(amount),0) total')->
+                whereDate('created_at', $date)->
+                where('type', 'Transfer')
+                ->get();
+            return $sales->first()->total;
+        } else {
+            return 0;
+        }
+    }
+
+   
+
+
+
+    function net_transfer_out1($date)
+    {
+        $now = Carbon::now()->addDay()->format('d/m/Y');
+        $business = Business::find(get_b());
+        
+        if ($business) {
+            $purchases = $business->purchases()
+                ->selectRaw('COALESCE(sum(amount), 0) total')
+                ->whereDate('created_at', '>=', Carbon::createFromFormat('d/m/Y', $date))
+                ->whereDate('created_at', '<=', Carbon::createFromFormat('d/m/Y', $now)->addDay()->format('Y-m-d'))
+                ->where('type', 'Transfer') // Add this line to filter by 'type' = 'Transfer'
+                ->get();
+
+            return $purchases->first()->total;
+        } else {
+            return 0;
+        }
+    }
+
+    /**
+     * Summary of net_purchase2
+     * @param mixed $date
+     * @return mixed
+     */
+    function net_transfer_out2($date)
+    {
+        Log::debug($date);
+        $business = Business::find(get_b());
+
+        if ($business) {
+            $purchases = $business->purchases()
+                ->selectRaw('COALESCE(sum(amount), 0) total')
+                ->whereDate('created_at', $date)
+                ->where('type', 'Transfer') // Add this line to filter by 'type' = 'Transfer'
+                ->get();
+
+            return $purchases->first()->total;
+        } else {
+            return 0;
+        }
+    }
+
+    
     /**
      * Summary of purchase
      * @param \Illuminate\Http\Request $request
