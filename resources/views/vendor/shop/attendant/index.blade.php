@@ -165,12 +165,12 @@
                                             </td>
                                         </tr>
                                     @endif
+                                    @if ($search['q'] && $sale->user && strpos(strtolower($sale->user->name), strtolower($search['q'])) !== false)
+                                        @php
+                                            $grandTotal;
+                                        @endphp
+                                    @endif
                                 @endforeach
-                                @if ($search['q'] && $sale->user && strpos(strtolower($sale->user->name), strtolower($search['q'])) !== false)
-                                    @php
-                                        $grandTotal;
-                                    @endphp
-                                @endif
                                 <tr>
                                     <th></th>
                                     <th>@lang('general.Total')</th>
@@ -224,18 +224,14 @@
                     @endphp
                     @foreach ($sales as $k => $sale)
                         <tr>
-                            {{--                    <td> --}}
-                            {{--                        {{$k+1}} --}}
-                            {{--                    </td> --}}
+
                             <td>{{ $sale->client_name }} </td>
                             <td>
                                 @foreach ($sale->salesProduct as $product)
                                     {{ $product->product->name }} ,
                                 @endforeach
                             </td>
-                            {{--                    <td> --}}
-                            {{--                        {{$sale->created_at->format('d/m/Y')}} --}}
-                            {{--                    </td> --}}
+
                             <td>
                                 {{ $sale->updated_at->format('d/m/Y') }}
                             </td>
@@ -248,14 +244,12 @@
                         </tr>
                     @endforeach
                     <tr>
-                        {{--                <th></th> --}}
+
                         <th>@lang('general.Total')</th>
                         <th></th>
                         <th></th>
-                        {{--                <th></th> --}}
-                        {{--                                <th>Payment Status</th> --}}
                         <th>XAF {{ $total }}</th>
-                        {{--                <th style="width: 125px;"></th> --}}
+
                     </tr>
                 </tbody>
             </table>
@@ -274,7 +268,8 @@
         function print() {
             var printContents = $('#print').html();
             var thisYear = new Date().getFullYear();
-            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear + ' Sozo Empire Ltd. All Rights Reserved.</div>';
+            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear +
+                ' Sozo Empire Ltd. All Rights Reserved.</div>';
 
 
 
