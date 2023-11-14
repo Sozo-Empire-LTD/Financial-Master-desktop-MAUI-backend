@@ -17,16 +17,16 @@
                 <h5 class="mb-3 mt-4 text-uppercase bg-light p-2"><i class="mdi mdi-account-circle mr-1"></i> Personal
                     Information</h5>
                 <div class="">
-                    <h4 class="font-13 text-muted text-uppercase mb-1">Gender :</h4>
+                    <h4 class="font-13 text-muted text-uppercase mb-1">@lang('general.Gender') :</h4>
                     <p class="mb-3"> {{ $user->gender }}</p>
 
-                    <h4 class="font-13 text-muted text-uppercase mb-1">Email :</h4>
+                    <h4 class="font-13 text-muted text-uppercase mb-1">@lang('general.Email') :</h4>
                     <p class="mb-3"> {{ $user->email }}</p>
 
-                    <h4 class="font-13 text-muted text-uppercase mb-1">Phone :</h4>
+                    <h4 class="font-13 text-muted text-uppercase mb-1">@lang('general.Phone') :</h4>
                     <p class="mb-3"> {{ $user->phone }}</p>
 
-                    <h4 class="font-13 text-muted text-uppercase mb-1">Address :</h4>
+                    <h4 class="font-13 text-muted text-uppercase mb-1">@lang('general.Address') :</h4>
                     <p class="mb-3"> {{ $user->address }}</p>
                 </div>
 
@@ -35,16 +35,16 @@
         <div class="col-xl-8">
             <div class="card">
                 <div class="card-body">
-                    <h4 class="page-title">Businesses</h4>
+                    <h4 class="page-title">@lang('general.Businesses')</h4>
                     <div class="table-responsive">
                         <table class="table table-centered table-hover mb-0">
                             <thead>
                                 <tr>
-                                    <th>Organisation</th>
-                                    <th>Phone</th>
-                                    <th>Email</th>
-                                    <th>Address</th>
-                                    <th>Created Date</th>
+                                    <th>@lang('general.Organisation')</th>
+                                    <th>@lang('general.Phone')</th>
+                                    <th>@lang('general.Email')</th>
+                                    <th>@lang('general.Address')</th>
+                                    <th>@lang('general.Created Date')</th>
                                     <th style="width: 82px;">@lang('general.Action')</th>
                                 </tr>
                             </thead>

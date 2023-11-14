@@ -296,7 +296,7 @@ if (get_b() == null && $user->business()->count() > 0) {
                             <li class="mm-active" id="sidebar-menu">
                                 <a href="#" aria-expanded="true">
                                     <i class="fa fa-home"></i>
-                                    <span>Main</span>
+                                    <span>@lang('general.Main')</span>
                                 </a>
                                 <ul>
                                     <li>
@@ -341,7 +341,12 @@ if (get_b() == null && $user->business()->count() > 0) {
                                                 </li>
 
                                             @endif
-
+                                            <li>
+                                                    <a href="{{ route('user.shop.sales.index') }}">
+                                                        <i class="fas fa-cart-plus"></i>
+                                                        <span>@lang('general.Sales')</span>
+                                                    </a>
+                                                </li>
 
                                             <li>
                                                 <a href="{{ route('user.shop.purchase.index') }}">
@@ -353,14 +358,14 @@ if (get_b() == null && $user->business()->count() > 0) {
                                             <li>
                                                 <a href="{{ route('user.shop.transfers.index') }}">
                                                     <i class=" mdi mdi-share "></i>
-                                                    <span>Transfers</span>
+                                                    <span>@lang('general.Transfers')</span>
                                                 </a>
                                             </li>
                                             @if (Auth::user()->hasPermissions(get_b(), 'see_purchaseorder'))
                                                 <li>
                                                     <a href="{{ route('user.shop.purchase_order.index') }}">
                                                         <i class=" fa fa-list "></i>
-                                                        <span>Purchase Order</span>
+                                                        <span>@lang('general.Purchase Order')</span>
                                                     </a>
                                                 </li>
                                             @endif
@@ -368,7 +373,7 @@ if (get_b() == null && $user->business()->count() > 0) {
                                             <li>
                                                 <a href="{{ route('user.shop.promotions.index') }}">
                                                     <i class=" fa fa-gift "></i>
-                                                    <span>Promotions</span>
+                                                    <span>@lang('general.Promotions')</span>
                                                 </a>
                                             </li>
                                             @if (\Auth::user()->hasPermissions(get_b(), 'see_defects'))
@@ -390,14 +395,14 @@ if (get_b() == null && $user->business()->count() > 0) {
                                     @if (\Auth::user()->hasPermissions(get_b(), 'see_expenses', 'see_income'))
                                         <a href="#" aria-expanded="false">
                                             <i class="fas fa-money-bill"></i>
-                                            <span>Income & Expenses</span>
+                                            <span>@lang('general.Income & Expenses')</span>
                                         </a>
                                         <ul>
                                             @if (\Auth::user()->hasPermissions(get_b(), 'see_income'))
                                                 <li>
                                                     <a href="{{ route('user.income.index') }}">
                                                         <i class="fe-briefcase"></i>
-                                                        <span>Income</span>
+                                                        <span>@lang('general.Income')</span>
                                                     </a>
                                                 </li>
                                             @endif
@@ -406,7 +411,7 @@ if (get_b() == null && $user->business()->count() > 0) {
                                                 <li>
                                                     <a href="{{ route('user.expenses.index') }}">
                                                         <i class="fe-corner-up-right"></i>
-                                                        <span>Expenses</span>
+                                                        <span>@lang('general.Expenses')</span>
                                                     </a>
                                                 </li>
                                             @endif
@@ -427,20 +432,20 @@ if (get_b() == null && $user->business()->count() > 0) {
                                             <li>
                                                 <a href="{{ route('user.shop.categories.index') }}">
                                                     <i class="fas fa-shopping-cart "></i>
-                                                    <span>Product Categories</span>
+                                                    <span>@lang('general.Product Categories')</span>
                                                 </a>
                                         @endif
 
                                         <li>
                                             <a href="{{ route('user.shop.categories.index') }}?type=income">
                                                 <i class="fe-airplay"></i>
-                                                <span> Income Categories</span>
+                                                <span> @lang('general.Income Categories')</span>
                                             </a>
                                         </li>
                                         <li>
                                             <a href="{{ route('user.shop.categories.index') }}?type=expense">
                                                 <i class="fe-airplay"></i>
-                                                <span> Expense Categories </span>
+                                                <span> @lang('general.Expense Categories') </span>
                                             </a>
                                         </li>
                                     </ul>
@@ -451,48 +456,48 @@ if (get_b() == null && $user->business()->count() > 0) {
                                 @if (get_b() != null && \Auth::user()->hasPermissions(get_b(), 'see_reports') && \App\Business::find(get_b()) != null)
                                     <a href="#" aria-expanded="false">
                                         <i class="fas fa-book"></i>
-                                        <span>Reports</span>
+                                        <span>@lang('general.Reports')</span>
                                     </a>
                                     <ul>
                                         @if (\App\Business::find(get_b())->isShop())
                                             <li>
                                                 <a href="{{ route('user.shop.stock') }}">
                                                     <i class="fas fa-receipt "></i>
-                                                    <span>Daily Profit Report</span>
+                                                    <span>@lang('general.Daily Profit Report')</span>
                                                 </a>
                                             </li>
 
                                             <li>
                                                 <a href="{{ route('user.shop.stock_range') }}">
                                                     <i class="fas fa-receipt "></i>
-                                                    <span>Date Range Report</span>
+                                                    <span>@lang('general.Date Range Report')</span>
                                                 </a>
                                             </li>
 
                                             <li>
                                                 <a href="{{ route('user.valuation_report') }}">
                                                     <i class="fas fa-receipt "></i>
-                                                    <span>Valuation Report</span>
+                                                    <span>@lang('general.Valuation Report')</span>
                                                 </a>
                                             </li>
                                         @endif
                                         <li>
                                             <a href="{{ route('user.income_report') }}">
                                                 <i class="fe-briefcase"></i>
-                                                <span> Income Report</span>
+                                                <span> @lang('general.Income Report')</span>
                                             </a>
                                         </li>
                                         <li>
                                             <a href="{{ route('user.expense_report') }}">
                                                 <i class="fe-corner-up-right"></i>
-                                                <span> Expense Report </span>
+                                                <span> @lang('general.Expense Report') </span>
                                             </a>
                                         </li>
                                         @if (\App\Business::find(get_b())->isShop())
                                             <li>
                                                 <a href="{{ route('user.sales_report') }}">
                                                     <i class="fe-shopping-cart"></i>
-                                                    <span> Sales Report</span>
+                                                    <span> @lang('general.Sales Report')</span>
                                                 </a>
                                             </li>
                                         @endif
@@ -500,28 +505,28 @@ if (get_b() == null && $user->business()->count() > 0) {
                                             <li>
                                                 <a href="{{ route('user.transfers_report') }}">
                                                     <i class=" mdi mdi-share "></i>
-                                                    <span> Transfers Report</span>
+                                                    <span> @lang('general.Transfers Report')</span>
                                                 </a>
                                             </li>
                                         @endif
                                         <li>
                                             <a href="{{ route('user.category_report') }}">
                                                 <i class="fe-shopping-cart"></i>
-                                                <span> Category Report</span>
+                                                <span> @lang('general.Category Report')</span>
                                             </a>
                                         </li>
                                         @if (\App\Business::find(get_b())->isShop())
                                             <li>
                                                 <a href="{{ route('user.purchase_report') }}">
                                                     <i class="fe-shopping-bag"></i>
-                                                    <span> Purchase Report</span>
+                                                    <span> @lang('general.Purchase Report')</span>
                                                 </a>
                                             </li>
                                         @endif
                                         <li>
                                             <a href="{{ route('user.general_report') }}">
                                                 <i class="mdi mdi-monitor-dashboard"></i>
-                                                <span> General Report </span>
+                                                <span> @lang('general.General Report') </span>
                                             </a>
                                         </li>
                                     </ul>
@@ -531,7 +536,7 @@ if (get_b() == null && $user->business()->count() > 0) {
                             <li class="mm-active" id="sidebar-menu">
                                 <a href="#" aria-expanded="true">
                                     <i class="fas fa-store"></i>
-                                    <span>Debts & Companies</span>
+                                    <span>@lang('general.Debts & Companies')</span>
                                 </a>
                                 <ul>
                                     @if (get_b() != null && \App\Business::find(get_b()) != null)
@@ -564,19 +569,19 @@ if (get_b() == null && $user->business()->count() > 0) {
                                     @if (get_b() != null && \App\Business::find(get_b()) != null)
                                         <a href="#" aria-expanded="false" aria>
                                             <i class="fas fa-lock"></i>
-                                            <span>Users, Roles & Pemission</span>
+                                            <span>@lang('general.Users, Roles & Permission')</span>
                                         </a>
                                         <ul>
                                             <li>
                                                 <a href="{{ route('user.users.index') }}">
                                                     <i class="fe-users"></i>
-                                                    <span>Users</span>
+                                                    <span>@lang('general.Users')</span>
                                                 </a>
                                             </li>
                                             <li>
                                                 <a href="{{ route('user.roles') }}">
                                                     <i class="fe-airplay"></i>
-                                                    <span>Roles</span>
+                                                    <span>@lang('general.Roles')</span>
                                                 </a>
                                             </li>
                                         </ul>

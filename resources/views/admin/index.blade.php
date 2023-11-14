@@ -16,7 +16,7 @@
                             <h3 class="text-dark mt-1"><span
                                     data-plugin="counterup">{{ \App\Business::where('status', 'active')->count() }}</span>
                             </h3>
-                            <p class="text-muted mb-1 text-truncate">Active Businesses</p>
+                            <p class="text-muted mb-1 text-truncate">@lang('general.Active Businesses')</p>
                         </div>
                     </div>
                 </div> <!-- end row-->
@@ -36,7 +36,7 @@
                             <h3 class="text-dark mt-1"><span
                                     data-plugin="counterup">{{ \App\Business::where('business_type', '2')->where('status', 'active')->count() }}</span>
                             </h3>
-                            <p class="text-muted mb-1 text-truncate"> Organisations</p>
+                            <p class="text-muted mb-1 text-truncate"> @lang('general.Organisations')</p>
                         </div>
                     </div>
                 </div> <!-- end row-->
@@ -56,7 +56,7 @@
                             <h3 class="text-dark mt-1"><span
                                     data-plugin="counterup">{{ \App\Business::where('business_type', '1')->where('status', 'active')->count() }}</span>
                             </h3>
-                            <p class="text-muted mb-1 text-truncate"> Businesses</p>
+                            <p class="text-muted mb-1 text-truncate"> @lang('general.Businesses')</p>
                         </div>
                     </div>
                 </div> <!-- end row-->
@@ -74,7 +74,7 @@
                     <div class="col-7">
                         <div class="text-right">
                             <h3 class="text-dark mt-1"><span data-plugin="counterup">{{ \App\User::count() }}</span></h3>
-                            <p class="text-muted mb-1 text-truncate">Users</p>
+                            <p class="text-muted mb-1 text-truncate">@lang('general.Users')</p>
                         </div>
                     </div>
                 </div> <!-- end row-->
@@ -91,7 +91,7 @@
                 <div class="filter mb-3">
                     <div class="d-flex justify-content-between mb-2">
                         <div class="d-flex align-items-center">
-                            <h4 class="header-title mr-3">New Businesses</h4>
+                            <h4 class="header-title mr-3">@lang('general.New Businesses')</h4>
                             <button class="btn btn-outline-danger btn-sm btn-rounded waves-effect mr-2"
                                 title="Filter results" type="button" data-toggle="collapse" data-target="#collapseFilter"
                                 aria-expanded="false" aria-controls="collapseFilter">
@@ -140,11 +140,11 @@
                         <thead>
                             <tr>
 
-                                <th>Business Name</th>
-                                <th>Phone</th>
-                                <th>Email</th>
+                                <th>@lang('general.Business Name')</th>
+                                <th>@lang('general.Phone')</th>
+                                <th>@lang('general.Email')</th>
                                 <th>@lang('general.Location')</th>
-                                <th>Create Date</th>
+                                <th>@lang('general.Created Date')</th>
                                 <th>@lang('general.Status')</th>
                                 <th style="width: 85px;">@lang('general.Action')</th>
                             </tr>

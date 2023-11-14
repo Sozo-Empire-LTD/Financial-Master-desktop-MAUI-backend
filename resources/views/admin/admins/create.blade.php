@@ -6,32 +6,32 @@
         <div class="col-xl-12">
             <div class="card-box">
                 <div class="px-4">
-                    <h4 class="page-title my-2">Enter Admin Details</h4>
+                    <h4 class="page-title my-2">@lang('general.Enter Admin Details')</h4>
                     <form method="post" action="{{route('admin.account.store')}}">
                         @csrf
                        <div class="row">
                            <div class="form-group col-sm-6">
-                               <label for="firstname"> First Name</label>
+                               <label for="firstname"> @lang('general.First Name')</label>
                                <input class="form-control" type="text" value="{{old('first_name')}}" name="first_name" placeholder="Enter your first name" required>
                            </div>
                            <div class="form-group col-sm-6">
-                               <label for="lastname"> Last Name</label>
+                               <label for="lastname"> @lang('general.Last Name')</label>
                                <input class="form-control" type="text" value="{{old('last_name')}}" name="last_name" placeholder="Enter your last name" required>
                             </div>
                            <div class="form-group col-sm-6">
-                               <label>Phone (+23767....)</label>
+                               <label>@lang('general.Phone') (+23767....)</label>
                                <input class="form-control" type="number" value="{{old('phone')}}" name="phone" required placeholder="Enter your phone">
                            </div>
                            <div class="form-group col-sm-6">
-                               <label>Email address</label>
+                               <label>@lang('general.Email address')</label>
                                <input class="form-control" type="email" value="{{old('email')}}" name="email" required placeholder="Enter your email">
                            </div>
                            <div class="form-group col-sm-6">
-                               <label for="password">Password</label>
+                               <label for="password">@lang('general.Password')</label>
                                <input class="form-control" type="password" required id="password" name="password" placeholder="Enter your password">
                            </div>
                            <div class="form-group col-sm-6">
-                               <label for="password">Confirm Password</label>
+                               <label for="password">@lang('general.Confirm Password')</label>
                                <input class="form-control" type="password" required id="password" name="password_confirmation" placeholder="Enter your password">
                            </div>
                        </div>

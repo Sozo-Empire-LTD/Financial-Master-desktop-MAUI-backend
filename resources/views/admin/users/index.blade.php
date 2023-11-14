@@ -63,10 +63,10 @@
                         <thead>
                             <tr>
                                 <th>@lang('general.Name')</th>
-                                <th>Phone</th>
-                                <th>Email</th>
+                                <th>@lang('general.Phone')</th>
+                                <th>@lang('general.Email')</th>
                                 <th>@lang('general.Location')</th>
-                                <th>Create Date</th>
+                                <th>@lang('general.Created Date')</th>
                                 <th style="width: 85px;">@lang('general.Action')</th>
                             </tr>
                         </thead>

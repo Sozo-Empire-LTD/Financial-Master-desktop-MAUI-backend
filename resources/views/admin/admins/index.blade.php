@@ -34,7 +34,7 @@
                             <div class="d-flex flex-nowrap align-items-center">
                                 <small class="mx-2">page {{ $users->currentPage() }} of {{ $users->total() }} result</small>
                                 <div class="text-lg-right mt-3 mt-lg-0">
-                                    <a href="{{route('admin.account.create')}}" class="btn btn-danger waves-effect waves-light"><i class="mdi mdi-plus-circle mr-1"></i> Add Admin</a>
+                                    <a href="{{route('admin.account.create')}}" class="btn btn-danger waves-effect waves-light"><i class="mdi mdi-plus-circle mr-1"></i> @lang('general.Add Admin')</a>
                                 </div>
                             </div>
                         </div>
@@ -59,10 +59,10 @@
                         <thead>
                         <tr>
                             <th>@lang("general.Name")</th>
-                            <th>Phone</th>
-                            <th>Email</th>
+                            <th>@lang('general.Phone')</th>
+                            <th>@lang('general.Email')</th>
                             <th>@lang("general.Location")</th>
-                            <th>Create Date</th>
+                            <th>@lang('general.Created Date')</th>
                             <th style="width: 85px;">@lang("general.Action")</th>
                         </tr>
                         </thead>

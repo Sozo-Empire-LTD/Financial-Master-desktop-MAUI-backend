@@ -9,35 +9,35 @@
                     <img class="d-flex mr-3 rounded-circle avatar-lg" src="{{ route('image.render', $user->photo) }}"
                         alt="Generic placeholder image">
                     <div class="media-body">
-                        <h4 class="mt-0 mb-1">{{ ucwords($user->first_name) }} {{ ucwords($user->last_name }}</h4>
-                        <p class="text-muted">Admin</p>
+                        <h4 class="mt-0 mb-1">{{ ucwords($user->first_name) }} {{ ucwords($user->last_name) }}</h4>
+                        <p class="text-muted">@lang('general.Admin')</p>
                         <form method="post" action="{{ route('admin.account.update', $user->slug) }}">
                             @csrf
                             <input type="hidden" name="_method" value="put">
                             @if (!$user->isAdmin())
                                 <input type="hidden" name="action" value="s_admin">
-                                <button class="btn btn-md btn-success border-radius-fix mt-2">Make Admin</button>
+                                <button class="btn btn-md btn-success border-radius-fix mt-2">@lang('general.Make Admin')</button>
                             @else
                                 <input type="hidden" name="action" value="user">
-                                <button class="btn btn-md btn-danger border-radius-fix mt-2">Remove Admin privilege</button>
+                                <button class="btn btn-md btn-danger border-radius-fix mt-2">@lang('general.Remove Admin privilege')</button>
                             @endif
                         </form>
                     </div>
                 </div>
 
-                <h5 class="mb-3 mt-4 text-uppercase bg-light p-2"><i class="mdi mdi-account-circle mr-1"></i> Personal
-                    Information</h5>
+                <h5 class="mb-3 mt-4 text-uppercase bg-light p-2"><i class="mdi mdi-account-circle mr-1"></i> @lang('general.Personal
+                    Information')</h5>
                 <div class="">
-                    <h4 class="font-13 text-muted text-uppercase mb-1">Gender :</h4>
+                    <h4 class="font-13 text-muted text-uppercase mb-1">@lang('general.Gender') :</h4>
                     <p class="mb-3"> {{ $user->gender }}</p>
 
-                    <h4 class="font-13 text-muted text-uppercase mb-1">Email :</h4>
+                    <h4 class="font-13 text-muted text-uppercase mb-1">@lang('general.Email') :</h4>
                     <p class="mb-3"> {{ $user->email }}</p>
 
-                    <h4 class="font-13 text-muted text-uppercase mb-1">Phone :</h4>
+                    <h4 class="font-13 text-muted text-uppercase mb-1">@lang('general.Phone') :</h4>
                     <p class="mb-3"> {{ $user->phone }}</p>
 
-                    <h4 class="font-13 text-muted text-uppercase mb-1">Address :</h4>
+                    <h4 class="font-13 text-muted text-uppercase mb-1">@lang('general.Address') :</h4>
                     <p class="mb-3"> {{ $user->address }}</p>
                 </div>
 
@@ -46,16 +46,16 @@
         <div class="col-xl-8">
             <div class="card">
                 <div class="card-body">
-                    <h4 class="page-title">Businesses</h4>
+                    <h4 class="page-title">@lang('general.Businesses')</h4>
                     <div class="table-responsive">
                         <table class="table table-centered table-hover mb-0">
                             <thead>
                                 <tr>
-                                    <th>Organisation</th>
-                                    <th>Phone</th>
-                                    <th>Email</th>
-                                    <th>Address</th>
-                                    <th>Created Date</th>
+                                    <th>@lang('general.Organisation')</th>
+                                    <th>@lang('general.Phone')</th>
+                                    <th>@lang('general.Email')</th>
+                                    <th>@lang('general.Address')</th>
+                                    <th>@lang('general.Created Date')</th>
                                     <th style="width: 82px;">@lang('general.Action')</th>
                                 </tr>
                             </thead>

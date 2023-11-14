@@ -15,6 +15,10 @@ return [
 
 
     //General
+    "Users" => "Users",
+    "Roles" => "Roles",
+    "Reports" => "Reports",
+    "Main" => "Main",
     "Edit" => "Edit",
     "Price" => "Price",
     "Category" => "Category",
@@ -46,13 +50,16 @@ return [
     "Approve" => "Approve",
     "Attendant" => "Attendant",
     "Invite User"=> "Invite User",
+    "Users, Roles & Permission" => "Users, Roles & Permission",
 
 
     // Expenses
+    "Expenses" => "Expenses",
     "Expense Description" => "Expense Description",
     "Expense Category" => "Expense Category",
     "Expense Title" => "Expense Title",
     "Expenses Category" => "Expenses Category",
+    "Expense Categories" => "Expense Categories",
 
     "Amount" => "Amount",
     "Invoice" => "Invoice",
@@ -64,6 +71,18 @@ return [
     "Shop Address" => "Shop Address",
     "Shop Phone" => "Shop Phone",
 
+    // Report
+    "Date Range Report" => "Date Range Report",
+    "Daily Profit Report" => "Daily Profit Report",
+    "Valuation Report" => "Valuation Report",
+    "Income Report" =>  "Income Report",
+    "Expense Report" => "Expense Report",
+    "Sales Report" => "Sales Report",
+    "Transfers Report" =>  "Transfers Report",
+    "Category Report" => "Category Report",
+    "Purchase Report" =>  "Purchase Report",
+    "General Report" =>   "General Report",
+
     //Sales
     "Sales Time" => "Sales Time",
     "Sales Status" => "Sales Status",
@@ -74,16 +93,21 @@ return [
     "Recorded Date" => "Recorded Date",
     "Total" => "Total",
     "Product Category" => "Product Category",
+    "Product Categories" => "Product Categories",
     "Select Company" => "Select Company",
 
     // Income
     "Income Title" => "Income Title",
+    "Income" => "Income",
     "Income Category" => "Income Category",
+    "Income Categories" => "Income Categories",
+
 
     "Registered Date" => "Registered Date",
     "Quantity Sold" => "Quantity Sold",
     "Average Selling Price" => "Average Selling Price",
     "Income Description" => "Income Description",
+    "Income & Expenses" => "Income & Expenses",
 
     //Product
     "Product Name" => "Product Name",
@@ -102,6 +126,7 @@ return [
     "Quantity Purchased" => "Quantity Purchased",
     "Item Times Purchased" => "Item Times Purchased",
     "Purchase Invoice" => "Purchase Invoice",
+    "Purchase Order" => "Purchase Order",
     "Average Cost" => "Average Cost",
     "Quantity Available" => "Quantity Available",
     "Sold" => "Sold",
@@ -167,6 +192,7 @@ return [
     "Product Code" => "Product Code",
     "Signal Date" => "Signal Date",
     "Product Promotion" => "Product Promotion",
+    "Promotions" => "Promotions",
     "QR Code" => "QR Code",
     "Product Type" => "Product Type",
     "Defects" => "Defects",
@@ -180,9 +206,11 @@ return [
     "Defected Product" => "Defected Product",
     "Product Images" => "Product Images",
     "Created by" => "Created by",
+    "Created Date" => "Created Date",
     "Sale" => "Sale",
     "Sales" => "Sales",
     "Defect" => "Defect",
+    "Transfers" => "Transfers",
     "Transfer Out" => "Transfer Out",
     "Transfer In" => "Transfer In",
     "Quantity Left" => "Quantity Left",
@@ -198,6 +226,7 @@ return [
     "Amount Payed" => "Amount Payed",
     "Debt" => "Debt",
     "Debts" => "Debts",
+    "Debts & Companies" => "Debts & Companies",
     "Companies" => "Companies",
     "Customers" => "Customers",
     "Type here to search" => "Type here to search",
@@ -230,6 +259,41 @@ return [
     "Transfers Out" => "Transfers Out",
     "TI Total" => "TI Total",
     "TO Total" => "TO Total",
-    "Product Price" => "Product Price"
+    "Product Price" => "Product Price",
+
+
+    // Views
+    // Admins
+    "Enter Admin Details" => "Enter Admin Details",
+    "First Name" => "First Name",
+    "Last Name" => "Last Name",
+    "Email address" => "Email address",
+    "Password" => "Password",
+    "Confirm Password" => "Confirm Password",
+    "Admin" => "Admin",
+    "Make Admin" => "Make Admin",
+    "Admin privilege" => "Admin privilege",
+    "Organisation" => "Organisation",
+    "Organisations" => "Organisations",
+    "Personal Information" => "Personal Information",
+    "Add Admin" => "Add Admin",
+
+    // Business
+    "Business Name" => "Business Name",
+    "Businesses" => "Businesses",
+    "New Businesses" => "New Businesses",
+    "Active Businesses" => "Active Businesses",
+    "Activate" => "Activate",
+    "Suspend" => "Suspend",
+    "Business Info" => "Business Info",
+    "About Organisation" => "About Organisation",
+    "Organisation Type" => "Organisation Type",
+    "Date Added" => "Date Added",
+    "Date Updated" => "Date Updated",
+    "Business Admin" => "Business Admin",
+    "Business Admin Info" => "Business Admin Info",
+    "Update User Per Business" => "Update User Per Business",
+    "User Per Business" => "User Per Business"
+
 
 ];

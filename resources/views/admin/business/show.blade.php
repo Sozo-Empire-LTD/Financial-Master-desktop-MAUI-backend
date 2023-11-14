@@ -15,35 +15,35 @@
                             @csrf
                             @if ($org->status == 'pending' || $org->status == 'suspended')
                                 <input type="hidden" name="action" value="activate">
-                                <button class="btn btn-md btn-success border-radius-fix mt-2">Activate</button>
+                                <button class="btn btn-md btn-success border-radius-fix mt-2">@lang('general.Activate')</button>
                             @else
                                 <input type="hidden" name="action" value="suspend">
-                                <button class="btn btn-md btn-danger border-radius-fix mt-2">Suspend</button>
+                                <button class="btn btn-md btn-danger border-radius-fix mt-2">@lang('general.Suspend')</button>
                             @endif
                         </form>
                     </div>
                 </div>
 
-                <h5 class="mb-3 mt-4 text-uppercase bg-light p-2"><i class="mdi mdi-home mr-1"></i>Business Info</h5>
+                <h5 class="mb-3 mt-4 text-uppercase bg-light p-2"><i class="mdi mdi-home mr-1"></i>@lang('general.Business Info')</h5>
                 <div class="">
-                    <h4 class="font-13 text-muted text-uppercase">About Organisation :</h4>
+                    <h4 class="font-13 text-muted text-uppercase">@lang('general.About Organisation') :</h4>
                     <p class="mb-3">
                         {{ $org->about }}
                     </p>
 
-                    <h4 class="font-13 text-muted text-uppercase mb-1">Organisation Type :</h4>
+                    <h4 class="font-13 text-muted text-uppercase mb-1">@lang('general.Organisation Type') :</h4>
                     {{--                <p class="mb-3">{{$org->type->name}}</p> --}}
 
-                    <h4 class="font-13 text-muted text-uppercase mb-1">Address :</h4>
+                    <h4 class="font-13 text-muted text-uppercase mb-1">@lang('general.Address') :</h4>
                     <p class="mb-3">{{ $org->address }}</p>
 
-                    <h4 class="font-13 text-muted text-uppercase mb-1">Phone :</h4>
+                    <h4 class="font-13 text-muted text-uppercase mb-1">@lang('general.Phone') :</h4>
                     <p class="mb-3">{{ $org->phone }}</p>
 
-                    <h4 class="font-13 text-muted text-uppercase mb-1">Added :</h4>
+                    <h4 class="font-13 text-muted text-uppercase mb-1">@lang('general.Date Added') :</h4>
                     <p class="mb-3"> {{ $org->created_at->format('l d, Y') }}</p>
 
-                    <h4 class="font-13 text-muted text-uppercase mb-1">Updated :</h4>
+                    <h4 class="font-13 text-muted text-uppercase mb-1">@lang('general.Date Updated') :</h4>
                     <p class="mb-3"> {{ $org->updated_at->format('l d, Y') }}</p>
 
                 </div>
@@ -56,24 +56,24 @@
                         alt="Generic placeholder image">
                     <div class="media-body">
                         <h4 class="mt-0 mb-1">{{ $org->owner->first_name }} {{ $org->owner->last_name }}</h4>
-                        <p class="text-muted">Business Admin</p>
+                        <p class="text-muted">@lang('general.Business Admin')</p>
                     </div>
                 </div>
 
-                <h5 class="mb-3 mt-4 text-uppercase bg-light p-2"><i class="mdi mdi-account-circle mr-1"></i>Business Admin
-                    Info</h5>
+                <h5 class="mb-3 mt-4 text-uppercase bg-light p-2"><i class="mdi mdi-account-circle mr-1"></i>@lang('general.Business Admin
+                    Info')</h5>
                 <div class="">
 
-                    <h4 class="font-13 text-muted text-uppercase mb-1">Gender :</h4>
+                    <h4 class="font-13 text-muted text-uppercase mb-1">@lang('general.Gender') :</h4>
                     <p class="mb-3"> {{ $org->owner->gender }}</p>
 
-                    <h4 class="font-13 text-muted text-uppercase mb-1">Email :</h4>
+                    <h4 class="font-13 text-muted text-uppercase mb-1">@lang('general.Email') :</h4>
                     <p class="mb-3"> {{ $org->owner->email }}</p>
 
-                    <h4 class="font-13 text-muted text-uppercase mb-1">Phone :</h4>
+                    <h4 class="font-13 text-muted text-uppercase mb-1">@lang('general.Phone') :</h4>
                     <p class="mb-3"> {{ $org->owner->phone }}</p>
 
-                    <h4 class="font-13 text-muted text-uppercase mb-1">Address :</h4>
+                    <h4 class="font-13 text-muted text-uppercase mb-1">@lang('general.Address') :</h4>
                     <p class="mb-3"> {{ $org->owner->address }}</p>
 
                 </div>
@@ -81,8 +81,8 @@
         </div> <!-- end col -->
         <div class="col-xl-6">
             <div class="card-box">
-                <h5 class="mb-3 mt-4 text-uppercase bg-light p-2"><i class="mdi mdi-account-circle mr-1"></i>Update User Per
-                    Business</h5>
+                <h5 class="mb-3 mt-4 text-uppercase bg-light p-2"><i class="mdi mdi-account-circle mr-1"></i>@lang('general.Update User Per
+                    Business')</h5>
                 <div class="">
                     <form method="post" action="{{ route('admin.business.update_member') }}"
                         enctype="multipart/form-data">
@@ -90,7 +90,7 @@
                         <input type="hidden" name="business_id" value="{{ $org->id }}">
                         <div class="form-row">
                             <div class="form-group col-md-12">
-                                <label for="phone-number-1" class="col-form-label">User Per Business</label>
+                                <label for="phone-number-1" class="col-form-label">@lang('general.User Per Business')</label>
                                 <input type="number" name="members" value="{{ old('members', $org->members_limit) }}"
                                     class="form-control" id="members" placeholder="">
                             </div>
