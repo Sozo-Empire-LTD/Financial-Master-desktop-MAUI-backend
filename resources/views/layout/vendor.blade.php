@@ -342,13 +342,6 @@ if (get_b() == null && $user->business()->count() > 0) {
 
                                             @endif
                                             <li>
-                                                    <a href="{{ route('user.shop.sales.index') }}">
-                                                        <i class="fas fa-cart-plus"></i>
-                                                        <span>@lang('general.Sales')</span>
-                                                    </a>
-                                                </li>
-
-                                            <li>
                                                 <a href="{{ route('user.shop.purchase.index') }}">
                                                     <i class="far fa-credit-card "></i>
                                                     <span>@lang('general.Purchases')</span>
