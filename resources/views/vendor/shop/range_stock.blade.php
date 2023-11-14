@@ -10,15 +10,15 @@
                         <div class="form-group col-lg-8">
                             <div class="input-group">
                                 <input type="date" name="start" value="{{ $start }}" id="basic-datepicker"
-                                    class="form-control m-2" placeholder="yyyy-mm-dd">
+                                    class="form-control m-1" placeholder="yyyy-mm-dd">
                                 <span
                                     class="d-flex
                                         align-items-center
                                         justify-content-center
-                                        input-group-addon m-2">To</span>
+                                        input-group-addon m-1">To</span>
                                 <input type="date" name="end" value="{{ $end }}" id="basic-datepicker"
-                                    class="form-control m-2" placeholder="yyyy-mm-dd">
-                                <div class="m-2">
+                                    class="form-control m-1" placeholder="yyyy-mm-dd">
+                                <div class="m-1">
                                     <select class="custom-select" name="sort" id="status-select">
                                         <option value="">Sort By</option>
                                         <option {{ $sort == 'name' ? 'selected' : '' }} value="name">@lang('general.Name')
@@ -34,7 +34,7 @@
                                     </select>
                                 </div>
 
-                                <div class="m-2">
+                                <div class="m-1">
                                     <select name="business[]" value="[4,1]" id="business"
                                         class="form-control custom-select">
                                         @php
@@ -48,12 +48,12 @@
                                     </select>
                                 </div>
 
-                                <button class="btn btn-success waves-effect waves-light m-2">@lang('general.Get')</button>
+                                <button class="btn btn-success waves-effect waves-light m-1">@lang('general.Get')</button>
 
                             </div>
                         </div>
                         <div class="col-lg-4">
-                            <div class="text-lg-right m-2">
+                            <div class="text-lg-right m-1">
                                 <a href="{{ route('user.shop.export_product') }}"
                                     class="btn btn-danger waves-effect waves-light mb-2 mr-2"><i
                                         class="mdi mdi-printer mr-1"></i>
@@ -87,7 +87,10 @@
                                 $totalQuantitySoled = 0;
                                 $totalQuantityPurchased = 0;
                                 $totalQuantityDefected = 0;
-
+                                $totalTransferInQ = 0;
+                                $totalTransferInP = 0;
+                                $totalTransferOutQ = 0;
+                                $totalTransferOutP = 0;
                                 $totalSales = 0;
                                 $totalPurchases = 0;
                                 $totalDefects = 0;
@@ -119,33 +122,6 @@
                                         $salesW = $product->total_sales_range($start, $end);
                                         $sales->quantity += $salesW->quantity;
                                         $sales->price += $salesW->price;
-
-  
-                                        $salesProductEntries = \App\SalesProduct::where('product_id', $id)->get();
-                                        $salesIds = $salesProductEntries->pluck('sales_id')->toArray();
-                                        foreach ($salesIds as $salemId) {
-                                            $sale = \App\Sales::find($salemId);
-                                            
-                                            if ($sale && $sale->type === "TRANSFER") {
-                                                $transfer_out->quantity += $salesW->quantity ;
-                                                $transfer_out->price += $salesW->price;
-                                            }
-                                        }
-
-                                        $purchaseW = $product->total_purchases_range($start, $end);
-                                        $purchase->quantity += $purchaseW->quantity;
-                                        $purchase->price += $purchaseW->price;
-
-                                        $purchaseProductEntries = \App\PurchaseProduct::where('product_id', $id)->get();
-                                        $purchaseIds = $purchaseProductEntries->pluck('purchase_id')->toArray();
-                                            foreach ($purchaseIds as $purchaseId) {
-                                            $purchasez = \App\Purchase::find($purchaseId);
-                                            
-                                            if ($purchasez && $purchasez->type === "TRANSFER") {
-                                                $transfer_in->quantity += $purchaseW->quantity;;
-                                                $transfer_in->price += $purchaseW->price;
-                                            }
-                                        }
                                         $defectW = $product->total_defects_range($start, $end);
                                         $defect->quantity += $defectW->quantity;
                                         $defect->price += $defectW->price;
@@ -192,6 +168,10 @@
                                     if ($sales->quantity > 0) {
                                         $totalQuantity += $totalPQuantity;
                                         $totalQuantitySoled += $sales->quantity;
+                                        $totalTransferInQ += $transfer_in->quantity;
+                                        $totalTransferInP += $transfer_in->price;
+                                        $totalTransferOutQ += $transfer_out->quantity;
+                                        $totalTransferOutP += $transfer_out->price;
                                         $totalQuantityPurchased += $purchase->quantity;
                                         $totalQuantityDefected += $defect->quantity;
                                         $totalSales += $sales->price;
@@ -207,12 +187,14 @@
                                     <td><b>{{ $totalQuantitySoled }}</b>
                                         <div> {{ round($totalSales, 2) }}</div>
                                     </td>
+                                    <td><b>{{$totalTransferInQ}}</b> <div> {{round($totalTransferInP, 2)}}</div></td>
                                     <td><b>{{ $totalQuantityPurchased }}</b>
                                         <div> {{ round($totalPurchases, 2) }}</div>
                                     </td>
                                     <td><b>{{ $totalQuantityDefected }}</b>
                                         <div> {{ round($totalDefects, 2) }}</div>
                                     </td>
+                                    <td><b>{{$totalTransferOutQ}}</b> <div> {{round($totalTransferOutP, 2)}}</div></td>
                                     <td><b>{{ round($totalProfit, 2) }}</b></td>
                                     <td> <b>{{ round($totalLoss, 2) }}</b></td>
                                 </tr>

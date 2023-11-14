@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\RolePermission;
 
+
 class RolesController extends Controller
 {
 
@@ -141,7 +142,7 @@ class RolesController extends Controller
                 'permissions' => 'required',
             ]);
 
-            \DB::beginTransaction();
+            DB::beginTransaction();
             try {
                 $role = Business::find(get_b())->roles()->whereSlug($slug)->first();
                 $role->name = $request->name;
@@ -219,7 +220,6 @@ class RolesController extends Controller
                     }
                 }
             }
-
             $request->session()->flash('success', 'Roles saved successfully');
             return redirect(route('user.roles'));
         } else {
@@ -227,9 +227,5 @@ class RolesController extends Controller
             return redirect(route('user.roles'));
         }
     }
-
-
-
-
 
 }

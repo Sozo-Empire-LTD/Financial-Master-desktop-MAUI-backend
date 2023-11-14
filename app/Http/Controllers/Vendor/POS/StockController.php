@@ -78,6 +78,59 @@ class StockController extends Controller{
         $data['sort'] = $request->sort;
         $data['products'] =  $products;
 //        return $data['products'];
+$loss = 0;
+$sales = ['quantity' => 0, 'price' => 0];
+$purchase = ['quantity' => 0, 'price' => 0];
+$defect = ['quantity' => 0, 'price' => 0];
+$totalPQuantity = 0;
+$loss = 0;
+$profit = 0;
+$sales = (object) $sales;
+$purchase = (object) $purchase;
+$defect = (object) $defect;
+$transfer_in = (object) ['quantity' => 0, 'price' => 0];
+$transfer_out = (object) ['quantity' => 0, 'price' => 0];
+foreach ($products as $k => $product){
+$ids = collect(explode(',', $product->ids));
+$ids = $ids->unique()->all();
+
+foreach ($ids as $index => $id) {
+    $product = \App\Product::find($id);
+    $salesW = $product->t_sales($data['date']);
+    $sales->quantity += $salesW->quantity;
+    $sales->price += $salesW->price;
+
+
+    $salesProductEntries = \App\SalesProduct::where('product_id', $id)->get();
+    $salesIds = $salesProductEntries->pluck('sales_id')->toArray();
+    foreach ($salesIds as $salemId) {
+        $sale = \App\Sales::find($salemId);
+        
+        if ($sale && $sale->type === "TRANSFER") {
+            $transfer_out->quantity += $salesW->quantity ;
+            $transfer_out->price += $salesW->price;
+        }
+    }
+
+    $purchaseW = $product->t_purchase($data['date']);
+    $purchase->quantity += $purchaseW->quantity;
+    $purchase->price += $purchaseW->price;
+
+    $purchaseProductEntries = \App\PurchaseProduct::where('product_id', $id)->get();
+    $purchaseIds = $purchaseProductEntries->pluck('purchase_id')->toArray();
+        foreach ($purchaseIds as $purchaseId) {
+        $purchasez = \App\Purchase::find($purchaseId);
+        
+        if ($purchasez && $purchasez->type === "TRANSFER") {
+            $transfer_in->quantity += $purchaseW->quantity;;
+            $transfer_in->price += $purchaseW->price;
+        }
+    }
+    
+}
+}
+$data['transfer_in']=$transfer_in;
+$data['transfer_out']= $transfer_out;
         return view('vendor.shop.stock')->with($data);
     }
 
@@ -147,6 +200,59 @@ class StockController extends Controller{
 
         $data['sort'] = $request->sort;
         $data['products'] =  $products;
+        $loss = 0;
+        $sales = ['quantity' => 0, 'price' => 0];
+        $purchase = ['quantity' => 0, 'price' => 0];
+        $defect = ['quantity' => 0, 'price' => 0];
+        $totalPQuantity = 0;
+        $loss = 0;
+        $profit = 0;
+        $sales = (object) $sales;
+        $purchase = (object) $purchase;
+        $defect = (object) $defect;
+        $transfer_in = (object) ['quantity' => 0, 'price' => 0];
+        $transfer_out = (object) ['quantity' => 0, 'price' => 0];
+        foreach ($products as $k => $product){
+        $ids = collect(explode(',', $product->ids));
+        $ids = $ids->unique()->all();
+
+        foreach ($ids as $index => $id) {
+            $product = \App\Product::find($id);
+            $salesW = $product->total_sales_range($data['start'], $data['end']);
+            $sales->quantity += $salesW->quantity;
+            $sales->price += $salesW->price;
+
+
+            $salesProductEntries = \App\SalesProduct::where('product_id', $id)->get();
+            $salesIds = $salesProductEntries->pluck('sales_id')->toArray();
+            foreach ($salesIds as $salemId) {
+                $sale = \App\Sales::find($salemId);
+                
+                if ($sale && $sale->type === "TRANSFER") {
+                    $transfer_out->quantity += $salesW->quantity ;
+                    $transfer_out->price += $salesW->price;
+                }
+            }
+
+            $purchaseW = $product->total_purchases_range($data['start'], $data['end']);
+            $purchase->quantity += $purchaseW->quantity;
+            $purchase->price += $purchaseW->price;
+
+            $purchaseProductEntries = \App\PurchaseProduct::where('product_id', $id)->get();
+            $purchaseIds = $purchaseProductEntries->pluck('purchase_id')->toArray();
+                foreach ($purchaseIds as $purchaseId) {
+                $purchasez = \App\Purchase::find($purchaseId);
+                
+                if ($purchasez && $purchasez->type === "TRANSFER") {
+                    $transfer_in->quantity += $purchaseW->quantity;;
+                    $transfer_in->price += $purchaseW->price;
+                }
+            }
+            
+        }
+    }
+        $data['transfer_in']=$transfer_in;
+        $data['transfer_out']= $transfer_out;
         return view('vendor.shop.range_stock')->with($data);
     }
 
