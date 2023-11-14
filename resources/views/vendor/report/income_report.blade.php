@@ -164,7 +164,7 @@
                                     <div class="input-group">
                                         <input type="date" placeholder="From..." value="{{ $search['from'] }}"
                                             class="form-control m-2" data-date-format="dd/mm/yyyy" name="from">
-                                        <span class="input-group-addon m-2">To</span>
+                                        <span class="input-group-addon d-flex align-items-center justify-content-center m-2">To</span>
                                         <input type="date" placeholder="To..." value="{{ $search['to'] }}"
                                             class="form-control m-2 " data-date-format="dd/mm/yyyy" name="to">
                                     </div>

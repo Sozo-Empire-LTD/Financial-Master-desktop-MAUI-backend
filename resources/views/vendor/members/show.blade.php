@@ -58,7 +58,10 @@
                         <div class="input-group" data-date="01/01/2014" data-date-format="mm/dd/yyyy">
                             <input type="date" placeholder="From..." value="{{ $search['from'] }}"
                                 class="form-control m-2 w-25" name="from">
-                            <span class="input-group-addon m-2 text-align">To</span>
+                            <span
+                                class="input-group-addon 
+                                d-flex m-2 align-items-center
+                                        justify-content-center">To</span>
                             <input type="date" placeholder="To..." value="{{ $search['to'] }}"
                                 class="form-control m-2 w-25" name="to">
                         </div>
