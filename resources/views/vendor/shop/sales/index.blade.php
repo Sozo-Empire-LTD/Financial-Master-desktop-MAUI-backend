@@ -61,7 +61,7 @@
                                             <div class="input-group" data-date="01/01/2014" data-date-format="dd/mm/yyyy">
                                                 <input type="date" placeholder="From..." value="{{ $search['from'] }}"
                                                     class="form-control m-1" name="from">
-                                                <span class="input-group-addon m-1 align-items-center">To</span>
+                                                <span class="input-group-addon m-1 d-flex align-items-center">To</span>
                                                 <input type="date" placeholder="To..." value="{{ $search['to'] }}"
                                                     class="form-control m-1" name="to">
                                             </div>
@@ -161,12 +161,12 @@
 
                                         </td>
                                     </tr>
+                                    @if ($search['q'] && $sale->user && strpos(strtolower($sale->user->name), strtolower($search['q'])) !== false)
+                                        @php
+                                            $grandTotal;
+                                        @endphp
+                                    @endif
                                 @endforeach
-                                @if ($search['q'] && $sale->user && strpos(strtolower($sale->user->name), strtolower($search['q'])) !== false)
-                                    @php
-                                        $grandTotal;
-                                    @endphp
-                                @endif
                                 <tr>
                                     <th></th>
                                     <th>@lang('general.Total')</th>
