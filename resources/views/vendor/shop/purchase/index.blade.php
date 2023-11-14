@@ -165,7 +165,6 @@
                                     <th></th>
                                     <th></th>
                                     <th></th>
-                                    {{--                                <th>Payment Status</th> --}}
                                     <th>XAF {{ $total }}</th>
                                     <th style="width: 125px;"></th>
                                 </tr>
@@ -231,7 +230,6 @@
                         <th></th>
                         <th></th>
                         <th></th>
-                        {{--                                <th>Payment Status</th> --}}
                         <th>XAF {{ $total }}</th>
                         <th style="width: 125px;"></th>
                     </tr>
