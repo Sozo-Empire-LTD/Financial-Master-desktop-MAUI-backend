@@ -10,15 +10,15 @@
                         <div class="form-group col-lg-8">
                             <div class="input-group">
                                 <input type="date" name="start" value="{{ $start }}" id="basic-datepicker"
-                                    class="form-control m-2" placeholder="yyyy-mm-dd">
+                                    class="form-control m-1" placeholder="yyyy-mm-dd">
                                 <span
                                     class="d-flex
                                         align-items-center
                                         justify-content-center
-                                        input-group-addon m-2">To</span>
+                                        input-group-addon m-1">To</span>
                                 <input type="date" name="end" value="{{ $end }}" id="basic-datepicker"
-                                    class="form-control m-2" placeholder="yyyy-mm-dd">
-                                <div class="m-2">
+                                    class="form-control m-1" placeholder="yyyy-mm-dd">
+                                <div class="m-1">
                                     <select class="custom-select" name="sort" id="status-select">
                                         <option value="">Sort By</option>
                                         <option {{ $sort == 'name' ? 'selected' : '' }} value="name">@lang('general.Name')
@@ -34,7 +34,7 @@
                                     </select>
                                 </div>
 
-                                <div class="m-2">
+                                <div class="m-1">
                                     <select name="business[]" value="[4,1]" id="business"
                                         class="form-control custom-select">
                                         @php
@@ -48,12 +48,12 @@
                                     </select>
                                 </div>
 
-                                <button class="btn btn-success waves-effect waves-light m-2">@lang('general.Get')</button>
+                                <button class="btn btn-success waves-effect waves-light m-1">@lang('general.Get')</button>
 
                             </div>
                         </div>
                         <div class="col-lg-4">
-                            <div class="text-lg-right m-2">
+                            <div class="text-lg-right m-1">
                                 <a href="{{ route('user.shop.export_product') }}"
                                     class="btn btn-danger waves-effect waves-light mb-2 mr-2"><i
                                         class="mdi mdi-printer mr-1"></i>
