@@ -30,7 +30,7 @@
                                                 href="{{ route('user.shop.sales.index', ['q' => $search['q'], 'limit' => 100]) }}">100</a>
                                         </div>
                                     </div>
-                              </div>
+                                </div>
                             </div>
                             <div class="col-md-6 col-sm-12 mt-1 mb-1">
                                 <div class=" align-items-center">
@@ -61,7 +61,7 @@
                                             <div class="input-group" data-date="01/01/2014" data-date-format="dd/mm/yyyy">
                                                 <input type="date" placeholder="From..." value="{{ $search['from'] }}"
                                                     class="form-control m-1" name="from">
-                                                <span class="input-group-addon d-flex m-1 align-items-center">To</span>
+                                                <span class="input-group-addon m-1 align-items-center">To</span>
                                                 <input type="date" placeholder="To..." value="{{ $search['to'] }}"
                                                     class="form-control m-1" name="to">
                                             </div>
@@ -95,72 +95,72 @@
                                     $grandTotal = 0;
                                 @endphp
                                 @foreach ($sales as $k => $sale)
-                                        <tr>
-                                            <td>
-                                                {{ $k + 1 }}
-                                            </td>
-                                            <td><a href="{{ route('user.shop.sales.show', $sale->slug) }}"
-                                                    class="text-body font-weight-bold">{{ $sale->client_name }}</a> </td>
-                                            <td>
-                                                @foreach ($sale->salesProduct()->paginate(5) as $product)
-                                                    @if ($product->product)
-                                                        <a
-                                                            href="{{ route('user.shop.products.show', $product->product->slug) }}">
-                                                            <img src="{{ route('image.render', $product->product->image ? $product->product->image : '') }}"
-                                                                onerror="this.onerror=null; this.src='{{ url('public/') }}/image/product.png'"
-                                                                alt="product-img" height="32" />
-                                                        </a>
-                                                    @endif
-                                                @endforeach
-                                            </td>
-                                            <td>
-                                                {{ $sale->created_at->format('d/m/Y') }}
-                                            </td>
-                                            <td>
-                                                {{ $sale->updated_at->format('d/m/Y') }}
-                                            </td>
-                                            <td>
-                                                @php
-                                                    $total += $sale->total();
-                                                    $grandTotal += $total;
-                                                @endphp
-                                                {{ $sale->total() }}
-                                            </td>
-                                            <td>
-                                                <button data-toggle="modal" data-target="#modals{{ $sale->id }}"
-                                                    class="btn btn-outline-light action-icon text-red">
-                                                    <span>@lang('general.Delete')</span> <i class="mdi mdi-trash-can"></i>
-                                                </button>
-                                                <div class="modal fade" id="modals{{ $sale->id }}" role="dialog">
-                                                    <div class="modal-dialog">
+                                    <tr>
+                                        <td>
+                                            {{ $k + 1 }}
+                                        </td>
+                                        <td><a href="{{ route('user.shop.sales.show', $sale->slug) }}"
+                                                class="text-body font-weight-bold">{{ $sale->client_name }}</a> </td>
+                                        <td>
+                                            @foreach ($sale->salesProduct()->paginate(5) as $product)
+                                                @if ($product->product)
+                                                    <a
+                                                        href="{{ route('user.shop.products.show', $product->product->slug) }}">
+                                                        <img src="{{ route('image.render', $product->product->image ? $product->product->image : '') }}"
+                                                            onerror="this.onerror=null; this.src='{{ url('public/') }}/image/product.png'"
+                                                            alt="product-img" height="32" />
+                                                    </a>
+                                                @endif
+                                            @endforeach
+                                        </td>
+                                        <td>
+                                            {{ $sale->created_at->format('d/m/Y') }}
+                                        </td>
+                                        <td>
+                                            {{ $sale->updated_at->format('d/m/Y') }}
+                                        </td>
+                                        <td>
+                                            @php
+                                                $total += $sale->total();
+                                                $grandTotal += $total;
+                                            @endphp
+                                            {{ $sale->total() }}
+                                        </td>
+                                        <td>
+                                            <button data-toggle="modal" data-target="#modals{{ $sale->id }}"
+                                                class="btn btn-outline-light action-icon text-red">
+                                                <span>@lang('general.Delete')</span> <i class="mdi mdi-trash-can"></i>
+                                            </button>
+                                            <div class="modal fade" id="modals{{ $sale->id }}" role="dialog">
+                                                <div class="modal-dialog">
 
-                                                        <!-- Modal content-->
-                                                        <div class="modal-content">
-                                                            <div class="modal-header d-flex justify-content-between">
-                                                                <h4 class="modal-title">@lang('general.Confirm action')</h4>
-                                                                <button type="button" class="close"
-                                                                    data-dismiss="modal">&times;</button>
+                                                    <!-- Modal content-->
+                                                    <div class="modal-content">
+                                                        <div class="modal-header d-flex justify-content-between">
+                                                            <h4 class="modal-title">@lang('general.Confirm action')</h4>
+                                                            <button type="button" class="close"
+                                                                data-dismiss="modal">&times;</button>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            <p>@lang('general.Are you sure about this ?')</p>
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            {!! Form::open(['method' => 'DELETE', 'route' => ['user.shop.sales.show', $sale->slug]]) !!}
+                                                            <div class="form-group">
+                                                                {!! Form::submit('Delete', ['class' => 'button btn-primary btn-md']) !!}
                                                             </div>
-                                                            <div class="modal-body">
-                                                                <p>@lang('general.Are you sure about this ?')</p>
-                                                            </div>
-                                                            <div class="modal-footer">
-                                                                {!! Form::open(['method' => 'DELETE', 'route' => ['user.shop.sales.show', $sale->slug]]) !!}
-                                                                <div class="form-group">
-                                                                    {!! Form::submit('Delete', ['class' => 'button btn-primary btn-md']) !!}
-                                                                </div>
-                                                                {!! Form::close() !!}
-                                                            </div>
+                                                            {!! Form::close() !!}
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <a href="{{ route('user.shop.sales.show', $sale->slug) }}"
-                                                    class="btn btn-outline-light action-icon">
-                                                    <span>@lang('general.View')</span> <i
-                                                        class="mdi mdi-arrow-right-bold-circle"></i></a>
+                                            </div>
+                                            <a href="{{ route('user.shop.sales.show', $sale->slug) }}"
+                                                class="btn btn-outline-light action-icon">
+                                                <span>@lang('general.View')</span> <i
+                                                    class="mdi mdi-arrow-right-bold-circle"></i></a>
 
-                                            </td>
-                                        </tr>
+                                        </td>
+                                    </tr>
                                 @endforeach
                                 @if ($search['q'] && $sale->user && strpos(strtolower($sale->user->name), strtolower($search['q'])) !== false)
                                     @php
@@ -206,8 +206,10 @@
             <table style="font-size: 40px; font-family: monospace;" class="table table-centered mb-0">
                 <thead class="thead-light">
                     <tr>
+
                         <th>@lang('general.Client Name')</th>
                         <th>@lang('general.Products')</th>
+
                         <th>@lang('general.Inserted Date')</th>
                         <th>@lang('general.Total')</th>
                     </tr>
@@ -218,12 +220,14 @@
                     @endphp
                     @foreach ($sales as $k => $sale)
                         <tr>
+
                             <td>{{ $sale->client_name }} </td>
                             <td>
                                 @foreach ($sale->salesProduct as $product)
                                     {{ $product->product->name }} ,
                                 @endforeach
                             </td>
+
                             <td>
                                 {{ $sale->updated_at->format('d/m/Y') }}
                             </td>
@@ -236,10 +240,13 @@
                         </tr>
                     @endforeach
                     <tr>
+
                         <th>@lang('general.Total')</th>
                         <th></th>
                         <th></th>
+
                         <th>XAF {{ $total }}</th>
+
                     </tr>
                 </tbody>
             </table>
@@ -258,7 +265,8 @@
         function print() {
             var printContents = $('#print').html();
             var thisYear = new Date().getFullYear();
-            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear + ' Sozo Empire Ltd. All Rights Reserved.</div>';
+            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear +
+                ' Sozo Empire Ltd. All Rights Reserved.</div>';
 
 
 
