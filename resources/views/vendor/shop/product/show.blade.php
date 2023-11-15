@@ -399,7 +399,7 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-group">
-                                <label for="field-2" class="control-label">Property</label>
+                                <label for="field-2" class="control-label">@lang('general.Property')</label>
                                 <select class="form-control select2" name="property" id="product-category">
                                     @foreach (config('constants.ITEMTYPE') as $category)
                                         <option value="{{ $category }}"
@@ -414,7 +414,7 @@
                         </div>
                         <div class="col-md-6">
                             <div class="form-group">
-                                <label for="field-3" class="control-label">Value</label>
+                                <label for="field-3" class="control-label">@lang('general.Value')</label>
                                 <input type="text" class="form-control" id="field-3" name="value"
                                     value="{{ old('value', $item->value) }}" placeholder="Enter Value">
                                 @error('value')

@@ -1,6 +1,6 @@
 @extends('layout.vendor')
 @section('section')
-    <x-bread stitle="New Defects" route="user.shop.defects.index" :title="$title"/>
+    <x-bread stitle="@lang('general.New Defects')" route="user.shop.defects.index" :title="$title"/>
     <form method="post" action="{{route('user.shop.defects.store')}}">
         <div class="row" >
             @csrf

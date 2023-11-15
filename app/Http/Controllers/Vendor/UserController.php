@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
 {
@@ -33,7 +34,7 @@ class UserController extends Controller
     {
         $data['title'] = "Users";
         $search = $this->search;
-        $users = new \App\User();
+        $users = new User();
 
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
@@ -80,14 +81,14 @@ class UserController extends Controller
             }
         }
         $date = new \DateTime();
-        $invitee = \App\User::where('email', $request->email)->first();
+        $invitee = User::where('email', $request->email)->first();
         $invitation = new \App\Invitation();
-        $invitation->sender_id = \Auth::user()->id;
+        $invitation->sender_id = Auth::user()->id;
         $invitation->user_id = $invitee->id;
         $invitation->role_id = $request->role;
         $invitation->business_id = get_b();
         $invitation->message = $request->message;
-        $invitation->slug = str_replace("/", "", \Hash::make($request->message . $date->format('Y-m-d H:i:s')));
+        $invitation->slug = str_replace("/", "", Hash::make($request->message . $date->format('Y-m-d H:i:s')));
         $invitation->save();
 
         $data['title'] = "Invitation Details";
@@ -156,7 +157,7 @@ class UserController extends Controller
 
     public function update(Request $request, $slug)
     {
-        $user = \App\User::whereSlug($slug)->first();
+        $user = User::whereSlug($slug)->first();
         if ($user == null) {
             abort(404);
         }

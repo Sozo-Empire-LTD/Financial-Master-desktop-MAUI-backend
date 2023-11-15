@@ -139,7 +139,7 @@
 
                                 <form action="{{ url('pos/products/softDelete/' . $product->id) }}" method="POST">
                                     @csrf
-                                    <button class="button btn-primary btn-md" type="submit">Delete</button>
+                                    <button class="button btn-primary btn-md" type="submit">@lang('general.Delete')</button>
                                 </form>
                             </div>
                         </div>

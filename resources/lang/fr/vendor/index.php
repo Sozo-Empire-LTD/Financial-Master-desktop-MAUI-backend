@@ -13,7 +13,18 @@ return [
     |
     */
 
-    'failed' => 'These credentials do not match our records.',
-    'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
+    "Today's Income" => "Revenu du jour",
+    "Weekly Income" => "Revenu hebdomadaire",
+    "Monthly Income" => "Revenu mensuel",
+    "Annual Income" => "Revenu annuel",
+    "Recent Transactions" => "Transactions récentes",
+    "User Name" => "Nom d'utilisateur",
+    "Type" => "Type",
+    "Date" => "Date",
+    "Amount" => "Montant",
+    "No Recent Transactions" => "Aucune transaction récente",
+    'throttle' => 'Trop de tentatives de connexion. Veuillez réessayer dans :seconds secondes.',
+    'failed' => 'Ces identifiants ne correspondent pas à nos enregistrements.',
+
 
 ];

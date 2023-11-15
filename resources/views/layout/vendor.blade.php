@@ -268,7 +268,7 @@ if (get_b() == null && $user->business()->count() > 0) {
                             $locale = \Illuminate\Support\Facades\App::getLocale();
                         @endphp
                         <div class="dropdown-header noti-title">
-                            <h6 class="text-overflow m-0">Select Your Language</h6>
+                            <h6 class="text-overflow m-0">@lang('general.Select Your Language')</h6>
                         </div>
                         <a href="/language/en" class="dropdown-item notify-item">
                             @if ($locale == 'en')

@@ -15,6 +15,7 @@ return [
 
 
     //General
+    "Delete" => "Delete",
     "Users" => "Users",
     "Roles" => "Roles",
     "Reports" => "Reports",
@@ -30,7 +31,6 @@ return [
     "Quantity" => "Quantity",
     "Apply Filter" => "Apply Filter",
     "Filters" => "Filters",
-    "Delete" => "Delete",
     "Print" => "Print",
     "Name" => "Name",
     "Gender" => "Gender",
@@ -49,9 +49,13 @@ return [
     "Deny" => "Deny",
     "Approve" => "Approve",
     "Attendant" => "Attendant",
-    "Invite User"=> "Invite User",
+    "Invite User" => "Invite User",
     "Users, Roles & Permission" => "Users, Roles & Permission",
     "Reset Password"=>"Reset Password",
+    "Property" => "Property",
+    "Value" => "Value",
+    "New Defects" => "New Defects",
+    "result" => "result",
 
 
     // Expenses
@@ -76,13 +80,13 @@ return [
     "Date Range Report" => "Date Range Report",
     "Daily Profit Report" => "Daily Profit Report",
     "Valuation Report" => "Valuation Report",
-    "Income Report" =>  "Income Report",
+    "Income Report" => "Income Report",
     "Expense Report" => "Expense Report",
     "Sales Report" => "Sales Report",
-    "Transfers Report" =>  "Transfers Report",
+    "Transfers Report" => "Transfers Report",
     "Category Report" => "Category Report",
-    "Purchase Report" =>  "Purchase Report",
-    "General Report" =>   "General Report",
+    "Purchase Report" => "Purchase Report",
+    "General Report" => "General Report",
 
     //Sales
     "Sales Time" => "Sales Time",
@@ -206,7 +210,8 @@ return [
     "Save" => "Save",
     "Defected Product" => "Defected Product",
     "Product Images" => "Product Images",
-    "Created by" => "Created by",
+    "Created By" => "Created By",
+    "Select Your Language"=> "Select Your Language",
     "Created Date" => "Created Date",
     "Sale" => "Sale",
     "Sales" => "Sales",
