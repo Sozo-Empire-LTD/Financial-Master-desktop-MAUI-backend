@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+
 class ProfileController extends Controller{
 
     public function index(){
@@ -38,5 +40,20 @@ class ProfileController extends Controller{
         return redirect(route('profile'));
     }
 
+    public function resetPwd(Request $request){
+        
+        $userPwd=auth()->user()->password;
+        
+        $passwordsMatch=Hash::check($request->old_pwd,$userPwd);
+        if(!$passwordsMatch)
+        {
+            return redirect()->back()->with('error', 'Something went wrong, try again!');
+        }
+        else{
+            auth()->user()->password=Hash::make($request->new_pwd);
+            auth()->user()->save();
+            return redirect()->back()->with('success', 'Password reset successful');
+        }
+    }
 
 }

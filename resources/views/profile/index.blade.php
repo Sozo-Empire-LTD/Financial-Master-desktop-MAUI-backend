@@ -148,12 +148,15 @@
                                 </div>
                             </div> <!-- end col -->
                         </div> <!-- end row -->
-
+                        
                         <div class="text-right">
                             <button type="submit" class="btn btn-success waves-effect waves-light mt-2"><i class="mdi mdi-content-save"></i> Save</button>
                         </div>
                     </form>
-                </div>
+                    <div class="text-left">
+                            <button data-toggle="modal" data-target="#modalReset" class="btn btn-danger waves-effect waves-light mt-2"> Reset Password</button>
+                    </div>
+                </div>                 
                 <!-- end settings content-->
 
             </div> <!-- end tab-content -->
@@ -162,4 +165,85 @@
     </div> <!-- end col -->
 </div>
 <!-- end row-->
+
+
+            <div class="modal fade" id="modalReset" role="dialog">
+                    <div class="modal-dialog">
+                        <!-- Modal content-->
+                        <div class="modal-content">
+                            <div class="modal-header d-flex justify-content-between">
+                                <h4 class="modal-title">@lang('general.Reset Password')</h4>
+                                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                            </div>
+                            <div class="modal-body">
+                            <form action="{{url('/reset-password')}}" method="POST">
+                                    @csrf
+                                    <label for="old_pwd">Enter old password:</label>
+                                    <input type="text" class="form-control mb-2" value=""  name="old_pwd" placeholder="Enter old password">
+                                    <div class="">
+                                        <label for="new_pwd">Enter new password:</label>
+                                        <input id="originalPwd" oninput="validateInput(this.value)" type="text" class="form-control mb-2" value=""  name="new_pwd" placeholder="Enter new password">
+                                        <!-- error handling -->
+                                        <p class="text-danger " id="new_pwd_error">Please enter at least 8 characters</p>
+                                    </div>
+                                    <div class="">
+                                            <label for="pwd_repeat">Repeat password:</label>
+                                            <input type="text" class="form-control"  oninput="passwordMatch(this.value)" placeholder="Repeat password">
+                                            <!-- error handling -->
+                                        <p class="text-danger " id="pwd_mismatch_error">Passwords do not match</p>
+                                        <p class="text-success " id="pwd_success">Passwords match</p>
+                                    </div>
+                                            
+                                    </div>
+                                    <div class="modal-footer">
+                                            <button id="submit_btn" class="button btn-primary btn-md" type="submit">Reset Password</button>
+                                        
+                                    </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            
+                <!-- Javascripts -->
+
+                <script >
+
+                        window.onload = function() {
+                            submitBtn=document.getElementById("submit_btn");
+                            pwdError=document.getElementById("new_pwd_error");
+                            pwdMismatchError=document.getElementById("pwd_mismatch_error");
+                            pwdMatch=document.getElementById("pwd_success");
+                            pwdError.style.display="none";
+                            pwdMismatchError.style.display="none";
+                            pwdMatch.style.display="none"; 
+                            submitBtn.style.display="none"; 
+                        };
+
+                    function validateInput(value) {
+                        if (value.length < 8) {
+                            pwdError.style.display="block";
+                            submitBtn.style.display="none"; 
+                        }
+                        else{
+                            pwdError.style.display="none";
+                        }
+                    }
+                    function passwordMatch(value)
+                    {
+                         originalPwd=document.getElementById("originalPwd").value;
+                        if(originalPwd==value)
+                        {
+                            pwdMatch.style.display="block"
+                            pwdMismatchError.style.display="none";
+                            submitBtn.style.display="block"; 
+                        }
+                        else{
+                            pwdMismatchError.style.display="block";
+                            pwdMatch.style.display="none";
+                            submitBtn.style.display="none"; 
+                        }
+                    }
+                </script>
+
+
 @endsection

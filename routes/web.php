@@ -28,6 +28,7 @@ Route::name('user.')->group(function () {
     Route::get('/forgot-password', 'Auth\ForgotPasswordController@showLinkRequestForm')->name('password.request');
     Route::post('/forgot-password', 'Auth\ForgotPasswordController@sendResetLinkEmail')->name('password.request');
 
+    Route::post('/reset-password', 'Auth\ProfileController@resetPwd')->name('profile.password.reset');
     Route::get('/reset-password/{token}', 'Auth\ResetPasswordController@showResetForm')->name('password.reset');
     Route::post('/reset-password/{token}', 'Auth\ResetPasswordController@reset')->name('password.reset');
 
