@@ -17,8 +17,8 @@ return [
     'Feature' => 'Feature',
     'Overview' => 'Overview',
     'Pricing' => 'Pricing',
-    'Create Account' => 'Create Account',
-    'Sign In' => 'Sign In',
-    'Flexible accounting for small businesses' => 'Flexible accounting for small businesses',
+    'Create Account' => 'Créer un compte',
+    'Sign In' => 'Se connecter',
+    'Flexible accounting for small businesses' => 'Comptabilité flexible pour les petites entreprises',
 
 ];

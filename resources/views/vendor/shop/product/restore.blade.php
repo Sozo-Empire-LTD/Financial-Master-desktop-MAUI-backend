@@ -4,7 +4,7 @@
     <link href="{{ url('/assets') }}/libs/dropify/dropify.min.css" rel="stylesheet" type="text/css" />
 @endsection
 @section('section')
-    <x-bread stitle="Restore Product" route="user.shop.products.index" :title="$title" />
+    <x-bread stitle="@lang('general.Restore Product')" route="user.shop.products.index" :title="$title" />
     <div class="row">
 
         @foreach ($products as $product)
@@ -24,7 +24,7 @@
 
                                 <form action="{{ url('pos/products/restore/' . $product->id) }}" method="POST">
                                     @csrf
-                                    <button class="button btn-primary btn-md" type="submit">Restore</button>
+                                    <button class="button btn-primary btn-md" type="submit">@lang('general.Restore')</button>
                                 </form>
                             </div>
                         </div>

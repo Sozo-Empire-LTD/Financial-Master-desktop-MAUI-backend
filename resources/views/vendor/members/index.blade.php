@@ -25,8 +25,6 @@
                         </div><!-- end col-->
                     </div>
 
-
-
                     <table id="datatable-buttons" class="table table-responsive table-striped dt-responsive nowrap">
                         <thead>
                             <tr>

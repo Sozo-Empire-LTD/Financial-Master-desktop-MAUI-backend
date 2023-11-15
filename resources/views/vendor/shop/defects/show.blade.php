@@ -17,10 +17,10 @@
                 <div class="row">
                     <div class="col-md-4">
                         <div class="mt-3">
-                            <p><b>Shop Name: {{$defect->business->name}}</b></p>
-                            <p><b>Shop Address: {{$defect->business->address}}</b></p>
-                            <p><b>Shop Phone: {{$defect->business->phone}}</b></p>
-                            <p><b>Created By: {{$defect->user->fullname()}}</b></p>
+                            <p><b>@lang('general.Shop Name'): {{$defect->business->name}}</b></p>
+                            <p><b>@lang('general.Shop Address'): {{$defect->business->address}}</b></p>
+                            <p><b>@lang('general.Shop Phone'): {{$defect->business->phone}}</b></p>
+                            <p><b>@lang('general.Created By'): {{$defect->user->fullname()}}</b></p>
                         </div>
 
                     </div><!-- end col -->
@@ -31,10 +31,10 @@
                     </div><!-- end col -->
                     <div class="col-md-4">
                         <div class="mt-3 float-right">
-                            <p class="m-b-10"><strong>Actual Date : </strong>   {{$defect->created_at->format('d/m/Y')}}
-                            <p class="m-b-10"><strong>Recorded Date : </strong> {{$defect->updated_at->format('d/m/Y')}}
-                            <p class="m-b-10"><strong>Time Created : </strong> {{$defect->created_at->format('H:i')}}
-                            <p class="m-b-10"><strong>Agent Name. : </strong> <span class="float-right">{{$defect->user->first_name}} {{$defect->user->last_name}}</span></p>
+                            <p class="m-b-10"><strong>@lang('general.Actual Date') : </strong>   {{$defect->created_at->format('d/m/Y')}}
+                            <p class="m-b-10"><strong>@lang('general.Recorded Date') : </strong> {{$defect->updated_at->format('d/m/Y')}}
+                            <p class="m-b-10"><strong>@lang('general.Time Created') : </strong> {{$defect->created_at->format('H:i')}}
+                            <p class="m-b-10"><strong>@lang('general.Agent Name') : </strong> <span class="float-right">{{$defect->user->first_name}} {{$defect->user->last_name}}</span></p>
                         </div>
                     </div><!-- end col -->
                 </div>
