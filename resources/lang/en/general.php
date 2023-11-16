@@ -51,6 +51,7 @@ return [
     "Attendant" => "Attendant",
     "Invite User" => "Invite User",
     "Users, Roles & Permission" => "Users, Roles & Permission",
+    "Reset Password"=>"Reset Password",
     "Property" => "Property",
     "Value" => "Value",
     "New Defects" => "New Defects",
