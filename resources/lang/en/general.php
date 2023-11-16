@@ -56,7 +56,7 @@ return [
     "Value" => "Value",
     "New Defects" => "New Defects",
     "result" => "result",
-    "Reset Password"=>"Reset Password",
+
 
 
     // Expenses
