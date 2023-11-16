@@ -321,13 +321,6 @@ class ProductController extends Controller
         $filtered_movements = $movement_collection->where('updated_at', '>=', Carbon::make($search['from']))
             ->where('updated_at', '<=', Carbon::make($search['to'])->addDay())->sortBy('created_at');
 
-        // Sort the filtered movements collection based on the actual date from the sales table
-        // $sorted_movements = $filtered_movements->sortBy(function ($movement) {
-        //     if ($movement->sales_id) {
-        //         return $movement->sale->created_at;
-        //     }
-        // });
-
         // Re-index the movements collection
         $data['movements'] = $filtered_movements->values();
         /** Movements End */

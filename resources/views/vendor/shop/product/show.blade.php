@@ -87,10 +87,13 @@
 
                         <div class="pl-xl-3 mt-3 mt-xl-0">
                             <h4 class="mb-2">{{ $item->name }}</h4>
+                            {{-- <h4 class="mb-2">@lang('general.Category') : <span class="text-muted mr-2"></span>
+                                <b>{{ $item->category_id }}</b>
+                            </h4> --}}
                             <h4 class="mb-2">@lang('general.Price') : <span class="text-muted mr-2"></span>XAF
                                 <b>{{ $item->price }}</b>
                             </h4>
-                            <h4 class="mb-2">Quantity : <span class="text-muted mr-2"></span>
+                            <h4 class="mb-2">@lang('general.Quantity') : <span class="text-muted mr-2"></span>
                                 <b>{{ $item->purchases() - $item->sales() }}</b> Pcs
                             </h4>
                             @if ($item->signal != null)
@@ -481,7 +484,8 @@
         function print() {
             var printContents = $('#layout').html();
             var thisYear = new Date().getFullYear();
-            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear + ' Sozo Empire Ltd. All Rights Reserved.</div>';
+            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear +
+                ' Sozo Empire Ltd. All Rights Reserved.</div>';
 
             w = window.open();
             w.document.write('<html><head>');
