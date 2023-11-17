@@ -31,6 +31,8 @@ return [
     "Quantity" => "Quantity",
     "Apply Filter" => "Apply Filter",
     "Filters" => "Filters",
+    "Delete" => "Delete",
+    "Clear All" => "Clear All",
     "Print" => "Print",
     "Name" => "Name",
     "Gender" => "Gender",

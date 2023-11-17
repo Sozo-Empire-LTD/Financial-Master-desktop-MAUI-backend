@@ -9,7 +9,7 @@
                     <div class="row justify-content-ld-between">
                             <input type="hidden" name="data" id="dataV" readonly>
                             <div class="form-group col-lg-4">
-                                <label for="phone-number-1" class="col-form-label">>@lang("general.Registered By")<</label>
+                                <label for="phone-number-1" class="col-form-label">@lang("general.Registered By")</label>
                                 <input type="text" name="name" readonly class="form-control" value="{{\Auth::user()->fullname()}}">
                             </div>
                             <div class="form-group col-lg-4">
@@ -79,6 +79,9 @@
             <div class="col-12">
                 <div class="text-center mb-3">
                     <a href="{{route('user.shop.defects.index')}}" type="button" class="btn w-sm btn-light waves-effect">@lang("general.Cancel")</a>
+                    <button id="deleteAll" type="button" class="btn w-sm btn-danger waves-effect waves-light">
+                            @lang('general.Clear All')
+                        </button>
                     <button id="submit" type="submit" class="btn w-sm btn-success waves-effect waves-light">@lang("general.Save")</button>
                 </div>
             </div> <!-- end col -->
@@ -89,6 +92,14 @@
 
 @section('script')
     <script>
+        $(document).ready(function() {
+            $('[data-toggle="tooltip"]').tooltip();
+
+            $('#deleteAll').on('click', function() {
+                deleteAllItems();
+            });
+        });
+
         if(sessionStorage.getItem('defect') === null){
             let defect = [];
             sessionStorage.setItem('defect',JSON.stringify(defect));
@@ -102,6 +113,10 @@
             sessionStorage.setItem('defect',JSON.stringify(defect));
             refresh();
 
+        }
+        function deleteAllItems() {
+            sessionStorage.setItem('defect', JSON.stringify([]));
+            refresh();
         }
         function addTodefect(id, name, price,image,description,slug,max) {
             if(!hasItemOndefect(id)){
@@ -160,13 +175,19 @@
                 $('#sales_body').html(html);
                 $('#sales_total').val(total);
                 $('#dataV').val(sessionStorage.getItem('defect'));
-                if(defect.length == 0 || totalQuantity() == 0){
-                    if(!$('#submit').hasClass('d-none')){
-                        $('#submit').addClass('d-none')
+                if (defect.length == 0 || totalQuantity() == 0) {
+                    if (!$('#deleteAll').hasClass('d-none')) {
+                        $('#deleteAll').addClass('d-none');
                     }
-                }else{
-                    if($('#submit').hasClass('d-none')){
-                        $('#submit').removeClass('d-none')
+                    if (!$('#submit').hasClass('d-none')) {
+                        $('#submit').addClass('d-none');
+                    }
+                } else {
+                    if ($('#deleteAll').hasClass('d-none')) {
+                        $('#deleteAll').removeClass('d-none');
+                    }
+                    if ($('#submit').hasClass('d-none')) {
+                        $('#submit').removeClass('d-none');
                     }
                 }
             }

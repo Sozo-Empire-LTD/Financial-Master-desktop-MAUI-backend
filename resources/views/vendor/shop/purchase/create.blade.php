@@ -98,6 +98,9 @@
                 <div class="text-center mb-3">
                     <a href="{{ route('user.shop.purchase.index') }}" type="button"
                         class="btn w-sm btn-light waves-effect">@lang('general.Cancel')</a>
+                        <button id="deleteAll" type="button" class="btn w-sm btn-danger waves-effect waves-light">
+                            @lang('general.Clear All')
+                        </button>
                     <button id="submit" type="submit"
                         class="btn w-sm btn-success waves-effect waves-light">@lang('general.Save')</button>
                 </div>
@@ -112,6 +115,9 @@
         searchString = '';
         $(document).ready(function() {
             $('[data-toggle="tooltip"]').tooltip();
+            $('#deleteAll').on('click', function() {
+                deleteAllItems();
+            });
         });
         let cart = [];
         if (sessionStorage.getItem('purchase') === null) {
@@ -140,6 +146,12 @@
 
             }
         }
+
+        function deleteAllItems() {
+            sessionStorage.setItem('purchase', JSON.stringify([]));
+            refresh();
+        }
+
 
         function upDateQuantity(item, input) {
             let items = JSON.parse(sessionStorage.getItem('purchase'));
@@ -246,13 +258,20 @@
             $('#purchase_body').html(html);
             $('#purchase_total').val(total);
             $('#dataV').val(sessionStorage.getItem('purchase'));
-            if (cart.length == 0 || totalQuantity() == 0) {
-                if (!$('#submit').hasClass('d-none')) {
-                    $('#submit').addClass('d-none')
-                }
-            } else {
-                if ($('#submit').hasClass('d-none')) {
-                    $('#submit').removeClass('d-none')
+                if (purchase.length == 0 || totalQuantity() == 0) {
+                    if (!$('#deleteAll').hasClass('d-none')) {
+                        $('#deleteAll').addClass('d-none');
+                    }
+                    if (!$('#submit').hasClass('d-none')) {
+                        $('#submit').addClass('d-none');
+                    }
+                } else {
+                    if ($('#deleteAll').hasClass('d-none')) {
+                        $('#deleteAll').removeClass('d-none');
+                    }
+                    if ($('#submit').hasClass('d-none')) {
+                        $('#submit').removeClass('d-none');
+                    }
                 }
             }
 
