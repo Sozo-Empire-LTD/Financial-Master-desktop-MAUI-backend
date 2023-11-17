@@ -174,6 +174,7 @@
                                     <th></th>
                                     <th></th>
                                     <th></th>
+                                    <th></th>
                                     <th>XAF {{ $total }}</th>
                                     <th style="width: 125px;"></th>
                                 </tr>

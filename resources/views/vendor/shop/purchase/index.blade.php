@@ -82,6 +82,7 @@
                                 <tr>
                                     <th>SN</th>
                                     <th>@lang('general.Supplier')</th>
+                                    <th>@lang('general.Agent Name')</th>
                                     <th>@lang('general.Products')</th>
                                     <th>@lang('general.Actual Date')</th>
                                     <th>@lang('general.Inserted Date')</th>
@@ -101,6 +102,13 @@
                                         </td>
                                         <td><a href="{{ route('user.shop.purchase.show', $purchase->slug) }}"
                                                 class="text-body font-weight-bold">{{ $purchase->supplier }}</a> </td>
+                                                <td>
+                                                @php
+                                                    $agentUser = \App\User::find($purchase->seller_id);
+                                                @endphp
+                                                {{ $agentUser ? $agentUser->first_name : 'N/A' }}
+                                                {{ $agentUser ? $agentUser->last_name : 'N/A' }}
+                                                </td>
                                         <td>
                                             @foreach ($purchase->purchaseProduct()->paginate(5) as $product)
                                                 @if ($product->product)
@@ -165,6 +173,7 @@
                                     <th></th>
                                     <th></th>
                                     <th></th>
+                                    <th></th>
                                     <th>XAF {{ $total }}</th>
                                     <th style="width: 125px;"></th>
                                 </tr>
@@ -203,6 +212,7 @@
                                 {{ $k + 1 }}
                             </td>
                             <td>{{ $purchase->supplier }}</td>
+                            
                             <td>
                                 @foreach ($purchase->purchaseProduct()->paginate(5) as $product)
                                     @if ($product->product)

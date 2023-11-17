@@ -68,6 +68,7 @@
                             <tr>
                                 <th>SN</th>
                                 <th>@lang("general.Client Name")</th>
+                                <th>@lang('general.Agent Name')</th>
                                 <th>@lang("general.Products")</th>
                                 <th>@lang("general.Actual Date")</th>
                                 <th>@lang("general.Inserted Date")</th>
@@ -96,11 +97,27 @@
                                     </td>
                                     @if(array_key_exists('seller_id', $salee))
                                         <td><a href="{{route('user.shop.purchase.show',$sale->slug)}}" class="text-body font-weight-bold">{{$sale->supplier}}</a> </td>
+                                        <td>
+                                            @php
+                                                $agentUser = \App\User::find($salee['seller_id']);
+                                            @endphp
+                                            {{ $agentUser ? $agentUser->first_name : 'N/A' }}
+                                            {{ $salee['id']}}
+                                            {{ $agentUser ? $agentUser->last_name : 'N/A' }}
+                                        </td>
 
                                     @else
                                         <td><a href="{{route('user.shop.sales.show',$sale->slug)}}" class="text-body font-weight-bold">{{$sale->client_name}}</a> </td>
+                                        <td>
+                                            @php
+                                                $agentUser = \App\User::find($salee['agent_id']);
+                                            @endphp
+                                            {{ $agentUser ? $agentUser->first_name : 'N/A' }}
+                                            {{ $agentUser ? $agentUser->last_name : 'N/A' }}
+                                        </td>
 
                                     @endif
+
                                     <td>
                                         @if(array_key_exists('seller_id', $salee))
                                             @foreach($sale->purchaseProduct()->paginate(5) as $product)
@@ -181,6 +198,7 @@
                                <tr>
                                    <th></th>
                                    <th>@lang("general.Total")</th>
+                                   <th></th>
                                    <th></th>
                                    <th></th>
                                    <th></th>
