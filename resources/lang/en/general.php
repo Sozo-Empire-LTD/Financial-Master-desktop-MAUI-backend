@@ -148,6 +148,7 @@ return [
     "Check out" => "Check out",
     "Client Name" => "Client Name",
     "Default Client" => "Default Client",
+    "Sales Agent" => "Sales Agent",
     "Date" => "Date",
     "Select Shop" => "Select Shop",
     "page" => "page",
