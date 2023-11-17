@@ -96,6 +96,12 @@
                             <h4 class="mb-2">@lang('general.Quantity') : <span class="text-muted mr-2"></span>
                                 <b>{{ $item->purchases() - $item->sales() }}</b> Pcs
                             </h4>
+
+                            <h4 class="mb-2">Category : <span class="text-muted mr-2"></span>
+                                <b>{{ $item->category->name }}</b>
+                            </h4>
+
+
                             @if ($item->signal != null)
                                 <h4 class="mb-2">@lang('general.Signal Date') : <span class="text-muted mr-2"></span>
                                     <b>{{ $item->signal }}</b> @lang('general.Days')
@@ -116,6 +122,8 @@
                                     <b>{{ $item->max }}</b>
                                 </h4>
                             @endif
+
+
                             @if ($item->code != null)
                                 <h4 class="mb-2">@lang('general.Product Code') : <span class="text-muted mr-2"></span>
                                     <b>{{ $item->code }}</b>
