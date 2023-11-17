@@ -199,16 +199,23 @@
                             value="" name="old_pwd" placeholder="Enter old password">
                         <div class="">
                             <label for="new_pwd">Enter new password:</label>
-                            <input id="originalPwd" oninput="validateInput(this.value)" type="text"
-                                class="form-control mb-2" value="" name="new_pwd"
+                              <div class="d-flex border p-0">
+                              <input id="originalPwd" oninput="validateInput(this.value)" type="text"
+                                class="form-control mb-0" style="border:0" value="" name="new_pwd"
                                 placeholder="Enter new password">
+                                <span onclick="togglePasswordVisibility()" class="toggle-password m-2 mb-0"><i class="fas fa-eye"></i></span>
+                              </div>
                             <!-- error handling -->
                             <p class="text-danger " id="new_pwd_error">Please enter at least 8 characters</p>
                         </div>
                         <div class="">
                             <label for="pwd_repeat">Repeat password:</label>
-                            <input type="text" class="form-control" oninput="passwordMatch(this.value)"
+                            
+                                <div class="d-flex  border p-0">
+                                <input type="text" style="border:0" id="repeatPwd"  class="form-control" oninput="passwordMatch(this.value)"
                                 placeholder="Repeat password">
+                                <span onclick="togglePasswordVisibility2()" class="toggle-password2 m-2"><i class="fas fa-eye"></i></span>
+                              </div>
                             <!-- error handling -->
                             <p class="text-danger " id="pwd_mismatch_error">Passwords do not match</p>
                             <p class="text-success " id="pwd_success">Passwords match</p>
@@ -249,7 +256,7 @@
 
         function passwordMatch(value) {
             originalPwd = document.getElementById("originalPwd").value;
-            if (originalPwd == value) {
+            if (originalPwd == value && originalPwd.length>=8) {
                 pwdMatch.style.display = "block"
                 pwdMismatchError.style.display = "none";
                 submitBtn.style.display = "block";
@@ -259,5 +266,35 @@
                 submitBtn.style.display = "none";
             }
         }
+
+        function togglePasswordVisibility2() {
+        var passwordInput = document.getElementById("repeatPwd");
+        var toggleIcon = document.querySelector(".toggle-password2 i");
+
+        if (passwordInput.type === "password") {
+            passwordInput.type = "text";
+            toggleIcon.classList.remove("fa-eye");
+            toggleIcon.classList.add("fa-eye-slash");
+        } else {
+            passwordInput.type = "password";
+            toggleIcon.classList.remove("fa-eye-slash");
+            toggleIcon.classList.add("fa-eye");
+        }
+    }
+
+    function togglePasswordVisibility() {
+        var passwordInput = document.getElementById("originalPwd");
+        var toggleIcon = document.querySelector(".toggle-password i");
+
+        if (passwordInput.type === "password") {
+            passwordInput.type = "text";
+            toggleIcon.classList.remove("fa-eye");
+            toggleIcon.classList.add("fa-eye-slash");
+        } else {
+            passwordInput.type = "password";
+            toggleIcon.classList.remove("fa-eye-slash");
+            toggleIcon.classList.add("fa-eye");
+        }
+    }
     </script>
 @endsection
