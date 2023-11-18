@@ -83,6 +83,7 @@
                                 <tr>
                                     <th>SN</th>
                                     <th>@lang('general.Client Name')</th>
+                                    <th>@lang('general.Sales Agent')</th>
                                     <th>@lang('general.Products')</th>
                                     <th>@lang('general.Actual Date')</th>
                                     <th>@lang('general.Inserted Date')</th>
@@ -103,6 +104,14 @@
                                         <td><a href="{{ route('user.shop.sales.show', $sale->slug) }}"
                                                 class="text-body font-weight-bold">{{ $sale->client_name }}</a> </td>
                                         <td>
+                                            @php
+                                                $agentUser = \App\User::find($sale->agent_id);
+                                            @endphp
+                                            {{ ucwords($agentUser ? $agentUser->first_name : 'N/A') }}
+                                            {{ ucwords($agentUser ? $agentUser->last_name : 'N/A') }}
+                                        </td>
+                                        <td>
+
                                             @foreach ($sale->salesProduct()->paginate(5) as $product)
                                                 @if ($product->product)
                                                     <a
