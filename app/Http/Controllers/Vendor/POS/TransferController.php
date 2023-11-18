@@ -7,6 +7,7 @@ use App\Category;
 use App\Http\Controllers\Controller;
 use App\Product;
 use App\Sales;
+use App\User;
 use App\SalesProduct;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -39,12 +40,24 @@ class TransferController extends Controller
         $sales = Business::find(get_b())->sales()->where('type', 'TRANSFER');
         $purchases = Business::find(get_b())->purchases()->where('type', 'TRANSFER');
         //        $sales = new Collection($sales);
-//        $sales = (object)$sales;
+
 
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
-            $sales = $sales->where('client_name', 'like', '%' . $search['q'] . '%');
-            $purchases = $purchases->where('client_name', 'like', '%' . $search['q'] . '%');
+            $sales = $sales->where(function($query) use ($search) {
+                $query->where('client_name', 'like', '%' . $search['q'] . '%')
+                      ->orWhereHas('user', function($subquery) use ($search) {
+                          $subquery->where('first_name', 'like', '%' . $search['q'] . '%')
+                                   ->orWhere('last_name', 'like', '%' . $search['q'] . '%');
+                      });
+            });
+            $purchases = $purchases->where(function($query) use ($search) {
+                $query->where('supplier', 'like', '%' . $search['q'] . '%')
+                      ->orWhereHas('user', function($subquery) use ($search) {
+                          $subquery->where('first_name', 'like', '%' . $search['q'] . '%')
+                                   ->orWhere('last_name', 'like', '%' . $search['q'] . '%');
+                      });
+            });
         }
         if ($request->get('from')) {
             $search['from'] = $request->get('from');

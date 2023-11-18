@@ -83,6 +83,8 @@
                                 <tr>
                                     <th>SN</th>
                                     <th>@lang('general.Client Name')</th>
+                                    <th>@lang('general.Sales Agent')</th>
+                                    <th>@lang('general.Products')</th>
                                     <th>@lang('general.Actual Date')</th>
                                     <th>@lang('general.Inserted Date')</th>
                                     <th>@lang('general.Total')</th>
@@ -102,6 +104,27 @@
                                         <td><a href="{{ route('user.shop.sales.show', $sale->slug) }}"
                                                 class="text-body font-weight-bold">{{ $sale->client_name }}</a> </td>
                                         <td>
+                                            @php
+                                                $agentUser = \App\User::find($sale->agent_id);
+                                            @endphp
+                                            {{ ucwords($agentUser ? $agentUser->first_name : 'N/A') }}
+                                            {{ ucwords($agentUser ? $agentUser->last_name : 'N/A') }}
+                                        </td>
+                                        <td>
+
+                                            @foreach ($sale->salesProduct()->paginate(5) as $product)
+                                                @if ($product->product)
+                                                    <a
+                                                        href="{{ route('user.shop.products.show', $product->product->slug) }}">
+                                                        <img src="{{ route('image.render', $product->product->image ? $product->product->image : '') }}"
+                                                            onerror="this.onerror=null; this.src='{{ url('public/') }}/image/product.png'"
+                                                            alt="product-img" height="32" />
+                                                    </a>
+                                                @endif
+                                            @endforeach
+                                        </td>
+                                        <td>
+
                                             {{ $sale->created_at->format('d/m/Y') }}
                                         </td>
                                         <td>
@@ -158,6 +181,7 @@
                                 <tr>
                                     <th></th>
                                     <th>@lang('general.Total')</th>
+                                    <th></th>
                                     <th></th>
                                     <th></th>
                                     <th></th>
