@@ -82,6 +82,8 @@
                                 <tr>
                                     <th>SN</th>
                                     <th>@lang('general.Client Name')</th>
+                                    <th>@lang('general.Agent Name')</th>
+                                    {{-- <th>@lang('general.Cashier')</th> --}}
                                     <th>@lang('general.Products')</th>
                                     <th>@lang('general.Actual Date')</th>
                                     <th>@lang('general.Inserted Date')</th>
@@ -100,16 +102,32 @@
                                             <td>
                                                 {{ $k + 1 }}
                                             </td>
-                                            <td><a href="{{ route('user.shop.attendant.show', $sale->slug) }}"
-                                                    class="text-body font-weight-bold">{{ $sale->client_name }}</a> </td>
                                             <td>
-                                                @foreach ($sale->salesProduct()->paginate(5) as $product)
+                                                <a href="{{ route('user.shop.attendant.show', $sale->slug) }}"
+                                                    class="text-body font-weight-bold">{{ $sale->client_name }}
+                                                </a>
+                                            </td>
+                                            <td>
+                                                @php
+                                                    $agentUser = \App\User::find($sale->agent_id);
+                                                @endphp
+                                                {{ ucwords($agentUser ? $agentUser->first_name : 'N/A') }}
+                                                {{ ucwords($agentUser ? $agentUser->last_name : 'N/A') }}
+                                            </td>
+                                            {{-- <td>
+                                                @php
+                                                    $agentUser = \App\User::find($sale->agent_id)->hasPermissions(get_b(), 'see_cashier');
+                                                @endphp
+                                                {{ ucwords($agentUser ? $agentUser->first_name : 'N/A') }}
+                                                {{ ucwords($agentUser ? $agentUser->last_name : 'N/A') }}
+                                            </td> --}}
+                                            <td>
+                                                @foreach ($sale->salesProduct()->paginate(3) as $product)
                                                     @if ($product->product)
                                                         <a
                                                             href="{{ route('user.shop.products.show', $product->product->slug) }}">
-                                                            <img src="{{ route('image.render', $product->product->image ? $product->product->image : '') }}"
-                                                                onerror="this.onerror=null; this.src='{{ url('public/') }}/image/product.png'"
-                                                                alt="product-img" height="32" />
+                                                            <span>{{ $product->product->name ? $product->product->name : '' }},
+                                                            </span>
                                                         </a>
                                                     @endif
                                                 @endforeach

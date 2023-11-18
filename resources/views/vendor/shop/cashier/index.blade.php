@@ -40,8 +40,8 @@
                                         class="btn btn-info waves-effect waves-light mb-2 mx-2"><i
                                             class="mdi mdi-table mr-1"></i> @lang('general.Sales Table')</a>
                                     <!-- <a href="{{ route('user.shop.sales.create') }}"
-                                                    class="btn btn-danger waves-effect waves-light mb-2 mx-2"><i
-                                                        class="mdi mdi-basket mr-1 "></i> @lang('general.Add')</a> -->
+                                                        class="btn btn-danger waves-effect waves-light mb-2 mx-2"><i
+                                                            class="mdi mdi-basket mr-1 "></i> @lang('general.Add')</a> -->
                                     <button type="button" onclick="print()"
                                         class="btn btn-light waves-effect mr-1 mb-2">@lang('general.Print')</button>
                                 </div>
@@ -106,11 +106,16 @@
                                             <td>
                                                 @foreach ($sale->salesProduct()->paginate(5) as $product)
                                                     @if ($product->product)
-                                                        <a
+                                                        {{-- <a
                                                             href="{{ route('user.shop.products.show', $product->product->slug) }}">
                                                             <img src="{{ route('image.render', $product->product->image ? $product->product->image : '') }}"
                                                                 onerror="this.onerror=null; this.src='{{ url('public/') }}/image/product.png'"
                                                                 alt="product-img" height="32" />
+                                                        </a> --}}
+                                                        <a
+                                                            href="{{ route('user.shop.products.show', $product->product->slug) }}">
+                                                            <span>{{ $product->product->name ? $product->product->name : '' }},
+                                                            </span>
                                                         </a>
                                                     @endif
                                                 @endforeach
@@ -133,9 +138,9 @@
                                             </td>
                                             <td>
                                                 <!-- <button data-toggle="modal" data-target="#modals{{ $sale->id }}"
-                                                            class="btn btn-outline-light action-icon text-red">
-                                                            <span>@lang('general.Delete')</span> <i class="mdi mdi-trash-can"></i>
-                                                        </button> -->
+                                                                class="btn btn-outline-light action-icon text-red">
+                                                                <span>@lang('general.Delete')</span> <i class="mdi mdi-trash-can"></i>
+                                                            </button> -->
                                                 <div class="modal fade" id="modals{{ $sale->id }}" role="dialog">
                                                     <div class="modal-dialog">
 
@@ -161,7 +166,7 @@
                                                 </div>
                                                 <div style="display: flex; justify-content: space-between;">
                                                     <!-- <a href="{{ url('accept_order', $sale->id) }}" class="btn btn-success approve-btn" style="width: 100px;">@lang('general.Approve')</a>
-                                                            <a href="{{ url('deny_order', $sale->id) }}" class="btn btn-danger" style="width: 100px;">@lang('general.Deny')</a> -->
+                                                                <a href="{{ url('deny_order', $sale->id) }}" class="btn btn-danger" style="width: 100px;">@lang('general.Deny')</a> -->
                                                     <a href="{{ route('user.shop.cashier.show', $sale->slug) }}"
                                                         class="btn btn-outline-light action-icon">
                                                         <span>@lang('general.View')</span> <i
@@ -283,7 +288,8 @@
         function print() {
             var printContents = $('#print').html();
             var thisYear = new Date().getFullYear();
-            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear + ' Sozo Empire Ltd. All Rights Reserved.</div>';
+            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear +
+                ' Sozo Empire Ltd. All Rights Reserved.</div>';
 
 
             w = window.open();

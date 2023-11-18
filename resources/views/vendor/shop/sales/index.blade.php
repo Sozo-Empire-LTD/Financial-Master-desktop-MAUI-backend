@@ -112,7 +112,7 @@
                                         </td>
                                         <td>
 
-                                            @foreach ($sale->salesProduct()->paginate(5) as $product)
+                                            @foreach ($sale->salesProduct()->paginate(3) as $product)
                                                 @if ($product->product)
                                                     <a
                                                         href="{{ route('user.shop.products.show', $product->product->slug) }}">

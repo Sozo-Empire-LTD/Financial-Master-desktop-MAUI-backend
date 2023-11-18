@@ -133,24 +133,28 @@
 
                                         <td>
                                             @if (array_key_exists('seller_id', $salee))
-                                                @foreach ($sale->purchaseProduct()->paginate(5) as $product)
+                                                @foreach ($sale->purchaseProduct()->paginate(3) as $product)
                                                     @if ($product->product)
                                                         <a
                                                             href="{{ route('user.shop.products.show', $product->product->slug) }}">
-                                                            <img src="{{ route('image.render', $product->product->image ? $product->product->image : '') }}"
-                                                                onerror="this.onerror=null; this.src='{{ url('public/') }}/image/product.png'"
-                                                                alt="product-img" height="32" />
+                                                            <span>{{ $product->product->name ? $product->product->name : '' }},
+                                                            </span>
                                                         </a>
                                                     @endif
                                                 @endforeach
                                             @else
-                                                @foreach ($sale->salesProduct()->paginate(5) as $product)
+                                                @foreach ($sale->salesProduct()->paginate(3) as $product)
                                                     @if ($product->product)
-                                                        <a
+                                                        {{-- <a
                                                             href="{{ route('user.shop.products.show', $product->product->slug) }}">
                                                             <img src="{{ route('image.render', $product->product->image ? $product->product->image : '') }}"
                                                                 onerror="this.onerror=null; this.src='{{ url('public/') }}/image/product.png'"
                                                                 alt="product-img" height="32" />
+                                                        </a> --}}
+                                                        <a
+                                                            href="{{ route('user.shop.products.show', $product->product->slug) }}">
+                                                            <span>{{ $product->product->name ? $product->product->name : '' }},
+                                                            </span>
                                                         </a>
                                                     @endif
                                                 @endforeach
