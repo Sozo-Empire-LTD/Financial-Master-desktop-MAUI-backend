@@ -102,13 +102,13 @@
                                         </td>
                                         <td><a href="{{ route('user.shop.purchase.show', $purchase->slug) }}"
                                                 class="text-body font-weight-bold">{{ $purchase->supplier }}</a> </td>
-                                                <td>
-                                                @php
-                                                    $agentUser = \App\User::find($purchase->seller_id);
-                                                @endphp
-                                                {{ $agentUser ? $agentUser->first_name : 'N/A' }}
-                                                {{ $agentUser ? $agentUser->last_name : 'N/A' }}
-                                                </td>
+                                        <td>
+                                            @php
+                                                $agentUser = \App\User::find($purchase->seller_id);
+                                            @endphp
+                                            {{ ucwords($agentUser ? $agentUser->first_name : 'N/A') }}
+                                            {{ ucwords($agentUser ? $agentUser->last_name : 'N/A') }}
+                                        </td>
                                         <td>
                                             @foreach ($purchase->purchaseProduct()->paginate(5) as $product)
                                                 @if ($product->product)
@@ -134,9 +134,10 @@
                                         </td>
                                         <td>
                                             @if (Auth::user()->hasPermissions(get_b(), 'delete_transactions'))
-                                            <button data-toggle="modal" data-target="#modals{{ $purchase->id }}"
-                                                class="btn btn-outline-light action-icon text-red">
-                                                <span>@lang('general.Delete')</span> <i class="mdi mdi-trash-can"></i></button>
+                                                <button data-toggle="modal" data-target="#modals{{ $purchase->id }}"
+                                                    class="btn btn-outline-light action-icon text-red">
+                                                    <span>@lang('general.Delete')</span> <i
+                                                        class="mdi mdi-trash-can"></i></button>
                                             @endif
                                             <div class="modal fade" id="modals{{ $purchase->id }}" role="dialog">
                                                 <div class="modal-dialog">
@@ -211,8 +212,8 @@
                             <td>
                                 {{ $k + 1 }}
                             </td>
-                            <td>{{ $purchase->supplier }}</td>
-                            
+                            <td>{{ ucwords($purchase->supplier) }}</td>
+
                             <td>
                                 @foreach ($purchase->purchaseProduct()->paginate(5) as $product)
                                     @if ($product->product)
@@ -260,7 +261,8 @@
         function print() {
             var printContents = $('#print').html();
             var thisYear = new Date().getFullYear();
-            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear + ' Sozo Empire Ltd. All Rights Reserved.</div>';
+            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear +
+                ' Sozo Empire Ltd. All Rights Reserved.</div>';
 
             w = window.open();
             w.document.write('<html><head>');
