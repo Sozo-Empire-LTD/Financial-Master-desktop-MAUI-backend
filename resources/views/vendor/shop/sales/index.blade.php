@@ -104,14 +104,14 @@
                                         <td><a href="{{ route('user.shop.sales.show', $sale->slug) }}"
                                                 class="text-body font-weight-bold">{{ $sale->client_name }}</a> </td>
                                         <td>
-                                        @php
-                                            $agentUser = \App\User::find($sale->agent_id);
-                                        @endphp
-                                        {{ $agentUser ? $agentUser->first_name : 'N/A' }}
-                                        {{ $agentUser ? $agentUser->last_name : 'N/A' }}
+                                            @php
+                                                $agentUser = \App\User::find($sale->agent_id);
+                                            @endphp
+                                            {{ ucwords($agentUser ? $agentUser->first_name : 'N/A') }}
+                                            {{ ucwords($agentUser ? $agentUser->last_name : 'N/A') }}
                                         </td>
                                         <td>
-                                            
+
                                             @foreach ($sale->salesProduct()->paginate(5) as $product)
                                                 @if ($product->product)
                                                     <a
