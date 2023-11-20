@@ -117,7 +117,7 @@
                                             <td>
                                                 @php
                                                     $cashierId = $sale->cashier_id;
-                                                    $cashier = $cashierId ? \App\User::find($cashierId) : null;
+                                                    $cashier = $cashierId ? \App\User::find($cashierId) : \App\User::find($sale->agent_id);
                                                 @endphp
 
                                                 @if($cashier)
