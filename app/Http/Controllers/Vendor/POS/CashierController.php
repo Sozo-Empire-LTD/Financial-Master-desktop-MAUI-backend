@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Vendor\POS;
 use App\Business;
 use App\Http\Controllers\Controller;
 use App\Product;
+use Illuminate\Support\Facades\Auth;
 use App\Sales;
 use App\SalesProduct;
 use Carbon\Carbon;
@@ -90,6 +91,7 @@ class CashierController extends Controller
     {
         $data = Sales::find($id);
         $data->status = 'Paid';
+        $data->cashier_id = \Auth::user()->id;
         $data->save();
         return redirect()->back();
     }

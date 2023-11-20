@@ -129,6 +129,7 @@ class SalesController extends Controller
             $sale->shop_id = get_b();
             $sale->status = "Paid";
             $sale->agent_id = \Auth::user()->id;
+            
             $sale->amount = 0;
             if ($request->name) {
                 $sale->client_name = $request->name;

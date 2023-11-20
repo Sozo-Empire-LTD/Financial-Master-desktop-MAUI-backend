@@ -258,6 +258,7 @@ return [
     "Amount Given" => "Amount Given",
     "Balance" => "Balance",
     "Cashier" => "Cashier",
+    "Cashier Name" => "Cashier Name",
     "Soft delete" => "Soft delete",
     "Transferred In" => "Transferred In",
     "Transfered Out" => "Transferred Out",

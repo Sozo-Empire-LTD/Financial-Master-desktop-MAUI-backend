@@ -83,7 +83,7 @@
                                     <th>SN</th>
                                     <th>@lang('general.Client Name')</th>
                                     <th>@lang('general.Agent Name')</th>
-                                    {{-- <th>@lang('general.Cashier')</th> --}}
+                                   <th>@lang('general.Cashier Name')</th>
                                     <th>@lang('general.Products')</th>
                                     <th>@lang('general.Actual Date')</th>
                                     <th>@lang('general.Inserted Date')</th>
@@ -114,13 +114,20 @@
                                                 {{ ucwords($agentUser ? $agentUser->first_name : 'N/A') }}
                                                 {{ ucwords($agentUser ? $agentUser->last_name : 'N/A') }}
                                             </td>
-                                            {{-- <td>
+                                            <td>
                                                 @php
-                                                    $agentUser = \App\User::find($sale->agent_id)->hasPermissions(get_b(), 'see_cashier');
+                                                    $cashierId = $sale->cashier_id;
+                                                    $cashier = $cashierId ? \App\User::find($cashierId) : null;
                                                 @endphp
-                                                {{ ucwords($agentUser ? $agentUser->first_name : 'N/A') }}
-                                                {{ ucwords($agentUser ? $agentUser->last_name : 'N/A') }}
-                                            </td> --}}
+
+                                                @if($cashier)
+                                                    {{ ucwords($cashier->first_name) }} {{ ucwords($cashier->last_name) }}
+                                                @else
+                                                    None
+                                                @endif
+                                            </td>
+
+
                                             <td>
                                                 @foreach ($sale->salesProduct()->paginate(3) as $product)
                                                     @if ($product->product)
@@ -190,6 +197,8 @@
                                     @endif
                                 @endforeach
                                 <tr>
+                                    <th></th>
+                                    <th></th>
                                     <th></th>
                                     <th>@lang('general.Total')</th>
                                     <th></th>
