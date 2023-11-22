@@ -140,6 +140,17 @@
                                 </div>
                             </div>
 
+                            <div class="form-group m-2 ">
+                                <label for="example-select">Select Category</label>
+                                <select class="form-control" name="category" id="example-select">
+                                    <option selected disabled>All Categories</option>
+                                    @foreach (\App\Business::find(get_b())->x_categories as $expenseCat)
+                                        <option {{ $search['category'] == $expenseCat->id ? 'selected' : '' }}
+                                            value="{{ $expenseCat->id }}">{{ $expenseCat->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
                             <div class="form-group m-2">
                                 <label for="example-select">Select Businesses</label>
                                 <select name="business[]" value="[4,1]" id="business" class="form-control custom-select">
