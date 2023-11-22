@@ -69,28 +69,35 @@
                                 <div class="form-group col-md-12">
                                     <div class="input-group">
                                         <input type="date" placeholder="From..." value="{{ $search['from'] }}"
-                                            class="form-control m-2" name="from">
+                                            class="form-control m-2 rounded" name="from">
                                         <span
                                             class="d-flex
                                         align-items-center
                                         justify-content-center
-                                        input-group-addon m-2">To</span>
+                                        input-group-addon m-2 p-2 rounded h-100">To</span>
                                         <input type="date" placeholder="To..." value="{{ $search['to'] }}"
-                                            class="form-control m-2" name="to">
+                                            class="form-control m-2 rounded" name="to">
 
-                                        <select class="custom-select m-2" name="business[]" value="[4,1]" id="business"
-                                            class="form-control">
-                                            @php
-                                                $business_ids = $business;
-                                            @endphp
-                                            @foreach (\Auth::user()->business()->get() as $business)
-                                                @if ($business->business_type == 2)
-                                                    <option value="{{ $business->id }}">{{ $business->name }}</option>
-                                                @endif
-                                            @endforeach
-                                        </select>
+                                        <div class="col-md-3">
+                                            <div class="form-group">
+                                                <select class="selectpicker show-tick border border-4 m-2 rounded"
+                                                    data-style="btn-white text-dark" data-live-search="true"
+                                                    date-width='100px' data-live-search-placeholder="Search"
+                                                    name="business[]" value="[4,1]" id="business">
+                                                    @php
+                                                        $business_ids = $business;
+                                                    @endphp
+                                                    @foreach (\Auth::user()->business()->get() as $business)
+                                                        @if ($business->business_type == 2)
+                                                            <option value="{{ $business->id }}">{{ $business->name }}
+                                                            </option>
+                                                        @endif
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                        </div>
                                         <button type="submit"
-                                            class="btn btn-success m-2 waves-effect h-25 waves-light">@lang('general.Apply Filter')</button>
+                                            class="btn btn-success m-2 waves-effect h-25 waves-light rounded">@lang('general.Apply Filter')</button>
                                     </div>
                                 </div>
                             </form>
@@ -120,14 +127,14 @@
                                     $total = 0;
                                     $i = 0;
                                 @endphp
-                  @foreach ($products as $k => $product)
+                                @foreach ($products as $k => $product)
                                     @php
                                         $sales_id = explode(',', $product->ids);
                                         $sales = ['quantity' => 0, 'total' => 0];
                                         $sales = (object) $sales;
 
                                         foreach ($sales_id as $id) {
-                                        $salesS = sales($id,$search['from'], $search['to'], $business_ids);
+                                            $salesS = sales($id, $search['from'], $search['to'], $business_ids);
                                             $sales->quantity += $salesS->quantity;
                                             $sales->total += $salesS->total;
                                         }
@@ -179,7 +186,8 @@
         function print() {
             var printContents = $('#layout').html();
             var thisYear = new Date().getFullYear();
-            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear + ' Sozo Empire Ltd. All Rights Reserved.</div>';
+            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear +
+                ' Sozo Empire Ltd. All Rights Reserved.</div>';
 
             w = window.open();
             w.document.write('<html><head>');

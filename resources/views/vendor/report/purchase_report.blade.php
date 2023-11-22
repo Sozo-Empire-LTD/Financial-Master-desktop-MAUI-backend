@@ -64,25 +64,32 @@
                                 <div class="form-group col-md-12">
                                     <div class="input-group">
                                         <input type="date" placeholder="From..." value="{{ $search['from'] }}"
-                                            class="form-control m-2" data-date-format="dd/mm/yyyy" name="from">
+                                            class="form-control m-2 rounded" data-date-format="dd/mm/yyyy" name="from">
                                         <span
-                                            class="d-flex align-items-center justify-content-center input-group-addon m-2 ">To</span>
+                                            class="d-flex align-items-center justify-content-center input-group-addon m-2 p-2 rounded h-100 ">To</span>
                                         <input type="date" placeholder="To..." value="{{ $search['to'] }}"
-                                            class="form-control m-2" data-date-format="dd/mm/yyyy" name="to">
+                                            class="form-control m-2 rounded" data-date-format="dd/mm/yyyy" name="to">
 
-                                        <select class="custom-select m-2" name="business[]" value="[4,1]" id="business"
-                                            class="form-control">
-                                            @php
-                                                $business_ids = $business;
-                                            @endphp
-                                            @foreach (\Auth::user()->business()->get() as $business)
-                                                @if ($business->business_type == 2)
-                                                    <option value="{{ $business->id }}">{{ $business->name }}</option>
-                                                @endif
-                                            @endforeach
-                                        </select>
+                                        <div class="col-md-3">
+                                            <div class="form-group">
+                                                <select class="selectpicker show-tick border border-4 m-2 rounded"
+                                                    data-style="btn-white text-dark" data-live-search="true"
+                                                    date-width='100px' data-live-search-placeholder="Search"
+                                                    name="business[]" value="[4,1]" id="business">
+                                                    @php
+                                                        $business_ids = $business;
+                                                    @endphp
+                                                    @foreach (\Auth::user()->business()->get() as $business)
+                                                        @if ($business->business_type == 2)
+                                                            <option value="{{ $business->id }}">{{ $business->name }}
+                                                            </option>
+                                                        @endif
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                        </div>
                                         <button type="submit"
-                                            class="btn btn-success waves-effect m-2 waves-light">@lang('general.Apply Filter')</button>
+                                            class="btn btn-success waves-effect m-2 waves-light rounded h-100">@lang('general.Apply Filter')</button>
                                     </div>
                                 </div>
                             </form>
@@ -172,7 +179,8 @@
         function print() {
             var printContents = $('#layout').html();
             var thisYear = new Date().getFullYear();
-            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear + ' Sozo Empire Ltd. All Rights Reserved.</div>';
+            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear +
+                ' Sozo Empire Ltd. All Rights Reserved.</div>';
 
             w = window.open();
             w.document.write('<html><head>');

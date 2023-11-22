@@ -64,9 +64,11 @@
                 <form>
                     <div class="row">
                         <div class="col-lg-12">
-                            <div class="form-group m-2">
+                            <div class="form-group">
                                 <label for="example-select">Select Businesses</label>
-                                <select name="business[]" value="[4,1]" id="business" class="form-control custom-select">
+                                <select class="selectpicker form-control show-tick border border-4 rounded"
+                                    data-style="btn-white text-dark" data-live-search="true" data-width="73%"
+                                    data-live-search-placeholder="Search" name="business[]" value="[4,1]" id="business" class="mr-0 ml-5">
                                     @php
                                         $business_ids = $business;
                                     @endphp
@@ -77,40 +79,41 @@
                                     @endforeach
                                 </select>
                             </div>
-                            <div class="form-group m-2">
-                                <label for="example-select">Select Category</label>
-                                <select class="form-control" name="type" id="example-select">
-                                    <option value="expense" {{ request('type', 'income') == 'expense' ? 'selected' : '' }}>
-                                        @lang('vendor/shop/purchase/index.Expenses Category Report')</option>
-                                    <option value="income" {{ request('type', 'income') == 'income' ? 'selected' : '' }}>
-                                        @lang('vendor/shop/purchase/index.Income Category Report')</option>
-                                </select>
-                            </div>
+                        </div>
+                        <div class="form-group m-2">
+                            <label for="example-select">Select Category</label>
+                            <select class="selectpicker form-control show-tick border border-4 rounded"
+                                data-style="btn-white text-dark" data-width="100%" name="type" id="example-select">
+                                <option value="expense" {{ request('type', 'income') == 'expense' ? 'selected' : '' }}>
+                                    @lang('vendor/shop/purchase/index.Expenses Category Report')</option>
+                                <option value="income" {{ request('type', 'income') == 'income' ? 'selected' : '' }}>
+                                    @lang('vendor/shop/purchase/index.Income Category Report')</option>
+                            </select>
+                        </div>
 
-                            <div class="form-row">
-                                <div class="form-group col-md-12">
-                                    <div class="input-group">
-                                        <input type="date" placeholder="From..." value="{{ $search['from'] }}"
-                                            class="form-control m-2" data-date-format="dd/mm/yyyy" name="from">
-                                        <span
-                                            class="d-flex align-items-center justify-content-center input-group-addon m-2">To</span>
-                                        <input type="date" placeholder="To..." value="{{ $search['to'] }}"
-                                            class="form-control m-2 " data-date-format="dd/mm/yyyy" name="to">
-                                    </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-12">
+                                <div class="input-group">
+                                    <input type="date" placeholder="From..." value="{{ $search['from'] }}"
+                                        class="form-control m-2" data-date-format="dd/mm/yyyy" name="from">
+                                    <span
+                                        class="d-flex align-items-center justify-content-center input-group-addon m-2">To</span>
+                                    <input type="date" placeholder="To..." value="{{ $search['to'] }}"
+                                        class="form-control m-2 " data-date-format="dd/mm/yyyy" name="to">
                                 </div>
                             </div>
                         </div>
+                    </div>
 
-                        <div class="col-lg-12 col-md-12 m-2">
-                            <button type="submit"
-                                class="btn btn-success waves-effect  waves-light">@lang('general.Apply Filter')</button>
-                        </div>
+                    <div class="col-lg-12 col-md-12 m-2">
+                        <button type="submit" class="btn btn-success waves-effect  waves-light">@lang('general.Apply Filter')</button>
+                    </div>
 
-                    </div> <!-- end row-->
-                </form>
+            </div> <!-- end row-->
+            </form>
 
-            </div> <!-- end card-box-->
-        </div> <!-- end col -->
+        </div> <!-- end card-box-->
+    </div> <!-- end col -->
     </div>
 @endsection
 
@@ -124,7 +127,8 @@
         function print() {
             var printContents = $('#layout').html();
             var thisYear = new Date().getFullYear();
-            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear + ' Sozo Empire Ltd. All Rights Reserved.</div>';
+            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear +
+                ' Sozo Empire Ltd. All Rights Reserved.</div>';
 
             w = window.open();
             w.document.write('<html><head>');

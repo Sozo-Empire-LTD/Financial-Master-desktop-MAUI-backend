@@ -138,8 +138,10 @@
 
                             <div class="form-group m-2 ">
                                 <label for="example-select">Select Category</label>
-                                <select class="form-control" name="category" id="example-select">
-                                    <option selected disabled>All Categories</option>
+                                <select class="selectpicker form-control show-tick border border-4 rounded"
+                                    data-style="btn-white text-dark" data-live-search="true"
+                                    data-live-search-placeholder="Search" name="category" id="example-select">
+                                    <option selected>All Categories</option>
                                     @foreach (\App\Business::find(get_b())->i_categories as $expenseCat)
                                         <option {{ $search['category'] == $expenseCat->id ? 'selected' : '' }}
                                             value="{{ $expenseCat->id }}">{{ $expenseCat->name }}</option>
@@ -164,7 +166,8 @@
                                     <div class="input-group">
                                         <input type="date" placeholder="From..." value="{{ $search['from'] }}"
                                             class="form-control m-2" data-date-format="dd/mm/yyyy" name="from">
-                                        <span class="input-group-addon d-flex align-items-center justify-content-center m-2">To</span>
+                                        <span
+                                            class="input-group-addon d-flex align-items-center justify-content-center m-2">To</span>
                                         <input type="date" placeholder="To..." value="{{ $search['to'] }}"
                                             class="form-control m-2 " data-date-format="dd/mm/yyyy" name="to">
                                     </div>
@@ -193,7 +196,8 @@
 
         function print() {
             var thisYear = new Date().getFullYear();
-            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear + ' Sozo Empire Ltd. All Rights Reserved.</div>';
+            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear +
+                ' Sozo Empire Ltd. All Rights Reserved.</div>';
 
             var printContents = $('#layout').html();
             w = window.open();

@@ -142,8 +142,10 @@
 
                             <div class="form-group m-2 ">
                                 <label for="example-select">Select Category</label>
-                                <select class="form-control" name="category" id="example-select">
-                                    <option selected disabled>All Categories</option>
+                                <select class="selectpicker form-control show-tick border border-4 rounded"
+                                    data-style="btn-white text-dark" data-live-search="true"
+                                    data-live-search-placeholder="Search" name="category" id="example-select">
+                                    <option selected>All Categories</option>
                                     @foreach (\App\Business::find(get_b())->x_categories as $expenseCat)
                                         <option {{ $search['category'] == $expenseCat->id ? 'selected' : '' }}
                                             value="{{ $expenseCat->id }}">{{ $expenseCat->name }}</option>
@@ -201,7 +203,8 @@
         function print() {
             var printContents = $('#layout').html();
             var thisYear = new Date().getFullYear();
-            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear + ' Sozo Empire Ltd. All Rights Reserved.</div>';
+            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear +
+                ' Sozo Empire Ltd. All Rights Reserved.</div>';
 
             w = window.open();
             w.document.write('<html><head>');

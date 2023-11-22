@@ -12,6 +12,8 @@
     <link href="{{ url('/assets') }}/css/icons.min.css" rel="stylesheet" type="text/css" />
     <link rel="stylesheet" type="text/css"
         href="{{ url('/assets') }}/libs/bootstrap-datepicker/bootstrap-datepicker.min.css" />
+    <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-select@1.13.14/dist/css/bootstrap-select.min.css">
     <link rel="stylesheet" type="text/css"
         href="{{ url('/assets') }}/libs/bootstrap-daterangepicker/daterangepicker.css" />
     <link href="{{ url('/assets') }}/css/app.min.css" rel="stylesheet" type="text/css" />
@@ -494,7 +496,7 @@ if (get_b() == null && $user->business()->count() > 0) {
                                                 </a>
                                             </li>
                                         @endif
-                                         @if (\App\Business::find(get_b())->isShop())
+                                        @if (\App\Business::find(get_b())->isShop())
                                             <li>
                                                 <a href="{{ route('user.transfers_report') }}">
                                                     <i class=" mdi mdi-share "></i>
@@ -621,6 +623,7 @@ if (get_b() == null && $user->business()->count() > 0) {
     </script>
     <script type="text/javascript" src="{{ url('/assets') }}/libs/bootstrap-daterangepicker/date.js"></script>
     <script type="text/javascript" src="{{ url('/assets') }}/libs/bootstrap-daterangepicker/daterangepicker.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap-select@1.13.14/dist/js/bootstrap-select.min.js"></script>
     <script src="{{ url('/assets') }}/js/app.min.js"></script>
     <script src="{{ url('/assets') }}/libs/toastr/toastr.min.js"></script>
     <script>

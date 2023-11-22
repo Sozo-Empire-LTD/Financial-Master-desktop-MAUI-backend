@@ -8,9 +8,11 @@
                     <div class="row mb-2">
                         <div class="col-lg-9">
                             <form action="" class="d-flex justify-content-start flex-sm-nowrap m-2 ">
-                                <div class="form-group mx-sm-3 mb-2">
-                                    <select name="business[]" value="[4,1]" id="business"
-                                        class="form-control custom-select m-2">
+                                <div class="form-group mx-sm-4 mb-2">
+                                    <select class="selectpicker show-tick border border-4 m-2 rounded"
+                                        data-style="btn-white text-dark" data-live-search="true" date-width='100px'
+                                        data-live-search-placeholder="Search" name="business[]" value="[4,1]"
+                                        id="business">
                                         @php
                                             $business_ids = $business;
                                         @endphp
@@ -104,7 +106,8 @@
 
         function print() {
             var thisYear = new Date().getFullYear();
-            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear + ' Sozo Empire Ltd. All Rights Reserved.</div>';
+            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear +
+                ' Sozo Empire Ltd. All Rights Reserved.</div>';
 
             var printContents = $('#layout').html();
             w = window.open();
