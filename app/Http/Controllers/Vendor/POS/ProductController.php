@@ -8,6 +8,7 @@ use App\Imports\ProductImport;
 use App\Notifications\ProductExpired;
 use App\Notifications\ProductFinish;
 use App\Product;
+use App\Category;
 use App\Purchase;
 use App\PurchaseProduct;
 use App\User;
@@ -97,27 +98,68 @@ class ProductController extends Controller
         $locations = Product::where('shop_id', get_b())
             ->pluck('location')
             ->unique();
-        if ($request->get('location')) {
-            $search['location'] = $request->get('location');
+        
+            if ($request->get('location')) {
+                $search['location'] = $request->get('location');
+                $all_products = Product::all();
+                $shop_products = $all_products->where('shop_id', get_b());
+                // dd($shop_products);
+                $new_products = [];
+                foreach ($shop_products as $shop_product) {
+    
+                    if ($search['location'] == $shop_product->location) {
+                        array_push($new_products, $shop_product);
+                    }
+                }
+                $products = collect($new_products);
+                $products = $products->sortBy('name');
+                //    Log::debug($products->get());
+            }
+           
+        $categories_id=Product::where('shop_id', get_b())
+        ->pluck('category_id')
+        ->unique();
+        $new_category=[];
+        $i=0;
+        foreach($categories_id as $id)
+        {
+            $category[$i]=Category::where('id',$id)->first();
+            // dd( $category[$i]->name);
+            if($category[$i])
+            {
+                array_push($new_category, $category[$i]->name);
+                $i++;
+            }
+            
+        }
+        $categories=collect($new_category);
+
+        if ($request->has('category')) {
+            $search['category'] = $request->get('category');
             $all_products = Product::all();
             $shop_products = $all_products->where('shop_id', get_b());
-            // dd($shop_products);
-            $new_products = [];
-            foreach ($shop_products as $shop_product) {
-
-                if ($search['location'] == $shop_product->location) {
-                    array_push($new_products, $shop_product);
+            $category = Category::where('name', $search['category'])->first();
+        
+            if ($category) {
+                $categories_id = $category->id;
+                $new_category_products = [];
+        
+                foreach ($shop_products as $shop_product) {
+                    if ($categories_id == $shop_product->category_id) {
+                        array_push($new_category_products, $shop_product);
+                    }
                 }
-            }
-            $products = collect($new_products);
-            $products = $products->sortBy('name');
-            //    Log::debug($products->get());
+                $products = collect($new_category_products);
+                $products = $products->sortBy('name');
+                
+            } 
         }
-
+       
         $data['title'] = "Products";
         $data['products'] = $products->paginate($search['limit']);
         $data['locations'] = $locations;
         $data['search'] = $search;
+        $data['categories']=$categories;
         return view('vendor.shop.product.index')->with($data);
     }
 

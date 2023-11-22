@@ -58,6 +58,7 @@ return [
     "Value" => "Value",
     "New Defects" => "New Defects",
     "result" => "result",
+    "Select Category"=>"Select Category",
 
 
     // Expenses

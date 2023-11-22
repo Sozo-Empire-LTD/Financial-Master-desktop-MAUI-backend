@@ -59,13 +59,13 @@
                         <form action="{{ route('user.shop.products.index') }}">
                             <input type="hidden" name="limit" value="{{ $search['limit'] }}">
                             <div class="row">
-                                <div class="col-md-4 mt-3 mt-md-0">
+                                <div class="col-md-3 mt-3 mt-md-0">
                                     <input type="text" name="q" value="{{ $search['q'] }}"
                                         class="form-control m-3" placeholder="@lang('general.Type here to search')...">
                                 </div>
 
-                                <div class="col-md-3 mt-3 mt-md-0">
-                                    <select class="custom-select m-3" name="location" id="status-select">
+                                <div class="col-md-2 mt-3 ml-md-3 mt-md-3">
+                                    <select  class="selectpicker border rounded show-tick" data-live-search="true" data-width="fit"   data-style="btn-white"  class="custom-select m-3" name="location" id="status-select">
                                         <option selected="all" value="">@lang('general.Select Location')</option>
                                         @foreach ($locations as $location)
                                             <option value="{{ $location }}">{{ $location }}
@@ -73,7 +73,7 @@
                                         @endforeach
                                     </select>
                                 </div>
-                                <div class="col-md-3 mt-3 mt-md-0">
+                                <div class="col-md-2 mt-3 mr-md-3 mt-md-0">
                                     <select class="custom-select m-3" name="sort" id="status-select">
                                         <option {{ $search['sort'] == 'all' ? 'selected' : '' }} selected="all"
                                             value="all">@lang('general.All')</option>
@@ -83,6 +83,15 @@
                                             @lang('general.Price')</option>
                                         <option {{ $search['sort'] == 'category' ? 'selected' : '' }} value="category">
                                             @lang('general.Category')</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2 mt-3 mt-md-3">
+                                    <select name="category" class="selectpicker border rounded show-tick" data-live-search="true" data-width="fit"   data-style="btn-white" >
+                                     <option selected="all" value="">@lang('general.Select Category')</option>
+                                        @foreach ($categories as $category)
+                                            <option value="{{ $category }}">{{ $category }}
+                                            </option>
+                                        @endforeach
                                     </select>
                                 </div>
                                 <div class="col-md-2 text-right d-flex align-items-end">
@@ -267,4 +276,5 @@
             sessionStorage.setItem('purchase', JSON.stringify(purchase));
         }
     </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap-select@1.13.14/dist/js/bootstrap-select.min.js"></script>
 @endsection
