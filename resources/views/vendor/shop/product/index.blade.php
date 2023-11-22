@@ -65,7 +65,9 @@
                                 </div>
 
                                 <div class="col-md-2 mt-3 ml-md-3 mt-md-3">
-                                    <select  class="selectpicker border rounded show-tick" data-live-search="true" data-width="fit"   data-style="btn-white"  class="custom-select m-3" name="location" id="status-select">
+                                    <select class="selectpicker border rounded show-tick" data-live-search="true"
+                                        data-width="fit" data-style="btn-white" class="custom-select m-3" name="location"
+                                        id="status-select">
                                         <option selected="all" value="">@lang('general.Select Location')</option>
                                         @foreach ($locations as $location)
                                             <option value="{{ $location }}">{{ $location }}
@@ -73,25 +75,28 @@
                                         @endforeach
                                     </select>
                                 </div>
-                                <div class="col-md-2 mt-3 mr-md-3 mt-md-0">
-                                    <select class="custom-select m-3" name="sort" id="status-select">
-                                        <option {{ $search['sort'] == 'all' ? 'selected' : '' }} selected="all"
-                                            value="all">@lang('general.All')</option>
-                                        <option {{ $search['sort'] == 'quantity' ? 'selected' : '' }} value="quantity">
-                                            @lang('general.Quantity')</option>
-                                        <option {{ $search['sort'] == 'price' ? 'selected' : '' }} value="price">
-                                            @lang('general.Price')</option>
-                                        <option {{ $search['sort'] == 'category' ? 'selected' : '' }} value="category">
-                                            @lang('general.Category')</option>
-                                    </select>
-                                </div>
                                 <div class="col-md-2 mt-3 mt-md-3">
-                                    <select name="category" class="selectpicker border rounded show-tick" data-live-search="true" data-width="fit"   data-style="btn-white" >
-                                     <option selected="all" value="">@lang('general.Select Category')</option>
+                                    <select name="category" class="selectpicker border rounded show-tick"
+                                        data-live-search="true" data-width="fit" data-style="btn-white">
+                                        <option selected="all" value="">@lang('general.Select Category')</option>
                                         @foreach ($categories as $category)
                                             <option value="{{ $category }}">{{ $category }}
                                             </option>
                                         @endforeach
+                                    </select>
+                                </div>
+                                <div class="col-md-2 mt-3 mr-md-3 mt-md-0">
+                                    <select class="selectpicker show-tick border border-4 m-3 rounded"
+                                        data-style="btn-white text-dark" date-width='100px' name="sort"
+                                        id="status-select">
+                                        <option {{ $search['sort'] === 'all' ? 'selected' : '' }} selected="all"
+                                            value="all">@lang('general.All')</option>
+                                        <option {{ $search['sort'] === 'quantity' ? 'selected' : '' }} value="quantity">
+                                            @lang('general.Quantity')</option>
+                                        <option {{ $search['sort'] === 'price' ? 'selected' : '' }} value="price">
+                                            @lang('general.Price')</option>
+                                        <option {{ $search['sort'] === 'category' ? 'selected' : '' }} value="category">
+                                            @lang('general.Category')</option>
                                     </select>
                                 </div>
                                 <div class="col-md-2 text-right d-flex align-items-end">
