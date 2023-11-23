@@ -98,7 +98,7 @@ class ProductController extends Controller
         $locations = Product::where('shop_id', get_b())
             ->pluck('location')
             ->unique();
-        
+
             if ($request->get('location')) {
                 $search['location'] = $request->get('location');
                 $all_products = Product::all();
@@ -106,7 +106,7 @@ class ProductController extends Controller
                 // dd($shop_products);
                 $new_products = [];
                 foreach ($shop_products as $shop_product) {
-    
+
                     if ($search['location'] == $shop_product->location) {
                         array_push($new_products, $shop_product);
                     }
@@ -115,7 +115,7 @@ class ProductController extends Controller
                 $products = $products->sortBy('name');
                 //    Log::debug($products->get());
             }
-           
+
         $categories_id=Product::where('shop_id', get_b())
         ->pluck('category_id')
         ->unique();
@@ -130,7 +130,7 @@ class ProductController extends Controller
                 array_push($new_category, $category[$i]->name);
                 $i++;
             }
-            
+
         }
         $categories=collect($new_category);
 
@@ -139,11 +139,11 @@ class ProductController extends Controller
             $all_products = Product::all();
             $shop_products = $all_products->where('shop_id', get_b());
             $category = Category::where('name', $search['category'])->first();
-        
+
             if ($category) {
                 $categories_id = $category->id;
                 $new_category_products = [];
-        
+
                 foreach ($shop_products as $shop_product) {
                     if ($categories_id == $shop_product->category_id) {
                         array_push($new_category_products, $shop_product);
@@ -151,10 +151,10 @@ class ProductController extends Controller
                 }
                 $products = collect($new_category_products);
                 $products = $products->sortBy('name');
-                
-            } 
+
+            }
         }
-       
+
         $data['title'] = "Products";
         $data['products'] = $products->paginate($search['limit']);
         $data['locations'] = $locations;
@@ -300,6 +300,13 @@ class ProductController extends Controller
         return view('vendor.shop.product.edit')->with($data);
     }
 
+
+    /**
+     * Summary of Show function
+     * @param \Illuminate\Http\Request $request
+     * @param mixed $slug
+     * @return \Illuminate\View\View|mixed
+     */
     public function show(Request $request, $slug)
     {
         $search = [
@@ -372,6 +379,10 @@ class ProductController extends Controller
         return view('vendor.shop.product.show')->with($data);
     }
 
+    /**
+     * Summary of create
+     * @return \Illuminate\View\View|mixed
+     */
     public function create()
     {
         $data['title'] = "Create Product";
