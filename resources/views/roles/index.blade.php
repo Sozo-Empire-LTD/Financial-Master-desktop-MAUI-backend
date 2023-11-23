@@ -39,10 +39,10 @@
                                 <tr>
                                     <td>{{ $role->name }}</td>
                                     <td>
-                                        <a href="{{ route('user.users.index') }}?role={{ $role->slug }}"
+                                        <a href="{{ route('user.users.roleindex') }}?role={{ $role->slug }}"
                                             class="btn-sm btn-primary">Users</a>
-                                        <a href="{{ route('user.permissions') }}?role={{ $role->slug }}"
-                                            class="btn-sm btn-secondary">Permissions</a>
+                                            <a href="{{ route('user.permissions', $role->slug) }}" class="btn-sm btn-secondary">Permissions</a>
+
                                         <a href="{{ route('user.roles.edit', $role->slug) }}"
                                             class="btn-sm btn-danger">Edit</a>
                                     </td>

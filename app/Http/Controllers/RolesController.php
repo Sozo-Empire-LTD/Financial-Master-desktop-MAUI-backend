@@ -23,17 +23,26 @@ class RolesController extends Controller
         $this->middleware('permission:update_roles', ['only' => ['update', 'edit']]);
         $this->middleware('permission:delete_roles', ['only' => ['delete']]);
     }
-    public function permissions()
-    {
+    public function permissions(Request $request, $slug = null)
+{
+    try {
         $data['title'] = "Permissions";
-        if (\request('role')) {
-            $role = Roles::whereSlug(\request('role'))->first();
-            $data['permissions'] = $role->permissions(get_b())->paginate(10);
-        } else {
-            $data['permissions'] = Permission::orderBy('name')->paginate(10);
-        }
+
+        // Fetch the role based on the provided slug, or use null if not provided
+        $role = $slug ? Business::find(get_b())->roles()->whereSlug($slug)->first() : null;
+
+        // Retrieve all permissions for the specific role, or all permissions
+        $data['permissions'] = $role ? $role->permissions(get_b())->get() : Permission::orderBy('name')->get();
+
         return view('permissions.index')->with($data);
+    } catch (\Exception $e) {
+        return $e->getMessage(); // For debugging purposes, replace this with appropriate error handling
     }
+}
+
+    
+
+    
 
     public function roles()
     {

@@ -88,7 +88,8 @@ Route::name('user.')->group(function () {
                 Route::get('export_product', 'Vendor\ExportController@index')->name('export_product');
                 Route::post('export_product', 'Vendor\ExportController@export')->name('export_product');
             });
-            Route::get('permissions', 'RolesController@permissions')->name('permissions');
+            Route::get('permissions/{slug?}', 'RolesController@permissions')->name('permissions');
+
             Route::get('roles', 'RolesController@roles')->name('roles');
             Route::get('roles/create', 'RolesController@create')->name('roles.create');
             Route::get('roles/{slug}/edit', 'RolesController@edit')->name('roles.edit');
@@ -109,6 +110,7 @@ Route::name('user.')->group(function () {
             Route::get('report/category', 'Vendor\ReportController@category')->name('category_report');
 
             Route::get('users', 'Vendor\UserController@index')->name('users.index');
+            Route::get('role/users', 'Vendor\UserController@roleindex')->name('users.roleindex');
 
             Route::post('users', 'Vendor\UserController@add')->name('inv.store');
 

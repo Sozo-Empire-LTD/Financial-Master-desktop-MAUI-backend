@@ -8,6 +8,7 @@ use App\Permission;
 use App\Roles;
 use App\Transactions;
 use App\User;
+use App\BusinessRole; // Assuming you have a BusinessRole model
 use App\Mail\Invitation;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -57,6 +58,44 @@ class UserController extends Controller
         }
         return view('vendor.members.index')->with($data);
     }
+
+   
+
+    public function roleindex()
+    {
+        $data['title'] = "Users For the Role";
+
+        if (\request('role')) {
+            // Fetch the role based on the slug
+            $role = Roles::whereSlug(\request('role'))->where('business_id', get_b())->first();
+
+            // Check if the role exists
+            if ($role) {
+                // Get the role ID
+                $roleId = $role->id;
+
+                // Fetch BusinessRole entries with the specified role in the current business
+                $businessRoles = BusinessRole::where('business_id', get_b())->where('role_id', $roleId)->get();
+
+                // Extract user IDs from BusinessRole entries
+                $userIds = $businessRoles->pluck('user_id')->toArray();
+
+                // Fetch users with the extracted user IDs
+                $data['users'] = User::whereIn('id', $userIds)->paginate(10);
+            } else {
+                // Role not found, handle accordingly (e.g., redirect, show an error)
+                return redirect()->route('user.roles')->with('error', 'Role not found.');
+            }
+        } else {
+            // If no role slug provided, retrieve all permissions
+            $data['permissions'] = Permission::orderBy('name')->paginate(10);
+        }
+
+        return view('vendor.members.roleindex')->with($data);
+    }
+
+    
+
 
     public function add(Request $request)
     {
