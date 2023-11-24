@@ -26,4 +26,10 @@ jobs:
       - name: Run Route Tests
         run: php artisan test --group=routes
       - name: Execute tests (Unit and Feature tests) via PHPUnit
-        run: vendor/bin/phpunit && vendor/bin/phpcs --standard=PSR12 --runtime-set autoFixer.enabled 0 app
+        run: vendor/bin/phpunit
+      - name: Run CodeSniffer
+        run: |
+          vendor/bin/phpcs --standard=PSR12 --runtime-set autoFixer.enabled 0 app
+          vendor/bin/phpcbf --standard=PSR12 app
+          vendor/bin/phpcs --standard=ruleset.xml --extensions=php --tab-width=4 -sp app tests
+          vendor/bin/phpcbf --standard=ruleset.xml --extensions=php --tab-width=4 -sp app tests
