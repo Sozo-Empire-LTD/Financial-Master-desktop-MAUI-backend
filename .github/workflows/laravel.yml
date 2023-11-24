@@ -26,8 +26,4 @@ jobs:
       - name: Run Route Tests
         run: php artisan test --group=routes
       - name: Execute tests (Unit and Feature tests) via PHPUnit
-        run: vendor/bin/phpunit
-      - name: Run Migration
-        run: php artisan migrate:refresh --force
-      - name: Run Seeders
-        run: php artisan db:seed
+        run: vendor/bin/phpunit && vendor/bin/phpcs --standard=PSR12 --runtime-set autoFixer.enabled 0 app
