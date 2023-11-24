@@ -1,0 +1,476 @@
+parameters:
+	ignoreErrors:
+		-
+			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
+			count: 1
+			path: app/Business.php
+
+		-
+			message: "#^Function logThis not found\\.$#"
+			count: 1
+			path: app/Exceptions/ItemSoldAlready.php
+
+		-
+			message: "#^Call to static method make\\(\\) on an unknown class Hash\\.$#"
+			count: 1
+			path: app/Helpers/helpers.php
+
+		-
+			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
+			count: 1
+			path: app/Helpers/helpers.php
+
+		-
+			message: "#^Call to static method make\\(\\) on an unknown class Hash\\.$#"
+			count: 2
+			path: app/Http/Controllers/Admin/AdminController.php
+
+		-
+			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
+			count: 2
+			path: app/Http/Controllers/Admin/AdminController.php
+
+		-
+			message: "#^Call to static method attempt\\(\\) on an unknown class Auth\\.$#"
+			count: 1
+			path: app/Http/Controllers/Auth/AdminLoginController.php
+
+		-
+			message: "#^Call to static method guard\\(\\) on an unknown class Auth\\.$#"
+			count: 1
+			path: app/Http/Controllers/Auth/AdminLoginController.php
+
+		-
+			message: "#^Call to static method logout\\(\\) on an unknown class Auth\\.$#"
+			count: 1
+			path: app/Http/Controllers/Auth/AdminLoginController.php
+
+		-
+			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
+			count: 2
+			path: app/Http/Controllers/Auth/AdminLoginController.php
+
+		-
+			message: "#^Call to static method table\\(\\) on an unknown class DB\\.$#"
+			count: 2
+			path: app/Http/Controllers/Auth/ForgotPasswordController.php
+
+		-
+			message: "#^Call to static method guard\\(\\) on an unknown class Auth\\.$#"
+			count: 2
+			path: app/Http/Controllers/Auth/LoginController.php
+
+		-
+			message: "#^Call to static method put\\(\\) on an unknown class Session\\.$#"
+			count: 2
+			path: app/Http/Controllers/Auth/LoginController.php
+
+		-
+			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
+			count: 4
+			path: app/Http/Controllers/Auth/LoginController.php
+
+		-
+			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
+			count: 2
+			path: app/Http/Controllers/Auth/ProfileController.php
+
+		-
+			message: "#^Call to static method guard\\(\\) on an unknown class Auth\\.$#"
+			count: 1
+			path: app/Http/Controllers/Auth/RegisterController.php
+
+		-
+			message: "#^Call to static method make\\(\\) on an unknown class Hash\\.$#"
+			count: 2
+			path: app/Http/Controllers/Auth/RegisterController.php
+
+		-
+			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
+			count: 1
+			path: app/Http/Controllers/Auth/RegisterController.php
+
+		-
+			message: "#^Call to static method login\\(\\) on an unknown class Auth\\.$#"
+			count: 1
+			path: app/Http/Controllers/Auth/ResetPasswordController.php
+
+		-
+			message: "#^Call to static method make\\(\\) on an unknown class Hash\\.$#"
+			count: 1
+			path: app/Http/Controllers/Auth/ResetPasswordController.php
+
+		-
+			message: "#^Call to static method table\\(\\) on an unknown class DB\\.$#"
+			count: 2
+			path: app/Http/Controllers/Auth/ResetPasswordController.php
+
+		-
+			message: "#^Function render_file not found\\.$#"
+			count: 1
+			path: app/Http/Controllers/DocumentController.php
+
+		-
+			message: "#^Call to static method exists\\(\\) on an unknown class File\\.$#"
+			count: 1
+			path: app/Http/Controllers/ImageController.php
+
+		-
+			message: "#^Call to static method get\\(\\) on an unknown class File\\.$#"
+			count: 1
+			path: app/Http/Controllers/ImageController.php
+
+		-
+			message: "#^Call to static method make\\(\\) on an unknown class Response\\.$#"
+			count: 1
+			path: app/Http/Controllers/ImageController.php
+
+		-
+			message: "#^Call to static method mimeType\\(\\) on an unknown class File\\.$#"
+			count: 1
+			path: app/Http/Controllers/ImageController.php
+
+		-
+			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
+			count: 1
+			path: app/Http/Controllers/RolesController.php
+
+		-
+			message: "#^Call to static method beginTransaction\\(\\) on an unknown class DB\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/ExpensesController.php
+
+		-
+			message: "#^Call to static method commit\\(\\) on an unknown class DB\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/ExpensesController.php
+
+		-
+			message: "#^Call to static method make\\(\\) on an unknown class Hash\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/ExpensesController.php
+
+		-
+			message: "#^Call to static method rollback\\(\\) on an unknown class DB\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/ExpensesController.php
+
+		-
+			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
+			count: 3
+			path: app/Http/Controllers/Vendor/ExpensesController.php
+
+		-
+			message: "#^Call to static method beginTransaction\\(\\) on an unknown class DB\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/IncomeController.php
+
+		-
+			message: "#^Call to static method commit\\(\\) on an unknown class DB\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/IncomeController.php
+
+		-
+			message: "#^Call to static method make\\(\\) on an unknown class Hash\\.$#"
+			count: 2
+			path: app/Http/Controllers/Vendor/IncomeController.php
+
+		-
+			message: "#^Call to static method rollback\\(\\) on an unknown class DB\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/IncomeController.php
+
+		-
+			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
+			count: 3
+			path: app/Http/Controllers/Vendor/IncomeController.php
+
+		-
+			message: "#^Call to static method beginTransaction\\(\\) on an unknown class DB\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/OrganisationController.php
+
+		-
+			message: "#^Call to static method commit\\(\\) on an unknown class DB\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/OrganisationController.php
+
+		-
+			message: "#^Call to static method make\\(\\) on an unknown class Hash\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/OrganisationController.php
+
+		-
+			message: "#^Call to static method put\\(\\) on an unknown class Session\\.$#"
+			count: 2
+			path: app/Http/Controllers/Vendor/OrganisationController.php
+
+		-
+			message: "#^Call to static method rollback\\(\\) on an unknown class DB\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/OrganisationController.php
+
+		-
+			message: "#^Call to static method table\\(\\) on an unknown class DB\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/OrganisationController.php
+
+		-
+			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
+			count: 4
+			path: app/Http/Controllers/Vendor/OrganisationController.php
+
+		-
+			message: "#^Call to static method whereSlug\\(\\) on an unknown class App\\\\org\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/OrganisationController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\Vendor\\\\OrganisationController\\:\\:destroy\\(\\) should return Illuminate\\\\Http\\\\Response but return statement is missing\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/OrganisationController.php
+
+		-
+			message: "#^Call to static method commit\\(\\) on an unknown class DB\\.$#"
+			count: 2
+			path: app/Http/Controllers/Vendor/POS/AttendantController.php
+
+		-
+			message: "#^Call to static method rollback\\(\\) on an unknown class DB\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/POS/AttendantController.php
+
+		-
+			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
+			count: 2
+			path: app/Http/Controllers/Vendor/POS/AttendantController.php
+
+		-
+			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/POS/CashierController.php
+
+		-
+			message: "#^Call to static method make\\(\\) on an unknown class Hash\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/POS/CategoriesController.php
+
+		-
+			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/POS/CategoriesController.php
+
+		-
+			message: "#^Call to static method beginTransaction\\(\\) on an unknown class DB\\.$#"
+			count: 3
+			path: app/Http/Controllers/Vendor/POS/DefectController.php
+
+		-
+			message: "#^Call to static method commit\\(\\) on an unknown class DB\\.$#"
+			count: 3
+			path: app/Http/Controllers/Vendor/POS/DefectController.php
+
+		-
+			message: "#^Call to static method make\\(\\) on an unknown class Hash\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/POS/DefectController.php
+
+		-
+			message: "#^Call to static method rollback\\(\\) on an unknown class DB\\.$#"
+			count: 3
+			path: app/Http/Controllers/Vendor/POS/DefectController.php
+
+		-
+			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
+			count: 4
+			path: app/Http/Controllers/Vendor/POS/DefectController.php
+
+		-
+			message: "#^Class App\\\\Notifications\\\\ProductExpired constructor invoked with 3 parameters, 5 required\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/POS/ProductController.php
+
+		-
+			message: "#^Instantiated class App\\\\Notifications\\\\ProductFinish not found\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/POS/ProductController.php
+
+		-
+			message: "#^Call to static method beginTransaction\\(\\) on an unknown class DB\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/POS/PurchaseController.php
+
+		-
+			message: "#^Call to static method commit\\(\\) on an unknown class DB\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/POS/PurchaseController.php
+
+		-
+			message: "#^Call to static method rollback\\(\\) on an unknown class DB\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/POS/PurchaseController.php
+
+		-
+			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/POS/PurchaseController.php
+
+		-
+			message: "#^Call to static method beginTransaction\\(\\) on an unknown class DB\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/POS/PurchaseOrderController.php
+
+		-
+			message: "#^Call to static method commit\\(\\) on an unknown class DB\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/POS/PurchaseOrderController.php
+
+		-
+			message: "#^Call to static method make\\(\\) on an unknown class Hash\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/POS/PurchaseOrderController.php
+
+		-
+			message: "#^Call to static method rollback\\(\\) on an unknown class DB\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/POS/PurchaseOrderController.php
+
+		-
+			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
+			count: 2
+			path: app/Http/Controllers/Vendor/POS/PurchaseOrderController.php
+
+		-
+			message: "#^Call to static method beginTransaction\\(\\) on an unknown class DB\\.$#"
+			count: 3
+			path: app/Http/Controllers/Vendor/POS/SalesController.php
+
+		-
+			message: "#^Call to static method commit\\(\\) on an unknown class DB\\.$#"
+			count: 3
+			path: app/Http/Controllers/Vendor/POS/SalesController.php
+
+		-
+			message: "#^Call to static method make\\(\\) on an unknown class Hash\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/POS/SalesController.php
+
+		-
+			message: "#^Call to static method rollback\\(\\) on an unknown class DB\\.$#"
+			count: 3
+			path: app/Http/Controllers/Vendor/POS/SalesController.php
+
+		-
+			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
+			count: 4
+			path: app/Http/Controllers/Vendor/POS/SalesController.php
+
+		-
+			message: "#^Call to static method get\\(\\) on an unknown class App\\\\Stores\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/POS/ShopController.php
+
+		-
+			message: "#^Call to static method beginTransaction\\(\\) on an unknown class DB\\.$#"
+			count: 2
+			path: app/Http/Controllers/Vendor/POS/TransferController.php
+
+		-
+			message: "#^Call to static method commit\\(\\) on an unknown class DB\\.$#"
+			count: 3
+			path: app/Http/Controllers/Vendor/POS/TransferController.php
+
+		-
+			message: "#^Call to static method make\\(\\) on an unknown class Hash\\.$#"
+			count: 5
+			path: app/Http/Controllers/Vendor/POS/TransferController.php
+
+		-
+			message: "#^Call to static method rollback\\(\\) on an unknown class DB\\.$#"
+			count: 3
+			path: app/Http/Controllers/Vendor/POS/TransferController.php
+
+		-
+			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
+			count: 7
+			path: app/Http/Controllers/Vendor/POS/TransferController.php
+
+		-
+			message: "#^Call to static method beginTransaction\\(\\) on an unknown class DB\\.$#"
+			count: 2
+			path: app/Http/Controllers/Vendor/UserController.php
+
+		-
+			message: "#^Call to static method commit\\(\\) on an unknown class DB\\.$#"
+			count: 2
+			path: app/Http/Controllers/Vendor/UserController.php
+
+		-
+			message: "#^Call to static method rollback\\(\\) on an unknown class DB\\.$#"
+			count: 2
+			path: app/Http/Controllers/Vendor/UserController.php
+
+		-
+			message: "#^Call to static method table\\(\\) on an unknown class DB\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/UserController.php
+
+		-
+			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
+			count: 3
+			path: app/Http/Controllers/Vendor/UserController.php
+
+		-
+			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
+			count: 1
+			path: app/Http/Middleware/ActiveShop.php
+
+		-
+			message: "#^Call to static method guard\\(\\) on an unknown class Auth\\.$#"
+			count: 2
+			path: app/Http/Middleware/RedirectIfAuthenticated.php
+
+		-
+			message: "#^Call to static method put\\(\\) on an unknown class Session\\.$#"
+			count: 1
+			path: app/Http/Middleware/RedirectIfAuthenticated.php
+
+		-
+			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
+			count: 1
+			path: app/Http/Middleware/RedirectIfAuthenticated.php
+
+		-
+			message: "#^Class App\\\\PermissionRoles not found\\.$#"
+			count: 1
+			path: app/PermissionGroup.php
+
+		-
+			message: "#^Method App\\\\Product\\:\\:defectQuantities\\(\\) invoked with 0 parameters, 1 required\\.$#"
+			count: 1
+			path: app/Product.php
+
+		-
+			message: "#^Method App\\\\Product\\:\\:purchaseQuantities\\(\\) invoked with 0 parameters, 1 required\\.$#"
+			count: 1
+			path: app/Product.php
+
+		-
+			message: "#^Method App\\\\Product\\:\\:salesQuantities\\(\\) invoked with 0 parameters, 1 required\\.$#"
+			count: 1
+			path: app/Product.php
+
+		-
+			message: "#^Call to an undefined method App\\\\Providers\\\\AppServiceProvider\\:\\:count\\(\\)\\.$#"
+			count: 1
+			path: app/Providers/AppServiceProvider.php
+
+		-
+			message: "#^Call to an undefined method App\\\\Providers\\\\AppServiceProvider\\:\\:forPage\\(\\)\\.$#"
+			count: 1
+			path: app/Providers/AppServiceProvider.php
+
+		-
+			message: "#^Call to static method table\\(\\) on an unknown class DB\\.$#"
+			count: 1
+			path: app/User.php

@@ -4,11 +4,7 @@ namespace App\Http\Controllers\Vendor;
 
 use App\Business;
 use App\Http\Controllers\Controller;
-use App\Mail\Invitation;
-use Carbon\Carbon;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
 
 class ExportController extends Controller
 {
@@ -78,5 +74,4 @@ class ExportController extends Controller
         //output all remaining data on a file pointer
         fpassthru($file_pointer);
     }
-
 }

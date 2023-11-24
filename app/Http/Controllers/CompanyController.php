@@ -7,7 +7,6 @@ use App\Customer;
 use App\Debt;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
 
 class CompanyController extends Controller
@@ -17,7 +16,8 @@ class CompanyController extends Controller
         'limit' => 20,
         'sort' => 'quantity'
     ];
-    public function index(Request $request){
+    public function index(Request $request)
+    {
         $search = $this->search;
         $companies = \App\Business::find(get_b())->companies();
         if ($request->get('q')) {
@@ -28,9 +28,8 @@ class CompanyController extends Controller
         if ($request->get('limit')) {
             $search['limit'] = $request->get('limit');
             Session::put('per_page', $request->limit);
-        }
-        else {
-            if(!empty(Session::get('per_page'))){
+        } else {
+            if (!empty(Session::get('per_page'))) {
                 $search['limit'] = Session::get('per_page');
             }
         }
@@ -41,12 +40,14 @@ class CompanyController extends Controller
         return view('vendor.shop.debt_company.index')->with($data);
     }
 
-    public function create(){
+    public function create()
+    {
         $data['title'] = "Create Company";
         return view('vendor.shop.debt_company.create')->with($data);
     }
 
-    public function store(Request $request){
+    public function store(Request $request)
+    {
         $this->validate($request, [
             'name' => 'required',
         ]);
@@ -58,8 +59,9 @@ class CompanyController extends Controller
         return redirect()->to(route('user.shop.companies.index'));
     }
 
-    public function show(Request $request, $company_id){
-        $search  = [
+    public function show(Request $request, $company_id)
+    {
+        $search = [
             'q' => null,
             'limit' => 20,
             'to' => Carbon::now(),
@@ -74,13 +76,13 @@ class CompanyController extends Controller
         }
         if ($request->get('from')) {
             $search['from'] = $request->get('from');
-            $debts  = $debts->where('updated_at', '>=', Carbon::make( $search['from']));
+            $debts = $debts->where('updated_at', '>=', Carbon::make($search['from']));
         }
 
 
         if ($request->get('to')) {
             $search['to'] = $request->get('to');
-            $debts  = $debts->where('updated_at', '<=', Carbon::make( $search['to'])->addDay());
+            $debts = $debts->where('updated_at', '<=', Carbon::make($search['to'])->addDay());
         }
         $company = Company::findOrFail($company_id);
         $customers = Customer::where('company_id', $company_id)->take(10)->get();
@@ -92,14 +94,16 @@ class CompanyController extends Controller
         return view('vendor.shop.debt_company.show')->with($data);
     }
 
-    public function edit($company_id){
+    public function edit($company_id)
+    {
         $company = Company::findOrFail($company_id);
         $data['title'] = "Edit {$company->name} Company";
         $data['item'] = $company;
         return view('vendor.shop.debt_company.edit')->with($data);
     }
 
-    public function update(Request $request, $company_id){
+    public function update(Request $request, $company_id)
+    {
         $this->validate($request, [
             'name' => 'required',
         ]);
@@ -109,12 +113,12 @@ class CompanyController extends Controller
         return redirect()->to(route('user.shop.companies.index'));
     }
 
-    public function destroy($company_id){
+    public function destroy($company_id)
+    {
         $company = Company::findOrFail($company_id);
 
         // Delete Customers
         $company->delete();
         return redirect()->to(route('user.shop.companies.index'));
     }
-
 }

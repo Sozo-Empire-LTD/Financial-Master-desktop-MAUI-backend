@@ -24,7 +24,6 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class ProductController extends Controller
 {
-
     public function __construct()
     {
         $this->middleware('permission:create_products', ['only' => ['create', 'store']]);
@@ -99,40 +98,36 @@ class ProductController extends Controller
             ->pluck('location')
             ->unique();
 
-            if ($request->get('location')) {
-                $search['location'] = $request->get('location');
-                $all_products = Product::all();
-                $shop_products = $all_products->where('shop_id', get_b());
-                // dd($shop_products);
-                $new_products = [];
-                foreach ($shop_products as $shop_product) {
-
-                    if ($search['location'] == $shop_product->location) {
-                        array_push($new_products, $shop_product);
-                    }
+        if ($request->get('location')) {
+            $search['location'] = $request->get('location');
+            $all_products = Product::all();
+            $shop_products = $all_products->where('shop_id', get_b());
+            // dd($shop_products);
+            $new_products = [];
+            foreach ($shop_products as $shop_product) {
+                if ($search['location'] == $shop_product->location) {
+                    array_push($new_products, $shop_product);
                 }
-                $products = collect($new_products);
-                $products = $products->sortBy('name');
-                //    Log::debug($products->get());
             }
+            $products = collect($new_products);
+            $products = $products->sortBy('name');
+            //    Log::debug($products->get());
+        }
 
-        $categories_id=Product::where('shop_id', get_b())
+        $categories_id = Product::where('shop_id', get_b())
         ->pluck('category_id')
         ->unique();
-        $new_category=[];
-        $i=0;
-        foreach($categories_id as $id)
-        {
-            $category[$i]=Category::where('id',$id)->first();
+        $new_category = [];
+        $i = 0;
+        foreach ($categories_id as $id) {
+            $category[$i] = Category::where('id', $id)->first();
             // dd( $category[$i]->name);
-            if($category[$i])
-            {
+            if ($category[$i]) {
                 array_push($new_category, $category[$i]->name);
                 $i++;
             }
-
         }
-        $categories=collect($new_category);
+        $categories = collect($new_category);
 
         if ($request->has('category')) {
             $search['category'] = $request->get('category');
@@ -151,7 +146,6 @@ class ProductController extends Controller
                 }
                 $products = collect($new_category_products);
                 $products = $products->sortBy('name');
-
             }
         }
 
@@ -159,7 +153,7 @@ class ProductController extends Controller
         $data['products'] = $products->paginate($search['limit']);
         $data['locations'] = $locations;
         $data['search'] = $search;
-        $data['categories']=$categories;
+        $data['categories'] = $categories;
         return view('vendor.shop.product.index')->with($data);
     }
 
@@ -184,7 +178,7 @@ class ProductController extends Controller
             $valid_extension = array("csv", "xls", "xlsx");
 
             if (in_array(strtolower($extension), $valid_extension)) {
-                $collection = Excel::toArray(new ProductImport, $file);
+                $collection = Excel::toArray(new ProductImport(), $file);
                 if ((count($collection) + $current_product) >= $business_max) {
                     $request->session()->flash('error', __('code.Max Product Exceeded'));
                     return redirect()->back()->withInput();
@@ -244,11 +238,9 @@ class ProductController extends Controller
                 DB::commit();
 
                 return redirect()->to(route('user.shop.products.index'));
-
             } else {
                 Session::flash('error', 'Invalid File Extension.');
             }
-
         } else {
             if (($current_product) >= $business_max) {
                 $request->session()->flash('error', __('code.Max Product Exceeded'));
@@ -290,7 +282,6 @@ class ProductController extends Controller
             DB::commit();
             return redirect()->to(route('user.shop.products.index'))->with('success', "Product created successfully");
         }
-
     }
 
     public function edit(Request $request, $slug)
@@ -324,9 +315,9 @@ class ProductController extends Controller
 
         if ($request->type === 'sales') {
             $transactions = $product->sale();
-        } else if ($request->type === 'purchases') {
+        } elseif ($request->type === 'purchases') {
             $transactions = $product->purchase();
-        } else if ($request->type === 'defect') {
+        } elseif ($request->type === 'defect') {
             $transactions = $product->defect();
         } else {
             $transactions = $product->sale();

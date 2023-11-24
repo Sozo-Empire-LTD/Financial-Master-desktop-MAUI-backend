@@ -26,21 +26,21 @@ class Kernel extends ConsoleKernel
     /**
      * Define the application's command schedule.
      *
-     * @param  \Illuminate\Console\Scheduling\Schedule  $schedule
+     * @param \Illuminate\Console\Scheduling\Schedule $schedule
      * @return void
      */
     protected function schedule(Schedule $schedule)
     {
         $schedule->call(function () {
             $products = Product::all();
-            foreach ($products as $product){
+            foreach ($products as $product) {
                 $quantity = $product->C_quantity();
-                if($product->min != null && $product->min >= $quantity){
+                if ($product->min != null && $product->min >= $quantity) {
                     $user_ids = DB::table('business_users')->where('business_id', $product->shop_id)->pluck('user_id');
                     $users = \App\User::whereIn('id', $user_ids)->get();
                     $business = Business::findOrFail($product->shop_id);
 
-                    foreach ($users as $user){
+                    foreach ($users as $user) {
                         $user->notify(new ProductFinished($product, $business, $user, $quantity));
                     }
                 }
@@ -50,59 +50,54 @@ class Kernel extends ConsoleKernel
             $yesterday = $now->subDay();
             $new_purchase_array = collect([]);
 
-            foreach ($products as $product){
+            foreach ($products as $product) {
                 $purchases = $product->purchase()->latest()->get();
                 $purchase_quantity = $product->total_purchases($now)->quantity;
                 $purchase_quantity = $product->total_purchases($now)->quantity;
                 $purchase_quantity_sum = 0;
                 $product_left = $product->C_quantityDated($yesterday) + $purchase_quantity;
-                $sales = $product->sale()->whereDate('updated_at','=', $now)->get();
+                $sales = $product->sale()->whereDate('updated_at', '=', $now)->get();
                 $total_sales_quantity = $sales->pluck('quantity')->sum();
 
-                foreach ($purchases as $index => $purchase){
+                foreach ($purchases as $index => $purchase) {
                     $purchase_quantity_sum += $purchase->quantity;
-                    if($purchase_quantity_sum >= $product_left){
+                    if ($purchase_quantity_sum >= $product_left) {
                         $purchase_last_index = $index;
-                        if($index != 0){
+                        if ($index != 0) {
                             $purchase->quantity = ($purchase->quantity + $product_left) - $purchase_quantity_sum;
-                            if($purchase->expires_on != null || !empty($purchase->expires_on)){
+                            if ($purchase->expires_on != null || !empty($purchase->expires_on)) {
                                 $new_purchase_array->prepend($purchase);
                             }
                             break;
-                        }
-                        else{
+                        } else {
                             $purchase->quantity = $total_sales_quantity;
-                            if($purchase->expires_on != null || !empty($purchase->expires_on)){
+                            if ($purchase->expires_on != null || !empty($purchase->expires_on)) {
                                 $new_purchase_array->prepend($purchase);
                             }
                             break;
                         }
+                    } elseif ($purchase->expires_on != null || !empty($purchase->expires_on)) {
+                        $new_purchase_array->prepend($purchase);
                     }
-                    else
-                        if($purchase->expires_on != null || !empty($purchase->expires_on)){
-                            $new_purchase_array->prepend($purchase);
-                        }
                 }
-
             }
 
-            foreach ($new_purchase_array as $purchaseProduct){
+            foreach ($new_purchase_array as $purchaseProduct) {
                 $product = Product::findOrFail($purchaseProduct->product_id);
-                if($purchaseProduct->expires_on != null){
+                if ($purchaseProduct->expires_on != null) {
                     $now = Carbon::now();
                     $expire = Carbon::make($purchaseProduct->expires_on);
                     $notify_date = $now->addDays($product->signal);
-                    if($expire->lt($notify_date)){
+                    if ($expire->lt($notify_date)) {
                         $business = Business::findOrFail($product->shop_id);
                         $user_ids = DB::table('business_users')->where('business_id', $product->shop_id)->pluck('user_id');
                         $users = \App\User::whereIn('id', $user_ids)->get();
                         $purchase = Purchase::findOrFail($purchaseProduct->purchase_id);
-                        foreach ($users as $user){
+                        foreach ($users as $user) {
                             $user->notify(new ProductExpired($product, $business, $user, $purchase, $purchaseProduct));
                         }
                     }
                 }
-
             }
         })->everyMinute();
     }
@@ -114,7 +109,7 @@ class Kernel extends ConsoleKernel
      */
     protected function commands()
     {
-        $this->load(__DIR__.'/Commands');
+        $this->load(__DIR__ . '/Commands');
 
         require base_path('routes/console.php');
     }

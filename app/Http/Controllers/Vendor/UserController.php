@@ -13,7 +13,6 @@ use App\Mail\Invitation;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Hash;
 
@@ -50,7 +49,7 @@ class UserController extends Controller
         if (\request('role')) {
             $role = Roles::whereSlug(\request('role'))->first();
             $data['users'] = $role->users(get_b())->paginate(10);
-        } else if (\request('permission')) {
+        } elseif (\request('permission')) {
             $permission = Permission::whereSlug(\request('permission'))->first();
             $data['users'] = $permission->users(get_b())->paginate(10);
         } else {
@@ -59,7 +58,7 @@ class UserController extends Controller
         return view('vendor.members.index')->with($data);
     }
 
-   
+
 
     public function roleindex()
     {
@@ -94,7 +93,7 @@ class UserController extends Controller
         return view('vendor.members.roleindex')->with($data);
     }
 
-    
+
 
 
     public function add(Request $request)
@@ -138,7 +137,6 @@ class UserController extends Controller
             $request->session()->flash('error', 'Network Error');
         }
         return redirect()->back();
-
     }
 
     public function showInv(Request $request, $slug)
@@ -236,7 +234,6 @@ class UserController extends Controller
         } else {
             abort(404);
         }
-
     }
 
     function sendInvitation($email, $data)
@@ -284,7 +281,6 @@ class UserController extends Controller
                 ]);
                 \DB::commit();
                 $request->session()->flash('success', $request->role . ' Role saved successfully');
-
             } catch (\Exception $e) {
                 \DB::rollback();
                 $request->session()->flash('error', $e->getMessage());

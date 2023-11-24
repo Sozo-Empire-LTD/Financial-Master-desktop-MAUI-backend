@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Vendor\POS;
 use App\Business;
 use App\Http\Controllers\Controller;
 use App\Product;
-use Illuminate\Support\Facades\Auth;
 use App\Sales;
 use App\SalesProduct;
 use Carbon\Carbon;
@@ -14,7 +13,6 @@ use Illuminate\Support\Facades\Session;
 
 class CashierController extends Controller
 {
-
     public function __construct()
     {
         $this->middleware('permission:create_cashier', ['only' => ['create', 'store']]);
@@ -84,7 +82,6 @@ class CashierController extends Controller
         $data['sales'] = $sales;
         $data['title'] = "Order Details";
         return view('vendor.shop.cashier.show')->with($data);
-
     }
 
     public function accept_order($id)
@@ -116,5 +113,4 @@ class CashierController extends Controller
 
         return redirect()->back()->with('success', 'Sales order denied successfully.');
     }
-
 }

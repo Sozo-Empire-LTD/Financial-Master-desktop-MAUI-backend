@@ -2,7 +2,6 @@
 
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
 
 if (!function_exists('get_b')) {
@@ -14,7 +13,6 @@ if (!function_exists('get_b')) {
         } else {
             return \App\Business::whereSlug($slug)->first()->id;
         }
-
     }
 }
 
@@ -27,7 +25,6 @@ if (!function_exists('get_r')) {
         } else {
             return \App\Roles::whereSlug($slug)->first()->id;
         }
-
     }
 }
 
@@ -151,7 +148,6 @@ if (!function_exists('getCategory')) {
         $category = \App\Category::where('business_id', get_b())->where('id', $name)->first();
         if (empty($category)) {
             $category = \App\Category::where('business_id', get_b())->where('name', $name)->first();
-
         }
         $date = new \DateTime();
         $slug = \Hash::make($name . $date->format('Y-m-d H:i:s'));
@@ -204,8 +200,9 @@ if (!function_exists('getProfit')) {
                     $new_purchase_array->prepend($purchase);
                     break;
                 }
-            } else
+            } else {
                 $new_purchase_array->prepend($purchase);
+            }
         }
 
         $purchase_sum_price = 0;
@@ -267,8 +264,9 @@ if (!function_exists('getProfit')) {
                     $new_purchase_array->prepend($purchase);
                     break;
                 }
-            } else
+            } else {
                 $new_purchase_array->prepend($purchase);
+            }
         }
 
         $purchase_sum_price = 0;
@@ -316,7 +314,6 @@ if (!function_exists('getProfit')) {
                 if ($purchases[$index]->quantity == 0) {
                     $index += 1;
                 }
-
             } else {
                 while (($purchases->count() > $index) && $sale->quantity > 0) {
                     if ($sale->quantity == 0) {
@@ -338,7 +335,6 @@ if (!function_exists('getProfit')) {
                     }
                 }
             }
-
         }
         return $profit - $defects;
     }
@@ -416,8 +412,9 @@ if (!function_exists('getRangeProfit')) {
                     $new_purchase_array->prepend($purchase);
                     break;
                 }
-            } else
+            } else {
                 $new_purchase_array->prepend($purchase);
+            }
         }
 
         $purchase_sum_price = 0;
@@ -450,5 +447,3 @@ if (!function_exists('getRangeProfit')) {
     }
 
 }
-
-

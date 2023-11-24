@@ -17,15 +17,11 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
-use Intervention\Image\ImageManagerStatic as Image;
 use DateTime;
 
 class AttendantController extends Controller
 {
-
-
     public function __construct()
     {
         $this->middleware('permission:create_attendant', ['only' => ['create', 'store']]);
@@ -107,9 +103,9 @@ class AttendantController extends Controller
             $customer = Customer::findOrFail($customer->id);
             if ($customer->percentage == null) {
                 $percentage = (int) $request->payed * 100 / $request->amount;
-            } else
+            } else {
                 $percentage = (int) $customer->percentage;
-
+            }
         } elseif ($request->payed != null || $request->payed != '') {
             $percentage = (int) $request->payed * 100 / $request->amount;
             $customer = Customer::create([
@@ -216,7 +212,6 @@ class AttendantController extends Controller
         session()->flash("error", "Not allowed to perform this action");
         $data['title'] = "Sales Details";
         return view('vendor.shop.attendant.show')->with($data);
-
     }
     public function show(Request $request, $slug)
     {
@@ -224,7 +219,6 @@ class AttendantController extends Controller
         $data['sales'] = $sales;
         $data['title'] = "Sales Details";
         return view('vendor.shop.attendant.show')->with($data);
-
     }
 
     public function create()
@@ -277,7 +271,6 @@ class AttendantController extends Controller
                         $pProduct->created_at = $request->date . " 00:00:00";
                     }
                     if ($d->quantity > Product::find($d->id)->C_quantity()) {
-
                         return redirect()->back()->with('error', 'Something Went wrong, refresh page and try again');
                     }
                     $pProduct->price = $d->price;
@@ -323,15 +316,12 @@ class AttendantController extends Controller
                 } else {
                     session()->flash('error', $message);
                 }
-
             }
-
         } catch (Exception $e) {
             DB::rollback();
             session()->flash("error", "Something went wrong");
         }
         return redirect()->to(route('user.shop.attendant.index'));
-
     }
 
     public function topSales(Request $request)
@@ -420,7 +410,4 @@ class AttendantController extends Controller
 
         return $sales_id;
     }
-
-
-
 }

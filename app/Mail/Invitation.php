@@ -3,13 +3,14 @@
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
 class Invitation extends Mailable
 {
-    use Queueable, SerializesModels;
+    use Queueable;
+    use SerializesModels;
+
     private $data;
     /**
      * Create a new message instance.
@@ -29,7 +30,8 @@ class Invitation extends Mailable
     public function build()
     {
         return $this->markdown('email.invitation')->with(
-            $this->data)->subject("Invitation from FM")
+            $this->data
+        )->subject("Invitation from FM")
             ->to($this->data['email']);
     }
 }

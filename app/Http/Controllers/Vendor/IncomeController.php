@@ -5,16 +5,11 @@ namespace App\Http\Controllers\Vendor;
 use App\Http\Controllers\Controller;
 use App\Income;
 use Exception;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use DateTime;
 
 class IncomeController extends Controller
 {
-
-
     public function __construct()
     {
         $this->middleware('permission:create_income', ['only' => ['create', 'store']]);
@@ -84,8 +79,8 @@ class IncomeController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $slug
+     * @param \Illuminate\Http\Request $request
+     * @param int $slug
      * @return \Illuminate\Http\Response
      */
     public function update(Request $request, $slug)
@@ -110,14 +105,13 @@ class IncomeController extends Controller
             $request->session()->flash('error', "Not permitted to perform this action");
         }
         return redirect()->to(route('user.income.show', $income->slug));
-
     }
 
     /**
      * Delete the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $slug
+     * @param \Illuminate\Http\Request $request
+     * @param int $slug
      * @return \Illuminate\Http\Response
      */
     public function destroy($slug)

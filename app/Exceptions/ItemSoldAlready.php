@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Exceptions;
 
 use Exception;
@@ -19,7 +20,4 @@ class ItemSoldAlready extends Exception
     {
         logThis("A SQL error occurred. Details: " . $exception->getMessage());
     }
-
-
 }
-

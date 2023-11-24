@@ -5,8 +5,6 @@ namespace App;
 use App\PurchaseProduct;
 use App\SalesProduct;
 use Carbon\Carbon;
-use Carbon\Traits\Date;
-use Cviebrock\EloquentSluggable\Sluggable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -15,6 +13,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Product extends Model
 {
     use SoftDeletes;
+
     protected $fillable = [
         'name',
         'price',
@@ -281,20 +280,17 @@ class Product extends Model
 
     public function purchaseQuantities($date)
     {
-        $items = DB::table('purchase_product')->whereDate('created_at', $date)->where('product_id', $this->id)->pluck('quantity')->sum();
-        return $items;
+        return DB::table('purchase_product')->whereDate('created_at', $date)->where('product_id', $this->id)->pluck('quantity')->sum();
     }
 
     public function salesQuantities($date)
     {
-        $items = DB::table('sales_product')->whereDate('created_at', $date)->where('product_id', $this->id)->pluck('quantity')->sum();
-        return $items;
+        return DB::table('sales_product')->whereDate('created_at', $date)->where('product_id', $this->id)->pluck('quantity')->sum();
     }
 
     public function defectQuantities($date)
     {
-        $items = DB::table('defects_products')->whereDate('created_at', $date)->where('product_id', $this->id)->pluck('quantity')->sum();
-        return $items;
+        return DB::table('defects_products')->whereDate('created_at', $date)->where('product_id', $this->id)->pluck('quantity')->sum();
     }
 
     public function purchases()

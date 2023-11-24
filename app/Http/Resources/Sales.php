@@ -4,10 +4,8 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 
-
 class Sales extends JsonResource
 {
-
     public function toArray($request)
     {
         $lastPurchase = $this->purchase->first();
@@ -24,4 +22,3 @@ class Sales extends JsonResource
         ];
     }
 }
-

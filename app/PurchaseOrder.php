@@ -8,18 +8,22 @@ class PurchaseOrder extends Model
 {
     protected $fillable = ['status', 'user_id', 'business_id', 'purchase_id', 'total'];
 
-    public function products(){
+    public function products()
+    {
         return $this->belongsToMany(Product::class)->withPivot([
             'price',
             'quantity',
-        ]);;
+        ]);
+        ;
     }
 
-    public function user(){
+    public function user()
+    {
         return $this->belongsTo(User::class);
     }
 
-    public function business(){
+    public function business()
+    {
         return $this->belongsTo(Business::class);
     }
 }

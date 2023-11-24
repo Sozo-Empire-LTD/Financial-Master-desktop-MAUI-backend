@@ -4,16 +4,17 @@ namespace App\Http\Controllers\Admin;
 
 use App\Business;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
-use App\Stores;
-class BusinessController extends Controller{
+
+class BusinessController extends Controller
+{
     protected $search = [
         'q' => null,
         'limit' => 20
     ];
 
-    public function index(Request $request){
+    public function index(Request $request)
+    {
         $search = $this->search;
         $businesses = new Business();
 
@@ -32,26 +33,27 @@ class BusinessController extends Controller{
         return view('admin.business.index')->with($data);
     }
 
-    public function update_business_members(Request $request){
+    public function update_business_members(Request $request)
+    {
 
         $business = Business::findOrFail($request->business_id);
         $business->members_limit = $request->members;
         $business->save();
         $request->session()->flash('success', 'Business Members Updated');
         return back();
-
     }
-    public function update_business_products(Request $request){
+    public function update_business_products(Request $request)
+    {
 
         $business = Business::findOrFail($request->business_id);
         $business->max_product = $request->max_product;
         $business->save();
         $request->session()->flash('success', __('code.Max product Update'));
         return back();
-
     }
 
-    public function pending(Request $request){
+    public function pending(Request $request)
+    {
         $search = $this->search;
         $businesses = new Business();
 
@@ -63,30 +65,32 @@ class BusinessController extends Controller{
         if ($request->get('limit')) {
             $search['limit'] = $request->get('limit');
         }
-        $businesses = $businesses->where('status','pending')->paginate($search['limit']);
+        $businesses = $businesses->where('status', 'pending')->paginate($search['limit']);
         $data['title'] = "Organisation";
         $data['businesses'] = $businesses;
         $data['search'] = $search;
         return view('admin.business.index')->with($data);
     }
 
-    public function status(Request $request, $slug){
+    public function status(Request $request, $slug)
+    {
         $data['org'] = \App\Business::whereSlug($slug)->first();
         $data['title'] = $data['org']->name;
         return view('admin.business.show')->with($data);
     }
 
-    public function update(Request $request, $slug){
+    public function update(Request $request, $slug)
+    {
         $business = \App\Business::whereSlug($slug)->first();
-        if($business == null){
+        if ($business == null) {
             abort(404);
         }
         $action = $request->action;
-        if ($action == "activate"){
+        if ($action == "activate") {
             $business->activate();
             $request->session()->flash('success', 'Business Activated successfully');
         }
-        if ($action == "suspend"){
+        if ($action == "suspend") {
             $business->suspend();
             $request->session()->flash('success', 'Business Suspended Successfully');
         }

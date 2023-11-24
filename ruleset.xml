@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="AcmeProject">
+    <config name="installed_paths" value="vendor/slevomat/coding-standard"/>
+
+    <!-- 	relative path from PHPCS source location -->
+    <rule ref="SlevomatCodingStandard.Namespaces.UnusedUses"/>
+    <rule ref="SlevomatCodingStandard.Variables.UnusedVariable"/>
+    <rule ref="SlevomatCodingStandard.Whitespaces.DuplicateSpaces"/>
+    <rule ref="SlevomatCodingStandard.Variables.UselessVariable"/>
+    <!-- other sniffs to include -->
+</ruleset>
+

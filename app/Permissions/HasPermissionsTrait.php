@@ -7,7 +7,6 @@ use App\Roles as Role;
 
 trait HasPermissionsTrait
 {
-
     public function givePermissionsTo($business, ...$permissions)
     {
 
@@ -26,7 +25,6 @@ trait HasPermissionsTrait
         $permissions = $this->getAllPermissions($permissions);
         $this->permissions($business)->detach($permissions);
         return $this;
-
     }
 
     public function refreshPermissions($business, $permissions)
@@ -69,7 +67,6 @@ trait HasPermissionsTrait
             }
         }
         return false;
-
     }
 
     public function hasPermissionThroughGroup($business, $group)
@@ -98,13 +95,11 @@ trait HasPermissionsTrait
     {
 
         return $this->belongsToMany(Role::class, 'business_users_role', 'user_id', 'role_id')->where('business_users_role.business_id', $business)->get();
-
     }
     public function permissions($business)
     {
 
         return $this->belongsToMany(Permission::class, 'users_permissions', 'user_id', 'permission_id')->where('business_id', $business);
-
     }
     public function hasPermission($business, $permission)
     {
@@ -126,5 +121,4 @@ trait HasPermissionsTrait
     {
         return Permission::whereIn('slug', $permissions)->get();
     }
-
 }

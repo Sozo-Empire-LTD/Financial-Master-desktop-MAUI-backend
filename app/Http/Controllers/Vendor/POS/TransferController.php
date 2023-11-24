@@ -7,7 +7,6 @@ use App\Category;
 use App\Http\Controllers\Controller;
 use App\Product;
 use App\Sales;
-use App\User;
 use App\SalesProduct;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -21,7 +20,6 @@ use Illuminate\Support\Facades\Session;
 
 class TransferController extends Controller
 {
-
     public function __construct()
     {
         $this->middleware('permission:create_transfers', ['only' => ['create', 'store']]);
@@ -44,16 +42,16 @@ class TransferController extends Controller
 
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
-            $sales = $sales->where(function($query) use ($search) {
+            $sales = $sales->where(function ($query) use ($search) {
                 $query->where('client_name', 'like', '%' . $search['q'] . '%')
-                      ->orWhereHas('user', function($subquery) use ($search) {
+                      ->orWhereHas('user', function ($subquery) use ($search) {
                           $subquery->where('first_name', 'like', '%' . $search['q'] . '%')
                                    ->orWhere('last_name', 'like', '%' . $search['q'] . '%');
                       });
             });
-            $purchases = $purchases->where(function($query) use ($search) {
+            $purchases = $purchases->where(function ($query) use ($search) {
                 $query->where('supplier', 'like', '%' . $search['q'] . '%')
-                      ->orWhereHas('user', function($subquery) use ($search) {
+                      ->orWhereHas('user', function ($subquery) use ($search) {
                           $subquery->where('first_name', 'like', '%' . $search['q'] . '%')
                                    ->orWhere('last_name', 'like', '%' . $search['q'] . '%');
                       });
@@ -147,9 +145,7 @@ class TransferController extends Controller
             return redirect()->back()->with('error', 'Please Select A Shop');
         }
         try {
-
             if ($receiver->id !== get_b()) {
-
                 DB::beginTransaction();
                 $date = new \DateTime();
                 $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
@@ -241,7 +237,6 @@ class TransferController extends Controller
         }
 
         return redirect()->to(route('user.shop.transfers.index'))->with('success', "Sales saved successfully");
-
     }
 
     public function getCostPrice($date, $product, $quantity)
@@ -276,8 +271,9 @@ class TransferController extends Controller
                     $new_purchase_array->prepend($purchase);
                     break;
                 }
-            } else
+            } else {
                 $new_purchase_array->prepend($purchase);
+            }
         }
 
         $purchase_sum_price = 0;
@@ -413,7 +409,7 @@ class TransferController extends Controller
                 $importData_arr = array();
                 $i = 0;
 
-                while (($filedata = fgetcsv($file, 1000, ",")) !== FALSE) {
+                while (($filedata = fgetcsv($file, 1000, ",")) !== false) {
                     $num = count($filedata);
 
                     for ($c = 0; $c < $num; $c++) {
@@ -476,7 +472,6 @@ class TransferController extends Controller
             } else {
                 Session::flash('error', 'Invalid File Extension.');
             }
-
         } else {
             Log::debug('invalide');
             Log::debug($request);
@@ -503,8 +498,7 @@ class TransferController extends Controller
                 $image = explode('/', $request->image->store('files'))[1];
                 $input['image'] = $image;
             }
-            $product = \App\Product::create($input);
-            return $product;
+            return \App\Product::create($input);
         }
     }
     public function createCategory(Request $request)
@@ -518,7 +512,7 @@ class TransferController extends Controller
         $date = new \DateTime();
         $slug = \Hash::make($request->name . $date->format('Y-m-d H:i:s'));
 
-        $category = \App\Category::create([
+        return \App\Category::create([
             'name' => $request->name,
             'business_id' => $request->business_id,
             'description' => $request->description,
@@ -526,9 +520,5 @@ class TransferController extends Controller
             'type' => \request('type') ? \request('type') : 'product',
             'logged_by' => \Auth::user()->id
         ]);
-
-        return $category;
     }
-
-
 }

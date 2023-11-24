@@ -4,20 +4,22 @@ namespace App\Http\Controllers\Admin;
 
 use App\Business;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
-class DashboardController extends Controller{
+
+class DashboardController extends Controller
+{
     protected $search = [
         'q' => null,
         'limit' => 20
     ];
 
-    public function index(Request $request){
+    public function index(Request $request)
+    {
         $search = $this->search;
         $businesses = new Business();
 
-        $businesses = $businesses->where('status','pending');
-        if($businesses->count() == 0){
+        $businesses = $businesses->where('status', 'pending');
+        if ($businesses->count() == 0) {
             $businesses = new Business();
         }
         if ($request->get('q')) {

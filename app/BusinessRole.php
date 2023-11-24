@@ -12,8 +12,8 @@ class BusinessRole extends Model
         'user_id','business_id','role_id'
     ];
 
-    public function role(){
-        return $this->belongsTo(Roles::class,'role_id');
+    public function role()
+    {
+        return $this->belongsTo(Roles::class, 'role_id');
     }
-
 }

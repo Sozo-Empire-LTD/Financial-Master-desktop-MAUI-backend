@@ -48,12 +48,14 @@ class ResetPasswordController extends Controller
         $password = $request->password;// Validate the token
         $tokenData = \DB::table('password_resets')
             ->where('token', $request->token)->where('email', $request->email)->first();// Redirect the user back to the password reset request form if the token is invalid
-        if (!$tokenData){
+        if (!$tokenData) {
             $request->session()->flash('error', 'Invalid Reset Link');
             return redirect(route('login'));
         }
         $user = \App\User::where('email', $tokenData->email)->first();
-        if (!$user) return redirect()->back()->withErrors(['email' => 'Email Not found']);//Hash and update the new password
+        if (!$user) {
+            return redirect()->back()->withErrors(['email' => 'Email Not found']);//Hash and update the new password
+        }
         $user->password = \Hash::make($password);
         $user->save();
         \Auth::login($user);
@@ -61,10 +63,10 @@ class ResetPasswordController extends Controller
         \DB::table('password_resets')->where('email', $user->email)->delete();
 
         return redirect()->to(route('user.dashboard'));
-
     }
 
-    public function showResetForm($token){
+    public function showResetForm($token)
+    {
         $data['token'] = $token;
         return view('auth.reset')->with($data);
     }

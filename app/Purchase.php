@@ -2,7 +2,6 @@
 
 namespace App;
 
-use Cviebrock\EloquentSluggable\Sluggable;
 use Illuminate\Database\Eloquent\Model;
 
 class Purchase extends Model
@@ -44,5 +43,4 @@ class Purchase extends Model
     {
         return $this->belongsTo('App\Business', 'shop_id');
     }
-
 }

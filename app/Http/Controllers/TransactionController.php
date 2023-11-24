@@ -6,11 +6,11 @@ use App\Product;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 
 class TransactionController extends Controller
 {
-    public function compareTransactionsForOneDay($user_id){
+    public function compareTransactionsForOneDay($user_id)
+    {
         $today = Carbon::today();
         $yesterday = Carbon::yesterday();
         $today_money = 0;
@@ -73,53 +73,46 @@ class TransactionController extends Controller
         /**
          * Foreach Today Transactions
          */
-        foreach ($transactions_today as $transaction){
-            if($transaction->type == 'Collection'){
+        foreach ($transactions_today as $transaction) {
+            if ($transaction->type == 'Collection') {
                 $today_money_collection += $transaction->amount;
-            }
-            elseif($transaction->type == 'Disbursement'){
+            } elseif ($transaction->type == 'Disbursement') {
                 $today_money_disbursement += $transaction->amount;
-            }
-            else
+            } else {
                 $today_money_remittance += $transaction->amount;
+            }
 
-            if($transaction->status == 'SUCCESSFUL'){
+            if ($transaction->status == 'SUCCESSFUL') {
                 $today_money_success += $transaction->amount;
-            }
-            elseif($transaction->status == 'PENDING'){
+            } elseif ($transaction->status == 'PENDING') {
                 $today_money_pending += $transaction->amount;
-            }
-
-            else
+            } else {
                 $today_money_failed += $transaction->amount;
+            }
 
             $today_money += $transaction->amount;
-
         }
 
         /**
          *
          * Foreach Yesterdays Transactions
          */
-        foreach ($transactions_yesterday as $transaction){
-            if($transaction->type == 'Collection'){
+        foreach ($transactions_yesterday as $transaction) {
+            if ($transaction->type == 'Collection') {
                 $yesterday_money_collection += $transaction->amount;
-            }
-            elseif($transaction->type == 'Disbursement'){
+            } elseif ($transaction->type == 'Disbursement') {
                 $yesterday_money_disbursement += $transaction->amount;
-            }
-            else
+            } else {
                 $yesterday_money_remittance += $transaction->amount;
+            }
 
-            if($transaction->status == 'SUCCESSFUL'){
+            if ($transaction->status == 'SUCCESSFUL') {
                 $yesterday_money_success += $transaction->amount;
-            }
-            elseif($transaction->status == 'PENDING'){
+            } elseif ($transaction->status == 'PENDING') {
                 $yesterday_money_pending += $transaction->amount;
-            }
-
-            else
+            } else {
                 $yesterday_money_failed += $transaction->amount;
+            }
             $yesterday_money += $transaction->amount;
         }
 
@@ -127,54 +120,51 @@ class TransactionController extends Controller
          *
          * Check Money
          */
-        if($today_money == 0){
-            if($yesterday_money == 0){
+        if ($today_money == 0) {
+            if ($yesterday_money == 0) {
                 $percentage_transactions = 0;
+            } else {
+                $percentage_transactions = -$yesterday_money * 100;
             }
-            else
-                $percentage_transactions = -$yesterday_money*100;
+        } elseif ($yesterday_money == 0) {
+            $percentage_transactions = $today_money * 100;
+        } else {
+            $percentage_transactions = ($today_money - $yesterday_money) / $yesterday_money * 100;
         }
-        elseif($yesterday_money == 0){
-            $percentage_transactions = $today_money* 100;
-        }
-        else
-            $percentage_transactions = ($today_money-$yesterday_money)/$yesterday_money*100;
 
 
         /**
          *
          * Check Money Collection
          */
-        if($today_money_collection == 0){
-            if($yesterday_money_collection == 0){
+        if ($today_money_collection == 0) {
+            if ($yesterday_money_collection == 0) {
                 $percentage_collection = 0;
+            } else {
+                $percentage_collection = -$yesterday_money_collection * 100;
             }
-            else
-                $percentage_collection = -$yesterday_money_collection*100;
+        } elseif ($yesterday_money_collection == 0) {
+            $percentage_collection = $today_money_collection * 100;
+        } else {
+            $percentage_collection = ($today_money_collection - $yesterday_money_collection) / $yesterday_money_collection * 100;
         }
-        elseif($yesterday_money_collection == 0){
-            $percentage_collection = $today_money_collection* 100;
-        }
-        else
-            $percentage_collection = ($today_money_collection-$yesterday_money_collection)/$yesterday_money_collection*100;
 
 
         /**
          *
          * Check money Disbursement
          */
-        if($today_money_disbursement == 0){
-            if($yesterday_money_disbursement == 0){
+        if ($today_money_disbursement == 0) {
+            if ($yesterday_money_disbursement == 0) {
                 $percentage_disbursement = 0;
+            } else {
+                $percentage_disbursement = -$yesterday_money_disbursement * 100;
             }
-            else
-                $percentage_disbursement = -$yesterday_money_disbursement*100;
+        } elseif ($yesterday_money_disbursement == 0) {
+            $percentage_disbursement = $today_money_disbursement * 100;
+        } else {
+            $percentage_disbursement = ($today_money_disbursement - $yesterday_money_disbursement) / $yesterday_money_disbursement * 100;
         }
-        elseif($yesterday_money_disbursement == 0){
-            $percentage_disbursement = $today_money_disbursement* 100;
-        }
-        else
-            $percentage_disbursement = ($today_money_disbursement-$yesterday_money_disbursement)/$yesterday_money_disbursement*100;
 
 
         /**
@@ -182,18 +172,17 @@ class TransactionController extends Controller
          * Check Money Remittance
          */
 
-        if($today_money_remittance == 0){
-            if($yesterday_money_remittance == 0){
+        if ($today_money_remittance == 0) {
+            if ($yesterday_money_remittance == 0) {
                 $percentage_remittance = 0;
+            } else {
+                $percentage_remittance = -$yesterday_money_remittance * 100;
             }
-            else
-                $percentage_remittance = -$yesterday_money_remittance*100;
+        } elseif ($yesterday_money_remittance == 0) {
+            $percentage_remittance = $today_money_remittance * 100;
+        } else {
+            $percentage_remittance = ($today_money_remittance - $yesterday_money_remittance) / $yesterday_money_disbursement * 100;
         }
-        elseif($yesterday_money_remittance == 0){
-            $percentage_remittance = $today_money_remittance* 100;
-        }
-        else
-            $percentage_remittance = ($today_money_remittance-$yesterday_money_remittance)/$yesterday_money_disbursement*100;
 
 
         /**
@@ -201,36 +190,34 @@ class TransactionController extends Controller
          * Check Money Success
          */
 
-        if($today_money_success == 0){
-            if($yesterday_money_success == 0){
+        if ($today_money_success == 0) {
+            if ($yesterday_money_success == 0) {
                 $percentage_success = 0;
+            } else {
+                $percentage_success = -$yesterday_money_success * 100;
             }
-            else
-                $percentage_success = -$yesterday_money_success*100;
+        } elseif ($yesterday_money_success == 0) {
+            $percentage_success = $today_money_success * 100;
+        } else {
+            $percentage_success = ($today_money_success - $yesterday_money_success) / $yesterday_money_success * 100;
         }
-        elseif($yesterday_money_success == 0){
-            $percentage_success = $today_money_success* 100;
-        }
-        else
-            $percentage_success = ($today_money_success-$yesterday_money_success)/$yesterday_money_success*100;
 
         /**
          *
          * Check Money Pending
          */
 
-        if($today_money_pending == 0){
-            if($yesterday_money_pending == 0){
+        if ($today_money_pending == 0) {
+            if ($yesterday_money_pending == 0) {
                 $percentage_pending = 0;
+            } else {
+                $percentage_pending = -$yesterday_money_pending * 100;
             }
-            else
-                $percentage_pending = -$yesterday_money_pending*100;
+        } elseif ($yesterday_money_pending == 0) {
+            $percentage_pending = $today_money_pending * 100;
+        } else {
+            $percentage_pending = ($today_money_pending - $yesterday_money_pending) / $yesterday_money_pending * 100;
         }
-        elseif($yesterday_money_pending == 0){
-            $percentage_pending = $today_money_pending* 100;
-        }
-        else
-            $percentage_pending = ($today_money_pending-$yesterday_money_pending)/$yesterday_money_pending*100;
 
 
         /**
@@ -239,18 +226,17 @@ class TransactionController extends Controller
          */
 
 
-        if($today_money_failed == 0){
-            if($yesterday_money_failed == 0){
+        if ($today_money_failed == 0) {
+            if ($yesterday_money_failed == 0) {
                 $percentage_failed = 0;
+            } else {
+                $percentage_failed = -$yesterday_money_failed * 100;
             }
-            else
-                $percentage_failed = -$yesterday_money_failed*100;
+        } elseif ($yesterday_money_failed == 0) {
+            $percentage_failed = $today_money_failed * 100;
+        } else {
+            $percentage_failed = ($today_money_failed - $yesterday_money_failed) / $yesterday_money_failed * 100;
         }
-        elseif($yesterday_money_failed == 0){
-            $percentage_failed = $today_money_failed* 100;
-        }
-        else
-            $percentage_failed = ($today_money_failed-$yesterday_money_failed)/$yesterday_money_failed*100;
 
 
         return $this->successResponse([
@@ -273,7 +259,8 @@ class TransactionController extends Controller
         ]);
     }
 
-    public function oneWeek(){
+    public function oneWeek()
+    {
         $today = Carbon::now();
         $oneWeek = $today->subWeek();
         $business_id = get_b();
@@ -310,16 +297,15 @@ class TransactionController extends Controller
         $sales_id = $sales->pluck('id');
         $sales_dates = $sales->pluck('date');
 
-        foreach ($sales_product as $sale){
-
+        foreach ($sales_product as $sale) {
             $sale->profit = $this->dailyProfits($sale->date, $sale->id);
         }
-       $finaleSales = [];
+        $finaleSales = [];
 
-        foreach ( $sales_product->groupBy('date') as $collec){
+        foreach ($sales_product->groupBy('date') as $collec) {
             $profit = 0;
             $date = "";
-            foreach ($collec as $item){
+            foreach ($collec as $item) {
                 $profit += $item->profit;
                 $date = $item->date;
             }
@@ -333,7 +319,8 @@ class TransactionController extends Controller
 
 //        return $this->dailyProfits($today, $sales_id);
     }
-    public function oneDay(){
+    public function oneDay()
+    {
         $today = Carbon::now();
         $business_id = get_b();
         $sales = DB::table('sales')
@@ -349,7 +336,7 @@ class TransactionController extends Controller
 
         $purchase = DB::table('purchases')
             ->where('shop_id', $business_id)
-            ->whereDate('created_at',$today)
+            ->whereDate('created_at', $today)
             ->groupBy('date')
             ->orderBy('date', 'DESC')
             ->get(array(
@@ -358,7 +345,7 @@ class TransactionController extends Controller
                 DB::raw('SUM(amount) as "amount"')));
         $sales_product = DB::table('sales')
             ->where('shop_id', $business_id)
-            ->whereDate('created_at',$today)
+            ->whereDate('created_at', $today)
             ->groupBy('id')
             ->orderBy('date', 'DESC')
             ->get(array(
@@ -367,16 +354,15 @@ class TransactionController extends Controller
                 DB::raw('COUNT(*) as "number"'),
                 DB::raw('SUM(amount) as "amount"')));
 
-        foreach ($sales_product as $sale){
-
+        foreach ($sales_product as $sale) {
             $sale->profit = $this->dailyProfits($sale->date, $sale->id);
         }
-       $finaleSales = [];
+        $finaleSales = [];
 
-        foreach ( $sales_product->groupBy('date') as $collec){
+        foreach ($sales_product->groupBy('date') as $collec) {
             $profit = 0;
             $date = "";
-            foreach ($collec as $item){
+            foreach ($collec as $item) {
                 $profit += $item->profit;
                 $date = $item->date;
             }
@@ -390,7 +376,8 @@ class TransactionController extends Controller
 
 //        return $this->dailyProfits($today, $sales_id);
     }
-    public function oneMonth(Request $request){
+    public function oneMonth(Request $request)
+    {
         $value = $request->param;
         $today = Carbon::now();
         $oneMonth = $today->subDays($value);
@@ -426,16 +413,15 @@ class TransactionController extends Controller
                 DB::raw('COUNT(*) as "number"'),
                 DB::raw('SUM(amount) as "amount"')));
 
-        foreach ($sales_product as $sale){
-
+        foreach ($sales_product as $sale) {
             $sale->profit = $this->dailyProfits($sale->date, $sale->id);
         }
-       $finaleSales = [];
+        $finaleSales = [];
 
-        foreach ( $sales_product->groupBy('date') as $collec){
+        foreach ($sales_product->groupBy('date') as $collec) {
             $profit = 0;
             $date = "";
-            foreach ($collec as $item){
+            foreach ($collec as $item) {
                 $profit += $item->profit;
                 $date = $item->dates;
             }
@@ -450,21 +436,23 @@ class TransactionController extends Controller
 //        return $this->dailyProfits($today, $sales_id);
     }
 
-    public function dailyTransactions(){
+    public function dailyTransactions()
+    {
         $today = Carbon::today();
     }
 
-    public function dailyProfits($date, $sale_id){
+    public function dailyProfits($date, $sale_id)
+    {
 //        $product = Product::where('name', 'Red Beans')->first();
         $product_ids = [];
         $salesDay = DB::table('sales_product')->where('sales_id', $sale_id)->whereDate('created_at', $date)->get();
-        foreach ($salesDay as $index => $sale){
-            if(!in_array($sale->product_id, $product_ids)){
+        foreach ($salesDay as $index => $sale) {
+            if (!in_array($sale->product_id, $product_ids)) {
                 array_push($product_ids, $sale->product_id);
             }
         }
         $total_profit = 0;
-        foreach ($product_ids as $product_id){
+        foreach ($product_ids as $product_id) {
             $product = Product::findOrFail($product_id);
             $total_profit += $this->getProfit($date, $product, $sale_id);
         }
@@ -472,11 +460,12 @@ class TransactionController extends Controller
         return ["profit" => $total_profit, "product_ids" => $product_ids];
     }
 
-    function getProfit($date, $product, $sales_id){
+    function getProfit($date, $product, $sales_id)
+    {
         $now = Carbon::make($date);
         $yesterday = $now->subDay();
         $purchases = $product->purchase()->latest()->get();
-        $sales = $product->sale()->whereDate('updated_at','=', $date)->where('sales_id', $sales_id)->get();
+        $sales = $product->sale()->whereDate('updated_at', '=', $date)->where('sales_id', $sales_id)->get();
         $defects = $product->total_defects($date)->price;
         $purchase_quantity = $product->total_purchases($date)->quantity;
         $profit = 0;
@@ -489,48 +478,44 @@ class TransactionController extends Controller
             return $item->quantity * $item->price;
         });
         $total_sales_price = collect($total_sales_array)->sum();
-        foreach ($purchases as $index => $purchase){
+        foreach ($purchases as $index => $purchase) {
             $purchase_quantity_sum += $purchase->quantity;
-            if($purchase_quantity_sum >= $product_left){
+            if ($purchase_quantity_sum >= $product_left) {
                 $purchase_last_index = $index;
-                if($index != 0){
+                if ($index != 0) {
                     $purchase->quantity = ($purchase->quantity + $product_left) - $purchase_quantity_sum;
                     $new_purchase_array->prepend($purchase);
                     break;
-                }
-                else{
+                } else {
                     $purchase->quantity = $total_sales_quantity;
                     $new_purchase_array->prepend($purchase);
                     break;
                 }
-            }
-            else
+            } else {
                 $new_purchase_array->prepend($purchase);
+            }
         }
 
         $purchase_sum_price = 0;
         $purchase_new_sum_quantity = 0;
-        if(count($sales) > 0){
-            foreach ($new_purchase_array as $index => $purchase){
+        if (count($sales) > 0) {
+            foreach ($new_purchase_array as $index => $purchase) {
                 $new_purchase_sum = $purchase_new_sum_quantity + $purchase->quantity;
-                if($new_purchase_sum > $total_sales_quantity){
-                    if($index == 0){
+                if ($new_purchase_sum > $total_sales_quantity) {
+                    if ($index == 0) {
                         $price = $total_sales_quantity * $purchase->price;
                         $purchase_sum_price += $price;
-                    }
-                    else{
+                    } else {
                         $quantity = $total_sales_quantity + $purchase->quantity - $new_purchase_sum ;
                         $price = $quantity * $purchase->price;
                         $purchase_sum_price += $price;
                     }
                     break;
-                }
-                elseif($new_purchase_sum == $total_sales_quantity){
+                } elseif ($new_purchase_sum == $total_sales_quantity) {
                     $price = $purchase->quantity * $purchase->price;
                     $purchase_sum_price += $price;
                     break;
-                }
-                else {
+                } else {
                     $price = $purchase->quantity * $purchase->price;
                     $purchase_sum_price += $price;
                     $purchase_new_sum_quantity = $new_purchase_sum;
@@ -539,6 +524,4 @@ class TransactionController extends Controller
         }
         return $total_sales_price - $purchase_sum_price - $defects;
     }
-
-
 }

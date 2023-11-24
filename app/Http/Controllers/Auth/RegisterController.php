@@ -8,14 +8,14 @@ use Illuminate\Http\Request;
 
 class RegisterController extends Controller
 {
-
-
-    public function registerForm(){
+    public function registerForm()
+    {
         return view('auth.register');
     }
 
 
-    public function register(Request $request){
+    public function register(Request $request)
+    {
         //validate the form data
         $this->validate($request, [
             'first_name' => 'required',
@@ -31,15 +31,13 @@ class RegisterController extends Controller
         $user->last_name = $request->last_name;
         $user->phone = $request->phone;
         $user->email = $request->email;
-        $user->photo= "default.png";
-        $user->root = request('root','');
-        $user->slug =str_replace("/","", \Hash::make($request->name.$date->format('Y-m-d H:i:s')));
+        $user->photo = "default.png";
+        $user->root = request('root', '');
+        $user->slug = str_replace("/", "", \Hash::make($request->name . $date->format('Y-m-d H:i:s')));
         $user->password = \Hash::make($request->password);
         $user->save();
-        Auth::guard('user')->attempt(['email'=>$request->email,'password'=>$request->password], $request->remember);
-        $request->session()->flash('success', 'Welcome '.\Auth::user()->first_name.'. Activate Your account from the activation link sent to you');
+        Auth::guard('user')->attempt(['email' => $request->email,'password' => $request->password], $request->remember);
+        $request->session()->flash('success', 'Welcome ' . \Auth::user()->first_name . '. Activate Your account from the activation link sent to you');
         return redirect()->to(route('user.dashboard'));
     }
-
 }
-

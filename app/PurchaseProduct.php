@@ -3,7 +3,6 @@
 namespace App;
 
 use Carbon\Carbon;
-use Cviebrock\EloquentSluggable\Sluggable;
 use Illuminate\Database\Eloquent\Model;
 
 class PurchaseProduct extends Model
@@ -32,5 +31,4 @@ class PurchaseProduct extends Model
     {
         return strtotime(Carbon::make($created_at));
     }
-
 }

@@ -5,15 +5,12 @@ namespace App\Http\Controllers\Vendor;
 use App\Expenses;
 use App\Http\Controllers\Controller;
 use Exception;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use DateTime;
 
 class ExpensesController extends Controller
 {
-
     public function __construct()
     {
         $this->middleware('permission:create_expenses', ['only' => ['create', 'store']]);
@@ -65,7 +62,6 @@ class ExpensesController extends Controller
             \DB::rollback();
             echo ($e);
         }
-
     }
 
 
@@ -88,8 +84,8 @@ class ExpensesController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $slug
+     * @param \Illuminate\Http\Request $request
+     * @param int $slug
      * @return \Illuminate\Http\Response
      */
     public function update(Request $request, $slug)
@@ -119,8 +115,8 @@ class ExpensesController extends Controller
     /**
      * Delete the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $slug
+     * @param \Illuminate\Http\Request $request
+     * @param int $slug
      * @return \Illuminate\Http\Response
      */
     public function destroy($slug)
@@ -146,5 +142,4 @@ class ExpensesController extends Controller
         }
         return redirect()->to(route('user.expenses.index'));
     }
-
 }

@@ -8,17 +8,18 @@ use Illuminate\Support\Facades\Log;
 
 class NotificationController extends Controller
 {
-    public function index(){
-        $notifications = Auth::user()->notifications;
-        return $notifications;
+    public function index()
+    {
+        return Auth::user()->notifications;
     }
 
-    public function markAsRead(Request $request){
+    public function markAsRead(Request $request)
+    {
         Log::debug('over here');
         $id = $request->id;
         $notifications = Auth::user()->unreadNotifications;
-        foreach ($notifications as $notification){
-            if($notification->id == $id){
+        foreach ($notifications as $notification) {
+            if ($notification->id == $id) {
                 $notification->markAsRead();
                 break;
             }
@@ -26,9 +27,10 @@ class NotificationController extends Controller
         return 'OK';
     }
 
-    public function markAllAsRead(){
+    public function markAllAsRead()
+    {
         $notifications = Auth::user()->unreadNotifications;
-        foreach ($notifications as $notification){
+        foreach ($notifications as $notification) {
             $notification->markAsRead();
         }
 

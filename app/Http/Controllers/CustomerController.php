@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Company;
 use App\Customer;
 use App\Debt;
 use Carbon\Carbon;
@@ -12,14 +11,14 @@ use Illuminate\Support\Facades\Session;
 
 class CustomerController extends Controller
 {
-
     protected $search = [
         'q' => null,
         'limit' => 20,
         'sort' => 'quantity'
     ];
-    public function index(Request $request){
-        $search  = [
+    public function index(Request $request)
+    {
+        $search = [
             'q' => null,
             'limit' => 20,
             'to' => Carbon::now(),
@@ -34,9 +33,8 @@ class CustomerController extends Controller
         if ($request->get('limit')) {
             $search['limit'] = $request->get('limit');
             Session::put('per_page', $request->limit);
-        }
-        else {
-            if(!empty(Session::get('per_page'))){
+        } else {
+            if (!empty(Session::get('per_page'))) {
                 $search['limit'] = Session::get('per_page');
             }
         }
@@ -47,27 +45,28 @@ class CustomerController extends Controller
         return view('vendor.shop.debt_company.customers.index')->with($data);
     }
 
-    public function companyCustomers($company_id){
+    public function companyCustomers($company_id)
+    {
         $customers = Customer::where('company_id', $company_id)->get();
-
     }
 
-    public function create(){
+    public function create()
+    {
         $data['title'] = "Register Customer";
         $data['companies'] = \App\Business::find(get_b())->companies();
         Log::debug($data['companies']->get());
         return view('vendor.shop.debt_company.customers.create')->with($data);
     }
 
-    public function store(Request $request){
+    public function store(Request $request)
+    {
         $this->validate($request, [
             'name' => 'required',
         ]);
-        if($request->company){
+        if ($request->company) {
             $request->merge(['company_id' => $request->company]);
-        }
-        else {
-            $request->merge(['company_id'=> null]);
+        } else {
+            $request->merge(['company_id' => null]);
         }
         Customer::create([
             'name' => $request->name,
@@ -78,7 +77,8 @@ class CustomerController extends Controller
         return redirect()->to(route('user.shop.customers.index'));
     }
 
-    public function show(Request $request, $customer_id){
+    public function show(Request $request, $customer_id)
+    {
         $search = [
             'limit' => 20,
             'type' => 'Transactions',
@@ -93,24 +93,25 @@ class CustomerController extends Controller
         $debts = Debt::where('customer_id', $customer_id);
         if ($request->get('from')) {
             $search['from'] = $request->get('from');
-            $debts  = $debts->where('updated_at', '>=', Carbon::make( $search['from']));
+            $debts = $debts->where('updated_at', '>=', Carbon::make($search['from']));
         }
         if ($request->get('to')) {
             $search['to'] = $request->get('to');
-            $debts  = $debts->where('updated_at', '<=', Carbon::make( $search['to'])->addDay());
+            $debts = $debts->where('updated_at', '<=', Carbon::make($search['to'])->addDay());
         }
         $customer = Customer::findOrFail($customer_id);
         $data['title'] = $customer->name;
         $data['customer'] = $customer;
         $data['debts'] = $debts->paginate($search['limit']);
-        $data['sub_title'] = $search['type']." "."history for ".$customer->name." from   ".Carbon::make($search['from'])."   to   "
-            .Carbon::make( $search['to']);
+        $data['sub_title'] = $search['type'] . " " . "history for " . $customer->name . " from   " . Carbon::make($search['from']) . "   to   "
+            . Carbon::make($search['to']);
         $data['search'] = $search;
 
         return view('vendor.shop.debt_company.customers.show')->with($data);
     }
 
-    public function edit($customer_id){
+    public function edit($customer_id)
+    {
         $customer = Customer::findOrFail($customer_id);
         $data['title'] = "Edit {$customer->name} Details";
         $data['companies'] = \App\Business::find(get_b())->companies();
@@ -118,16 +119,16 @@ class CustomerController extends Controller
         return view('vendor.shop.debt_company.customers.edit')->with($data);
     }
 
-    public function update(Request $request, $customer_id){
+    public function update(Request $request, $customer_id)
+    {
         $this->validate($request, [
             'name' => 'required',
             'percentage' => 'required',
         ]);
-        if($request->company){
+        if ($request->company) {
             $request->merge(['company_id' => $request->company]);
-        }
-        else {
-            $request->merge(['company_id'=> null]);
+        } else {
+            $request->merge(['company_id' => null]);
         }
         $customer = Customer::findOrFail($customer_id);
         $customer->name = $request->name;
@@ -136,5 +137,4 @@ class CustomerController extends Controller
         $customer->save();
         return redirect()->to(route('user.shop.customers.index'));
     }
-
 }

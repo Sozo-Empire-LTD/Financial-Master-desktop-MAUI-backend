@@ -22,7 +22,6 @@ use Illuminate\Support\Facades\Session;
 
 class PurchaseController extends Controller
 {
-
     public function __construct()
     {
         $this->middleware('permission:create_purchases', ['only' => ['create', 'store']]);
@@ -56,9 +55,9 @@ class PurchaseController extends Controller
                         $q->where('name', 'like', '%' . $search['q'] . '%');
                     });
                 })->orWhereHas('user', function ($q) use ($search) {
-                $q->where('first_name', 'like', '%' . $search['q'] . '%')
+                    $q->where('first_name', 'like', '%' . $search['q'] . '%')
                     ->orWhere('last_name', 'like', '%' . $search['q'] . '%');
-            });
+                });
         }
 
         if ($request->get('from')) {
@@ -224,7 +223,6 @@ class PurchaseController extends Controller
                     }
                     $pProduct->save();
                     $total += $d->quantity * $d->price;
-
                 }
 
                 $transaction = Transactions::where('slug', $slug)->first();
@@ -261,8 +259,6 @@ class PurchaseController extends Controller
 
                     Log::debug($purchase_product->quantity);
                     if ($purchase_product->product->C_quantity() < $purchase_product->quantity) {
-
-
                         $valid = false;
                         $message = "Cant delete purchase, because some " . $purchase_product->product->name . " has being sold already .";
                     } else {
@@ -279,16 +275,13 @@ class PurchaseController extends Controller
                 } else {
                     session()->flash('error', $message);
                 }
-
             }
-
         } catch (\Exception $e) {
             DB::rollback();
             session()->flash("error", "Something went wrong");
         }
 
         return redirect()->to(route('user.shop.purchase.index'));
-
     }
 
     public function purchaseOrder()
@@ -319,8 +312,9 @@ class PurchaseController extends Controller
                 }
                 if ($product->min - $quantity == 0) {
                     $product->quantity = 1; // put max quantity
-                } else
+                } else {
                     $product->quantity = $product->C_quantity();
+                }
                 $product->price = $last_price;
                 $product->sum_price = $product->min * $last_price;
 
@@ -372,12 +366,10 @@ class PurchaseController extends Controller
                         }
                         break;
                     }
-                } else
-                    if ($purchase->expires_on != null || !empty($purchase->expires_on)) {
-                        $new_purchase_array->prepend($purchase);
-                    }
+                } elseif ($purchase->expires_on != null || !empty($purchase->expires_on)) {
+                    $new_purchase_array->prepend($purchase);
+                }
             }
-
         }
 
         foreach ($new_purchase_array as $purchaseProduct) {
@@ -396,10 +388,8 @@ class PurchaseController extends Controller
                     }
                 }
             }
-
         }
 
         return $new_purchase_array;
     }
-
 }

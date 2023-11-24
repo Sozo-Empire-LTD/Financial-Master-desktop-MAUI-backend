@@ -16,15 +16,16 @@ class DefectsProduct extends Model
 
     public function product()
     {
-        return $this->belongsTo('App\Product','product_id');
+        return $this->belongsTo('App\Product', 'product_id');
     }
 
     public function defect()
     {
-        return $this->belongsTo('App\Defects','defect_id');
+        return $this->belongsTo('App\Defects', 'defect_id');
     }
 
-    public function getCreatedAtAttribute($created_at){
+    public function getCreatedAtAttribute($created_at)
+    {
         return strtotime(Carbon::make($created_at));
     }
 }

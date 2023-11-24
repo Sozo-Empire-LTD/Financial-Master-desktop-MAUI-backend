@@ -3,19 +3,20 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
-class ProfileController extends Controller{
-
-    public function index(){
+class ProfileController extends Controller
+{
+    public function index()
+    {
         $data['title'] = "My Account";
         $data['user'] = \Auth::user();
         return view('profile.index')->with($data);
     }
 
-    public function update(Request $request){
+    public function update(Request $request)
+    {
         $this->validate($request, [
             'first_name' => 'required',
             'last_name' => 'required',
@@ -29,7 +30,7 @@ class ProfileController extends Controller{
         $user->last_name = $request->last_name;
         $user->phone = $request->phone;
         $user->address = $request->address;
-        if($request->hasFile('image')){
+        if ($request->hasFile('image')) {
             $image = explode('/', $request->image->store('files'))[1];
             $user->photo = $image;
         }
@@ -40,20 +41,18 @@ class ProfileController extends Controller{
         return redirect(route('profile'));
     }
 
-    public function resetPwd(Request $request){
-        
-        $userPwd=auth()->user()->password;
-        
-        $passwordsMatch=Hash::check($request->old_pwd,$userPwd);
-        if(!$passwordsMatch)
-        {
+    public function resetPwd(Request $request)
+    {
+
+        $userPwd = auth()->user()->password;
+
+        $passwordsMatch = Hash::check($request->old_pwd, $userPwd);
+        if (!$passwordsMatch) {
             return redirect()->back()->with('error', 'Something went wrong, try again!');
-        }
-        else{
-            auth()->user()->password=Hash::make($request->new_pwd);
+        } else {
+            auth()->user()->password = Hash::make($request->new_pwd);
             auth()->user()->save();
             return redirect()->back()->with('success', 'Password reset successful');
         }
     }
-
 }

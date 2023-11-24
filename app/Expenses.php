@@ -10,16 +10,20 @@ class Expenses extends Model
         'amount','expenses_category','comment','slug','logged_by','business_id','title','created_at'
     ];
 
-    public function category(){
-        return $this->belongsTo(Category::class,'expenses_category');
+    public function category()
+    {
+        return $this->belongsTo(Category::class, 'expenses_category');
     }
-    public function createdBy(){
-        return $this->belongsTo(User::class,'logged_by');
+    public function createdBy()
+    {
+        return $this->belongsTo(User::class, 'logged_by');
     }
-    public function business(){
-        return $this->belongsTo('App\Business','business_id');
+    public function business()
+    {
+        return $this->belongsTo('App\Business', 'business_id');
     }
-    public function user() {
-        return $this->belongsTo('App\User','logged_by');
+    public function user()
+    {
+        return $this->belongsTo('App\User', 'logged_by');
     }
 }

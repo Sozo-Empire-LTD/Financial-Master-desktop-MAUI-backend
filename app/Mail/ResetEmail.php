@@ -3,13 +3,13 @@
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
 class ResetEmail extends Mailable
 {
-    use Queueable, SerializesModels;
+    use Queueable;
+    use SerializesModels;
 
     private $data;
 
@@ -31,7 +31,7 @@ class ResetEmail extends Mailable
     public function build()
     {
         return $this->markdown('email.reset_email')->with([
-            'data'  => $this->data,
+            'data' => $this->data,
         ])->subject("Password Reset Link from FM")
             ->to($this->data['email']);
     }

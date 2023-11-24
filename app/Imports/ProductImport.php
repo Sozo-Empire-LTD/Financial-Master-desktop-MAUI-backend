@@ -16,11 +16,11 @@ class ProductImport implements ToModel, WithHeadingRow
     public function model(array $row)
     {
         return new Product([
-            'id'  => $row['#'],
-            'name'  => $row['Name'],
+            'id' => $row['#'],
+            'name' => $row['Name'],
             'price' => $row['Price'],
-            'quantity'    => $row['Quantity'],
-            'category_id'    => $row['Category_id'],
+            'quantity' => $row['Quantity'],
+            'category_id' => $row['Category_id'],
         ]);
     }
 }

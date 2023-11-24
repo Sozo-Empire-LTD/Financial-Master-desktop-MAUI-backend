@@ -5,17 +5,14 @@ namespace App\Http\Controllers;
 use App\Roles;
 use App\Permission;
 use App\Business;
-use App\User;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\RolePermission;
 
-
 class RolesController extends Controller
 {
-
     public function __construct()
     {
         $this->middleware('permission:create_roles', ['only' => ['create', 'save']]);
@@ -24,25 +21,25 @@ class RolesController extends Controller
         $this->middleware('permission:delete_roles', ['only' => ['delete']]);
     }
     public function permissions(Request $request, $slug = null)
-{
-    try {
-        $data['title'] = "Permissions";
+    {
+        try {
+            $data['title'] = "Permissions";
 
-        // Fetch the role based on the provided slug, or use null if not provided
-        $role = $slug ? Business::find(get_b())->roles()->whereSlug($slug)->first() : null;
+            // Fetch the role based on the provided slug, or use null if not provided
+            $role = $slug ? Business::find(get_b())->roles()->whereSlug($slug)->first() : null;
 
-        // Retrieve all permissions for the specific role, or all permissions
-        $data['permissions'] = $role ? $role->permissions(get_b())->get() : Permission::orderBy('name')->get();
+            // Retrieve all permissions for the specific role, or all permissions
+            $data['permissions'] = $role ? $role->permissions(get_b())->get() : Permission::orderBy('name')->get();
 
-        return view('permissions.index')->with($data);
-    } catch (\Exception $e) {
-        return $e->getMessage(); // For debugging purposes, replace this with appropriate error handling
+            return view('permissions.index')->with($data);
+        } catch (\Exception $e) {
+            return $e->getMessage(); // For debugging purposes, replace this with appropriate error handling
+        }
     }
-}
 
-    
 
-    
+
+
 
     public function roles()
     {
@@ -101,7 +98,6 @@ class RolesController extends Controller
             $request->session()->flash('error', "Not Permitted to perform this action");
             return redirect(route('user.roles'));
         }
-
     }
 
     public function update(Request $request, $slug)
@@ -182,7 +178,6 @@ class RolesController extends Controller
             $request->session()->flash('error', "Not Permitted to perform this action");
             return redirect(route('user.roles'));
         }
-
     }
 
 
@@ -236,5 +231,4 @@ class RolesController extends Controller
             return redirect(route('user.roles'));
         }
     }
-
 }

@@ -5,8 +5,6 @@ namespace App\Http\Controllers\Vendor;
 use App\Business;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
 class DashboardController extends Controller
@@ -28,7 +26,6 @@ class DashboardController extends Controller
         $data['value3'] = $this->net_income(Carbon::now()->startOfMonth()->format('d/m/Y')) + $this->net_sales3(Carbon::now()->startOfMonth()->format('d/m/Y'));
         $data['value4'] = $this->net_income(Carbon::now()->startOfYear()->format('d/m/Y')) + $this->net_sales3(Carbon::now()->startOfYear()->format('d/m/Y'));
         return view('vendor.index')->with($data);
-
     }
 
     function net_income($date)
@@ -54,7 +51,7 @@ class DashboardController extends Controller
         $now = Carbon::now()->format('d/m/Y');
         $business = Business::find(get_b());
         if ($business) {
-            $sales = $business->sales()->selectRaw('COALESCE(sum(amount),0) total')->where('type','=','NORMAL')->
+            $sales = $business->sales()->selectRaw('COALESCE(sum(amount),0) total')->where('type', '=', 'NORMAL')->
                 where('updated_at', '>=', Carbon::createFromFormat('d/m/Y', $date))->
                 where('updated_at', '<=', Carbon::createFromFormat('d/m/Y', $now)->addDay()->format('Y-m-d'))
                 ->get();
@@ -68,7 +65,7 @@ class DashboardController extends Controller
         $now = Carbon::now()->format('d/m/Y');
         $business = Business::find(get_b());
         if ($business) {
-            $sales = $business->sales()->selectRaw('COALESCE(sum(amount),0) total')->where('type','=','NORMAL')->
+            $sales = $business->sales()->selectRaw('COALESCE(sum(amount),0) total')->where('type', '=', 'NORMAL')->
                 whereDate('created_at', '>=', Carbon::createFromFormat('d/m/Y', $date))->
                 whereDate('created_at', '<=', Carbon::createFromFormat('d/m/Y', $now)->addDay()->format('Y-m-d'))
                 ->get();
@@ -83,7 +80,7 @@ class DashboardController extends Controller
         Log::debug($date);
         $business = Business::find(get_b());
         if ($business) {
-            $sales = $business->sales()->selectRaw('COALESCE(sum(amount),0) total')->where('type','=','NORMAL')->
+            $sales = $business->sales()->selectRaw('COALESCE(sum(amount),0) total')->where('type', '=', 'NORMAL')->
                 whereDate('created_at', $date)
                 ->get();
             return $sales->first()->total;

@@ -5,9 +5,7 @@ namespace App\Notifications;
 use App\Business;
 use App\Product;
 use App\User;
-use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -30,13 +28,12 @@ class ProductFinished extends Notification
         $this->business = $business;
         $this->user = $user;
         $this->quantity = $quantity;
-
     }
 
     /**
      * Get the notification's delivery channels.
      *
-     * @param  mixed  $notifiable
+     * @param mixed $notifiable
      * @return array
      */
     public function via($notifiable)
@@ -47,13 +44,13 @@ class ProductFinished extends Notification
     /**
      * Get the mail representation of the notification.
      *
-     * @param  mixed  $notifiable
+     * @param mixed $notifiable
      * @return \Illuminate\Notifications\Messages\MailMessage
      */
     public function toMail($notifiable)
     {
         $url = env('APP_URL');
-        return (new MailMessage)
+        return (new MailMessage())
             ->from('sozoempire@financialmaster.app', 'Financial Master')
             ->greeting('Hello!')
             ->line("{$this->product->name} from {$this->business->name} is left with {$this->quantity} Please Re-Purchase.")
@@ -66,7 +63,7 @@ class ProductFinished extends Notification
     /**
      * Get the array representation of the notification.
      *
-     * @param  mixed  $notifiable
+     * @param mixed $notifiable
      * @return array
      */
     public function toArray($notifiable)

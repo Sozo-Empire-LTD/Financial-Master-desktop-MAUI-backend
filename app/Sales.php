@@ -2,12 +2,10 @@
 
 namespace App;
 
-use Cviebrock\EloquentSluggable\Sluggable;
 use Illuminate\Database\Eloquent\Model;
 
 class Sales extends Model
 {
-
     protected $fillable = [
         'slug',
         'shop_id',

@@ -5,9 +5,7 @@ namespace App\Http\Controllers\Vendor\POS;
 use App\Business;
 use App\Category;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use DateTime;
 
 class CategoriesController extends Controller
@@ -32,7 +30,7 @@ class CategoriesController extends Controller
         if (\request('type') == 'income') {
             $data['title'] = "Income Categories";
             $categories = Business::find(get_b())->i_categories();
-        } else if (\request('type') == 'expense') {
+        } elseif (\request('type') == 'expense') {
             $data['title'] = "Expense Categories";
             $categories = Business::find(get_b())->x_categories();
         } else {
@@ -63,8 +61,9 @@ class CategoriesController extends Controller
     {
         if ($request->category_id == 'null') {
             $category_id = null;
-        } else
+        } else {
             $category_id = $request->category_id;
+        }
         $this->validate($request, [
             'name' => 'required',
             'description' => 'nullable',
@@ -90,7 +89,7 @@ class CategoriesController extends Controller
 
         if (\request('type') == "income") {
             return redirect()->to(route('user.shop.categories.index') . "?type=income")->with('success', "Income category creates successfully!");
-        } else if (\request('type') == "expense") {
+        } elseif (\request('type') == "expense") {
             return redirect()->to(route('user.shop.categories.index') . "?type=expense")->with('success', "Expense Category created successfully");
         } else {
             return redirect()->to(route('user.shop.categories.index'))->with('success', "Product Category created successfully");
@@ -136,8 +135,8 @@ class CategoriesController extends Controller
     /**
      * Delete the specified resource in storage.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $slug
+     * @param \Illuminate\Http\Request $request
+     * @param int $slug
      * @return \Illuminate\Http\Response
      */
     public function destroy(Request $request, $slug)
@@ -153,5 +152,4 @@ class CategoriesController extends Controller
 
         return redirect()->back();
     }
-
 }
