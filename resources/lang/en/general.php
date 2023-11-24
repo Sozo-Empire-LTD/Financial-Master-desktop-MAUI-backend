@@ -31,7 +31,6 @@ return [
     "Quantity" => "Quantity",
     "Apply Filter" => "Apply Filter",
     "Filters" => "Filters",
-    "Delete" => "Delete",
     "Clear All" => "Clear All",
     "Print" => "Print",
     "Name" => "Name",
@@ -59,6 +58,7 @@ return [
     "New Defects" => "New Defects",
     "result" => "result",
     "Select Category"=>"Select Category",
+    "Created by"=>"Created by",
 
 
     // Expenses

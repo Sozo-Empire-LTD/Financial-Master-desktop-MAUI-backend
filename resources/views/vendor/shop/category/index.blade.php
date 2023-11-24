@@ -1,135 +1,162 @@
 @extends('layout.vendor')
 @section('section')
-    <x-bread stitle="Categories" route="user.shop.categories.index" :title="$title"/>
+    <x-bread stitle="Categories" route="user.shop.categories.index" :title="$title" />
 
-<div class="row">
-    <div class="col-12">
-        <div class="card">
-            <div class="card-body">
-                <div class="filter mb-3">
-                    <div class="d-flex justify-content-md-between justify-content-end mb-3">
-                        <div class="d-none d-md-flex">
-                            <button class="btn btn-outline-danger btn-sm btn-rounded waves-effect mr-2"
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="filter mb-3">
+                        <div class="d-flex justify-content-md-between justify-content-end mb-3">
+                            <div class="d-none d-md-flex">
+                                <button class="btn btn-outline-danger btn-sm btn-rounded waves-effect mr-2"
                                     title="Filter results" type="button" data-toggle="collapse"
                                     data-target="#collapseFilter" aria-expanded="false" aria-controls="collapseFilter">
-                                <i class="fa fa-search"></i>
-                            </button>
-                            <div class="dropdown">
-                                <button class="btn btn-outline-danger px-2 btn-sm" id="resultCount" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> {{ $search['limit'] ?: 20 }} <i class=" ml-2 fa fa-angle-down"></i></button>
-                                <div class="dropdown-menu w-25" aria-labelledby="resultCount">
-                                    <a class="dropdown-item" href="{{ route('user.shop.categories.index', ['q'=>$search['q'],'type'=>$search['type'], 'limit' => 10]) }}">10</a>
-                                    <a class="dropdown-item" href="{{ route('user.shop.categories.index', ['q'=>$search['q'],'type'=>$search['type'],  'limit' => 20]) }}">20</a>
-                                    <a class="dropdown-item" href="{{ route('user.shop.categories.index', ['q'=>$search['q'],'type'=>$search['type'],  'limit' => 50]) }}">50</a>
-                                    <a class="dropdown-item" href="{{ route('user.shop.categories.index', ['q'=>$search['q'],'type'=>$search['type'],  'limit' => 100]) }}">100</a>
+                                    <i class="fa fa-search"></i>
+                                </button>
+                                <div class="dropdown">
+                                    <button class="btn btn-outline-danger px-2 btn-sm" id="resultCount"
+                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        {{ $search['limit'] ?: 20 }} <i class=" ml-2 fa fa-angle-down"></i></button>
+                                    <div class="dropdown-menu w-25" aria-labelledby="resultCount">
+                                        <a class="dropdown-item"
+                                            href="{{ route('user.shop.categories.index', ['q' => $search['q'], 'type' => $search['type'], 'limit' => 10]) }}">10</a>
+                                        <a class="dropdown-item"
+                                            href="{{ route('user.shop.categories.index', ['q' => $search['q'], 'type' => $search['type'], 'limit' => 20]) }}">20</a>
+                                        <a class="dropdown-item"
+                                            href="{{ route('user.shop.categories.index', ['q' => $search['q'], 'type' => $search['type'], 'limit' => 50]) }}">50</a>
+                                        <a class="dropdown-item"
+                                            href="{{ route('user.shop.categories.index', ['q' => $search['q'], 'type' => $search['type'], 'limit' => 100]) }}">100</a>
+                                    </div>
                                 </div>
+                            </div>
+
+                            <div class="  d-flex flex-nowrap align-items-center">
+                                <small>page {{ $categories->currentPage() }} of {{ $categories->total() }} result</small>
+                                @if (\Auth::user()->hasPermissionTo(get_b(), 'create_categories'))
+                                    <div class="text-lg-right">
+                                        <a type="button"
+                                            href="{{ route('user.shop.categories.create') }}?type={{ request('type') }}"
+                                            class="btn btn-danger waves-effect waves-light ml-2"><i
+                                                class="mdi mdi-basket mr-1"></i> @lang('general.Add Category')</a>
+                                    </div>
+                                @endif
                             </div>
                         </div>
 
-                        <div class="  d-flex flex-nowrap align-items-center">
-                            <small>page {{ $categories->currentPage() }} of {{ $categories->total() }} result</small>
-                            @if(\Auth::user()->hasPermissionTo(get_b(),"create_categories"))
-                                <div class="text-lg-right">
-                                    <a type="button" href="{{route('user.shop.categories.create')}}?type={{request('type')}}" class="btn btn-danger waves-effect waves-light ml-2"><i class="mdi mdi-basket mr-1"></i> @lang("general.Add Category")</a>
+                        <div class="collapse {{ $search['q'] ? 'show' : '' }}" id="collapseFilter">
+                            <form action="{{ route('user.shop.categories.index') }}">
+                                <input type="hidden" name="limit" value="{{ $search['limit'] }}">
+                                <div class="row">
+                                    <div class="col-md-5">
+                                        <input type="text" name="q" value="{{ $search['q'] }}"
+                                            class="form-control" placeholder="@lang('general.Type here to search')...">
+                                    </div>
+
+                                    <div class="col-md-5">
+                                        <select class="custom-select" name="type" id="status-select">
+                                            <option {{ $search['type'] == 'income' ? 'selected' : '' }} value="income">
+                                                @lang('general.Income Category')</option>
+                                            <option {{ $search['type'] == 'expense' ? 'selected' : '' }} value="expense">
+                                                @lang('general.Expenses Category')</option>
+                                            <option {{ $search['type'] == 'product' ? 'selected' : '' }} value="product">
+                                                @lang('general.Product Category')</option>
+                                        </select>
+                                    </div>
+                                    <div
+                                        class="col-md-2 text-right d-flex align-items-end justify-content-end mt-3 mt-md-0">
+                                        <button class="btn btn-success btn-sm" type="submit">@lang('general.Filter')</button>
+                                    </div>
                                 </div>
-                            @endif
+                            </form>
                         </div>
                     </div>
 
-                    <div class="collapse {{ $search['q'] ? 'show' : ''}}" id="collapseFilter">
-                        <form action="{{ route('user.shop.categories.index') }}">
-                            <input type="hidden" name="limit" value="{{ $search['limit'] }}">
-                            <div class="row">
-                                <div class="col-md-5">
-                                    <input type="text" name="q" value="{{ $search['q'] }}" class="form-control"
-                                           placeholder="@lang("general.Type here to search")...">
-                                </div>
-
-                                <div class="col-md-5">
-                                    <select class="custom-select" name="type" id="status-select">
-                                        <option {{ $search['type'] == 'income'?'selected':'' }} value="income">@lang("general.Income Category")</option>
-                                        <option {{ $search['type'] == 'expense'?'selected':'' }} value="expense">@lang("general.Expenses Category")</option>
-                                        <option {{ $search['type'] == 'product'?'selected':'' }} value="product">@lang("general.Product Category")</option>
-                                    </select>
-                                </div>
-                                <div class="col-md-2 text-right d-flex align-items-end justify-content-end mt-3 mt-md-0">
-                                    <button class="btn btn-success btn-sm" type="submit">@lang("general.Filter")</button>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-
-                <div class="table-responsive">
-                    <table class="table table-centered mb-0">
-                        <thead class="thead-light">
-                            <tr>
-                                <th>SN</th>
-                                <th>@lang("general.Category Name")</th>
-                                @if(!request('type'))<th>@lang("general.Categories")</th>@endif
-                                <th>@lang("general.Description")</th>
-                                <th>@lang("general.Created by")</th>
-                                <th style="width: 125px;">@lang("general.Action")</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($categories as $k=>$category)
+                    <div class="table-responsive">
+                        <table class="table table-centered mb-0">
+                            <thead class="thead-light">
                                 <tr>
-                                    <td>
-                                        {{$k+1}}
-                                    </td>
-                                    <td><a href="{{route('user.shop.categories.edit',$category->slug)}}" class="text-body font-weight-bold">{{$category->name}}</a> </td>
-                                    @if(!request('type')) <td>
-                                       @foreach($category->products()->paginate(4) as $product)
-                                            <a href="{{route('user.shop.products.show', $product->slug)}}"><img src="{{route('image.render',$product->image?$product->image:'')}}"  onerror="this.onerror=null; this.src='{{ url('public/') }}/image/product.png'" alt="product-img" height="32" /></a>
-                                       @endforeach
-                                    </td>@endif
-                                    <td>
-                                        {{$category->description}}
-                                    </td>
-                                    <td>
-                                        {{$category->creator->first_name}} {{$category->creator->last_name}}
-                                    </td>
-                                    <td>
-                                    @if(\Auth::user()->hasPermissions(get_b(),'update_categories','delete_categories'))
-                                       <a href="{{route('user.shop.categories.edit', $category->slug)}}" class="action-icon text-primary"> <span>Edit</span>  <i class="mdi mdi-square-edit-outline"></i> </a>
+                                    <th>SN</th>
+                                    <th>@lang('general.Category Name')</th>
+                                    @if (!request('type'))
+                                        <th>@lang('general.Categories')</th>
                                     @endif
+                                    <th>@lang('general.Description')</th>
+                                    <th>@lang('general.Created by')</th>
+                                    <th style="width: 125px;">@lang('general.Action')</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($categories as $k => $category)
+                                    <tr>
+                                        <td>
+                                            {{ $k + 1 }}
+                                        </td>
+                                        <td><a href="{{ route('user.shop.categories.edit', $category->slug) }}"
+                                                class="text-body font-weight-bold">{{ $category->name }}</a> </td>
+                                        @if (!request('type'))
+                                            <td>
+                                                @foreach ($category->products()->paginate(4) as $product)
+                                                    <a href="{{ route('user.shop.products.show', $product->slug) }}"><img
+                                                            src="{{ route('image.render', $product->image ? $product->image : '') }}"
+                                                            onerror="this.onerror=null; this.src='{{ url('public/') }}/image/product.png'"
+                                                            alt="product-img" height="32" /></a>
+                                                @endforeach
+                                            </td>
+                                        @endif
+                                        <td>
+                                            {{ $category->description }}
+                                        </td>
+                                        <td>
+                                            {{ ucwords($category->creator->first_name) }}
+                                            {{ ucwords($category->creator->last_name) }}
+                                        </td>
+                                        <td>
+                                            @if (\Auth::user()->hasPermissions(get_b(), 'update_categories', 'delete_categories'))
+                                                <a href="{{ route('user.shop.categories.edit', $category->slug) }}"
+                                                    class="action-icon text-primary"> <span>Edit</span> <i
+                                                        class="mdi mdi-square-edit-outline"></i> </a>
+                                            @endif
 
-                                    @if(\Auth::user()->hasPermissions(get_b(),'delete_categories'))
-                                            <button  data-toggle="modal" data-target="#modals{{ $category->id }}"  class="btn btn-outline-light action-icon text-red">
-                                                <span>@lang("general.Delete")</span>    <i  class="mdi mdi-trash-can"></i></button>
-                                            <div class="modal fade" id="modals{{ $category->id }}" role="dialog">
-                                                <div class="modal-dialog">
+                                            @if (\Auth::user()->hasPermissions(get_b(), 'delete_categories'))
+                                                <button data-toggle="modal" data-target="#modals{{ $category->id }}"
+                                                    class="btn btn-outline-light action-icon text-red">
+                                                    <span>@lang('general.Delete')</span> <i
+                                                        class="mdi mdi-trash-can"></i></button>
+                                                <div class="modal fade" id="modals{{ $category->id }}" role="dialog">
+                                                    <div class="modal-dialog">
 
-                                                    <!-- Modal content-->
-                                                    <div class="modal-content">
-                                                        <div class="modal-header d-flex justify-content-between">
-                                                            <h4 class="modal-title">@lang("general.Confirm action")</h4>
-                                                            <button type="button" class="close" data-dismiss="modal">&times;</button>
-                                                        </div>
-                                                        <div class="modal-body">
-                                                            <p>@lang("general.Are you sure about this ?")</p>
-                                                        </div>
-                                                        <div class="modal-footer">
-                                                            {!! Form::open(['method'=>'DELETE', 'route' => ['user.shop.categories.destroy', $category->slug] ]) !!}
-                                                            <div class="form-group">
-                                                                {!! Form::submit('Delete', ['class' => 'button btn-primary btn-md']) !!}
+                                                        <!-- Modal content-->
+                                                        <div class="modal-content">
+                                                            <div class="modal-header d-flex justify-content-between">
+                                                                <h4 class="modal-title">@lang('general.Confirm action')</h4>
+                                                                <button type="button" class="close"
+                                                                    data-dismiss="modal">&times;</button>
                                                             </div>
-                                                            {!! Form::close() !!}
+                                                            <div class="modal-body">
+                                                                <p>@lang('general.Are you sure about this ?')</p>
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                {!! Form::open(['method' => 'DELETE', 'route' => ['user.shop.categories.destroy', $category->slug]]) !!}
+                                                                <div class="form-group">
+                                                                    {!! Form::submit('Delete', ['class' => 'button btn-primary btn-md']) !!}
+                                                                </div>
+                                                                {!! Form::close() !!}
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 </div>
-                                            </div>
-                                    @endif
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-                {{$categories->links('vendor.pagination.default')}}
-            </div> <!-- end card-body-->
-        </div> <!-- end card-->
-    </div> <!-- end col -->
-</div>
-<!-- end row -->
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                    {{ $categories->links('vendor.pagination.default') }}
+                </div> <!-- end card-body-->
+            </div> <!-- end card-->
+        </div> <!-- end col -->
+    </div>
+    <!-- end row -->
 @endsection
