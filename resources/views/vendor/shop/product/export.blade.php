@@ -7,6 +7,8 @@
        <div class="d-flex justify-content-between">
            <h4 class="header-title mb-3">@lang("vendor/shop/purchase/index.Select product to export")</h4>
            <button type="submit" class="btn btn-success waves-effect mb-2"><i class="mdi mdi-download"></i> @lang("general.Export")</button>
+           <button type="button" onclick="exportPdf()" class="btn btn-light waves-effect mb-2">@lang('general.Print pdf')</button>
+
        </div>
 
         <div class="table-responsive">
@@ -17,6 +19,7 @@
                     <th scope="col">@lang("general.Image")</th>
                     <th scope="col">@lang("general.Price")</th>
                     <th scope="col">@lang("general.Quantity")</th>
+                    <th scope="col">@lang("general.QrCode")</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -47,6 +50,7 @@
                             </td>
                             <td>XAF {{$product->price}}</td>
                             <td>{{$product->C_quantity()}}pcs</td>
+                            <td> <b>{{ \SimpleSoftwareIO\QrCode\Facades\QrCode::size(100)->generate($product->name) }}</b></td>
                         </tr>
                     @endforeach
 
@@ -55,6 +59,27 @@
             </table>
         </div>
     </form>
+
+    <div class="d-none">
+        <div id="pdf-print" class="table-responsive">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th scope="col">@lang("general.Product Name")</th>
+                        <th scope="col">@lang("general.QrCode")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($products as $product)
+                        <tr>
+                            <td>{{ $product->name }}</td>
+                            <td>{!! \SimpleSoftwareIO\QrCode\Facades\QrCode::size(100)->generate($product->name) !!}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
 @endsection
 
 @section('extrascript')
@@ -64,4 +89,25 @@
     this.checked = $that.is(':checked');
     });
     });
+@endsection
+@section('script')
+    <script>
+        
+        function exportPdf() {
+            var printContents = $('#pdf-print').html();
+            var w = window.open();
+            w.document.write('<html><head><title>Product Name and QR Code PDF</title></head><body>');
+            w.document.write('<h2>Product Name and QR Code PDF</h2>');
+            w.document.write(printContents);
+            w.document.write('</body>');
+            w.document.write('<scr' + 'ipt type="text/javascript">' +
+                'window.onload = function() { window.print(); window.close(); };' + '</sc' + 'ript>');
+            w.document.write('</html>');
+            w.document.close();
+            w.focus();
+            return true;
+        }
+
+  
+    </script>
 @endsection
