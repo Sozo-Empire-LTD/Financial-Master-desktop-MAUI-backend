@@ -6,9 +6,10 @@
         @csrf
        <div class="d-flex justify-content-between">
            <h4 class="header-title mb-3">@lang("vendor/shop/purchase/index.Select product to export")</h4>
+           <div>
            <button type="submit" class="btn btn-success waves-effect mb-2"><i class="mdi mdi-download"></i> @lang("general.Export")</button>
-           <button type="button" onclick="exportPdf()" class="btn btn-light waves-effect mb-2">@lang('general.Print pdf')</button>
-
+           <button type="button" onclick="exportPdf()" class="btn btn-light waves-effect mb-2">@lang('general.Print QR Code')</button>
+           </div>
        </div>
 
         <div class="table-responsive">
@@ -63,18 +64,19 @@
     <div class="d-none">
         <div id="pdf-print" class="table-responsive">
             <table class="table table-bordered">
-                <thead>
+                <thead >
                     <tr>
-                        <th scope="col">@lang("general.Product Name")</th>
-                        <th scope="col">@lang("general.QrCode")</th>
+                        <th style="padding-bottom: 40px; padding-top: 40px;" scope="col">@lang("general.Product Name")</th>
+                        <th style="padding-bottom: 40px; padding-top: 40px;"  scope="col">@lang("general.QR Code")</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach($products as $product)
-                        <tr>
-                            <td>{{ $product->name }}</td>
-                            <td>{!! \SimpleSoftwareIO\QrCode\Facades\QrCode::size(100)->generate($product->name) !!}</td>
-                        </tr>
+                    <tr >
+                            <td style="padding-bottom: 30px;">{{$product->name}}</td>
+                            <td style="padding-bottom: 30px;"> <b>{{ \SimpleSoftwareIO\QrCode\Facades\QrCode::size(100)->generate($product->name) }}</b></td>
+                    </tr>
+                   
                     @endforeach
                 </tbody>
             </table>

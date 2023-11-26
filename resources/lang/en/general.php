@@ -203,6 +203,7 @@ return [
     "Product Promotion" => "Product Promotion",
     "Promotions" => "Promotions",
     "QR Code" => "QR Code",
+    "Print QR Code" => "Print QR Code",
     "Product Type" => "Product Type",
     "Defects" => "Defects",
     "Purchases" => "Purchases",
