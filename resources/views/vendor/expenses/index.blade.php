@@ -14,6 +14,31 @@
                         data-plugin="custommodal" data-overlaycolor="#38414a"><i class="mdi mdi-plus-circle mr-1"></i>
                         Record Expenses </a>
                 </div>
+                <div class="{{ $search['q'] ? 'show' : '' }}" id="collapseFilter">
+                            <form action="{{ route('user.expenses.index') }}">
+                                <input type="hidden" name="limit" value="{{ $search['limit'] }}">
+                                <div class="row mt-3">
+                                    <div class="col-md-5">
+                                        <div class="form-group mx-sm-3 mb-2">
+                                            <div class="input-group" data-date="01/01/2014" data-date-format="dd/mm/yyyy">
+                                                <input type="date" placeholder="From..." value="{{ $search['from'] }}"
+                                                    class="form-control m-1" name="from">
+
+                                                <span class="input-group-addon m-1 d-flex align-items-center">To</span>
+                                                <input type="date" placeholder="To..." value="{{ $search['to'] }}"
+                                                    class="form-control m-1" name="to">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2 text-right d-flex align-items-start mb-4 mt-md-0">
+                                        <button class="btn btn-danger btn-md m-1" type="submit">@lang('general.Filter')</button>
+
+                                        <button type="button" onclick="print()"
+                                        class="btn btn-light btn-md m-1">@lang('general.Print')</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
                 <div id="layout" class="table-responsive">
                     <table class="table table-centered mb-0">
                         <thead class="thead-dark">
