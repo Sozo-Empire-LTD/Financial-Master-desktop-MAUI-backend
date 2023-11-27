@@ -97,7 +97,7 @@
                                 <b>{{ $item->purchases() - $item->sales() }}</b> Pcs
                             </h4>
 
-                            <h4 class="mb-2">Category : <span class="text-muted mr-2"></span>
+                            <h4 class="mb-2">@lang('general.Category') : <span class="text-muted mr-2"></span>
                                 <b>{{ $item->category->name }}</b>
                             </h4>
 

@@ -52,13 +52,14 @@ return [
     "Attendant" => "Attendant",
     "Invite User" => "Invite User",
     "Users, Roles & Permission" => "Users, Roles & Permission",
-    "Reset Password"=>"Reset Password",
+    "Reset Password" => "Reset Password",
     "Property" => "Property",
     "Value" => "Value",
     "New Defects" => "New Defects",
     "result" => "result",
-    "Select Category"=>"Select Category",
-    "Created by"=>"Created by",
+    "Select Category" => "Select Category",
+    "Created by" => "Created by",
+    "QrCode" => "Qr Code",
 
 
     // Expenses
@@ -216,7 +217,7 @@ return [
     "Defected Product" => "Defected Product",
     "Product Images" => "Product Images",
     "Created By" => "Created By",
-    "Select Your Language"=> "Select Your Language",
+    "Select Your Language" => "Select Your Language",
     "Created Date" => "Created Date",
     "Sale" => "Sale",
     "Sales" => "Sales",
