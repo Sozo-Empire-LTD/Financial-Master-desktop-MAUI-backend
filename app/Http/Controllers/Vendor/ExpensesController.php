@@ -10,7 +10,6 @@ use Illuminate\Support\Facades\DB;
 use DateTime;
 use Illuminate\Support\Facades\Session;
 use Carbon\Carbon;
-use App\Business;
 
 class ExpensesController extends Controller
 {
@@ -54,9 +53,9 @@ class ExpensesController extends Controller
         }
 
         $data['search'] = $search;
-       
-       
-       
+
+
+
 
         $data['title'] = "All Expenses";
          $data['expenses'] = $expensez->orderBy('id', 'DESC')->paginate(10);

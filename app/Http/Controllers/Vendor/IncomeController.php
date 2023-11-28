@@ -1,13 +1,12 @@
 <?php
 
 namespace App\Http\Controllers\Vendor;
-use App\Business;
+
 use App\Http\Controllers\Controller;
 use App\Income;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-
 use Illuminate\Support\Facades\Session;
 use Carbon\Carbon;
 
@@ -54,7 +53,7 @@ class IncomeController extends Controller
         $data['search'] = $search;
         $data['title'] = "All Income";
         $data['incomes'] = $incomez->orderBy('id', 'DESC')->paginate(10);
-       
+
         return view('vendor.income.index')->with($data);
     }
 
