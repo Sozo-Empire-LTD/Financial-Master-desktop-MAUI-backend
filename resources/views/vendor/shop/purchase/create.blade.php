@@ -258,7 +258,12 @@
             $('#purchase_body').html(html);
             $('#purchase_total').val(total);
             $('#dataV').val(sessionStorage.getItem('purchase'));
-                if (purchase.length == 0 || totalQuantity() == 0) {
+            
+            if ($('#purchase_body') === null) {} else {
+                $('#purchase_body').html(html);
+                $('#purchase_total').val(total);
+                $('#dataV').val(sessionStorage.getItem('purchase'));
+                if (cart.length == 0 || totalQuantity() == 0) {
                     if (!$('#deleteAll').hasClass('d-none')) {
                         $('#deleteAll').addClass('d-none');
                     }
@@ -300,6 +305,7 @@
             }
             $('#product_body').html(html);
         }
+
 
         function hasItemOnCart(item_id) {
             let items = JSON.parse(sessionStorage.getItem('purchase'));
