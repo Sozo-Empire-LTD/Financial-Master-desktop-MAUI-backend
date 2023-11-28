@@ -258,7 +258,7 @@
             $('#purchase_body').html(html);
             $('#purchase_total').val(total);
             $('#dataV').val(sessionStorage.getItem('purchase'));
-            
+
             if ($('#purchase_body') === null) {} else {
                 $('#purchase_body').html(html);
                 $('#purchase_total').val(total);
@@ -342,7 +342,7 @@
                     success: function(response) {
                         let html = "";
                         items = response.data;
-                        console.log(response.data);
+                        // console.log(response.data);
                         if(response.query == searchString){
                             sessionStorage.setItem('items', JSON.stringify(items));
                             refresh();
@@ -367,8 +367,8 @@
                     success: function(response) {
                         let html = "";
                         items = response.data;
-                        console.log(response.data[0]);
-                        console.log('response.data');
+                        // console.log(response.data[0]);
+                        // console.log('response.data');
                         sessionStorage.setItem('items', JSON.stringify(items));
                         refresh();
                         addToCart(response.data[0].id, response.data[0].name, response.data[0].price, response
