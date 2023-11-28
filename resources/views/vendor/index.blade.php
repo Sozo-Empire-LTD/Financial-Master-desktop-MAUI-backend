@@ -229,7 +229,7 @@
         function calculate(value) {
 
             if (value === 7) {
-                let weekdays = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+                let weekdays = ["Wednesday","Tuesday","Monday" ,"Sunday" ,"Saturday", "Friday" , "Thursday" ];
                 //Use the getDay() method to get the day.
                 let date = new Date();
                 let day = date.getDay();
@@ -305,14 +305,8 @@
                     month = 12
                 }
                 let month_days = new Date(year, month, 0).getDate();
-                console.log(month_days)
-                for (let i = day; i > day - 30; i--) {
-                    if (i < 0) {
-                        label.push(month_days + i);
-                    } else if (i === 0) {
-                        label.push(month_days);
-
-                    } else
+                console.log(month)
+                for (let i =1; i <=month_days; ++i) {                   
                         label.push(i);
                 }
                 for (let i = 0; i < 30; i++) {
