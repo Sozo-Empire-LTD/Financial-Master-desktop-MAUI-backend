@@ -7,6 +7,8 @@ use App\Income;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Session;
+use Carbon\Carbon;
 
 class IncomeController extends Controller
 {
@@ -18,10 +20,40 @@ class IncomeController extends Controller
         $this->middleware('permission:delete_income', ['only' => ['delete']]);
     }
 
-    public function index()
+    public function index(Request $request)
     {
+        $search = [
+            'q' => null,
+            'limit' => 20,
+            'to' => Carbon::now(),
+            'from' => Carbon::now()->subWeek()
+        ];
+        $incomez = \App\Business::find(get_b())->incomes();
+
+        if ($request->get('from')) {
+            $search['from'] = $request->get('from');
+            $incomez = $incomez->where('updated_at', '>=', Carbon::make($search['from']));
+        }
+
+
+        if ($request->get('to')) {
+            $search['to'] = $request->get('to');
+            $incomez = $incomez->where('updated_at', '<=', Carbon::make($search['to'])->addDay());
+        }
+
+        if ($request->get('limit')) {
+            $search['limit'] = $request->get('limit');
+            Session::put('per_page', $request->limit);
+        } else {
+            if (!empty(Session::get('per_page'))) {
+                $search['limit'] = Session::get('per_page');
+            }
+        }
+
+        $data['search'] = $search;
         $data['title'] = "All Income";
-        $data['incomes'] = \App\Business::find(get_b())->incomes()->orderBy('id', 'DESC')->paginate(10);
+        $data['incomes'] = $incomez->orderBy('id', 'DESC')->paginate(10);
+
         return view('vendor.income.index')->with($data);
     }
 

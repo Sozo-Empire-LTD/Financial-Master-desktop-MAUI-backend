@@ -3,7 +3,7 @@
     <link href="{{ url('/assets') }}/libs/custombox/custombox.min.css" rel="stylesheet">
 @endsection
 @section('section')
-    <x-bread stitle="Products" route="user.shop.products.index" :title="$title" />
+    <x-bread-crump stitle="Products" route="user.shop.products.index" :title="$title" />
 
     <div class="row">
         <div class="col-12">

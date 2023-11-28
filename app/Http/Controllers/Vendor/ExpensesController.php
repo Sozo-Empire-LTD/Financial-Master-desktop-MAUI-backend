@@ -8,6 +8,8 @@ use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use DateTime;
+use Illuminate\Support\Facades\Session;
+use Carbon\Carbon;
 
 class ExpensesController extends Controller
 {
@@ -19,10 +21,45 @@ class ExpensesController extends Controller
         $this->middleware('permission:delete_expenses', ['only' => ['delete']]);
     }
 
-    public function index()
+    public function index(Request $request)
     {
+
+        $search = [
+            'q' => null,
+            'limit' => 20,
+            'to' => Carbon::now(),
+            'from' => Carbon::now()->subWeek()
+        ];
+        $expensez = \App\Business::find(get_b())->expenses();
+
+        if ($request->get('from')) {
+            $search['from'] = $request->get('from');
+            $expensez = $expensez->where('updated_at', '>=', Carbon::make($search['from']));
+        }
+
+
+        if ($request->get('to')) {
+            $search['to'] = $request->get('to');
+            $expensez = $expensez->where('updated_at', '<=', Carbon::make($search['to'])->addDay());
+        }
+
+        if ($request->get('limit')) {
+            $search['limit'] = $request->get('limit');
+            Session::put('per_page', $request->limit);
+        } else {
+            if (!empty(Session::get('per_page'))) {
+                $search['limit'] = Session::get('per_page');
+            }
+        }
+
+        $data['search'] = $search;
+
+
+
+
         $data['title'] = "All Expenses";
-        $data['expenses'] = \App\Business::find(get_b())->expenses()->orderBy('id', 'DESC')->paginate(10);
+         $data['expenses'] = $expensez->orderBy('id', 'DESC')->paginate(10);
+        // $data['expenses'] = \App\Business::find(get_b())->expenses()->orderBy('id', 'DESC')->paginate(10);
         return view('vendor.expenses.index')->with($data);
     }
 
