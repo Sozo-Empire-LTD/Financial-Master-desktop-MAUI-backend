@@ -188,10 +188,110 @@
             </div> <!-- end card-box-->
         </div>
     </div>
+
+    <div class="d-none">
+        <div id="print" class="table-responsive print-content">
+            <table style="font-size: 35px; font-family: monospace;" class="table table-centered mb-0">
+            <thead class="thead-dark">
+                            <tr>
+                                <th>SN</th>
+                                <th>@lang('general.Category')</th>
+                                <th>@lang('general.Title')</th>
+                                <th>@lang('general.Amount')</th>
+                                <th>@lang('general.Actual Date')</th>
+                                <th>@lang('general.Inserted Date')</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @php
+                                $total = 0;
+                            @endphp
+                            @foreach ($incomes as $k => $income)
+                                <tr>
+                                    <td>
+                                        {{ $k + 1 }}
+                                    </td>
+                                    <td>{{ $income->category->name }}</td>
+                                    <td>{{ $income->title }}</td>
+                                    @php
+                                        $total += $income->amount;
+                                    @endphp
+                                    <td>{{ $income->amount }}</td>
+                                    <td>
+                                        {{ $income->created_at->format('d/m/Y') }}
+                                    </td>
+                                    <td>
+                                        {{ $income->updated_at->format('d/m/Y') }}
+                                    </td>
+                                    
+                                </tr>
+                            @endforeach
+                            <tr>
+                                <th></th>
+                                <th></th>
+                                <th></th>
+                                <th>@lang('general.Total')</th>
+                                <th></th>
+                                
+                               
+                                <th>XAF {{ $total }}</th>
+                                <th style="width: 125px;"></th>
+                            </tr>
+                        </tbody>
+            </table>
+        </div>
+    </div>
 @endsection
 
 
 @section('script')
     <script src="{{ url('/assets') }}/libs/custombox/custombox.min.js"></script>
-    <script></script>
+    <script>
+        function print() {
+            var printContents = $('#print').html();
+            var thisYear = new Date().getFullYear();
+            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear +
+                ' Sozo Empire Ltd. All Rights Reserved.</div>';
+
+
+
+            w = window.open();
+            w.document.write('<html><head>');
+            w.document.write(
+                '<link rel="stylesheet" href="{{ url('/assets') }}/css/bootstrap.min.css" type="text/css" />');
+            w.document.write('<link rel="stylesheet" href="{{ url('/assets') }}/css/app.min.css" type="text/css" />');
+            w.document.write('<link rel="stylesheet" href="{{ url('/assets') }}/css/xeus.css" type="text/css" />');
+            w.document.write('<style> .btn,a,button{ display: none} </style>');
+            w.document.write('</head><body>');
+            w.document.write('<div class="clearfix">' +
+                '                    <div class="float-left">' +
+                '                        <img src="{{ url('public/image/logo-clr.png') }}" alt="" height="35">' +
+                '                    </div>' +
+                '                    <div class="float-right">' +
+                '                        <h4 class="m-0 d-print-none">Income Invoice</h4>' +
+                '                    </div>' +
+                '                </div>'+
+                '               <div class="row">' +
+                '                    <div class="col-md-4">' +
+                '                        <div class="mt-3">' +
+                '                            <p><b>Shop Name: {{ \App\Business::find(get_b())->name }}</b></p>' +
+                '                            <p><b>Shop Address: {{ \App\Business::find(get_b())->address }}</b></p>' +
+                '                            <p><b>Shop Phone: {{ \App\Business::find(get_b())->phone }}</b></p>' +
+                '                            <p><b>Printed Date: {{ \Carbon\Carbon::now()->format('d M Y') }}</b></p>' +
+                '                        </div>' +
+                '' +
+                '                    </div><!-- end col -->')
+            {{--            w.document.write('<h2 class="mt-4">{{$title}}</h2>'); --}}
+            w.document.write(printContents);
+            w.document.write(copyrightText);
+            w.document.write('</body>');
+            w.document.write('<scr' + 'ipt type="text/javascript">' +
+                'window.onload = function() { window.print(); window.close(); };' + '</sc' + 'ript>');
+            w.document.write('</html>');
+            w.document.close();
+            w.focus();
+            return true;
+        }
+    </script>
 @endsection
