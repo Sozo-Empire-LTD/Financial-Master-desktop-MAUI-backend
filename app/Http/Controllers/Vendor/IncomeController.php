@@ -9,8 +9,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\Session;
-use Carbon\Carbon;
 
 class IncomeController extends Controller
 {
@@ -77,7 +75,7 @@ class IncomeController extends Controller
             if (request('date')) {
                 $input['created_at'] = \request('date');
             }
-            \App\Income::create($input);
+            Income::create($input);
             $transaction = [];
             $transaction['amount'] = $request->amount;
             $transaction['business_id'] = get_b();

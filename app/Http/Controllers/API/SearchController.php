@@ -85,6 +85,11 @@ class SearchController extends Controller
         ]);
     }
 
+    /**
+     * Summary of products
+     * @param \Illuminate\Http\Request $request
+     * @return \Illuminate\Http\JsonResponse|mixed
+     */
     public function products(Request $request)
     {
         $param = $request->param;
@@ -129,6 +134,7 @@ class SearchController extends Controller
             'query' => $param
         ]);
     }
+
     public function customers(Request $request)
     {
         $param = $request->param;
@@ -159,17 +165,5 @@ class SearchController extends Controller
             'success' => '200',
             'data' => Products::collection($final)
         ]);
-    }
-
-    public function businesses()
-    {
-    }
-
-    public function sales()
-    {
-    }
-
-    public function purchase()
-    {
     }
 }
