@@ -37,12 +37,12 @@
                                     <small>@lang('general.page') {{ $sales->currentPage() }} of {{ $sales->total() }}
                                         @lang('general.result')</small>
                                     <a href="{{ route('user.shop.sales.purchaseTable') }}"
-                                        class="btn btn-info waves-effect waves-light mb-2 mx-2"><i
+                                        class="btn btn-info waves-effect waves-light mb-2 mx-2" title="View sales table" ><i
                                             class="mdi mdi-table mr-1"></i> @lang('general.Sales Table')</a>
                                     <a href="{{ route('user.shop.sales.create') }}"
-                                        class="btn btn-danger waves-effect waves-light mb-2 mx-2"><i
+                                        class="btn btn-danger waves-effect waves-light mb-2 mx-2" title="Add sale" ><i
                                             class="mdi mdi-basket mr-1 "></i> @lang('general.Add')</a>
-                                    <button type="button" onclick="print()"
+                                    <button type="button" onclick="print()" title="Print sales" 
                                         class="btn btn-light waves-effect mr-1 mb-2">@lang('general.Print')</button>
                                 </div>
                             </div>

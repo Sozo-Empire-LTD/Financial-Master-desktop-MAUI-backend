@@ -21,7 +21,7 @@
                                 <a href="{{ route('user.shop.promotions.create') }}"
                                     class="btn btn-danger waves-effect waves-light mb-2 mx-2"><i
                                         class="mdi mdi-basket mr-1"></i> Add</a>
-                                <button type="button" onclick="print()"
+                                <button type="button" onclick="print()" title="Print promotions" 
                                     class="btn btn-light waves-effect mb-2">@lang('general.Print')</button>
                             </div>
                         </div>

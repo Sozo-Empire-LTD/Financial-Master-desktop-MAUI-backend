@@ -67,7 +67,7 @@
                                         <x-status :status="$user->b(get_b())->status" />
                                     </td>
                                     <td>
-                                        <a href="{{ route('user.view', $user->slug) }}" class="btn btn-sm btn-success">
+                                        <a href="{{ route('user.view', $user->slug) }}" title="view user" class="btn btn-sm btn-success">
                                             view</a>
                                     </td>
                             </tr>

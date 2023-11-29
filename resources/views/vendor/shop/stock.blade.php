@@ -40,8 +40,8 @@
                     </div>
                     <div class="col-lg-3">
                         <div class="text-lg-right m-2">
-                            <a href="{{route('user.shop.export_product')}}" class="btn btn-danger waves-effect waves-light mb-2 mr-2"><i class="mdi mdi-printer mr-1"></i> @lang("general.Export")</a>
-                            <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2">@lang("general.Print")</button>
+                            <a href="{{route('user.shop.export_product')}}" title="Export Daily profit reports"  class="btn btn-danger waves-effect waves-light mb-2 mr-2"><i class="mdi mdi-printer mr-1"></i> @lang("general.Export")</a>
+                            <button type="button" onclick="print()" title="Print Daily profit reports" class="btn btn-light waves-effect mb-2">@lang("general.Print")</button>
                         </div>
                     </div>
                 </div>

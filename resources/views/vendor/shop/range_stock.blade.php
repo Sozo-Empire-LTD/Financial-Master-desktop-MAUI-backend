@@ -54,11 +54,11 @@
                         </div>
                         <div class="col-lg-4">
                             <div class="text-lg-right m-1">
-                                <a href="{{ route('user.shop.export_product') }}"
+                                <a href="{{ route('user.shop.export_product') }}" title="Export date range reports" 
                                     class="btn btn-danger waves-effect waves-light mb-2 mr-2"><i
                                         class="mdi mdi-printer mr-1"></i>
                                     @lang('general.Export')</a>
-                                <button type="button" onclick="print()"
+                                <button type="button" onclick="print()" title="Print date range reports" 
                                     class="btn btn-light waves-effect mb-2">@lang('general.Print')</button>
                             </div>
                         </div>

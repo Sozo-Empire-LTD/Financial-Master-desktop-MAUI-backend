@@ -33,7 +33,7 @@
                         </div>
                         <div class="col-lg-3">
                             <div class="text-lg-right">
-                                <button type="button" onclick="print()"
+                                <button type="button" onclick="print()" title="Print general reports"
                                     class="btn m-2 btn-light waves-effect mb-2">@lang('general.Print')</button>
                             </div>
                         </div>

@@ -18,7 +18,7 @@
                             <div class="text-sm-right col-sm-12 ">
                                 @if (\Auth::user()->hasPermissionTo(get_b(), 'create_users'))
                                     <a href="#custom-modal" class="btn btn-danger waves-effect waves-light"
-                                        data-animation="fadein" data-plugin="custommodal" data-overlaycolor="#38414a"><i
+                                        data-animation="fadein" data-plugin="custommodal"title="Invite a new user to a shop"  data-overlaycolor="#38414a"><i
                                             class="mdi mdi-plus-circle mr-1"></i> @lang('general.Invite User') </a>
                                 @endif
                             </div>

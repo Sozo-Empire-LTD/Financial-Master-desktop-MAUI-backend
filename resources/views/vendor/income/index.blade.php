@@ -11,7 +11,7 @@
                 <div class="d-flex align-items-center mb-2 justify-content-between">
                     <h4 class="header-title mb-3">Recent Income</h4>
 
-                        <a href="#custom-modal" class="btn btn-danger waves-effect waves-light" data-animation="fadein"
+                        <a href="#custom-modal" class="btn btn-danger waves-effect waves-light" data-animation="fadein" title="Record income" 
                         data-plugin="custommodal" data-overlaycolor="#38414a"><i class="mdi mdi-plus-circle mr-1"></i>
                         Record Income </a>
                 </div>
@@ -34,7 +34,7 @@
                                     <div class="col-md-2 text-right d-flex align-items-start mb-4 mt-md-0">
                                         <button class="btn btn-danger btn-md m-1" type="submit">@lang('general.Filter')</button>
 
-                                        <button type="button" onclick="print()"
+                                        <button type="button" onclick="print()" title="Print income" 
                                         class="btn btn-light btn-md m-1">@lang('general.Print')</button>
                                     </div>
 

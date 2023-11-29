@@ -36,8 +36,8 @@
                                     <small class="m-1 mt-3 align-items-center">page {{ $debts->currentPage() }} of
                                         {{ $debts->total() }} result</small>
                                     {{-- <a href="{{route('user.shop.purchase.purchaseTable')}}" class="btn btn-info waves-effect waves-light mb-2 mx-2"><i class="mdi mdi-table mr-1"></i><span class="visible-xs-inline-block">Purchase Table</span></a> --}}
-                                    {{-- <a href="{{route('user.shop.customers.create')}}" class="btn btn-danger waves-effect waves-light mb-2 mx-2"><i class="mdi mdi-basket mr-1"></i> Add</a> --}}
-                                    <button type="button" onclick="print()"
+                                    {{-- <a href="{{route('user.shop.customers.create')}}" class="btn btn-danger waves-effect waves-light mb-2 mx-2" title="Add debt" ><i class="mdi mdi-basket mr-1"></i> Add</a> --}}
+                                    <button type="button" onclick="print()" title="Print debts" 
                                         class="btn btn-light waves-effect mb-2 m-1">@lang('general.Print')</button>
                                 </div>
                             </div>

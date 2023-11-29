@@ -8,7 +8,7 @@
                     <div class="row mb-2">
                         <div class="col-lg-12">
                             <div class="text-lg-right">
-                                <button type="button" onclick="print()"
+                                <button type="button" onclick="print()" title="Print category reports"
                                     class="btn btn-light waves-effect mb-2">@lang('general.Print')</button>
                             </div>
                         </div>

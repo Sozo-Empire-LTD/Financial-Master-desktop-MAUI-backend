@@ -32,12 +32,12 @@
                             @if(\Auth::user()->hasPermissionTo(get_b(),"create_products"))
                                 <div class="text-lg-right d-flex flex-nowrap mt-3 mt-lg-0">
 {{--                                    <a href="#import" data-animation="fadein" data-plugin="custommodal" data-overlaycolor="#38414a"--}}
-{{--                                       class="btn btn-success waves-effect m-1 waves-light">--}}
+{{--                                       class="btn btn-success waves-effect m-1 waves-light" title="Import companies" >--}}
 {{--                                        <i class="mdi mdi-import mr-1"></i> @lang("general.Import")</a>--}}
 {{--                                    <a href="{{route('user.shop.export_product')}}"--}}
-{{--                                       class="btn btn-primary waves-effect m-1 waves-light">--}}
+{{--                                       class="btn btn-primary waves-effect m-1 waves-light" title="Export companies" >--}}
 {{--                                        <i class="mdi mdi-export mr-1"></i> @lang("general.Export")</a>--}}
-                                    <a href="{{route('user.shop.companies.create')}}" class="btn btn-danger m-1 waves-effect waves-light">
+                                    <a href="{{route('user.shop.companies.create')}}"title="Add company"  class="btn btn-danger m-1 waves-effect waves-light">
                                         <i class="mdi mdi-plus-circle mr-1"></i> @lang("general.Add Company")</a>
                                 </div>
                             @endif

@@ -39,16 +39,16 @@
                             @if (\Auth::user()->hasPermissionTo(get_b(), 'create_products'))
                                 <div class="text-lg-right d-flex flex-nowrap mt-3 mt-lg-0">
                                     <a href="#import" data-animation="fadein" data-plugin="custommodal"
-                                        data-overlaycolor="#38414a" class="btn btn-success waves-effect m-1 waves-light">
+                                        data-overlaycolor="#38414a" class="btn btn-success waves-effect m-1 waves-light" title="Import products">
                                         <i class="mdi mdi-import mr-1"></i> @lang('general.Import')</a>
                                     <a href="{{ route('user.shop.export_product') }}"
-                                        class="btn btn-primary waves-effect m-1 waves-light">
+                                        class="btn btn-primary waves-effect m-1 waves-light" title="Export products">
                                         <i class="mdi mdi-export mr-1"></i> @lang('general.Export')</a>
                                     <a href="{{ route('user.shop.products.create') }}"
-                                        class="btn btn-danger m-1 waves-effect waves-light">
+                                        class="btn btn-danger m-1 waves-effect waves-light" title="Add products">
                                         <i class="mdi mdi-plus-circle mr-1"></i> @lang('general.Add Product')</a>
                                     <a href="{{ url('pos/products/restore') }}"
-                                        class="btn btn-info m-1 waves-effect waves-light">
+                                        class="btn btn-info m-1 waves-effect waves-light" title="Restore products">
                                         <i class="mdi mdi-plus-circle mr-1"></i> @lang('general.Restore Products')</a>
                                 </div>
                             @endif

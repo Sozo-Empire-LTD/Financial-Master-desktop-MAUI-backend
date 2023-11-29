@@ -105,7 +105,7 @@
 
                         <div class="col-lg-3">
                             <div class="text-lg-right">
-                                <button type="button" onclick="print()"
+                                <button type="button" onclick="print()"title="Print sales report"
                                     class="btn btn-light m-2 waves-effect">@lang('general.Print')</button>
                             </div>
                         </div>
