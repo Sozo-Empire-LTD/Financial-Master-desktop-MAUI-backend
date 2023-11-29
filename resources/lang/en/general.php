@@ -170,6 +170,7 @@ return [
     "Transaction Id" => "Transaction Id",
     "Agent Name" => "Agent Name",
     "Total Price" => "Total Price",
+    "Total Items" => "Total Items",
     "Times Sold" => "Times Sold",
     "General" => "General",
     "Please enter description" => "Please enter description",

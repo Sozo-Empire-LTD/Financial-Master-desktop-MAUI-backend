@@ -84,7 +84,7 @@
                                     <th>@lang('general.Client Name')</th>
                                     <th>@lang('general.Agent Name')</th>
                                    <th>@lang('general.Cashier Name')</th>
-                                    <th>@lang('general.Products')</th>
+                                    <th data-toggle="tooltip" title="Total Products Quantity In Order">@lang('general.Total Items')</th>
                                     <th>@lang('general.Actual Date')</th>
                                     <th>@lang('general.Inserted Date')</th>
                                     <th>@lang('general.Total')</th>
@@ -128,17 +128,21 @@
                                             </td>
 
 
-                                            <td>
-                                                @foreach ($sale->salesProduct()->paginate(3) as $product)
-                                                    @if ($product->product)
-                                                        <a
-                                                            href="{{ route('user.shop.products.show', $product->product->slug) }}">
-                                                            <span>{{ $product->product->name ? $product->product->name : '' }},
-                                                            </span>
-                                                        </a>
-                                                    @endif
-                                                @endforeach
-                                            </td>
+                                            <td style="text-align:center;">
+                                            @php
+                                                $totalQuantity = 0;
+                                            @endphp
+
+                                            @foreach ($sale->salesProduct as $product)
+                                                @if ($product->product)
+                                                    @php
+                                                        $totalQuantity += $product->quantity;
+                                                    @endphp
+                                                @endif
+                                            @endforeach
+
+                                            <span>{{ $totalQuantity }}</span>
+                                        </td>
                                             <td>
                                                 {{ $sale->created_at->format('d/m/Y') }}
                                             </td>
@@ -291,6 +295,12 @@
 @endsection
 
 @section('script')
+    <script>
+        $(document).ready(function() {
+            console.log('Script is running');
+            $('[data-toggle="tooltip"]').tooltip();
+        });
+    </script>
     <script>
         function print() {
             var printContents = $('#print').html();
