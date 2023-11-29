@@ -111,7 +111,7 @@
                                             {{ ucwords($agentUser ? $agentUser->first_name : 'N/A') }}
                                             {{ ucwords($agentUser ? $agentUser->last_name : 'N/A') }}
                                         </td>
-                                        <td style="text-align:center;">
+                                        <td class="align-items-center">
                                             @php
                                                 $totalQuantity = 0;
                                             @endphp

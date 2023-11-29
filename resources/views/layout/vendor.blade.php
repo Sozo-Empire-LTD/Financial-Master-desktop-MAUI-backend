@@ -18,7 +18,9 @@
         href="{{ url('/assets') }}/libs/bootstrap-daterangepicker/daterangepicker.css" />
     <link href="{{ url('/assets') }}/css/app.min.css" rel="stylesheet" type="text/css" />
     <link href="{{ url('/assets') }}/css/xeus.css" rel="stylesheet" type="text/css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-select@1.13.14/dist/css/bootstrap-select.min.css">
+    <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-select@1.13.14/dist/css/bootstrap-select.min.css" />
+    <link rel="stylesheet" href="{{ url('/css') }}/h-style.css" type="text/css" />
     @yield('style')
 </head>
 <?php
