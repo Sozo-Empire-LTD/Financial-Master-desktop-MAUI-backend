@@ -42,28 +42,38 @@ class TransferController extends Controller
 
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
-            $sales = $sales->where(function ($query) use ($search) {
-                $query->where('client_name', 'like', '%' . $search['q'] . '%')
-                      ->orWhereHas('user', function ($subquery) use ($search) {
-                          $subquery->where('first_name', 'like', '%' . $search['q'] . '%')
-                                   ->orWhere('last_name', 'like', '%' . $search['q'] . '%');
-                      });
-            });
-            $purchases = $purchases->where(function ($query) use ($search) {
-                $query->where('supplier', 'like', '%' . $search['q'] . '%')
-                      ->orWhereHas('user', function ($subquery) use ($search) {
-                          $subquery->where('first_name', 'like', '%' . $search['q'] . '%')
-                                   ->orWhere('last_name', 'like', '%' . $search['q'] . '%');
-                      });
-            });
+            $sales = $sales->with('user')
+                ->where(function ($query) use ($search) {
+                    $query->where('client_name', 'like', '%' . $search['q'] . '%')
+                        ->orWhereHas('user', function ($subquery) use ($search) {
+                            $subquery->where('first_name', 'like', '%' . $search['q'] . '%')
+                                ->orWhere('last_name', 'like', '%' . $search['q'] . '%');
+                        });
+                });
+
+            // Search for purchases with search by agent name and
+            $purchases = $purchases->with('user')
+                ->where(function ($query) use ($search) {
+                    $query->where('supplier', 'like', '%' . $search['q'] . '%')
+                        ->orWhereHas('user', function ($subquery) use ($search) {
+                            $subquery->where('first_name', 'like', '%' . $search['q'] . '%')
+                                ->orWhere('last_name', 'like', '%' . $search['q'] . '%');
+                        });
+                });
         }
+
+        /**
+         * Pick start date function
+         */
         if ($request->get('from')) {
             $search['from'] = $request->get('from');
             $sales = $sales->where('updated_at', '>=', Carbon::createFromFormat('Y-m-d', $search['from'])->format('Y-m-d'));
             $purchases = $purchases->where('updated_at', '>=', Carbon::createFromFormat('Y-m-d', $search['from'])->format('Y-m-d'));
         }
 
-
+        /**
+         * End date function
+         */
         if ($request->get('to')) {
             $search['to'] = $request->get('to');
             $sales = $sales->where('updated_at', '<=', Carbon::createFromFormat('Y-m-d', $search['to'])->addDay()->format('Y-m-d'));
@@ -109,7 +119,7 @@ class TransferController extends Controller
             // Current page
             ['path' => $request->url(), 'query' => $request->query()] // We need this so we can keep all old query parameters from the url
         );
-        Log::debug(json_decode($data['sales']));
+        // Log::debug(json_decode($data['sales']));
         return view('vendor.shop.transfers.index')->with($data);
     }
 

@@ -42,11 +42,10 @@ class PurchaseController extends Controller
 
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
-
+            $search[''] = $request->get('');
             $purchases = $purchases->with(['user', 'products'])
                 ->where('type', 'NORMAL')
                 ->where(function ($query) use ($search) {
-
                     $columns = ['supplier', 'amount'];
                     foreach ($columns as $column) {
                         $query->orWhere($column, 'LIKE', '%' . $search['q'] . '%');
@@ -54,9 +53,28 @@ class PurchaseController extends Controller
                     $query->orWhereHas('products', function ($q) use ($search) {
                         $q->where('name', 'like', '%' . $search['q'] . '%');
                     });
-                })->orWhereHas('user', function ($q) use ($search) {
+
+                    // Search by agent name using agent_id
+                    $agentName = $search['q'];
+                    $query->orWhereHas('user', function ($q) use ($agentName) {
+                        $q->where('first_name', 'like', '%' . $agentName . '%')
+                            ->orWhere('last_name', 'like', '%' . $agentName . '%');
+                    });
+                })
+                ->orWhereHas('user', function ($q) use ($search) {
+                    $q->whereIn('id', function ($query) use ($search) {
+                        $agentName = $search['q'];
+                        $query->select('id')
+                            ->from('users')
+                            ->where('first_name', 'like', '%' . $agentName . '%')
+                            ->orWhere('last_name', 'like', '%' . $agentName . '%');
+                    });
+                })
+
+                // Search by Client Name using
+                ->orWhereHas('user', function ($q) use ($search) {
                     $q->where('first_name', 'like', '%' . $search['q'] . '%')
-                    ->orWhere('last_name', 'like', '%' . $search['q'] . '%');
+                        ->orWhere('last_name', 'like', '%' . $search['q'] . '%');
                 });
         }
 

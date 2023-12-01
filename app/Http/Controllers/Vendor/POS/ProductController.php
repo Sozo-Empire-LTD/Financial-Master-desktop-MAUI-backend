@@ -115,8 +115,8 @@ class ProductController extends Controller
         }
 
         $categories_id = Product::where('shop_id', get_b())
-        ->pluck('category_id')
-        ->unique();
+            ->pluck('category_id')
+            ->unique();
         $new_category = [];
         $i = 0;
         foreach ($categories_id as $id) {

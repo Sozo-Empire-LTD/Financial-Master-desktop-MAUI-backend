@@ -40,7 +40,7 @@
                                     <a href="{{ route('user.shop.transfers.create') }}"
                                         class="btn btn-danger waves-effect waves-light mb-2 mx-2"><i
                                             class="mdi mdi-basket mr-1"></i> Add</a>
-                                    <button type="button" onclick="print()" title="Print transfers" 
+                                    <button type="button" onclick="print()" title="Print transfers"
                                         class="btn btn-light waves-effect mb-2">@lang('general.Print')</button>
                                 </div>
                             </div>
@@ -57,7 +57,7 @@
 
                                     <div class="col-md-5">
                                         <div class="form-group mx-sm-3 mb-2">
-                                            <div class="input-group" data-date="01/01/2014" data-date-format="mm/dd/yyyy">
+                                            <div class="input-group" data-date="01/01/2014" data-date-format="dd/mm/yyyy">
                                                 <input type="date" placeholder="From..." value="{{ $search['from'] }}"
                                                     class="form-control m-2" name="from">
                                                 <span
