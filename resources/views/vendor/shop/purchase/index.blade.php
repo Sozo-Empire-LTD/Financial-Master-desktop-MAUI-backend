@@ -139,7 +139,7 @@
                                             {{ $purchase->amount }}
                                         </td>
                                         <td>
-                                            @if (Auth::user()->hasPermissions(get_b(), 'delete_transactions'))
+                                            @if (Auth::user()->hasPermissions(get_b(), 'delete_purchases'))
                                                 <button data-toggle="modal" data-target="#modals{{ $purchase->id }}"
                                                     class="btn btn-outline-light action-icon text-red">
                                                     <span>@lang('general.Delete')</span> <i
