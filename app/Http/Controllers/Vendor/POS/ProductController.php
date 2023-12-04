@@ -52,6 +52,13 @@ class ProductController extends Controller
             ->with('category')
             ->groupBy('products.id')
             ->orderBy('products.name');
+    
+        $baseProductsQuery = Business::find(get_b())->products()
+            ->leftJoin('sales_product', 'products.id', '=', 'sales_product.product_id')
+            ->selectRaw('products.*, COALESCE(sum(sales_product.quantity),0) total')
+            ->with('category')
+            ->groupBy('products.id')
+            ->orderBy('products.name');
 
             
     
@@ -98,9 +105,24 @@ class ProductController extends Controller
                 $filteredProductsQuery = $filteredProductsQuery->where('location', $search['location']);
             }
 
-             $categories_id = Product::where('shop_id', get_b())
-            ->pluck('category_id')
-            ->unique();
+        
+            if ($request->get('limit')) {
+                $search['limit'] = $request->get('limit');
+                Session::put('per_page', $request->limit);
+            } else {
+                if (!empty(Session::get('per_page'))) {
+                    $search['limit'] = Session::get('per_page');
+                }
+            }
+
+
+            $locations = $baseProductsQuery->pluck('location')->unique();
+
+       
+
+            $categories_id = Product::where('shop_id', get_b())
+                ->pluck('category_id')
+                ->unique();
             $new_category = [];
             $i = 0;
             foreach ($categories_id as $id) {
@@ -113,6 +135,7 @@ class ProductController extends Controller
             }
             $categories = collect($new_category);
 
+     
 
         if ($request->has('category')) {
             $search['category'] = $request->get('category');
@@ -123,78 +146,6 @@ class ProductController extends Controller
                 $filteredProductsQuery = $filteredProductsQuery->whereHas('category', function ($query) use ($search) {
                     $query->where('name', $search['category']);
                 });
-            }
-        }
-        
-
-        
-    
-        
-
-        if ($request->get('limit')) {
-            $search['limit'] = $request->get('limit');
-            Session::put('per_page', $request->limit);
-        } else {
-            if (!empty(Session::get('per_page'))) {
-                $search['limit'] = Session::get('per_page');
-            }
-        }
-
-
-        $locations = $baseProductsQuery->pluck('location')->unique();
-
-        $locations = Product::where('shop_id', get_b())
-            ->pluck('location')
-            ->unique();
-
-        if ($request->get('location')) {
-            $search['location'] = $request->get('location');
-            $all_products = Product::all();
-            $shop_products = $all_products->where('shop_id', get_b());
-            // dd($shop_products);
-            $new_products = [];
-            foreach ($shop_products as $shop_product) {
-                if ($search['location'] == $shop_product->location) {
-                    array_push($new_products, $shop_product);
-                }
-            }
-            $products = collect($new_products);
-            $products = $products->sortBy('name');
-            //    Log::debug($products->get());
-        }
-
-        $categories_id = Product::where('shop_id', get_b())
-            ->pluck('category_id')
-            ->unique();
-        $new_category = [];
-        $i = 0;
-        foreach ($categories_id as $id) {
-            $category[$i] = Category::where('id', $id)->first();
-            // dd( $category[$i]->name);
-            if ($category[$i]) {
-                array_push($new_category, $category[$i]->name);
-                $i++;
-            }
-        }
-        $categories = collect($new_category);
-
-        if ($request->has('category')) {
-            $search['category'] = $request->get('category');
-            $all_products = Product::all();
-            $shop_products = $all_products->where('shop_id', get_b());
-            $category = Category::where('name', $search['category'])->first();
-
-            if ($category) {
-                $categories_id = $category->id;
-                $new_category_products = [];
-
-                foreach ($shop_products as $shop_product) {
-                    if ($categories_id == $shop_product->category_id) {
-                        array_push($new_category_products, $shop_product);
-                    }
-                }
-                $products = collect($new_category_products);
-                $products = $products->sortBy('name');
             }
         }
 
