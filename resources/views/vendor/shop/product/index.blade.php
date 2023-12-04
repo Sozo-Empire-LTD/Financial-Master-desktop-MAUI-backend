@@ -63,6 +63,19 @@
                                     <input type="text" name="q" value="{{ $search['q'] }}"
                                         class="form-control m-3" placeholder="@lang('general.Type here to search')...">
                                 </div>
+                                <div class="col-md-2 mt-3 mr-md-3 mt-md-0">
+                                    <select class="selectpicker show-tick border border-4 m-3 rounded"
+                                        data-style="btn-white text-dark" date-width='100px' name="sort"
+                                        id="status-select">
+                                        <option {{ $search['sort'] === 'all' ? 'selected' : '' }} selected="all"
+                                            value="all">@lang('general.Name')</option>
+                                        <!-- <option {{ $search['sort'] === 'quantity' ? 'selected' : '' }} value="quantity">
+                                            @lang('general.Quantity')</option> -->
+                                        <option {{ $search['sort'] === 'price' ? 'selected' : '' }} value="price">
+                                            @lang('general.Price')</option>
+                                      
+                                    </select>
+                                </div>
 
                                 <div class="col-md-2 mt-3 ml-md-3 mt-md-3">
                                     <select class="selectpicker border rounded show-tick" data-live-search="true"
@@ -85,20 +98,7 @@
                                         @endforeach
                                     </select>
                                 </div>
-                                <div class="col-md-2 mt-3 mr-md-3 mt-md-0">
-                                    <select class="selectpicker show-tick border border-4 m-3 rounded"
-                                        data-style="btn-white text-dark" date-width='100px' name="sort"
-                                        id="status-select">
-                                        <option {{ $search['sort'] === 'all' ? 'selected' : '' }} selected="all"
-                                            value="all">@lang('general.All')</option>
-                                        <option {{ $search['sort'] === 'quantity' ? 'selected' : '' }} value="quantity">
-                                            @lang('general.Quantity')</option>
-                                        <option {{ $search['sort'] === 'price' ? 'selected' : '' }} value="price">
-                                            @lang('general.Price')</option>
-                                        <option {{ $search['sort'] === 'category' ? 'selected' : '' }} value="category">
-                                            @lang('general.Category')</option>
-                                    </select>
-                                </div>
+                               
                                 <div class="col-md-2 text-right d-flex align-items-end">
                                     <button class="btn btn-success btn-sm h-50 m-3"
                                         type="submit">@lang('general.Filter')</button>
