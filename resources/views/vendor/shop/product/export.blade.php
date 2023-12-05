@@ -1,6 +1,6 @@
 @extends('layout.vendor')
 @section('section')
-    <x-bread stitle="home" route="user.dashboard" :title="$title" />
+    <x-bread stitle="Home" route="user.dashboard" :title="$title" />
 
     <form method="post" action="">
         @csrf

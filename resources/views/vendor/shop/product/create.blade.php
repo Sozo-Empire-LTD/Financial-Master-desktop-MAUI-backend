@@ -4,7 +4,7 @@
     <link href="{{ url('/assets') }}/libs/dropify/dropify.min.css" rel="stylesheet" type="text/css" />
 @endsection
 @section('section')
-    <x-bread stitle="@lang(general.Products)" route="user.shop.products.index" :title="$title"/>
+    <x-bread stitle="Products" route="user.shop.products.index" :title="$title"/>
 
     <form action="{{route('user.shop.products.store')}}" method="post"  enctype="multipart/form-data">
         @csrf

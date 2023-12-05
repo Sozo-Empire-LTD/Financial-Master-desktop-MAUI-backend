@@ -4,7 +4,7 @@
     <link href="{{ url('/assets') }}/libs/dropify/dropify.min.css" rel="stylesheet" type="text/css" />
 @endsection
 @section('section')
-    <x-bread stitle="@lang('general.Restore Product')" route="user.shop.products.index" :title="$title" />
+    <x-bread stitle="Restore Product" route="user.shop.products.index" :title="$title" />
     <div class="row">
 
         @foreach ($products as $product)

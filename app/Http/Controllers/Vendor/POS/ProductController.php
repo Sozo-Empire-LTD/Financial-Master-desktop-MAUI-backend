@@ -45,14 +45,7 @@ class ProductController extends Controller
     public function index(Request $request)
     {
         $search = $this->search;
-    
-        $baseProductsQuery = Business::find(get_b())->products()
-            ->leftJoin('sales_product', 'products.id', '=', 'sales_product.product_id')
-            ->selectRaw('products.*, COALESCE(sum(sales_product.quantity),0) total')
-            ->with('category')
-            ->groupBy('products.id')
-            ->orderBy('products.name');
-    
+
         $baseProductsQuery = Business::find(get_b())->products()
             ->leftJoin('sales_product', 'products.id', '=', 'sales_product.product_id')
             ->selectRaw('products.*, COALESCE(sum(sales_product.quantity),0) total')
@@ -60,82 +53,88 @@ class ProductController extends Controller
             ->groupBy('products.id')
             ->orderBy('products.name');
 
-            
-    
+        $baseProductsQuery = Business::find(get_b())->products()
+            ->leftJoin('sales_product', 'products.id', '=', 'sales_product.product_id')
+            ->selectRaw('products.*, COALESCE(sum(sales_product.quantity),0) total')
+            ->with('category')
+            ->groupBy('products.id')
+            ->orderBy('products.name');
+
+
+
             $filteredProductsQuery = clone $baseProductsQuery;
 
             // Step 1: Search by name, description, or category
-            if ($request->get('q')) {
-                $search['q'] = $request->get('q');
-               
-                if ($request->has('sort')) {
-                    $search['sort'] = $request->get('sort');
+        if ($request->get('q')) {
+            $search['q'] = $request->get('q');
 
-                    switch ($search['sort']) {
-                        case 'quantity':
-                            // Modify the query for quantity sorting
-                            // $filteredProductsQuery = $filteredProductsQuery->where(function ($query) use ($search) {
-                            //     $query->where('products.name', 'like', '%' . $search['q'] . '%');
-                            // });
-                            break;
+            if ($request->has('sort')) {
+                $search['sort'] = $request->get('sort');
 
-                        case 'price':
-                            // Modify the query for price sorting
-                            $filteredProductsQuery = $filteredProductsQuery->where(function ($query) use ($search) {
-                                $query->where('products.price', 'like', '%' . $search['q'] . '%');
-                            });
-                            break;
+                switch ($search['sort']) {
+                    case 'quantity':
+                        // Modify the query for quantity sorting
+                        // $filteredProductsQuery = $filteredProductsQuery->where(function ($query) use ($search) {
+                        //     $query->where('products.name', 'like', '%' . $search['q'] . '%');
+                        // });
+                        break;
 
-                        // Add more cases as needed for different sorting options
+                    case 'price':
+                        // Modify the query for price sorting
+                        $filteredProductsQuery = $filteredProductsQuery->where(function ($query) use ($search) {
+                            $query->where('products.price', 'like', '%' . $search['q'] . '%');
+                        });
+                        break;
 
-                        default:
-                            // Default sorting if 'all' or an unsupported option is selected
-                            $filteredProductsQuery = $filteredProductsQuery->where(function ($query) use ($search) {
-                                $query->where('products.name', 'like', '%' . $search['q'] . '%');
-                            });
-                            break;
-                    }
+                    // Add more cases as needed for different sorting options
+
+                    default:
+                        // Default sorting if 'all' or an unsupported option is selected
+                        $filteredProductsQuery = $filteredProductsQuery->where(function ($query) use ($search) {
+                            $query->where('products.name', 'like', '%' . $search['q'] . '%');
+                        });
+                        break;
                 }
-                
             }
-        
+        }
+
             // Step 3: Filter by location
-            if ($request->get('location')) {
-                $search['location'] = $request->get('location');
-                $filteredProductsQuery = $filteredProductsQuery->where('location', $search['location']);
-            }
+        if ($request->get('location')) {
+            $search['location'] = $request->get('location');
+            $filteredProductsQuery = $filteredProductsQuery->where('location', $search['location']);
+        }
 
-        
-            if ($request->get('limit')) {
-                $search['limit'] = $request->get('limit');
-                Session::put('per_page', $request->limit);
-            } else {
-                if (!empty(Session::get('per_page'))) {
-                    $search['limit'] = Session::get('per_page');
-                }
+
+        if ($request->get('limit')) {
+            $search['limit'] = $request->get('limit');
+            Session::put('per_page', $request->limit);
+        } else {
+            if (!empty(Session::get('per_page'))) {
+                $search['limit'] = Session::get('per_page');
             }
+        }
 
 
             $locations = $baseProductsQuery->pluck('location')->unique();
 
-       
+
 
             $categories_id = Product::where('shop_id', get_b())
                 ->pluck('category_id')
                 ->unique();
             $new_category = [];
             $i = 0;
-            foreach ($categories_id as $id) {
-                $category[$i] = Category::where('id', $id)->first();
-                // dd( $category[$i]->name);
-                if ($category[$i]) {
-                    array_push($new_category, $category[$i]->name);
-                    $i++;
-                }
+        foreach ($categories_id as $id) {
+            $category[$i] = Category::where('id', $id)->first();
+            // dd( $category[$i]->name);
+            if ($category[$i]) {
+                array_push($new_category, $category[$i]->name);
+                $i++;
             }
+        }
             $categories = collect($new_category);
 
-     
+
 
         if ($request->has('category')) {
             $search['category'] = $request->get('category');
@@ -149,18 +148,18 @@ class ProductController extends Controller
             }
         }
 
-    
+
         $data['title'] = "Products";
         $data['products'] = $filteredProductsQuery->paginate($search['limit']);
         $data['locations'] = Product::where('shop_id', get_b())->pluck('location')->unique();
         $data['search'] = $search;
         $data['categories'] = $categories;
-        
+
         return view('vendor.shop.product.index')->with($data);
     }
-    
 
-   
+
+
     /**
      * Summary of store
      * @param \Illuminate\Http\Request $request
