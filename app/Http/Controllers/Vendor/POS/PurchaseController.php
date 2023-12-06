@@ -55,19 +55,33 @@ class PurchaseController extends Controller
                     });
 
                     // Search by agent name using agent_id
-                    $agentName = $search['q'];
-                    $query->orWhereHas('user', function ($q) use ($agentName) {
-                        $q->where('first_name', 'like', '%' . $agentName . '%')
-                            ->orWhere('last_name', 'like', '%' . $agentName . '%');
+                    $Name = $search['q'];
+
+                    // Split the input into separate first and last names
+                    $nameParts = explode(' ', $Name);
+                    $firstName = $nameParts[0];
+                    $lastName = isset($nameParts[1]) ? $nameParts[1] : '';
+
+                    $query->orWhereHas('user', function ($q) use ($firstName, $lastName) {
+                        $q->where(function ($query) use ($firstName, $lastName) {
+                            $query->where(function ($query) use ($firstName, $lastName) {
+                                $query->where('first_name', 'like', '%' . $firstName . '%')
+                                    ->where('last_name', 'like', '%' . $lastName . '%');
+                            })
+                                ->orWhere(function ($query) use ($firstName, $lastName) {
+                                    $query->where('last_name', 'like', '%' . $firstName . '%')
+                                        ->where('first_name', 'like', '%' . $lastName . '%');
+                                });
+                        });
                     });
-                })
-                ->orWhereHas('user', function ($q) use ($search) {
-                    $q->whereIn('id', function ($query) use ($search) {
-                        $agentName = $search['q'];
-                        $query->select('id')
-                            ->from('users')
-                            ->where('first_name', 'like', '%' . $agentName . '%')
-                            ->orWhere('last_name', 'like', '%' . $agentName . '%');
+
+                    $query->orWhereHas('user', function ($q) use ($firstName, $lastName) {
+                        $q->whereIn('id', function ($query) use ($firstName, $lastName) {
+                            $query->select('id')
+                                ->from('users')
+                                ->where('first_name', 'like', '%' . $firstName . '%')
+                                ->orWhere('last_name', 'like', '%' . $lastName . '%');
+                        });
                     });
                 })
 
@@ -75,7 +89,7 @@ class PurchaseController extends Controller
                 ->orWhereHas('user', function ($q) use ($search) {
                     $q->where('first_name', 'like', '%' . $search['q'] . '%')
                         ->orWhere('last_name', 'like', '%' . $search['q'] . '%');
-                });
+                })->orWhere('supplier', 'LIKE', '%' . $search['q'] . '%');
         }
 
         if ($request->get('from')) {

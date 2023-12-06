@@ -20,8 +20,7 @@
         "laravelcollective/html": "^6.2",
         "maatwebsite/excel": "^3.1",
         "simplesoftwareio/simple-qrcode": "^4.2",
-        "snapappointments/bootstrap-select": "^1.13",
-        "spatie/laravel-responsecache": "^6.6"
+        "snapappointments/bootstrap-select": "^1.13"
     },
     "require-dev": {
         "facade/ignition": "^2.0",

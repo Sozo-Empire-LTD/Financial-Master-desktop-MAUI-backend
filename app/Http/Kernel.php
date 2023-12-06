@@ -38,7 +38,6 @@ class Kernel extends HttpKernel
             \App\Http\Middleware\VerifyCsrfToken::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             LocalizationMiddleware::class,
-            \Spatie\ResponseCache\Middlewares\CacheResponse::class,
 
         ],
 
@@ -70,14 +69,6 @@ class Kernel extends HttpKernel
         'role' => \App\Http\Middleware\RoleMiddleware::class,
         'permission' => \App\Http\Middleware\PermissionMiddleware::class,
         'active_shop' => \App\Http\Middleware\ActiveShop::class,
-    ];
 
-    /**
-     * Summary of middlewareAliases
-     * @var array
-     */
-    protected $middlewareAliases = [
-
-        'doNotCacheResponse' => \Spatie\ResponseCache\Middlewares\DoNotCacheResponse::class,
     ];
 }

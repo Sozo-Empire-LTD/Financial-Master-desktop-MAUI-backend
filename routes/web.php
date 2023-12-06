@@ -1,4 +1,5 @@
 <?php
+
 Route::prefix('admin')->name('admin.')->group(function () {
 
     Route::group(['middleware' => 'admin'], function () {
@@ -126,7 +127,6 @@ Route::name('user.')->group(function () {
     });
 
     Route::get('business/activate', 'Vendor\UserController@business')->name('business.activate');
-
 });
 
 
@@ -184,4 +184,3 @@ Route::group(['prefix' => 'user', 'as' => 'user.'], function () {
 
 // Errors
 Route::get('/denied', 'Admin\UserController@custom403ErrorPage')->name('custom_403_error');
-

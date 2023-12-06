@@ -46,8 +46,27 @@ class TransferController extends Controller
                 ->where(function ($query) use ($search) {
                     $query->where('client_name', 'like', '%' . $search['q'] . '%')
                         ->orWhereHas('user', function ($subquery) use ($search) {
-                            $subquery->where('first_name', 'like', '%' . $search['q'] . '%')
-                                ->orWhere('last_name', 'like', '%' . $search['q'] . '%');
+                            // Split the input into separate first and last names
+                            $nameParts = explode(' ', $search['q']);
+                            $firstName = $nameParts[0];
+                            $lastName = isset($nameParts[1]) ? $nameParts[1] : '';
+
+                            // Search by both first and last names
+                            if ($firstName && $lastName) {
+                                $subquery->where('first_name', 'like', '%' . $firstName . '%')
+                                    ->where('last_name', 'like', '%' . $lastName . '%');
+                            }
+                            // Search by first name only
+                            elseif ($firstName) {
+                                $subquery->where('first_name', 'like', '%' . $firstName . '%');
+                            }
+                            // Search by last name only
+                            elseif ($lastName) {
+                                $subquery->where('last_name', 'like', '%' . $lastName . '%');
+                            } else {
+                                $subquery->where('first_name', 'like', '%' . $search['q'] . '%')
+                                    ->orWhere('last_name', 'like', '%' . $search['q'] . '%');
+                            }
                         });
                 });
 
@@ -56,8 +75,27 @@ class TransferController extends Controller
                 ->where(function ($query) use ($search) {
                     $query->where('supplier', 'like', '%' . $search['q'] . '%')
                         ->orWhereHas('user', function ($subquery) use ($search) {
-                            $subquery->where('first_name', 'like', '%' . $search['q'] . '%')
-                                ->orWhere('last_name', 'like', '%' . $search['q'] . '%');
+                            // Split the input into separate first and last names
+                            $nameParts = explode(' ', $search['q']);
+                            $firstName = $nameParts[0];
+                            $lastName = isset($nameParts[1]) ? $nameParts[1] : '';
+
+                            // Search by both first and last names
+                            if ($firstName && $lastName) {
+                                $subquery->where('first_name', 'like', '%' . $firstName . '%')
+                                    ->where('last_name', 'like', '%' . $lastName . '%');
+                            }
+                            // Search by first name only
+                            elseif ($firstName) {
+                                $subquery->where('first_name', 'like', '%' . $firstName . '%');
+                            }
+                            // Search by last name only
+                            elseif ($lastName) {
+                                $subquery->where('last_name', 'like', '%' . $lastName . '%');
+                            } else {
+                                $subquery->where('first_name', 'like', '%' . $search['q'] . '%')
+                                    ->orWhere('last_name', 'like', '%' . $search['q'] . '%');
+                            }
                         });
                 });
         }
