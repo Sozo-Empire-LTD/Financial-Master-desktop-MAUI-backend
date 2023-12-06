@@ -55,7 +55,7 @@
                         </select>
                     </div>
                     <div class="col-sm-5 mb-2">
-                        <div class="input-group" data-date="01/01/2014" data-date-format="mm/dd/yyyy">
+                        <div class="input-group" data-date="01/01/2014" data-date-format="dd/mm/yyyy">
                             <input type="date" placeholder="From..." value="{{ $search['from'] }}"
                                 class="form-control m-2 w-25" name="from">
                             <span
@@ -97,6 +97,9 @@
                             </tr>
                         </thead>
                         <tbody>
+                        @php
+                            $allTransAmount = 0;
+                        @endphp
                             @forelse($transactions as $transaction)
                                 <tr>
                                     <td>{{ $transaction->type->name }}</td>
@@ -106,17 +109,27 @@
                                         <x-transaction-detail :type="$transaction->type_id" :slug="$transaction->slug" />
                                     </td>
                                 </tr>
+                                @php
+                                    $allTransAmount += $transaction->amount;
+                                @endphp
                             @empty
                                 <tr>
                                     <td colspan="6" align="center">No Recent Transactions </td>
                                 </tr>
+                               
+                               
                             @endforelse
                         </tbody>
+                        
                     </table>
+                    <div class="text-center">
+                            Total: <strong>{{$allTransAmount }}</strong>
+                    </div>
                 </div> <!-- end table-responsive -->
-
+               
             </div> <!-- end card-box-->
         </div>
+       
     </div>
     <!-- end row -->
 @endsection

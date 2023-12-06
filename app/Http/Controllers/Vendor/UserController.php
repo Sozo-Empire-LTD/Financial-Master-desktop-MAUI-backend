@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Hash;
+use DateTime;
 
 class UserController extends Controller
 {
@@ -159,7 +160,10 @@ class UserController extends Controller
         if (!$data['user']) {
             abort(404);
         }
-
+        if ($request->get('limit')) {
+            $search['limit'] = $request->get('limit');
+          
+        }
         $transactions = Transactions::where('business_id', get_b())->where('logged_by', $data['user']->id);
 
         if ($request->get('type')) {
@@ -169,13 +173,11 @@ class UserController extends Controller
             }
         }
 
-        if ($request->get('limit')) {
-            $search['limit'] = $request->get('limit');
-        }
+        
 
         if ($request->get('from')) {
             $search['from'] = $request->get('from');
-            $transactions = $transactions->where('updated_at', '>=', Carbon::make($search['from'])->format('Y-m-d'));
+            $transactions = $transactions->where('updated_at', '>=',  Carbon::createFromFormat('Y-m-d', $search['from'])->format('Y-m-d'));
         }
 
 
@@ -185,8 +187,9 @@ class UserController extends Controller
         }
 
 
-        $data['search'] = $search;
 
+        $data['search'] = $search;
+        
         $data['title'] = User::whereSlug($slug)->first()->name;
         $data['transactions'] = $transactions->paginate($search['limit']);
         return view('vendor.members.show')->with($data);
