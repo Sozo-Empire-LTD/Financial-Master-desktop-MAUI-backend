@@ -62,9 +62,9 @@ class ProductController extends Controller
 
 
 
-            $filteredProductsQuery = clone $baseProductsQuery;
+        $filteredProductsQuery = clone $baseProductsQuery;
 
-            // Step 1: Search by name, description, or category
+        // Step 1: Search by name, description, or category
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
 
@@ -98,7 +98,7 @@ class ProductController extends Controller
             }
         }
 
-            // Step 3: Filter by location
+        // Step 3: Filter by location
         if ($request->get('location')) {
             $search['location'] = $request->get('location');
             $filteredProductsQuery = $filteredProductsQuery->where('location', $search['location']);
@@ -115,15 +115,15 @@ class ProductController extends Controller
         }
 
 
-            $locations = $baseProductsQuery->pluck('location')->unique();
+        $locations = $baseProductsQuery->pluck('location')->unique();
 
 
 
-            $categories_id = Product::where('shop_id', get_b())
-                ->pluck('category_id')
-                ->unique();
-            $new_category = [];
-            $i = 0;
+        $categories_id = Product::where('shop_id', get_b())
+            ->pluck('category_id')
+            ->unique();
+        $new_category = [];
+        $i = 0;
         foreach ($categories_id as $id) {
             $category[$i] = Category::where('id', $id)->first();
             // dd( $category[$i]->name);
@@ -132,7 +132,7 @@ class ProductController extends Controller
                 $i++;
             }
         }
-            $categories = collect($new_category);
+        $categories = collect($new_category);
 
 
 

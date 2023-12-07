@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Session;
 use DateTime;
 
 class UserController extends Controller
@@ -119,7 +120,7 @@ class UserController extends Controller
                 return back();
             }
         }
-        $date = new \DateTime();
+        $date = new DateTime();
         $invitee = User::where('email', $request->email)->first();
         $invitation = new \App\Invitation();
         $invitation->sender_id = Auth::user()->id;
@@ -152,8 +153,8 @@ class UserController extends Controller
         $search = [
             'type' => 0,
             'limit' => 20,
-            'to' => date('d/m/Y'),
-            'from' => Carbon::now()->subWeek()->format('d/m/Y')
+            'to' => Carbon::now(),
+            'from' => Carbon::now()->subWeek()
         ];
 
         $data['user'] = User::whereSlug($slug)->first();
@@ -162,8 +163,13 @@ class UserController extends Controller
         }
         if ($request->get('limit')) {
             $search['limit'] = $request->get('limit');
-          
+            Session::put('per_page', $request->limit);
+        } else {
+            if (!empty(Session::get('per_page'))) {
+                $search['limit'] = Session::get('per_page');
+            }
         }
+
         $transactions = Transactions::where('business_id', get_b())->where('logged_by', $data['user']->id);
 
         if ($request->get('type')) {
@@ -173,23 +179,18 @@ class UserController extends Controller
             }
         }
 
-        
-
         if ($request->get('from')) {
             $search['from'] = $request->get('from');
-            $transactions = $transactions->where('updated_at', '>=',  Carbon::createFromFormat('Y-m-d', $search['from'])->format('Y-m-d'));
+            $transactions = $transactions->where('updated_at', '>=', Carbon::make($search['from']));
         }
-
 
         if ($request->get('to')) {
             $search['to'] = $request->get('to');
-            $transactions = $transactions->where('updated_at', '<=', Carbon::make($search['to'])->addDay()->format('Y-m-d'));
+            $transactions = $transactions->where('updated_at', '<=', Carbon::make($search['to'])->addDay());
         }
 
-
-
         $data['search'] = $search;
-        
+
         $data['title'] = User::whereSlug($slug)->first()->name;
         $data['transactions'] = $transactions->paginate($search['limit']);
         return view('vendor.members.show')->with($data);
@@ -253,7 +254,7 @@ class UserController extends Controller
 
     public function rolesView(Request $request, $slug)
     {
-        $data['user'] = \App\User::whereSlug($slug)->first();
+        $data['user'] = User::whereSlug($slug)->first();
         $data['title'] = "Edit " . $data['user']->name . " ";
         return view('roles.assign')->with($data);
     }
@@ -265,9 +266,9 @@ class UserController extends Controller
             'role_id' => 'required',
         ]);
 
-        $user = \App\User::find($request->user_id);
+        $user = User::find($request->user_id);
         if (!$user->hasRole(get_b(), 'admin')) {
-            $role = \App\Roles::find($request->role_id);
+            $role = Roles::find($request->role_id);
             \DB::beginTransaction();
             try {
                 if ($user == null || $role == null) {
@@ -296,7 +297,7 @@ class UserController extends Controller
 
     public function business()
     {
-        $business = \App\Business::find(get_b());
+        $business = Business::find(get_b());
         if ($business && $business->status == 'active' && $business->activeUser()->find(\Auth::user()->id)) {
             return redirect(route('user.dashboard'));
         }

@@ -104,6 +104,10 @@ return [
     "Product Category" => "Product Category",
     "Product Categories" => "Product Categories",
     "Select Company" => "Select Company",
+    "Select Role" => "Select Role",
+    "Message" => "Message",
+    "Send Invitation" => "Send Invitation",
+    "Change Role" => "Change Role",
 
     // Income
     "Income Title" => "Income Title",

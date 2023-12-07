@@ -14,14 +14,14 @@
                             @csrf
                             @if ($user->b(get_b())->status == 'pending' || $user->b(get_b())->status == 'suspended')
                                 <input type="hidden" name="action" value="activate">
-                                <button class="btn btn-md btn-success border-radius-fix mt-2">Activate</button>
+                                <button class="btn btn-md btn-success border-radius-fix mt-2">@lang('general.Activate')</button>
                             @else
                                 <input type="hidden" name="action" value="suspend">
-                                <button class="btn btn-md btn-danger border-radius-fix mt-2">Suspend</button>
+                                <button class="btn btn-md btn-danger border-radius-fix mt-2">@lang('general.Suspend')</button>
                             @endif
 
                             <a href="{{ route('user.roles.assign', $user->slug) }}"
-                                class="btn btn-md btn-primary border-radius-fix mt-2">Change Role</a>
+                                class="btn btn-md btn-primary border-radius-fix mt-2">@lang('general.Change Role')</a>
                         </form>
                     </div>
                 </div>
@@ -59,7 +59,7 @@
                             <input type="date" placeholder="From..." value="{{ $search['from'] }}"
                                 class="form-control m-2 w-25" name="from">
                             <span
-                                class="input-group-addon 
+                                class="input-group-addon
                                 d-flex m-2 align-items-center
                                         justify-content-center">To</span>
                             <input type="date" placeholder="To..." value="{{ $search['to'] }}"
@@ -116,20 +116,20 @@
                                 <tr>
                                     <td colspan="6" align="center">No Recent Transactions </td>
                                 </tr>
-                               
-                               
+
+
                             @endforelse
                         </tbody>
-                        
+
                     </table>
                     <div class="text-center">
                             Total: <strong>{{$allTransAmount }}</strong>
                     </div>
                 </div> <!-- end table-responsive -->
-               
+
             </div> <!-- end card-box-->
         </div>
-       
+
     </div>
     <!-- end row -->
 @endsection
