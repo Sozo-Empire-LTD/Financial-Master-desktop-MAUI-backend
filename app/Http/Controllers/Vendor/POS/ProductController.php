@@ -62,9 +62,9 @@ class ProductController extends Controller
 
 
 
-            $filteredProductsQuery = clone $baseProductsQuery;
+        $filteredProductsQuery = clone $baseProductsQuery;
 
-            // Step 1: Search by name, description, or category
+        // Step 1: Search by name, description, or category
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
 
@@ -98,7 +98,7 @@ class ProductController extends Controller
             }
         }
 
-            // Step 3: Filter by location
+        // Step 3: Filter by location
         if ($request->get('location')) {
             $search['location'] = $request->get('location');
             $filteredProductsQuery = $filteredProductsQuery->where('location', $search['location']);
@@ -115,15 +115,15 @@ class ProductController extends Controller
         }
 
 
-            $locations = $baseProductsQuery->pluck('location')->unique();
+        $locations = $baseProductsQuery->pluck('location')->unique();
 
 
 
-            $categories_id = Product::where('shop_id', get_b())
-                ->pluck('category_id')
-                ->unique();
-            $new_category = [];
-            $i = 0;
+        $categories_id = Product::where('shop_id', get_b())
+            ->pluck('category_id')
+            ->unique();
+        $new_category = [];
+        $i = 0;
         foreach ($categories_id as $id) {
             $category[$i] = Category::where('id', $id)->first();
             // dd( $category[$i]->name);
@@ -132,7 +132,7 @@ class ProductController extends Controller
                 $i++;
             }
         }
-            $categories = collect($new_category);
+        $categories = collect($new_category);
 
 
 
@@ -171,17 +171,23 @@ class ProductController extends Controller
         DB::beginTransaction();
         $current_product = Product::where('shop_id', get_b())->count();
         $business_max = Business::findOrFail(get_b())->max_product;
+
         if ($request->action == 1) {
             $file = $request->file('file');
-            // File Details
 
+            // File Details
             $extension = $file->getClientOriginalExtension();
             $filename = "Products." . $extension;
+
             // Valid File Extensions;
             $valid_extension = array("csv", "xls", "xlsx");
 
             if (in_array(strtolower($extension), $valid_extension)) {
                 $collection = Excel::toArray(new ProductImport(), $file);
+
+                $filePath = storage_path('app/files/' . $filename);
+                $file->move(storage_path('app/files'), $filename);
+
                 if ((count($collection) + $current_product) >= $business_max) {
                     $request->session()->flash('error', __('code.Max Product Exceeded'));
                     return redirect()->back()->withInput();
@@ -278,7 +284,7 @@ class ProductController extends Controller
             $input['signal'] = $request->signal;
             $input['price'] = round($request->price, 2);
             if ($request->file('image') != null) {
-                $image = explode('/', $request->image->store('files'))[1];
+                $image = explode('/', $request->image->store('public/files'))[1];
                 $input['image'] = $image;
             }
             $product = Product::create($input);

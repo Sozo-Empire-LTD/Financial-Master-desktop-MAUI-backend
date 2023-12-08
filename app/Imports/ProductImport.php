@@ -21,6 +21,7 @@ class ProductImport implements ToModel, WithHeadingRow
             'price' => $row['Price'],
             'quantity' => $row['Quantity'],
             'category_id' => $row['Category_id'],
+            'image' => $row['Image'],
         ]);
     }
 }
