@@ -14,14 +14,14 @@
                             @csrf
                             @if ($user->b(get_b())->status == 'pending' || $user->b(get_b())->status == 'suspended')
                                 <input type="hidden" name="action" value="activate">
-                                <button class="btn btn-md btn-success border-radius-fix mt-2">Activate</button>
+                                <button class="btn btn-md btn-success border-radius-fix mt-2">@lang('general.Activate')</button>
                             @else
                                 <input type="hidden" name="action" value="suspend">
-                                <button class="btn btn-md btn-danger border-radius-fix mt-2">Suspend</button>
+                                <button class="btn btn-md btn-danger border-radius-fix mt-2">@lang('general.Suspend')</button>
                             @endif
 
                             <a href="{{ route('user.roles.assign', $user->slug) }}"
-                                class="btn btn-md btn-primary border-radius-fix mt-2">Change Role</a>
+                                class="btn btn-md btn-primary border-radius-fix mt-2">@lang('general.Change Role')</a>
                         </form>
                     </div>
                 </div>
@@ -55,11 +55,11 @@
                         </select>
                     </div>
                     <div class="col-sm-5 mb-2">
-                        <div class="input-group" data-date="01/01/2014" data-date-format="mm/dd/yyyy">
+                        <div class="input-group" data-date="01/01/2014" data-date-format="dd/mm/yyyy">
                             <input type="date" placeholder="From..." value="{{ $search['from'] }}"
                                 class="form-control m-2 w-25" name="from">
                             <span
-                                class="input-group-addon 
+                                class="input-group-addon
                                 d-flex m-2 align-items-center
                                         justify-content-center">To</span>
                             <input type="date" placeholder="To..." value="{{ $search['to'] }}"
@@ -97,6 +97,9 @@
                             </tr>
                         </thead>
                         <tbody>
+                            @php
+                                $allTransAmount = 0;
+                            @endphp
                             @forelse($transactions as $transaction)
                                 <tr>
                                     <td>{{ $transaction->type->name }}</td>
@@ -106,17 +109,29 @@
                                         <x-transaction-detail :type="$transaction->type_id" :slug="$transaction->slug" />
                                     </td>
                                 </tr>
+                                @php
+                                    $allTransAmount += $transaction->amount;
+                                @endphp
+
                             @empty
                                 <tr>
                                     <td colspan="6" align="center">No Recent Transactions </td>
                                 </tr>
                             @endforelse
+                            <tr>
+                                <th>@lang('general.Total')</th>
+                                <th></th>
+                                <th>XAF <strong>{{ $allTransAmount }}</strong></th>
+                                <th style="width: 125px;"></th>
+                            </tr>
                         </tbody>
+
                     </table>
                 </div> <!-- end table-responsive -->
 
             </div> <!-- end card-box-->
         </div>
+
     </div>
     <!-- end row -->
 @endsection
