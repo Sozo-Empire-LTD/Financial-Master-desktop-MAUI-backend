@@ -21,8 +21,8 @@ class DashboardController extends Controller
         $data['title'] = "Dashboard";
         $data['value1'] = $this->net_income(Carbon::now()->subDay()->format('d/m/Y')) + $this->net_sales2(Carbon::now());
         $data['value2'] = $this->net_income(Carbon::now()
-            ->startOfWeek(Carbon::MONDAY)->setTime(00, 00, 00)->subWeek()->format('d/m/Y')) +
-            $this->net_sales3(Carbon::now()->endOfWeek(Carbon::SUNDAY)->setTime(23, 59, 59)->subWeek()->format('d/m/Y'));
+            ->startOfWeek(Carbon::MONDAY)->setTime(00, 00, 00, 00)->subWeek()->format('d/m/Y')) +
+            $this->net_sales3(Carbon::now()->endOfWeek(Carbon::SUNDAY)->setTime(23, 59, 59, 99999)->subWeek()->format('d/m/Y'));
         $data['value3'] = $this->net_income(Carbon::now()->startOfMonth()->format('d/m/Y')) + $this->net_sales3(Carbon::now()->startOfMonth()->format('d/m/Y'));
         $data['value4'] = $this->net_income(Carbon::now()->startOfYear()->format('d/m/Y')) + $this->net_sales3(Carbon::now()->startOfYear()->format('d/m/Y'));
         return view('vendor.index')->with($data);
