@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use Auth;
 use Illuminate\Http\Request;
+use App\Mail\Welcome;
+use Illuminate\Support\Facades\Mail;
+
 
 class RegisterController extends Controller
 {
@@ -38,6 +41,11 @@ class RegisterController extends Controller
         $user->save();
         Auth::guard('user')->attempt(['email' => $request->email,'password' => $request->password], $request->remember);
         $request->session()->flash('success', 'Welcome ' . \Auth::user()->first_name . '. Activate Your account from the activation link sent to you');
+
+        // welcome email
+        $data['email']=$request->email;
+        $data['user']=Auth::user();
+        Mail::to($data['email'])->send(new Welcome($data));
         return redirect()->to(route('user.dashboard'));
     }
 }

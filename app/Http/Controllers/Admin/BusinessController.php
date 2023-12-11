@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Business;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Mail\Businesses;
+use Illuminate\Support\Facades\Mail;
 
 class BusinessController extends Controller
 {
@@ -82,13 +84,19 @@ class BusinessController extends Controller
     public function update(Request $request, $slug)
     {
         $business = \App\Business::whereSlug($slug)->first();
+      
         if ($business == null) {
             abort(404);
         }
         $action = $request->action;
+        $data['business']=$business;
         if ($action == "activate") {
             $business->activate();
             $request->session()->flash('success', 'Business Activated successfully');
+            // business activate
+            $data['email']=$business->email;
+           
+            Mail::to($data['email'])->send(new Businesses($data));
         }
         if ($action == "suspend") {
             $business->suspend();
