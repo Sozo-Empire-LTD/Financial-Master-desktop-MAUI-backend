@@ -97,9 +97,9 @@
                             </tr>
                         </thead>
                         <tbody>
-                        @php
-                            $allTransAmount = 0;
-                        @endphp
+                            @php
+                                $allTransAmount = 0;
+                            @endphp
                             @forelse($transactions as $transaction)
                                 <tr>
                                     <td>{{ $transaction->type->name }}</td>
@@ -112,19 +112,21 @@
                                 @php
                                     $allTransAmount += $transaction->amount;
                                 @endphp
+
                             @empty
                                 <tr>
                                     <td colspan="6" align="center">No Recent Transactions </td>
                                 </tr>
-
-
                             @endforelse
+                            <tr>
+                                <th>@lang('general.Total')</th>
+                                <th></th>
+                                <th>XAF <strong>{{ $allTransAmount }}</strong></th>
+                                <th style="width: 125px;"></th>
+                            </tr>
                         </tbody>
 
                     </table>
-                    <div class="text-center">
-                            Total: <strong>{{$allTransAmount }}</strong>
-                    </div>
                 </div> <!-- end table-responsive -->
 
             </div> <!-- end card-box-->
