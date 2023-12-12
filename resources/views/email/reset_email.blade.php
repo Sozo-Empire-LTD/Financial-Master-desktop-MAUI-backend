@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html>
+
 <head>
 
     <meta charset="utf-8">
@@ -35,8 +36,10 @@
         table,
         td,
         a {
-            -ms-text-size-adjust: 100%; /* 1 */
-            -webkit-text-size-adjust: 100%; /* 2 */
+            -ms-text-size-adjust: 100%;
+            /* 1 */
+            -webkit-text-size-adjust: 100%;
+            /* 2 */
         }
 
         /**
@@ -102,138 +105,169 @@
     </style>
 
 </head>
+
 <body style="background-color: #e9ecef;">
 
-<!-- start preheader -->
-<div class="preheader" style="display: none; max-width: 0; max-height: 0; overflow: hidden; font-size: 1px; line-height: 1px; color: #fff; opacity: 0;">
-    A preheader is the short summary text that follows the subject line when an email is viewed in the inbox.
-</div>
-<!-- end preheader -->
+    <!-- start preheader -->
+    <div class="preheader"
+        style="display: none; max-width: 0; max-height: 0; overflow: hidden; font-size: 1px; line-height: 1px; color: #fff; opacity: 0;">
+        A preheader is the short summary text that follows the subject line when an email is viewed in the inbox.
+    </div>
+    <!-- end preheader -->
 
-<!-- start body -->
-<table border="0" cellpadding="0" cellspacing="0" width="100%">
+    <!-- start body -->
+    <table border="0" cellpadding="0" cellspacing="0" width="100%">
 
-    <!-- start logo -->
-    <tr>
-        <td align="center" bgcolor="#e9ecef">
-            <!--[if (gte mso 9)|(IE)]>
+        <!-- start logo -->
+        <tr>
+            <td align="center" bgcolor="#e9ecef">
+                <!--[if (gte mso 9)|(IE)]>
             <table align="center" border="0" cellpadding="0" cellspacing="0" width="600">
                 <tr>
                     <td align="center" valign="top" width="600">
             <![endif]-->
-            <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;">
-                <tr>
-                    <td align="center" valign="top" style="padding: 36px 24px;">
-                        <a href="{{route('home')}}" target="_blank" style="display: inline-block;">
-                            <img src="{{ url('/assets/img/logo.png')}}" alt="Logo" border="0" width="48" style="display: block; width: 48px; max-width: 48px; min-width: 48px;">
-                        </a>
-                    </td>
-                </tr>
-            </table>
-            <!--[if (gte mso 9)|(IE)]>
+                <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;">
+                    <tr>
+                        <td align="center" valign="top" style="padding: 36px 24px;">
+                            <a href="{{ route('home') }}" target="_blank" style="display: inline-block;">
+                                <img src="{{ url('/assets/images/favicon.png') }}" alt="Logo" border="0"
+                                    width="48"
+                                    style="display: block; width: 48px; max-width: 48px; min-width: 48px;">
+                            </a>
+                        </td>
+                    </tr>
+                </table>
+                <!--[if (gte mso 9)|(IE)]>
             </td>
             </tr>
             </table>
             <![endif]-->
-        </td>
-    </tr>
-    <!-- end logo -->
+            </td>
+        </tr>
+        <!-- end logo -->
 
-    <!-- start copy block -->
-    <tr>
-        <td align="center" bgcolor="#e9ecef">
-            <!--[if (gte mso 9)|(IE)]>
+        <!-- start copy block -->
+        <tr>
+            <td align="center" bgcolor="#e9ecef">
+                <!--[if (gte mso 9)|(IE)]>
             <table align="center" border="0" cellpadding="0" cellspacing="0" width="600">
                 <tr>
                     <td align="center" valign="top" width="600">
             <![endif]-->
-            <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;">
+                <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;">
 
-                <tr>
-                    <td align="center" bgcolor="#ffffff">
-                        <h1 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -1px; line-height: 48px;">Reset Your Password</h1>
-                    </td>
-                </tr>
+                    <tr>
+                        <td align="center" bgcolor="#ffffff" class="align-items-center">
+                            <h1
+                                style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -1px; line-height: 48px;">
+                                Reset Your Password</h1>
+                        </td>
+                    </tr>
 
-                <!-- start copy -->
-                <tr>
-                    <td align="left" bgcolor="#ffffff" style="padding: 24px; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">
-                        <p style="margin: 0;">Tap the button below to reset your customer account password. If you didn't request a new password, you can safely delete this email.</p>
-                    </td>
-                </tr>
-                <!-- end copy -->
+                    <!-- start copy -->
+                    <tr>
+                        <td align="left" bgcolor="#ffffff"
+                            style="padding: 24px; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">
+                            <p style="margin: 0;">Tap the button below to reset your customer account password. If you
+                                didn't request a new password, you can safely delete this email.</p>
+                        </td>
+                    </tr>
+                    <!-- end copy -->
 
-                <!-- start button -->
-                <tr>
-                    <td align="left" bgcolor="#ffffff">
-                        <table border="0" cellpadding="0" cellspacing="0" width="100%">
-                            <tr>
-                                <td align="center" bgcolor="#ffffff" style="padding: 12px;">
-                                    <table border="0" cellpadding="0" cellspacing="0">
-                                        <tr>
-                                            <td align="center" bgcolor="#1a82e2" style="border-radius: 6px;">
-                                                <a href="{{$data['link']}}" target="_blank" style="display: inline-block; padding: 16px 36px; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; color: #ffffff; text-decoration: none; border-radius: 6px;">Reset Password</a>
-                                            </td>
-                                        </tr>
-                                    </table>
-                                </td>
-                            </tr>
-                        </table>
-                    </td>
-                </tr>
-                <!-- end button -->
+                    <!-- start button -->
+                    <tr>
+                        <td align="left" bgcolor="#ffffff">
+                            <table border="0" cellpadding="0" cellspacing="0" width="100%">
+                                <tr>
+                                    <td align="center" bgcolor="#ffffff" style="padding: 12px;">
+                                        <table border="0" cellpadding="0" cellspacing="0">
+                                            <tr>
+                                                <td align="center" bgcolor="#1a82e2" style="border-radius: 6px;">
+                                                    <a href="{{ $data['link'] }}" target="_blank"
+                                                        style="display: inline-block; padding: 16px 36px; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; color: #ffffff; text-decoration: none; border-radius: 6px;">Reset
+                                                        Password</a>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    <!-- end button -->
 
-                <!-- start copy -->
-                <tr>
-                    <td align="left" bgcolor="#ffffff" style="padding: 24px; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">
-                        <p style="margin: 0;">If that doesn't work, copy and paste the following link in your browser:</p>
-                        <p style="margin: 0;"><a href="" target="_blank">{{$data['link']}}</a></p>
-                    </td>
-                </tr>
-                <!-- end copy -->
+                    <!-- start copy -->
+                    <tr>
+                        <td align="left" bgcolor="#ffffff"
+                            style="padding: 24px; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 16px; line-height: 24px;">
+                            <p style="margin: 0;">If that doesn't work, copy and paste the following link in your
+                                browser:</p>
+                            <p style="margin: 0;"><a href="" target="_blank">{{ $data['link'] }}</a></p>
+                        </td>
+                    </tr>
+                    <!-- end copy -->
 
 
-            </table>
-            <!--[if (gte mso 9)|(IE)]>
+                </table>
+                <!--[if (gte mso 9)|(IE)]>
             </td>
             </tr>
             </table>
             <![endif]-->
-        </td>
-    </tr>
-    <!-- end copy block -->
+            </td>
+        </tr>
+        <!-- end copy block -->
 
-    <!-- start footer -->
-    <tr>
-        <td align="center" bgcolor="#e9ecef" style="padding: 24px;">
-            <!--[if (gte mso 9)|(IE)]>
+        <!-- start footer -->
+        <tr>
+            <td align="center" bgcolor="#e9ecef" style="padding: 24px;">
+                <!--[if (gte mso 9)|(IE)]>
             <table align="center" border="0" cellpadding="0" cellspacing="0" width="600">
                 <tr>
                     <td align="center" valign="top" width="600">
             <![endif]-->
-            <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;">
+                <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px;">
 
-                <!-- start permission -->
-                <tr>
-                    <td align="center" bgcolor="#e9ecef" style="padding: 12px 24px; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 20px; color: #666;">
-                        <p style="margin: 0;">You received this email because we received a request to change the password for your account. If you didn't request to change the password you can safely delete this email.</p>
-                    </td>
-                </tr>
-                <!-- end permission -->
+                    <!-- start permission -->
+                    <tr>
+                        <td align="center" bgcolor="#e9ecef"
+                            style="padding: 12px 24px; font-family: 'Source Sans Pro', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 20px; color: #666;">
+                            <p style="margin: 0;">You received this email because we received a request to change the
+                                password for your account. If you didn't request to change the password you can safely
+                                delete this email.</p>
+                        </td>
+                    </tr>
+                    <!-- end permission -->
 
 
-            </table>
-            <!--[if (gte mso 9)|(IE)]>
+                </table>
+                <!--[if (gte mso 9)|(IE)]>
             </td>
             </tr>
             </table>
             <![endif]-->
-        </td>
-    </tr>
-    <!-- end footer -->
+            </td>
+        </tr>
+        <!-- end footer -->
 
-</table>
-<!-- end body -->
+    </table>
+    <!-- end body -->
+
+    <footer class="footer">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-12">
+                    &copy;
+                    <script>
+                        var CurrentYear = new Date().getFullYear();
+                        document.write(CurrentYear)
+                    </script> Sozo Empire. All Rights Reserved
+                </div>
+
+            </div>
+        </div>
+    </footer>
 
 </body>
+
 </html>

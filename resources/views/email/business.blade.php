@@ -22,9 +22,13 @@
 
                         <div class="text-center w-75 m-auto">
                             <a href="{{route('user.dashboard')}}">
-                                <span><img src="{{ url('/assets') }}/images/logo-dark.png" alt="" height="22"></span>
+                                <span><img src="{{ url('/assets/images/logo-sm.png') }}" alt="" height="22"></span>
                             </a>
                         </div>
+                        <h6>Hi <strong>
+                            {{$business->logged_by->first_name}}
+                            </strong>
+                        </h6>
                             <p class="text-muted font-14 mt-2">Your business <strong>{{$business->name}}</strong> has been approved <br> Congratulations!</p>
 
                             <a href="{{route('user.dashboard')}}" class="btn btn-block btn-pink waves-effect waves-light mt-3">Login to see Business</a>

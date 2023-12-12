@@ -22,12 +22,12 @@
 
                         <div class="text-center w-75 m-auto">
                             <a href="{{route('user.dashboard')}}">
-                                <span><img src="{{ url('/assets') }}/images/logo-dark.png" alt="" height="22"></span>
+                                <span><img src="{{ url('/assets/images/favicon.png') }}" alt="" height="22"></span>
                             </a>
                         </div>
                             <p class="text-muted font-14 mt-2">Your organisation <strong>{{$business->name}}</strong> is now under review, you will recieve a notification when it is approved</p>
 
-                            <a href="{{route('user.dashboard')}}" class="btn btn-block btn-pink waves-effect waves-light mt-3">Login to see Organisation</a>
+                            <a href="{{route('user.dashboard')}}" class="btn btn-block btn-pink waves-effect waves-light align-items-center mt-3">Login to see Organisation</a>
 
                     </div> <!-- end card-body -->
                 </div>
