@@ -8,7 +8,6 @@ use Illuminate\Http\Request;
 use App\Mail\Welcome;
 use Illuminate\Support\Facades\Mail;
 
-
 class RegisterController extends Controller
 {
     public function registerForm()
@@ -43,8 +42,8 @@ class RegisterController extends Controller
         $request->session()->flash('success', 'Welcome ' . \Auth::user()->first_name . '. Activate Your account from the activation link sent to you');
 
         // welcome email
-        $data['email']=$request->email;
-        $data['user']=Auth::user();
+        $data['email'] = $request->email;
+        $data['user'] = Auth::user();
         Mail::to($data['email'])->send(new Welcome($data));
         return redirect()->to(route('user.dashboard'));
     }

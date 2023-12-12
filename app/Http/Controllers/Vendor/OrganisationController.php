@@ -8,7 +8,6 @@ use App\Mail\POS;
 use App\Mail\Organisation;
 use Illuminate\Support\Facades\Mail;
 
-
 class OrganisationController extends Controller
 {
     public function index()
@@ -82,21 +81,19 @@ class OrganisationController extends Controller
 
             \DB::commit();
             \Session::put('current_business', $business->slug);
-            $data['business']= $business ;
+            $data['business'] = $business ;
             if ($request->business_type == 1) {
                            // new organisation mail
-                      
-                $data['email']=$input['email'];
+
+                $data['email'] = $input['email'];
                 Mail::to($data['email'])->send(new Organisation($data));
 
                 return redirect()->to(route('user.org.index'))->with('success', "Organisation Created Successfully");
-
             } else {
                    // new pos mail
-                $data['email']=$input['email'];
+                $data['email'] = $input['email'];
                 Mail::to($data['email'])->send(new POS($data));
                 return redirect()->to(route('user.org.index'))->with('success', "POS Created Successfully");
-
             }
         } catch (\Exception $e) {
             \DB::rollback();
