@@ -53,29 +53,58 @@ class AttendantController extends Controller
                     $query->orWhereHas('products', function ($q) use ($search) {
                         $q->where('name', 'like', '%' . $search['q'] . '%');
                     });
+
                     // Search by agent name using agent_id
                     $agentName = $search['q'];
-                    $query->orWhereHas('user', function ($q) use ($agentName) {
-                        $q->where('first_name', 'like', '%' . $agentName . '%')
-                            ->orWhere('last_name', 'like', '%' . $agentName . '%');
-                    });
-                })
-                ->orWhereHas('user', function ($q) use ($search) {
-                    $q->whereIn('id', function ($query) use ($search) {
-                        $agentName = $search['q'];
-                        $query->select('id')
-                            ->from('users')
-                            ->where('first_name', 'like', '%' . $agentName . '%')
-                            ->orWhere('last_name', 'like', '%' . $agentName . '%');
-                    });
-                })
 
-                // Search by Client Name using
-                ->orWhereHas('user', function ($q) use ($search) {
-                    $q->where('first_name', 'like', '%' . $search['q'] . '%')
-                        ->orWhere('last_name', 'like', '%' . $search['q'] . '%');
+                    // Split the input into separate first and last names
+                    $nameParts = explode(' ', $agentName);
+                    $firstName = $nameParts[0];
+                    $lastName = isset($nameParts[1]) ? $nameParts[1] : '';
+
+                    // Search by both first and last names
+                    if ($firstName && $lastName) {
+                        $query->orWhereHas('user', function ($q) use ($firstName, $lastName) {
+                            $q->where('first_name', 'like', '%' . $firstName . '%')
+                                ->where('last_name', 'like', '%' . $lastName . '%');
+                        });
+                    }
+                    // Search by first name only
+                    elseif ($firstName) {
+                        $query->orWhereHas('user', function ($q) use ($firstName) {
+                            $q->where('first_name', 'like', '%' . $firstName . '%');
+                        });
+                    }
+                    // Search by last name only
+                    elseif ($lastName) {
+                        $query->orWhereHas('user', function ($q) use ($lastName) {
+                            $q->where('last_name', 'like', '%' . $lastName . '%');
+                        });
+                    } else {
+                        $query->orWhereHas('user', function ($q) use ($agentName) {
+                            $q->where('first_name', 'like', '%' . $agentName . '%')
+                                ->orWhere('last_name', 'like', '%' . $agentName . '%');
+                        })
+                            ->orWhereHas('user', function ($q) use ($search) {
+                                $q->whereIn('id', function ($query) use ($search) {
+                                    $agentName = $search['q'];
+                                    $query->select('id')
+                                        ->from('users')
+                                        ->where('first_name', 'like', '%' . $agentName . '%')
+                                        ->orWhere('last_name', 'like', '%' . $agentName . '%');
+                                });
+                            });
+                    }
+
+                    // Search by Client Name using first or last name
+                    $query->orWhereHas('user', function ($q) use ($search) {
+                        $q->where('first_name', 'like', '%' . $search['q'] . '%')
+                            ->orWhere('last_name', 'like', '%' . $search['q'] . '%');
+                    });
                 });
         }
+
+
         if ($request->get('from')) {
             $search['from'] = $request->get('from');
             $sales = $sales->where('updated_at', '>=', Carbon::make($search['from']));
