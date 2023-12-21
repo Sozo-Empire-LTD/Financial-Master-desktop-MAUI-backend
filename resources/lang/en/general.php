@@ -60,6 +60,7 @@ return [
     "Select Category" => "Select Category",
     "Created by" => "Created by",
     "QrCode" => "Qr Code",
+    "Add to Cart" => "Add to Cart",
 
 
     // Expenses
@@ -69,6 +70,7 @@ return [
     "Expense Title" => "Expense Title",
     "Expenses Category" => "Expenses Category",
     "Expense Categories" => "Expense Categories",
+    "Expenses to Register" => "Expenses to Register",
 
     "Amount" => "Amount",
     "Invoice" => "Invoice",
@@ -114,6 +116,8 @@ return [
     "Income" => "Income",
     "Income Category" => "Income Category",
     "Income Categories" => "Income Categories",
+    "Customer Name" => "Customer Name",
+    "Income to Register" => "Income to Register",
 
 
     "Registered Date" => "Registered Date",
@@ -160,7 +164,7 @@ return [
     "Date" => "Date",
     "Select Shop" => "Select Shop",
     "page" => "page",
-    "result" => "result",
+    "Note" => "Note/Comment",
     "Filter" => "Filter",
     "Products" => "Products",
     "Actual Date" => "Actual Date",
@@ -219,6 +223,8 @@ return [
     "Maximum Amount" => "Maximum Amount",
     "Select" => "Select",
     "Save" => "Save",
+    "Save_Close" => "Save &amp; Close",
+    "Save_Add" => "Save &amp; Add",
     "Defected Product" => "Defected Product",
     "Product Images" => "Product Images",
     "Created By" => "Created By",

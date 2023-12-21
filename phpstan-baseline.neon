@@ -136,53 +136,13 @@ parameters:
 			path: app/Http/Controllers/RolesController.php
 
 		-
-			message: "#^Call to static method beginTransaction\\(\\) on an unknown class DB\\.$#"
-			count: 1
-			path: app/Http/Controllers/Vendor/ExpensesController.php
-
-		-
-			message: "#^Call to static method commit\\(\\) on an unknown class DB\\.$#"
-			count: 1
-			path: app/Http/Controllers/Vendor/ExpensesController.php
-
-		-
-			message: "#^Call to static method make\\(\\) on an unknown class Hash\\.$#"
-			count: 1
-			path: app/Http/Controllers/Vendor/ExpensesController.php
-
-		-
-			message: "#^Call to static method rollback\\(\\) on an unknown class DB\\.$#"
+			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
 			count: 1
 			path: app/Http/Controllers/Vendor/ExpensesController.php
 
 		-
 			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
-			count: 3
-			path: app/Http/Controllers/Vendor/ExpensesController.php
-
-		-
-			message: "#^Call to static method beginTransaction\\(\\) on an unknown class DB\\.$#"
 			count: 1
-			path: app/Http/Controllers/Vendor/IncomeController.php
-
-		-
-			message: "#^Call to static method commit\\(\\) on an unknown class DB\\.$#"
-			count: 1
-			path: app/Http/Controllers/Vendor/IncomeController.php
-
-		-
-			message: "#^Call to static method make\\(\\) on an unknown class Hash\\.$#"
-			count: 2
-			path: app/Http/Controllers/Vendor/IncomeController.php
-
-		-
-			message: "#^Call to static method rollback\\(\\) on an unknown class DB\\.$#"
-			count: 1
-			path: app/Http/Controllers/Vendor/IncomeController.php
-
-		-
-			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
-			count: 3
 			path: app/Http/Controllers/Vendor/IncomeController.php
 
 		-

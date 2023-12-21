@@ -18,8 +18,6 @@
         href="{{ url('/assets') }}/libs/bootstrap-daterangepicker/daterangepicker.css" />
     <link href="{{ url('/assets') }}/css/app.min.css" rel="stylesheet" type="text/css" />
     <link href="{{ url('/assets') }}/css/xeus.css" rel="stylesheet" type="text/css" />
-    <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/bootstrap-select@1.13.14/dist/css/bootstrap-select.min.css" />
     <link rel="stylesheet" href="{{ url('/css') }}/h-style.css" type="text/css" />
     @yield('style')
 </head>
@@ -624,6 +622,7 @@ if (get_b() == null && $user->business()->count() > 0) {
     @yield('script')
     <script type="text/javascript" src="{{ url('/assets') }}/libs/bootstrap-datepicker/bootstrap-datepicker.min.js">
     </script>
+    {{-- <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> --}}
     <script type="text/javascript" src="{{ url('/assets') }}/libs/bootstrap-daterangepicker/date.js"></script>
     <script type="text/javascript" src="{{ url('/assets') }}/libs/bootstrap-daterangepicker/daterangepicker.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap-select@1.13.14/dist/js/bootstrap-select.min.js"></script>

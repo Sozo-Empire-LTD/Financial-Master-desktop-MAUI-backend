@@ -248,7 +248,7 @@
                     .expires_on + "' placeholder='Expires On 01/01/2014' class='form-control' name='expires_on' ></td>" +
 
                     "<td ><button onclick=removeItem('" + item.id +
-                    "') class='btn btn-outline-light text-red'><span>@php echo __('general.Delete') @endphp</span> <i  class='mdi mdi-trash-can'></i></button>" +
+                    "') class='btn btn-outline-light text-red'><span>@php echo __('general.Delete') @endphp</span> <i  class='mdi mdi-trash-can'></i></button></td>" +
 
                     "</tr>"
 

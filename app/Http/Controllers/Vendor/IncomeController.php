@@ -8,7 +8,12 @@ use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Hash;
+use App\Transactions;
+use DateTime;
+use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
 
 class IncomeController extends Controller
 {
@@ -58,35 +63,51 @@ class IncomeController extends Controller
 
     public function store(Request $request)
     {
-        $this->validate($request, [
-            'amount' => 'required',
-            'date' => 'nullable',
-            'title' => 'required',
-            'income_category' => 'required'
-        ]);
         try {
-            \DB::beginTransaction();
-            $date = new \DateTime();
-            $input = $request->all();
-            $slug = \Hash::make($request->name . $date->format('Y-m-d H:i:s'));
-            $input['slug'] = str_replace("/", "", $slug);
-            $input['logged_by'] = \Auth::user()->id;
-            $input['business_id'] = get_b();
-            if (request('date')) {
-                $input['created_at'] = \request('date');
+            DB::beginTransaction();
+
+            $dData = $request->input('cart');
+
+            Log::alert($dData);
+
+            if (count($dData) == 0) {
+                return redirect()->back()->with('error', "Add at list one expense to cart");
             }
-            Income::create($input);
-            $transaction = [];
-            $transaction['amount'] = $request->amount;
-            $transaction['business_id'] = get_b();
-            $transaction['logged_by'] = \Auth::user()->id;
-            $transaction['type_id'] = 4;
-            $transaction['slug'] = \Hash::make($request->name . $date->format('Y-m-d H:i:s'));
-            \App\Transactions::create($transaction);
-            \DB::commit();
-            return redirect()->to(route('user.income.index'))->with('success', "New Income saved successfully");
-        } catch (\Exception $e) {
-            \DB::rollback();
+
+            foreach ($dData as $item) {
+                // Store each cart item as a separate Expense record
+                $income = new Income();
+                $income->amount = $item['amount'];
+                $income->title = $item['title'];
+                $income->comment = $item['comment'];
+                $date = new DateTime();
+                $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
+                $income->income_category = $item['category_id'];
+                $income->slug = str_replace("/", "", $slug);
+                $income->logged_by = Auth::user()->id;
+                $income->business_id = get_b();
+                if (\request('date')) {
+                    $income->created_at = $item['date'];
+                }
+                $income->save();
+
+                // Store a corresponding Transaction record
+                $transaction = new Transactions();
+                $transaction->amount = $item['amount'];
+                $transaction->business_id = get_b();
+                $transaction->logged_by = Auth::user()->id;
+                $transaction->type_id = 4; // Assuming 3 represents expense type
+                $transaction->slug = $income->slug; // Make sure Expense model has a slug property
+                $transaction->save();
+            }
+
+            DB::commit();
+
+            // Return a response indicating success or failure
+            return redirect()->to(route('user.income.index'))
+                ->with('success', 'New Incomes saved successfully');
+        } catch (Exception $e) {
+            DB::rollback();
             echo ($e);
         }
     }

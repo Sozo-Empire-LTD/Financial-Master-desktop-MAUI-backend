@@ -67,11 +67,10 @@ class PurchaseOrderController extends Controller
 
     public function store()
     {
-//        Session::remove('purchase_order');
 
         Log::debug('get_b()ssss');
         $products = Product::where('shop_id', get_b())->get();
-//        return 'ok';ok
+
         if (count($products) == 0) {
             session()->flash('error', "Please Add Products to this business");
 

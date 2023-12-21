@@ -160,7 +160,7 @@
         var sales = [];
         var profit = [];
         var items = {};
-        dated(value);
+        // dated(value);
 
         function dated(value) {
             label = [];
@@ -190,7 +190,7 @@
                     // purchase = items.purchases;
                     // sales = items.sales;
                     // profit = items.profit
-                    console.dir(items.purchases)
+                    // console.dir(items.purchases)
                     calculate(7)
                 },
                 error: function(e) {
@@ -215,7 +215,7 @@
                     // purchase = items.purchases;
                     // sales = items.sales;
                     // profit = items.profit
-                    console.dir(items.purchases)
+                    // console.dir(items.purchases)
                     calculate(value)
                 },
                 error: function(e) {
@@ -233,7 +233,7 @@
                 //Use the getDay() method to get the day.
                 let date = new Date();
                 let day = date.getDay();
-                console.log(day);
+                // console.log(day);
                 for (let i = day; i > day - 7; i--) {
                     if (i < 0) {
                         label.push(weekdays[7 + i]);
@@ -241,12 +241,12 @@
                         label.push(weekdays[i]);
                 }
                 for (let i = 0; i < 7; i++) {
-                    console.log(i);
+                    // console.log(i);
                     purchase.push(0);
                     sales.push(0);
                     profit.push(0);
                 }
-                console.log(items.purchases);
+                // console.log(items.purchases);
                 /**
                  *
                  * Success
@@ -290,9 +290,9 @@
                     // }
                 });
 
-                console.dir(purchase);
-                console.dir(sales);
-                console.dir(profit);
+                // console.dir(purchase);
+                // console.dir(sales);
+                // console.dir(profit);
                 setGraph()
             } else if (value === 30) {
 
@@ -300,17 +300,17 @@
                 let year = date.getFullYear();
                 let month = date.getMonth();
                 let day = date.getDate();
-                console.log(month);
+                // console.log(month);
                 if (month === 0) {
                     month = 12
                 }
                 let month_days = new Date(year, month, 0).getDate();
-                console.log(month)
-                for (let i =1; i <=month_days; ++i) {                   
+                // console.log(month)
+                for (let i =1; i <=month_days; ++i) {
                         label.push(i);
                 }
                 for (let i = 0; i < 30; i++) {
-                    console.log(i);
+                    // console.log(i);
                     purchase.push(0);
                     sales.push(0);
                     profit.push(0);
@@ -337,9 +337,9 @@
                     //     this.max_value_height = stats.amount + 100
                     // }
                 });
-                console.dir(purchase);
-                console.dir(sales);
-                console.dir(profit);
+                // console.dir(purchase);
+                // console.dir(sales);
+                // console.dir(profit);
                 setGraph()
 
             }

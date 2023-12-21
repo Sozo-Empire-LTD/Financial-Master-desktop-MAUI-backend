@@ -7,9 +7,13 @@ use App\Http\Controllers\Controller;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use DateTime;
+use Illuminate\Support\Facades\Auth;
+use App\Transactions;
 use Illuminate\Support\Facades\Session;
+use DateTime;
+use Illuminate\Support\Facades\Hash;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
 
 class ExpensesController extends Controller
 {
@@ -58,45 +62,58 @@ class ExpensesController extends Controller
 
 
         $data['title'] = "All Expenses";
-         $data['expenses'] = $expensez->orderBy('id', 'DESC')->paginate(10);
+        $data['expenses'] = $expensez->orderBy('id', 'DESC')->paginate(10);
         // $data['expenses'] = \App\Business::find(get_b())->expenses()->orderBy('id', 'DESC')->paginate(10);
         return view('vendor.expenses.index')->with($data);
     }
 
     public function store(Request $request)
     {
-        $this->validate($request, [
-            'amount' => 'required',
-            'title' => 'required',
-            'date' => 'nullable',
-            'expenses_category' => 'required'
-        ]);
         try {
-            $data = $request->all();
-            \DB::beginTransaction();
-            $date = new DateTime();
-            $input = $request->all();
-            $slug = \Hash::make($request->name . $date->format('Y-m-d H:i:s'));
-            $input['slug'] = str_replace("/", "", $slug);
-            $input['logged_by'] = \Auth::user()->id;
-            $input['business_id'] = get_b();
-            if (request('date')) {
-                $input['created_at'] = \request('date');
+            DB::beginTransaction();
+
+            $dData = $request->input('cart');
+
+            Log::alert($dData);
+
+            if (count($dData) == 0) {
+                return redirect()->back()->with('error', "Add at list one expense to cart");
             }
 
-            Expenses::create($input);
+            foreach ($dData as $item) {
+                // Store each cart item as a separate Expense record
+                $expense = new Expenses();
+                $expense->amount = $item['amount'];
+                $expense->title = $item['title'];
+                $expense->comment = $item['comment'];
+                $date = new DateTime();
+                $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
+                $expense->expenses_category = $item['category_id'];
+                $expense->slug = str_replace("/", "", $slug);
+                $expense->logged_by = Auth::user()->id;
+                $expense->business_id = get_b();
+                if (\request('date')) {
+                    $expense->created_at = $item['date'];
+                }
+                $expense->save();
 
-            $transaction = [];
-            $transaction['amount'] = $request->amount;
-            $transaction['business_id'] = get_b();
-            $transaction['logged_by'] = \Auth::user()->id;
-            $transaction['type_id'] = 3;
-            $transaction['slug'] = $input['slug'];
-            \App\Transactions::create($transaction);
-            \DB::commit();
-            return redirect()->to(route('user.expenses.index'))->with('success', "New Expense saved successfully");
-        } catch (\Exception $e) {
-            \DB::rollback();
+                // Store a corresponding Transaction record
+                $transaction = new Transactions();
+                $transaction->amount = $item['amount'];
+                $transaction->business_id = get_b();
+                $transaction->logged_by = Auth::user()->id;
+                $transaction->type_id = 3; // Assuming 3 represents expense type
+                $transaction->slug = $expense->slug; // Make sure Expense model has a slug property
+                $transaction->save();
+            }
+
+            DB::commit();
+
+            // Return a response indicating success or failure
+            return redirect()->to(route('user.expenses.index'))
+                ->with('success', 'New Expenses saved successfully');
+        } catch (Exception $e) {
+            DB::rollback();
             echo ($e);
         }
     }
@@ -104,7 +121,7 @@ class ExpensesController extends Controller
 
     public function show(Request $request, $slug)
     {
-        $data['expense'] = \App\Expenses::whereSlug($slug)->first();
+        $data['expense'] = Expenses::whereSlug($slug)->first();
         if (!$data['expense']) {
             abort(404);
         }
