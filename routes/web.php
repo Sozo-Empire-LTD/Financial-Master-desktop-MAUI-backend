@@ -32,6 +32,7 @@ Route::name('user.')->group(function () {
     Route::post('/reset-password', 'Auth\ProfileController@resetPwd')->name('profile.password.reset');
     Route::get('/reset-password/{token}', 'Auth\ResetPasswordController@showResetForm')->name('password.reset');
     Route::post('/reset-password/{token}', 'Auth\ResetPasswordController@reset')->name('password.reset');
+    Route::get('/verify-account/{token}', 'VerifyAccountController@verify')->name('verify.account');
 
     // restore products
     Route::post('pos/products/restore/{product_id}', 'Vendor\POS\ProductController@restore')->name('products.restore');

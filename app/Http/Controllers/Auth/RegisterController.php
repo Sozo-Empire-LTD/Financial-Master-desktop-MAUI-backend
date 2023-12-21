@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use Auth;
 use Illuminate\Http\Request;
 use App\Mail\Welcome;
+use App\Mail\verificationEmail;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 class RegisterController extends Controller
 {
@@ -43,8 +45,51 @@ class RegisterController extends Controller
 
         // welcome email
         $data['email'] = $request->email;
+        $email = $request->email;
         $data['user'] = Auth::user();
         Mail::to($data['email'])->send(new Welcome($data));
+
+        $uniqueToken=$this->uniqueToken();
+        \DB::table('verify_user')->insert([
+            'email' => $email,
+            'token' => $uniqueToken
+        ]);
+        $tokenData = \DB::table('verify_user')
+            ->where('email', $email)->first();
+        // send confirmation url
+        if ($this->sendVerificationEmail($email, $tokenData->token)) {
+            return redirect()->to(route('user.dashboard'))->with('success', 'Account verification sent ');
+        } else {
+            return redirect()->to(route('user.dashboard'))->with('error', 'Network error, Contact System administrator');
+        }
         return redirect()->to(route('user.dashboard'));
     }
+
+    private function uniqueToken(){
+        $randomString=Str::random(64);
+        $tokenData = \DB::table('verify_user')
+            ->where('token',$randomString)->first();
+        if(!$tokenData)
+        {
+            return $randomString;
+        }
+        else{
+            return $this->uniqueToken();
+        }
+        
+    }
+    
+    private function sendVerificationEmail($email, $token)
+    {
+        $link = route('user.verify.account', [$token,urlencode($email)]);
+        try {
+            $data['email'] = $email;
+            $data['link'] = $link;
+            Mail::to($email)->send(new verificationEmail($data));
+        } catch (\Exception $e) {
+            echo ($e);
+        }
+        return true;
+    }
+
 }

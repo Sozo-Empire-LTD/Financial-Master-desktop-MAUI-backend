@@ -8,6 +8,8 @@ use App\Notifications\ProductFinished;
 use App\Product;
 use App\Purchase;
 use Carbon\Carbon;
+use App\Jobs\SendVerification;
+use App\Jobs\SuspendUnverifiedUser;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 use Illuminate\Support\Facades\DB;
@@ -31,6 +33,10 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
+
+        $schedule->job(new SendVerification)->daily(); 
+        $schedule->job(new SuspendUnverifiedUser)->everyMinute(); 
+
         $schedule->call(function () {
             $products = Product::all();
             foreach ($products as $product) {
@@ -100,6 +106,7 @@ class Kernel extends ConsoleKernel
                 }
             }
         })->everyMinute();
+        
     }
 
     /**
