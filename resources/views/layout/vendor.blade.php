@@ -530,13 +530,14 @@ if (get_b() == null && $user->business()->count() > 0) {
 
                             </li>
                             <li class="mm-active" id="sidebar-menu">
-                                <a href="#" aria-expanded="true">
-                                    <i class="fas fa-store"></i>
-                                    <span>@lang('general.Debts & Companies')</span>
-                                </a>
-                                <ul>
-                                    @if (get_b() != null && \App\Business::find(get_b()) != null)
-                                        @if (\App\Business::find(get_b())->isShop())
+                                @if (get_b() != null && \App\Business::find(get_b()) != null)
+                                    @if (\App\Business::find(get_b())->isShop())
+                                        <a href="#" aria-expanded="true">
+                                            <i class="fas fa-store"></i>
+                                            <span>@lang('general.Debts & Companies')</span>
+                                        </a>
+                                        <ul>
+
                                             <li>
                                                 <a href="{{ route('user.shop.debts.index') }}">
                                                     <i class="fe-airplay"></i>
@@ -555,13 +556,12 @@ if (get_b() == null && $user->business()->count() > 0) {
                                                     <span> @lang('general.Customers') </span>
                                                 </a>
                                             </li>
-                                        @endif
+                                        </ul>
                                     @endif
-
-                                </ul>
+                                @endif
                             </li>
-                            @if (\Auth::user()->hasRole(get_b(), 'admin'))
-                                <li class="mm-active" id="sidebar-menu">
+                            <li class="mm-active" id="sidebar-menu">
+                                @if (\Auth::user()->hasRole(get_b(), 'admin'))
                                     @if (get_b() != null && \App\Business::find(get_b()) != null)
                                         <a href="#" aria-expanded="false" aria>
                                             <i class="fas fa-lock"></i>
@@ -582,9 +582,8 @@ if (get_b() == null && $user->business()->count() > 0) {
                                             </li>
                                         </ul>
                                     @endif
-
-                                </li>
-                            @endif
+                                @endif
+                            </li>
                         </ul>
                     </div>
                     <div class="clearfix"></div>

@@ -13,9 +13,9 @@
             <div class="card-box">
                 <div class="table-responsive">
                     <table class="table mb-0">
-                        
+
                             <th align="start" width="60%">Permission</th>
-                       
+
                         <tbody>
                             <tr>
                                 <td>
