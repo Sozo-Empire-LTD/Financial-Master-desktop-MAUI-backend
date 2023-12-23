@@ -86,6 +86,11 @@ parameters:
 			path: app/Http/Controllers/Auth/RegisterController.php
 
 		-
+			message: "#^Call to static method table\\(\\) on an unknown class DB\\.$#"
+			count: 3
+			path: app/Http/Controllers/Auth/RegisterController.php
+
+		-
 			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
 			count: 2
 			path: app/Http/Controllers/Auth/RegisterController.php
@@ -381,6 +386,11 @@ parameters:
 			path: app/Http/Controllers/Vendor/UserController.php
 
 		-
+			message: "#^Call to static method table\\(\\) on an unknown class DB\\.$#"
+			count: 2
+			path: app/Http/Controllers/VerifyAccountController.php
+
+		-
 			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
 			count: 1
 			path: app/Http/Middleware/ActiveShop.php
@@ -399,6 +409,16 @@ parameters:
 			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
 			count: 1
 			path: app/Http/Middleware/RedirectIfAuthenticated.php
+
+		-
+			message: "#^Call to static method table\\(\\) on an unknown class DB\\.$#"
+			count: 2
+			path: app/Jobs/SendVerification.php
+
+		-
+			message: "#^Call to static method table\\(\\) on an unknown class DB\\.$#"
+			count: 3
+			path: app/Jobs/SuspendUnverifiedUser.php
 
 		-
 			message: "#^Class App\\\\PermissionRoles not found\\.$#"

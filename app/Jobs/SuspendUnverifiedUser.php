@@ -11,7 +11,10 @@ use Carbon\Carbon;
 
 class SuspendUnverifiedUser implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable;
+    use InteractsWithQueue;
+    use Queueable;
+    use SerializesModels;
 
     /**
      * Create a new job instance.
@@ -30,20 +33,16 @@ class SuspendUnverifiedUser implements ShouldQueue
      */
     public function handle()
     {
-        $users=\DB::table('users')->where('status','!=','active')->get();
-        foreach($users as $user)
-        {
+        $users = \DB::table('users')->where('status', '!=', 'active')->get();
+        foreach ($users as $user) {
             $specificDate = $user->created_at;
             $today = Carbon::today();
             $diff = $today->diffInDays($specificDate);
-            if($diff>=3)
-            {
+            if ($diff >= 3) {
                 $user = \DB::table('users')->where('id', $user->id)->first();
                 $user->status = "suspended";
                 \DB::table('users')->where('id', $user->id)->update(['status' => $user->status]);
-                
             }
         }
-       
     }
 }

@@ -34,8 +34,8 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
 
-        $schedule->job(new SendVerification)->daily(); 
-        $schedule->job(new SuspendUnverifiedUser)->everyMinute(); 
+        $schedule->job(new SendVerification())->daily();
+        $schedule->job(new SuspendUnverifiedUser())->everyMinute();
 
         $schedule->call(function () {
             $products = Product::all();
@@ -106,7 +106,6 @@ class Kernel extends ConsoleKernel
                 }
             }
         })->everyMinute();
-        
     }
 
     /**

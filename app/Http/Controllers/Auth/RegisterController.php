@@ -49,7 +49,7 @@ class RegisterController extends Controller
         $data['user'] = Auth::user();
         Mail::to($data['email'])->send(new Welcome($data));
 
-        $uniqueToken=$this->uniqueToken();
+        $uniqueToken = $this->uniqueToken();
         \DB::table('verify_user')->insert([
             'email' => $email,
             'token' => $uniqueToken
@@ -65,20 +65,18 @@ class RegisterController extends Controller
         return redirect()->to(route('user.dashboard'));
     }
 
-    private function uniqueToken(){
-        $randomString=Str::random(64);
+    private function uniqueToken()
+    {
+        $randomString = Str::random(64);
         $tokenData = \DB::table('verify_user')
-            ->where('token',$randomString)->first();
-        if(!$tokenData)
-        {
+            ->where('token', $randomString)->first();
+        if (!$tokenData) {
             return $randomString;
-        }
-        else{
+        } else {
             return $this->uniqueToken();
         }
-        
     }
-    
+
     private function sendVerificationEmail($email, $token)
     {
         $link = route('user.verify.account', [$token,urlencode($email)]);
@@ -91,5 +89,4 @@ class RegisterController extends Controller
         }
         return true;
     }
-
 }
