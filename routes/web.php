@@ -89,6 +89,12 @@ Route::name('user.')->group(function () {
 
                 Route::get('export_product', 'Vendor\ExportController@index')->name('export_product');
                 Route::post('export_product', 'Vendor\ExportController@export')->name('export_product');
+
+                Route::get('export_income', 'Vendor\ExportController@incometitle')->name('export_income');
+                Route::post('export_income', 'Vendor\ExportController@exportinc')->name('export_income');
+
+                Route::get('export_expenses', 'Vendor\ExportController@expensestitle')->name('export_expenses');
+                Route::post('export_expenses', 'Vendor\ExportController@exportexp')->name('export_expenses');
             });
             Route::get('permissions/{slug?}', 'RolesController@permissions')->name('permissions');
 

@@ -23,7 +23,6 @@ return [
     "Date" => "Date",
     "Amount" => "Amount",
     "No Recent Transactions" => "No Recent Transactions",
-    "Amount" => "Amount",
     'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
 
 ];

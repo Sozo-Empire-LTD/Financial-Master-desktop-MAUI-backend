@@ -8,12 +8,8 @@
     <div class="row">
         <div class="col-xl-12 order-xl-2 order-1x">
             <div class="card-box">
-                <div class="d-flex align-items-center mb-2 justify-content-between">
-                    <h4 class="header-title mb-3">Recent Expenses</h4>
-                    <a type="button" href="{{ route('user.expenses.create') }}"
-                        class="btn btn-danger waves-effect waves-light ml-2"><i class="mdi mdi-plus-circle mr-1"></i>
-                        Record Expenses </a>
-                </div>
+
+                <h4 class="header-title mb-0">Recent Expenses</h4>
                 <div class="{{ $search['q'] ? 'show' : '' }}" id="collapseFilter">
                     <form action="{{ route('user.expenses.index') }}">
                         <input type="hidden" name="limit" value="{{ $search['limit'] }}">
@@ -30,11 +26,28 @@
                                     </div>
                                 </div>
                             </div>
+
                             <div class="col-md-2 text-right d-flex align-items-start mb-4 mt-md-0">
                                 <button class="btn btn-danger btn-md m-1" type="submit">@lang('general.Filter')</button>
 
                                 <button type="button" onclick="print()"title="Print expenses"
                                     class="btn btn-light btn-md m-1">@lang('general.Print')</button>
+                            </div>
+
+                            <div class=" align-items-center mb-2 ">
+                                <a type="button" href="{{ route('user.expenses.create') }}"
+                                    class="btn btn-danger waves-effect waves-light m-1"><i
+                                        class="mdi mdi-plus-circle mr-1"></i>
+                                    Record Expense</a>
+                                <a href="#import" data-animation="fadein" data-plugin="custommodal"
+                                    data-overlaycolor="#38414a" class="btn btn-success waves-effect m-1 waves-light"
+                                    title="Import products">
+                                    <i class="mdi mdi-import mr-1"></i> @lang('general.Import')
+                                </a>
+                                <a href="{{ route('user.shop.export_expenses') }}"
+                                    class="btn btn-primary waves-effect m-1 waves-light" title="Export Expenses">
+                                    <i class="mdi mdi-export mr-1"></i> @lang('general.Export')
+                                </a>
                             </div>
                         </div>
                     </form>
@@ -131,9 +144,6 @@
         </div> <!-- end col -->
     </div>
 
-
-
-
     <div class="d-none">
         <div id="print" class="table-responsive print-content">
             <table style="font-size: 35px; font-family: monospace;" class="table table-centered mb-0">
@@ -141,8 +151,8 @@
                     <tr>
                         <th>SN</th>
                         <th>@lang('general.Category')</th>
-                        <th>@lang('general.Title')</th>
-                        <th>@lang('general.Amount')</th>
+                        <th>Title</th>
+                        <th>Amount</th>
                         <th>@lang('general.Actual Date')</th>
                         <th>@lang('general.Inserted Date')</th>
                         <th></th>
@@ -180,7 +190,6 @@
                         <th></th>
                         <th></th>
                         <th></th>
-                        {{--                                <th>Payment Status</th> --}}
                         <th>XAF {{ $total }}</th>
                         <th style="width: 125px;"></th>
                     </tr>
@@ -188,9 +197,47 @@
             </table>
         </div>
     </div>
+    @if (\Auth::user()->hasPermissionTo(get_b(), 'create_products'))
+        <div id="import" class="modal-demo">
+            <button type="button" class="close" onclick="Custombox.modal.close();">
+                <span>&times;</span><span class="sr-only">@lang('general.Close')</span>
+            </button>
+            <h4 class="custom-modal-title">@lang('vendor/shop/purchase/index.Import products from file')</h4>
+            <div class="custom-modal-text text-left">
+                <form method="post" action="" enctype="multipart/form-data">
+                    @csrf
+                    <input type="hidden" class="form-control" value="1" required name="action" id="action">
+                    <div class="form-group">
+                        <p>
+                            <strong class="text-danger">@lang('general.NOTE') :</strong>
+                            @lang('vendor/shop/purchase/index.File must be downloaded from another shop.')
+                        </p>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="file">@lang('general.Select file')</label>
+                        <input type="file" class="form-control" required name="file" id="file">
+                    </div>
+
+                    <div class="text-right">
+                        <button type="button" class="btn btn-danger waves-effect waves-light m-l-10"
+                            onclick="Custombox.modal.close();">@lang('general.Cancel')</button>
+                        <button type="submit"
+                            class="btn btn-success waves-effect waves-light">@lang('general.Import')</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
 @endsection
 
 @section('script')
+    <script src="{{ url('/assets') }}/libs/custombox/custombox.min.js"></script>
+    <script>
+        @if (count($errors) > 0)
+            $('#custom-modal').modal('show');
+        @endif
+    </script>
     <script>
         function print() {
             var printContents = $('#print').html();

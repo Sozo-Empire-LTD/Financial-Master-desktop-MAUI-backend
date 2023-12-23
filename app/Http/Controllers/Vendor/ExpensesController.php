@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers\Vendor;
+namespace App\Http\Controllers\Vendor;
 
 use App\Expenses;
 use App\Http\Controllers\Controller;
@@ -14,6 +15,9 @@ use DateTime;
 use Illuminate\Support\Facades\Hash;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
+use App\Category;
+use App\Imports\ExpenseImport;
+use Maatwebsite\Excel\Facades\Excel;
 
 class ExpensesController extends Controller
 {
@@ -69,54 +73,128 @@ class ExpensesController extends Controller
 
     public function store(Request $request)
     {
+        set_time_limit(0);
+        DB::beginTransaction();
+
+        // for storing expenses via import
         try {
-            DB::beginTransaction();
+            if ($request->action) {
+                $file = $request->file('file');
 
-            $dData = $request->input('cart');
+                // File Details
+                $extension = $file->getClientOriginalExtension();
+                $filename = "Expenses." . $extension;
 
-            Log::alert($dData);
+                // Valid File Extensions;
+                $valid_extension = array("csv", "xls", "xlsx");
 
-            if (count($dData) == 0) {
-                return redirect()->back()->with('error', "Add at list one expense to cart");
-            }
+                if (in_array(strtolower($extension), $valid_extension)) {
+                    $collection = Excel::toArray(new ExpenseImport(), $file);
 
-            foreach ($dData as $item) {
-                // Store each cart item as a separate Expense record
-                $expense = new Expenses();
-                $expense->amount = $item['amount'];
-                $expense->title = $item['title'];
-                $expense->comment = $item['comment'];
-                $date = new DateTime();
-                $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
-                $expense->expenses_category = $item['category_id'];
-                $expense->slug = str_replace("/", "", $slug);
-                $expense->logged_by = Auth::user()->id;
-                $expense->business_id = get_b();
-                if (\request('date')) {
-                    $expense->created_at = $item['date'];
+                    $filePath = storage_path('app/files/' . $filename);
+                    $file->move(storage_path('app/files'), $filename);
+
+                    foreach ($collection[0] as $expense) {
+                        $businessId = get_b();
+                        $categoryName = $expense['category'];
+                        $categoryType = 'expense';
+
+                        // Retrieve the category based on both name and type
+                        $category = Category::where('business_id', $businessId)
+                            ->where('name', $categoryName)
+                            ->where('type', $categoryType)
+                            ->first();
+
+                        $catId = $category ? $category->id : null;
+
+                        if ($catId === null) {
+                            // If category doesn't exist, create a new one
+                            $date = new DateTime();
+                            $slug = Hash::make($categoryName . $date->format('Y-m-d H:i:s'));
+
+                            $newCategory = Category::create([
+                                'name' => $categoryName,
+                                'category_id' => null, // You may set the parent category ID if applicable
+                                'business_id' => $businessId,
+                                'description' => 'Description for the new category', // You may customize this
+                                'slug' => str_replace("/", "", $slug),
+                                'type' => $categoryType,
+                                'logged_by' => Auth::user()->id,
+                            ]);
+
+                            $catId = $newCategory->id; // Assign the ID of the new category
+                        }
+
+                        $date = new DateTime();
+                        $slug = Hash::make($expense['title'] . $date->format('Y-m-d H:i:s'));
+                        $expense['expenses_category'] = $catId;
+                        $expense['slug'] = str_replace("/", "", $slug);
+                        $expense['business_id'] = $businessId;
+                        $expense['logged_by'] = Auth::user()->id;
+
+                        Expenses::create($expense);
+                    }
+
+
+                    DB::commit();
+
+                    return redirect()->to(route('user.expenses.index'))->with('success', "Expenses imported successfully");
+                } else {
+                    Session::flash('error', 'Invalid File Extension.');
                 }
-                $expense->save();
+            } else {
+                //For Storing expenses using mulltiple input from cart
+                try {
+                    $dData = $request->input('cart');
 
-                // Store a corresponding Transaction record
-                $transaction = new Transactions();
-                $transaction->amount = $item['amount'];
-                $transaction->business_id = get_b();
-                $transaction->logged_by = Auth::user()->id;
-                $transaction->type_id = 3; // Assuming 3 represents expense type
-                $transaction->slug = $expense->slug; // Make sure Expense model has a slug property
-                $transaction->save();
+                    Log::alert($dData);
+
+                    if (count($dData) == 0) {
+                        return redirect()->back()->with('error', "Add at list one expense to cart");
+                    }
+
+                    foreach ($dData as $item) {
+                        // Store each cart item as a separate Expense record
+                        $expense = new Expenses();
+                        $expense->amount = $item['amount'];
+                        $expense->title = $item['title'];
+                        $expense->comment = $item['comment'];
+                        $date = new DateTime();
+                        $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
+                        $expense->expenses_category = $item['category_id'];
+                        $expense->slug = str_replace("/", "", $slug);
+                        $expense->logged_by = Auth::user()->id;
+                        $expense->business_id = get_b();
+                        if (\request('date')) {
+                            $expense->created_at = $item['date'];
+                        }
+                        $expense->save();
+
+                        // Store a corresponding Transaction record
+                        $transaction = new Transactions();
+                        $transaction->amount = $item['amount'];
+                        $transaction->business_id = get_b();
+                        $transaction->logged_by = Auth::user()->id;
+                        $transaction->type_id = 3; // Assuming 3 represents expense type
+                        $transaction->slug = $expense->slug; // Make sure Expense model has a slug property
+                        $transaction->save();
+                    }
+
+                    DB::commit();
+                    return redirect()->to(route('user.expenses.index'))
+                        ->with('success', 'New Expenses saved successfully');
+                } catch (Exception $e) {
+                    DB::rollback();
+                    echo ($e);
+                }
             }
-
-            DB::commit();
-
-            // Return a response indicating success or failure
-            return redirect()->to(route('user.expenses.index'))
-                ->with('success', 'New Expenses saved successfully');
         } catch (Exception $e) {
             DB::rollback();
+            return redirect()->back()->withInput()->with('error', $e->getMessage());
             echo ($e);
         }
     }
+
 
 
     public function show(Request $request, $slug)

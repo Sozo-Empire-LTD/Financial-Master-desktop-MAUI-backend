@@ -71,6 +71,9 @@ return [
     "Expenses Category" => "Expenses Category",
     "Expense Categories" => "Expense Categories",
     "Expenses to Register" => "Expenses to Register",
+    "Select expenses to export" => "Select expenses to export",
+
+
 
     "Amount" => "Amount",
     "Invoice" => "Invoice",
@@ -118,6 +121,7 @@ return [
     "Income Categories" => "Income Categories",
     "Customer Name" => "Customer Name",
     "Income to Register" => "Income to Register",
+    "Select income to export" => "Select income to export",
 
 
     "Registered Date" => "Registered Date",
