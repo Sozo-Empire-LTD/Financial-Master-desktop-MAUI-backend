@@ -126,6 +126,14 @@ Route::name('user.')->group(function () {
             Route::post('users/edit_role/{slug}', 'Vendor\UserController@rolesStore')->name('roles.assign.post');
             Route::get('users/{slug}', 'Vendor\UserController@view')->name('view');
             Route::post('users/{slug}', 'Vendor\UserController@update')->name('view');
+            // onboarding
+            Route::post('/income-onboarding', 'Vendor\IncomeController@onboarding')->name('income.onboarding');
+            Route::post('/expense-onboarding', 'Vendor\ExpensesController@onboarding')->name('expenses.onboarding');
+            Route::post('/purchase-onboarding', 'Vendor\POS\PurchaseController@onboarding')->name('purchase.onboarding');
+            Route::post('/sale-onboarding', 'Vendor\POS\SalesController@onboarding')->name('sale.onboarding');
+
+            
+           
         });
         Route::get('users/invitation/{slug}', 'Vendor\UserController@showInv')->name('inv.show');
         Route::post('users/invitation/{slug}', 'Vendor\UserController@confirmInv')->name('invitation.confirm');

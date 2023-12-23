@@ -10,16 +10,16 @@
                         <div class="row">
                             <div class="col-md-6 col-sm-12 mb-1 mt-1">
                                 <div class="d-flex">
-                                    <button class="btn btn-outline-danger btn-sm btn-rounded waves-effect mr-2"
+                                    <button class="btn btn-outline-danger btn-sm btn-rounded waves-effect mr-2 third"
                                         title="Filter results" type="button" data-toggle="collapse"
                                         data-target="#collapseFilter" aria-expanded="false" aria-controls="collapseFilter">
                                         <i class="mdi mdi-filter"></i>
                                     </button>
-                                    <div class="dropdown">
+                                    <div class="dropdown forth">
                                         <button class="btn btn-outline-danger px-2 btn-sm" id="resultCount"
                                             data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                             {{ $search['limit'] ?: 20 }} <i class=" ml-2 fa fa-angle-down"></i></button>
-                                        <div class="dropdown-menu w-25" aria-labelledby="resultCount">
+                                        <div class="dropdown-menu w-25 " aria-labelledby="resultCount">
                                             <a class="dropdown-item"
                                                 href="{{ route('user.shop.sales.index', ['q' => $search['q'], 'limit' => 10]) }}">10</a>
                                             <a class="dropdown-item"
@@ -37,13 +37,13 @@
                                     <small>@lang('general.page') {{ $sales->currentPage() }} of {{ $sales->total() }}
                                         @lang('general.result')</small>
                                     <a href="{{ route('user.shop.sales.purchaseTable') }}"
-                                        class="btn btn-info waves-effect waves-light mb-2 mx-2" title="View sales table"><i
+                                        class="btn btn-info waves-effect waves-light mb-2 mx-2 second" title="View sales table"><i
                                             class="mdi mdi-table mr-1"></i> @lang('general.Sales Table')</a>
                                     <a href="{{ route('user.shop.sales.create') }}"
-                                        class="btn btn-danger waves-effect waves-light mb-2 mx-2" title="Add sale"><i
+                                        class="btn btn-danger waves-effect waves-light mb-2 mx-2 first" title="Add sale"><i
                                             class="mdi mdi-basket mr-1 "></i> @lang('general.Add')</a>
                                     <button type="button" onclick="print()" title="Print sales"
-                                        class="btn btn-light waves-effect mr-1 mb-2">@lang('general.Print')</button>
+                                        class="btn btn-light waves-effect mr-1 mb-2 last">@lang('general.Print')</button>
                                 </div>
                             </div>
                         </div>
@@ -270,6 +270,89 @@
             </table>
         </div>
     </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/intro.js/7.2.0/intro.min.js" ></script>
+
+    @if($onboardStatus==0)
+
+  <script>
+
+    document.addEventListener('DOMContentLoaded', function() {
+            var intro = introJs().setOptions({
+                steps:[{
+                title: 'Welcome to the sales page',
+                intro: 'Follow the steps provided to know how to better handle this page'
+            },
+            {
+                element: document.querySelector('.first'),
+                title: 'Adding new sales',
+                intro:'You can create new sales here, click the button to create a new sale'
+            },
+            {
+                element: document.querySelector('.second'),
+                title: 'View sales table',
+                intro:'You can view your sales table here, export and print the sales table for a particular date range'
+            },
+            {
+                element: document.querySelector('.third'),
+                title: 'Searching sales',
+                intro:'You can search sales here by name and date range'
+            },
+            {
+                element: document.querySelector('.forth'),
+                title: 'Filter sales limits',
+                intro:'You can set a search limit and filter search '
+            },
+            {
+                element: document.querySelector('.last'),
+                title: 'Print sales',
+                intro:'You can print this sales page by clicking on this button'
+            },
+            {
+                    intro: '<div class="custom-step"><h3>Do not show again</h3><p>Would you like to skip the tour in the future?</p><div><button class="introjs-button do-not-show">Yes</button><button class="introjs-button">No</button></div></div>',
+            }
+        
+        ],
+        exitOnOverlayClick: false,
+        showCloseButton: false ,
+        showProgress: true,
+        showSkipButton: true,
+        })
+        var dontShow=false
+
+        document.addEventListener('click', function(event) {
+            if (event.target.classList.contains('do-not-show')) {
+                // perform action
+                dontShow=true;
+
+            }
+        });
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+        intro.oncomplete(function() {
+            console.log(dontShow)
+            dntShow=dontShow
+            const endOnboarding = {
+                dontShow:dntShow,
+                type:'sale'
+            }
+
+            const url='../sale-onboarding';
+            fetch(url, {
+                method: "POST",
+                headers: {
+                    
+                    'X-CSRF-TOKEN': csrfToken, 
+                },
+                body: JSON.stringify(endOnboarding),
+            });
+
+        });
+       
+        intro.start();
+    })
+    </script>
+
+    @endif
 @endsection
 
 @section('extrascript')
@@ -342,4 +425,6 @@
             return true;
         }
     </script>
+
+  
 @endsection

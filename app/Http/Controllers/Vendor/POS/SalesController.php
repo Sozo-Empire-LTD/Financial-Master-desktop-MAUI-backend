@@ -126,10 +126,22 @@ class SalesController extends Controller
                 $search['limit'] = Session::get('per_page');
             }
         }
+
+          // check onboarding status for purchase
+          $onboard= \DB::table('onboarding')->where('business_id',get_b())->where('type','sale')->first();      
+          if($onboard!=[])
+          {
+               $data['onboardStatus']=$onboard->dontShow; 
+          }
+          else {
+           $data['onboardStatus']=0;
+          }
+
         $data['search'] = $search;
         $data['title'] = ucwords(__("general.All Sales from ")) . Carbon::make($search['from'])->format('d M, Y')
             . " to " . Carbon::make($search['to'])->format('d M, Y');
         $data['sales'] = $sales->where('type', 'NORMAL')->orderBy('updated_at', 'DESC')->paginate($search['limit']);
+
         return view('vendor.shop.sales.index')->with($data);
     }
 
@@ -458,4 +470,24 @@ class SalesController extends Controller
 
         return $sales_id;
     }
+    // purchase onboarding
+    public function onboarding(Request $request)
+    {
+        $business_id=get_b();
+        $data=$request->json()->all();
+        $onboardExits=  \DB::table('onboarding')->where('business_id',get_b())->where('type',$data['type'])->first();  
+        if($onboardExits!=[])
+        {
+            \DB::table('onboarding')->where('business_id',get_b())->where('type',$data['type'])
+                                    ->update(['dontShow'=>$data['dontShow']]);
+        }
+        else{
+            DB::table('onboarding')->insert([
+                'business_id' => $business_id,
+                'type'=>$data['type'],
+                'dontShow' =>  $data['dontShow'],
+            ]);
+        }
+    
+}
 }

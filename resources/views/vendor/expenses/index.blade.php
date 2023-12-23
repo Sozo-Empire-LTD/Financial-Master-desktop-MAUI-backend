@@ -8,7 +8,6 @@
     <div class="row">
         <div class="col-xl-12 order-xl-2 order-1x">
             <div class="card-box">
-
                 <h4 class="header-title mb-0">Recent Expenses</h4>
                 <div class="{{ $search['q'] ? 'show' : '' }}" id="collapseFilter">
                     <form action="{{ route('user.expenses.index') }}">
@@ -16,7 +15,7 @@
                         <div class="row mt-3">
                             <div class="col-md-5">
                                 <div class="form-group mx-sm-3 mb-2">
-                                    <div class="input-group" data-date="01/01/2014" data-date-format="dd/mm/yyyy">
+                                    <div class="input-group second" data-date="01/01/2014" data-date-format="dd/mm/yyyy">
                                         <input type="date" placeholder="From..." value="{{ $search['from'] }}"
                                             class="form-control m-1" name="from">
 
@@ -28,10 +27,10 @@
                             </div>
 
                             <div class="col-md-2 text-right d-flex align-items-start mb-4 mt-md-0">
-                                <button class="btn btn-danger btn-md m-1" type="submit">@lang('general.Filter')</button>
+                                <button class="btn btn-danger btn-md m-1 third" type="submit">@lang('general.Filter')</button>
 
                                 <button type="button" onclick="print()"title="Print expenses"
-                                    class="btn btn-light btn-md m-1">@lang('general.Print')</button>
+                                    class="btn btn-light btn-md m-1 last">@lang('general.Print')</button>
                             </div>
 
                             <div class=" align-items-center mb-2 ">
