@@ -34,30 +34,39 @@ class IncomeController extends Controller
         $search = [
             'q' => null,
             'limit' => 20,
+            'category' => 0,
             'to' => Carbon::now(),
             'from' => Carbon::now()->subWeek()
         ];
-        $incomez = Business::find(get_b())->incomes();
+        $incomes = Business::find(get_b())->incomes();
 
-        if ($request->get('from')) {
+        if($request->get('category')) {
+            $search['category'] = $request->get('category');
+            $incomes = $incomes->where('income_category', $search['category']);
+        }
+        if($request->get('from')) {
             $search['from'] = $request->get('from');
-            $incomez = $incomez->where('updated_at', '>=', Carbon::make($search['from']));
+            $incomes = $incomes->where('created_at', '>=', Carbon::make($search['from']));
+
         }
 
 
-        if ($request->get('to')) {
+        if($request->get('to')) {
             $search['to'] = $request->get('to');
-            $incomez = $incomez->where('updated_at', '<=', Carbon::make($search['to'])->addDay());
+            $incomes = $incomes->where('created_at', '<=', Carbon::make($search['to']));
         }
 
-        if ($request->get('limit')) {
-            $search['limit'] = $request->get('limit');
-            Session::put('per_page', $request->limit);
-        } else {
-            if (!empty(Session::get('per_page'))) {
-                $search['limit'] = Session::get('per_page');
-            }
+        if($request->get('q')) {
+            $search['q'] = $request->get('q');
+            $incomes = $incomes->where('income.title', 'like', '%'.$search['q'].'%')
+                ->orWhere('income.comment', 'like', '%'.$search['q'].'%')
+                ->orWhere('income.category.name', 'like', '%'.$search['q'].'%');
         }
+
+        if($request->get('limit')) {
+            $search['limit'] = $request->get('limit');
+        }
+
         // check onboarding status for income
         $onboard= \DB::table('onboarding')->where('business_id',get_b())->where('type','income')->first();      
        if($onboard!=[])
@@ -71,7 +80,7 @@ class IncomeController extends Controller
        }
         $data['search'] = $search;
         $data['title'] = "All Income";
-        $data['incomes'] = $incomez->orderBy('id', 'DESC')->paginate(10);
+        $data['incomes'] = $incomes->orderBy('id', 'DESC')->paginate($search['limit']);
         return view('vendor.income.index')->with($data);
     }
 

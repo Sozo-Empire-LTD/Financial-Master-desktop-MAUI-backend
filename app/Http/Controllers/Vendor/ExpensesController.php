@@ -35,29 +35,38 @@ class ExpensesController extends Controller
         $search = [
             'q' => null,
             'limit' => 20,
+            'category' => 0,
             'to' => Carbon::now(),
             'from' => Carbon::now()->subWeek()
         ];
-        $expensez = \App\Business::find(get_b())->expenses();
+        $expenses = \App\Business::find(get_b())->expenses();
 
-        if ($request->get('from')) {
+        //  $expenses = Expenses::whereIn('business_id', $data['business']);
+
+        if($request->get('category')) {
+            $search['category'] = $request->get('category');
+            $expenses = $expenses->where('expenses_category', $search['category']);
+        }
+
+        if($request->get('from')) {
             $search['from'] = $request->get('from');
-            $expensez = $expensez->where('updated_at', '>=', Carbon::make($search['from']));
+            $expenses = $expenses->where('created_at', '>=', Carbon::make($search['from']));
+
         }
 
-
-        if ($request->get('to')) {
+        if($request->get('to')) {
             $search['to'] = $request->get('to');
-            $expensez = $expensez->where('updated_at', '<=', Carbon::make($search['to'])->addDay());
+            $expenses = $expenses->where('created_at', '<=', Carbon::make($search['to']));
         }
 
-        if ($request->get('limit')) {
+        if($request->get('q')) {
+            $search['q'] = $request->get('q');
+            $expenses = $expenses->where('expenses.title', 'like', '%'.$search['q'].'%')
+                ->orWhere('expenses.comment', 'like', '%'.$search['q'].'%');
+        }
+
+        if($request->get('limit')) {
             $search['limit'] = $request->get('limit');
-            Session::put('per_page', $request->limit);
-        } else {
-            if (!empty(Session::get('per_page'))) {
-                $search['limit'] = Session::get('per_page');
-            }
         }
 
            // check onboarding status for expense
@@ -71,7 +80,7 @@ class ExpensesController extends Controller
            }
         $data['search'] = $search;
         $data['title'] = "All Expenses";
-        $data['expenses'] = $expensez->orderBy('id', 'DESC')->paginate(10);
+        $data['expenses'] = $expenses->orderBy('id', 'DESC')->paginate($search['limit']);
         // $data['expenses'] = \App\Business::find(get_b())->expenses()->orderBy('id', 'DESC')->paginate(10);
         return view('vendor.expenses.index')->with($data);
     }

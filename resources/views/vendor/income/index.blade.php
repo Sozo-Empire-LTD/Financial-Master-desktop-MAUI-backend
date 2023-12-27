@@ -9,46 +9,104 @@
         <div class="col-xl-12 order-xl-2 order-1x">
             <div class="card-box">
                 <h4 class="header-title mb-3">Recent Income</h4>
-                <div class="{{ $search['q'] ? 'show' : '' }}" id="collapseFilter">
-                    <form action="{{ route('user.income.index') }}">
-                        <input type="hidden" name="limit" value="{{ $search['limit'] }}">
-                        <div class="row mt-3">
-                            <div class="col-md-5 ">
-                                <div class="form-group mx-sm-3 mb-2 second">
-                                    <div class="input-group" data-date="01/01/2014" data-date-format="dd/mm/yyyy">
-                                        <input type="date" placeholder="From..." value="{{ $search['from'] }}"
-                                            class="form-control m-1" name="from">
-
-                                        <span class="input-group-addon m-1 d-flex align-items-center">To</span>
-                                        <input type="date" placeholder="To..." value="{{ $search['to'] }}"
-                                            class="form-control m-1" name="to">
+                <div class="filter">
+                        <div class="row">
+                            <div class="col-md-3 col-sm-12 mb-1 mt-1">
+                                <div class="d-flex">
+                                    <button class="btn btn-outline-danger btn-sm btn-rounded waves-effect mr-2"
+                                        title="Filter results" type="button" data-toggle="collapse"
+                                        data-target="#collapseFilter" aria-expanded="false" aria-controls="collapseFilter">
+                                        <i class="mdi mdi-filter"></i>
+                                    </button>
+                                    <div class="dropdown">
+                                        <button class="btn btn-outline-danger px-2 btn-sm" id="resultCount"
+                                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                            {{ $search['limit'] ?: 20 }} <i class=" ml-2 fa fa-angle-down"></i></button>
+                                        <div class="dropdown-menu w-25" aria-labelledby="resultCount">
+                                            <a class="dropdown-item"
+                                                href="{{ route('user.income.index', ['q' => $search['q'], 'limit' => 10]) }}">10</a>
+                                            <a class="dropdown-item"
+                                                href="{{ route('user.income.index', ['q' => $search['q'], 'limit' => 20]) }}">20</a>
+                                            <a class="dropdown-item"
+                                                href="{{ route('user.income.index', ['q' => $search['q'], 'limit' => 50]) }}">50</a>
+                                            <a class="dropdown-item"
+                                                href="{{ route('user.income.index', ['q' => $search['q'], 'limit' => 100]) }}">100</a>
+                                        </div>
                                     </div>
-
                                 </div>
                             </div>
-                            <div class="col-md-2 text-right d-flex align-items-start mb-4 mt-md-0">
-                                <button class="btn btn-danger btn-md m-1 third" type="submit">@lang('general.Filter')</button>
-
-                                <button type="button" onclick="print()" title="Print income"
-                                    class="btn btn-light btn-md m-1 last">@lang('general.Print')</button>
+                            <div class="col-md-9 col-sm-12 mb-1">
+                                <div class=" align-items-center">
+                                    <small>@lang('general.page') {{ $incomes->currentPage() }} of {{ $incomes->total() }}
+                                        @lang('general.result')</small>
+                                       
+                                        
+                                    
+                                        <a type="button" href="{{ route('user.income.create') }}"
+                                            class="btn btn-danger waves-effect waves-light ml-2"><i
+                                                class="mdi mdi-plus-circle mr-1"></i>
+                                            Record Income </a>
+                                        <a href="#import" data-animation="fadein" data-plugin="custommodal"
+                                            data-overlaycolor="#38414a" class="btn btn-success waves-effect m-1 waves-light"
+                                            title="Import products">
+                                            <i class="mdi mdi-import mr-1"></i> @lang('general.Import')</a>
+                                        <a href="{{ route('user.shop.export_income') }}"
+                                            class="btn btn-primary waves-effect m-1 waves-light" title="Export Income">
+                                            <i class="mdi mdi-export mr-1"></i> @lang('general.Export')</a>
+                                   
+                                    <button type="button" onclick="print()" title="Print income"
+                                        class="btn btn-light btn-md m-1 last">@lang('general.Print')</button>
+                                   
+                                   
+                                </div>
                             </div>
-                            <div class="align-items-center mb-2 n">
-                                <a type="button" href="{{ route('user.income.create') }}"
-                                    class="btn btn-danger waves-effect waves-light ml-2"><i
-                                        class="mdi mdi-plus-circle mr-1"></i>
-                                    Record Income </a>
-                                <a href="#import" data-animation="fadein" data-plugin="custommodal"
-                                    data-overlaycolor="#38414a" class="btn btn-success waves-effect m-1 waves-light"
-                                    title="Import products">
-                                    <i class="mdi mdi-import mr-1"></i> @lang('general.Import')</a>
-                                <a href="{{ route('user.shop.export_income') }}"
-                                    class="btn btn-primary waves-effect m-1 waves-light" title="Export Income">
-                                    <i class="mdi mdi-export mr-1"></i> @lang('general.Export')</a>
-                            </div>
-
                         </div>
-                    </form>
-                </div>
+                        <div class="collapse {{ $search['q'] ? 'show' : '' }}" id="collapseFilter">
+                            <form action="{{ route('user.income.index') }}">
+                                <input type="hidden" name="limit" value="{{ $search['limit'] }}">
+                                <div class="row mt-3">
+                                    
+                                    <div class="form-group m-1 ">
+                                   
+                                    <select class="selectpicker form-control show-tick border border-4 rounded"
+                                        data-style="btn-white text-dark" data-live-search="true"
+                                        data-live-search-placeholder="Search" name="category" id="example-select">
+                                        <option selected>All Categories</option>
+                                        @foreach (\App\Business::find(get_b())->i_categories as $expenseCat)
+                                            <option {{ $search['category'] == $expenseCat->id ? 'selected' : '' }}
+                                                value="{{ $expenseCat->id }}">{{ $expenseCat->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="col-md-5">
+                                        <input type="text" name="q" value="{{ $search['q'] }}"
+                                            class="form-control m-1 w-75" placeholder="@lang('general.Type here to search')...">
+                                    </div>
+
+                                    <div class="col-md-5">
+                                        <div class="form-group mx-sm-3 mb-2">
+                                            <div class="input-group" data-date="01/01/2014" data-date-format="dd/mm/yyyy">
+                                                <input type="date" placeholder="From..." value="{{ $search['from'] }}"
+                                                    class="form-control m-1" name="from">
+                                                <span class="input-group-addon m-1 d-flex align-items-center">To</span>
+                                                <input type="date" placeholder="To..." value="{{ $search['to'] }}"
+                                                    class="form-control m-1" name="to">
+                                            </div>
+                                        </div>
+                                    </div>
+                                 
+                                    <div class="col-md-2 text-right d-flex align-items-start mb-4 mt-md-0">
+                                    <button class="btn btn-danger btn-md m-1 third" type="submit">@lang('general.Filter')</button>
+
+                                  
+                                </div>
+                            </form>
+                            
+                        </div>
+
+                    </div>
+
+
 
                 <div id="layout" class="table-responsive">
                     <table class="table table-centered mb-0">
@@ -224,6 +282,11 @@
             </div>
         </div>
     @endif
+    <div class="row">
+        <div class="col-12">
+            {{ $incomes->withPath(url()->full())->links('vendor.pagination.default') }}
+        </div> <!-- end col-->
+    </div>
 @endsection
 
 @section('script')

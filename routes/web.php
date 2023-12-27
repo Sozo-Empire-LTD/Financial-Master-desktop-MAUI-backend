@@ -51,6 +51,8 @@ Route::name('user.')->group(function () {
                 Route::resource('sales', 'Vendor\POS\SalesController');
                 Route::resource('attendant', 'Vendor\POS\AttendantController');
                 Route::resource('cashier', 'Vendor\POS\CashierController');
+                Route::resource('income', 'Vendor\IncomeController');
+                Route::resource('expenses', 'Vendor\ExpensesController');
 
                 Route::resource('defects', 'Vendor\POS\DefectController');
                 Route::resource('purchase', 'Vendor\POS\PurchaseController');
@@ -92,6 +94,7 @@ Route::name('user.')->group(function () {
 
                 Route::get('export_income', 'Vendor\ExportController@incometitle')->name('export_income');
                 Route::post('export_income', 'Vendor\ExportController@exportinc')->name('export_income');
+                Route::get('income', 'Vendor\IncomeController@index')->name('vendor.income.index');
 
                 Route::get('export_expenses', 'Vendor\ExportController@expensestitle')->name('export_expenses');
                 Route::post('export_expenses', 'Vendor\ExportController@exportexp')->name('export_expenses');
