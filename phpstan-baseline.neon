@@ -141,9 +141,19 @@ parameters:
 			path: app/Http/Controllers/RolesController.php
 
 		-
+			message: "#^Call to static method table\\(\\) on an unknown class DB\\.$#"
+			count: 3
+			path: app/Http/Controllers/Vendor/ExpensesController.php
+
+		-
 			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
 			count: 1
 			path: app/Http/Controllers/Vendor/ExpensesController.php
+
+		-
+			message: "#^Call to static method table\\(\\) on an unknown class DB\\.$#"
+			count: 3
+			path: app/Http/Controllers/Vendor/IncomeController.php
 
 		-
 			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
@@ -276,6 +286,11 @@ parameters:
 			path: app/Http/Controllers/Vendor/POS/PurchaseController.php
 
 		-
+			message: "#^Call to static method table\\(\\) on an unknown class DB\\.$#"
+			count: 3
+			path: app/Http/Controllers/Vendor/POS/PurchaseController.php
+
+		-
 			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
 			count: 1
 			path: app/Http/Controllers/Vendor/POS/PurchaseController.php
@@ -322,6 +337,11 @@ parameters:
 
 		-
 			message: "#^Call to static method rollback\\(\\) on an unknown class DB\\.$#"
+			count: 3
+			path: app/Http/Controllers/Vendor/POS/SalesController.php
+
+		-
+			message: "#^Call to static method table\\(\\) on an unknown class DB\\.$#"
 			count: 3
 			path: app/Http/Controllers/Vendor/POS/SalesController.php
 
