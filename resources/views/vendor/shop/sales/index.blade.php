@@ -279,36 +279,36 @@
     document.addEventListener('DOMContentLoaded', function() {
             var intro = introJs().setOptions({
                 steps:[{
-                title: 'Welcome to the sales page',
-                intro: 'Follow the steps provided to know how to better handle this page'
+                title: '@lang("onboarding.Welcome to the sales page")',
+                intro:'@lang("onboarding.Follow the steps provided to know how to better handle this page")'
             },
             {
                 element: document.querySelector('.first'),
-                title: 'Adding new sales',
-                intro:'You can create new sales here, click the button to create a new sale'
+                title:'@lang("onboarding.Adding new sales")',
+                intro:'@lang("onboarding.You can create new sales here, click the button to create a new sale")'
             },
             {
                 element: document.querySelector('.second'),
-                title: 'View sales table',
-                intro:'You can view your sales table here, export and print the sales table for a particular date range'
+                title: '@lang("onboarding.View sales table")',
+                intro:'@lang("onboarding.You can view your sales table here, export and print the sales table for a particular date range")'
             },
             {
                 element: document.querySelector('.third'),
-                title: 'Searching sales',
-                intro:'You can search sales here by name and date range'
+                title: '@lang("onboarding.Searching sales")',
+                intro:'@lang("onboarding.You can search sales here by name and date range")'
             },
             {
                 element: document.querySelector('.forth'),
-                title: 'Filter sales limits',
-                intro:'You can set a search limit and filter search '
+                title: '@lang("onboarding.Filter sales limits")',
+                intro:'@lang("onboarding.You can set a search limit and filter search")'
             },
             {
                 element: document.querySelector('.last'),
-                title: 'Print sales',
-                intro:'You can print this sales page by clicking on this button'
+                title: '@lang("onboarding.Print sales")',
+                intro:'@lang("onboarding.You can print this sales page by clicking on this button")'
             },
             {
-                    intro: '<div class="custom-step"><h3>Do not show again</h3><p>Would you like to skip the tour in the future?</p><div><button class="introjs-button do-not-show">Yes</button><button class="introjs-button">No</button></div></div>',
+                    intro: '<div class="custom-step"><h3>@lang("onboarding.Do not show again")</h3><p>@lang("onboarding.Would you like to skip the tour in the future?")</p><div><button class="introjs-button do-not-show">@lang("onboarding.Yes")</button><button class="introjs-button">@lang("onboarding.No")</button></div></div>',
             }
         
         ],

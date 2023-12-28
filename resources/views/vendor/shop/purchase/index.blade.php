@@ -256,39 +256,39 @@
 <script>
 
 document.addEventListener('DOMContentLoaded', function() {
-      var intro = introJs().setOptions({
-          steps:[{
-              title: 'Welcome to the purchase page',
-              intro: 'Follow the steps provided to know how to better handle this page'
-          },
-          {
-              element: document.querySelector('.first'),
-              title: 'Adding new purchases',
-              intro:'You can create new purchase here, click the button to create a new purchase'
-          },
-          {
-              element: document.querySelector('.second'),
-              title: 'View purchases table',
-              intro:'You can view your purchase table here, export and print the purchases table for a particular date range'
-          },
-          {
-              element: document.querySelector('.third'),
-              title: 'Searching purchases',
-              intro:'You can search purchases here by name and date range'
-          },
-          {
-              element: document.querySelector('.forth'),
-              title: 'Filter purchases limits',
-              intro:'You can set a search limit and filter search '
-          },
-          {
-              element: document.querySelector('.last'),
-              title: 'Print purchases',
-              intro:'You can print this purchases page by clicking on this button'
-          },
-          {
-                    intro: '<div class="custom-step"><h3>Do not show again</h3><p>Would you like to skip the tour in the future?</p><div><button class="introjs-button do-not-show">Yes</button><button class="introjs-button">No</button></div></div>',
-          }
+    var intro = introJs().setOptions({
+                steps:[{
+                title: '@lang("onboarding.Welcome to the purchases page")',
+                intro:'@lang("onboarding.Follow the steps provided to know how to better handle this page")'
+            },
+            {
+                element: document.querySelector('.first'),
+                title:'@lang("onboarding.Adding new purchases")',
+                intro:'@lang("onboarding.You can create new purchases here, click the button to create a new sale")'
+            },
+            {
+                element: document.querySelector('.second'),
+                title: '@lang("onboarding.View purchases table")',
+                intro:'@lang("onboarding.You can view your purchases table here, export and print the purchases table for a particular date range")'
+            },
+            {
+                element: document.querySelector('.third'),
+                title: '@lang("onboarding.Searching purchases")',
+                intro:'@lang("onboarding.You can search purchases here by name and date range")'
+            },
+            {
+                element: document.querySelector('.forth'),
+                title: '@lang("onboarding.Filter purchases limits")',
+                intro:'@lang("onboarding.You can set a search limit and filter search")'
+            },
+            {
+                element: document.querySelector('.last'),
+                title: '@lang("onboarding.Print purchases")',
+                intro:'@lang("onboarding.You can print this purchases page by clicking on this button")'
+            },
+            {
+                    intro: '<div class="custom-step"><h3>@lang("onboarding.Do not show again")</h3><p>@lang("onboarding.Would you like to skip the tour in the future?")</p><div><button class="introjs-button do-not-show">@lang("onboarding.Yes")</button><button class="introjs-button">@lang("onboarding.No")</button></div></div>',
+            }
         
       
       ],

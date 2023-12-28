@@ -12,7 +12,7 @@
                     <h4 class="header-title mb-3">Recent Income</h4>
 
                     <a type="button" href="{{ route('user.income.create') }}"
-                        class="btn btn-danger waves-effect waves-light ml-2"><i class="mdi mdi-plus-circle mr-1"></i>
+                        class="btn btn-danger waves-effect waves-light ml-2 first"><i class="mdi mdi-plus-circle mr-1"></i>
                         Record Income </a>
                 </div>
                 <div class="{{ $search['q'] ? 'show' : '' }}" id="collapseFilter">
@@ -36,7 +36,7 @@
                                 <button class="btn btn-danger btn-md m-1 third" type="submit">@lang('general.Filter')</button>
 
                                 <button type="button" onclick="print()" title="Print income"
-                                    class="btn btn-light btn-md m-1">@lang('general.Print')</button>
+                                    class="btn btn-light btn-md m-1 last">@lang('general.Print')</button>
                             </div>
 
                         </div>
@@ -185,6 +185,80 @@
             </table>
         </div>
     </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/intro.js/7.2.0/intro.min.js" ></script>
+
+    @if($onboardStatus==0)
+
+        <script>
+           
+        document.addEventListener('DOMContentLoaded', function() {
+            var intro = introJs().setOptions({
+        steps:[{
+            title: '@lang("onboarding.Welcome to the income page")',
+            intro: '@lang("onboarding.Follow the steps provided to know how to better handle this page")'
+        },
+        {
+            element: document.querySelector('.first'),
+            title: '@lang("onboarding.Record new income")',
+            intro:'@lang("onboarding.You can create new income here, click the button to create a new income")'
+        },
+        {
+            element: document.querySelector('.second'),
+            title: '@lang("onboarding.Select income range")',
+            intro:'@lang("Set income range for filtering")'
+        },
+        {
+            element: document.querySelector('.third'),
+            title: '@lang("onboarding.Filter income")',
+            intro:'@lang("onboarding.You can view your income for a choosen date range")'
+        },
+        
+        {
+            element: document.querySelector('.last'),
+            title: '@lang("onboarding.Print income")',
+            intro:'@lang("onboarding.You can print this income page by clicking on this button")'
+        },
+         {
+                intro: '<div class="custom-step"><h3>@lang("onboarding.Do not show again")</h3><p>@lang("onboarding.Would you like to skip the tour in the future?")</p><div><button class="introjs-button do-not-show">@lang("onboarding.Yes")</button><button class="introjs-button">@lang("onboarding.No")</button></div></div>',
+        }
+            
+            ],
+            exitOnOverlayClick: false,
+            showCloseButton: false ,
+            showProgress: true,
+            showSkipButton: true,
+            })
+            var dontShow=false
+            document.addEventListener('click', function(event) {
+                if (event.target.classList.contains('do-not-show')) {
+                    // perform action
+                    dontShow=true;
+                }
+            });
+            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+            intro.oncomplete(function() {
+                console.log(dontShow)
+                dntShow=dontShow
+                const endOnboarding = {
+                    dontShow:dntShow,
+                    type:'income'
+                }
+                const url='./income-onboarding';
+				fetch(url, {
+					method: "POST",
+					headers: {
+						
+						'X-CSRF-TOKEN': csrfToken, 
+					},
+					body: JSON.stringify(endOnboarding),
+				});
+               
+            });
+            
+            intro.start();
+        })
+        </script>
+  @endif
 @endsection
 
 @section('script')
