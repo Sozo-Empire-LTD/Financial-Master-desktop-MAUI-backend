@@ -68,23 +68,23 @@
                                     
                                     <div class="form-group m-1 ">
                                    
-                                    <select class="selectpicker form-control show-tick border border-4 rounded"
-                                        data-style="btn-white text-dark" data-live-search="true"
-                                        data-live-search-placeholder="Search" name="category" id="example-select">
-                                        <option selected>All Categories</option>
-                                        @foreach (\App\Business::find(get_b())->i_categories as $expenseCat)
-                                            <option {{ $search['category'] == $expenseCat->id ? 'selected' : '' }}
-                                                value="{{ $expenseCat->id }}">{{ $expenseCat->name }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div class="col-md-5">
+                                        <select class="selectpicker form-control show-tick border border-4 rounded"
+                                            data-style="btn-white text-dark" data-live-search="true"
+                                            data-live-search-placeholder="Search" name="category" id="example-select">
+                                            <option selected>All Categories</option>
+                                            @foreach (\App\Business::find(get_b())->i_categories as $expenseCat)
+                                                <option {{ $search['category'] == $expenseCat->id ? 'selected' : '' }}
+                                                    value="{{ $expenseCat->id }}">{{ $expenseCat->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
                                         <input type="text" name="q" value="{{ $search['q'] }}"
-                                            class="form-control m-1 w-75" placeholder="@lang('general.Type here to search')...">
+                                            class="form-control m-1 w-100" placeholder="@lang('general.Type here to search')...">
                                     </div>
 
                                     <div class="col-md-5">
-                                        <div class="form-group mx-sm-3 mb-2">
+                                        <div class="form-group mx-sm-1 mb-2">
                                             <div class="input-group" data-date="01/01/2014" data-date-format="dd/mm/yyyy">
                                                 <input type="date" placeholder="From..." value="{{ $search['from'] }}"
                                                     class="form-control m-1" name="from">
@@ -96,10 +96,10 @@
                                     </div>
                                  
                                     <div class="col-md-2 text-right d-flex align-items-start mb-4 mt-md-0">
-                                    <button class="btn btn-danger btn-md m-1 third" type="submit">@lang('general.Filter')</button>
+                                        <button class="btn btn-danger btn-md m-1 third" type="submit">@lang('general.Filter')</button>
 
-                                  
-                                </div>
+                                    
+                                    </div>
                             </form>
                             
                         </div>
@@ -251,41 +251,43 @@
         </div>
     </div>
     @if (\Auth::user()->hasPermissionTo(get_b(), 'create_income'))
-        <div id="import" class="modal-demo">
-            <button type="button" class="close" onclick="Custombox.modal.close();">
-                <span>&times;</span><span class="sr-only">@lang('general.Close')</span>
-            </button>
-            <h4 class="custom-modal-title">@lang('vendor/shop/purchase/index.Import products from file')</h4>
-            <div class="custom-modal-text text-left">
-                <form method="post" action="" enctype="multipart/form-data">
-                    @csrf
-                    <input type="hidden" class="form-control" value="1" required name="action" id="action">
-                    <div class="form-group">
-                        <p>
-                            <strong class="text-danger">@lang('general.NOTE') :</strong>
-                            @lang('vendor/shop/purchase/index.File must be downloaded from another shop.')
-                        </p>
-                    </div>
+            <div id="import" class="modal-demo">
+                <button type="button" class="close" onclick="Custombox.modal.close();">
+                    <span>&times;</span><span class="sr-only">@lang('general.Close')</span>
+                </button>
+                <h4 class="custom-modal-title">@lang('vendor/shop/purchase/index.Import products from file')</h4>
+                <div class="custom-modal-text text-left">
+                    <form method="post" action="" enctype="multipart/form-data">
+                        @csrf
+                        <input type="hidden" class="form-control" value="1" required name="action" id="action">
+                        <div class="form-group">
+                            <p>
+                                <strong class="text-danger">@lang('general.NOTE') :</strong>
+                                @lang('vendor/shop/purchase/index.File must be downloaded from another shop.')
+                            </p>
+                        </div>
 
-                    <div class="form-group">
-                        <label for="file">@lang('general.Select file')</label>
-                        <input type="file" class="form-control" required name="file" id="file">
-                    </div>
+                        <div class="form-group">
+                            <label for="file">@lang('general.Select file')</label>
+                            <input type="file" class="form-control" required name="file" id="file">
+                        </div>
 
-                    <div class="text-right">
-                        <button type="button" class="btn btn-danger waves-effect waves-light m-l-10"
-                            onclick="Custombox.modal.close();">@lang('general.Cancel')</button>
-                        <button type="submit"
-                            class="btn btn-success waves-effect waves-light">@lang('general.Import')</button>
-                    </div>
-                </form>
+                        <div class="text-right">
+                            <button type="button" class="btn btn-danger waves-effect waves-light m-l-10"
+                                onclick="Custombox.modal.close();">@lang('general.Cancel')</button>
+                            <button type="submit"
+                                class="btn btn-success waves-effect waves-light">@lang('general.Import')</button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
     @endif
+
     <div class="row">
         <div class="col-12">
             {{ $incomes->withPath(url()->full())->links('vendor.pagination.default') }}
-        </div> <!-- end col-->
+        </div>
     </div>
 @endsection
 

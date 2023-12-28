@@ -81,9 +81,9 @@
                                             @endforeach
                                         </select>
                                     </div>
-                                    <div class="col-md-5">
+                                    <div class="col-md-3">
                                         <input type="text" name="q" value="{{ $search['q'] }}"
-                                            class="form-control m-1 w-75" placeholder="@lang('general.Type here to search')...">
+                                            class="form-control m-1 w-100" placeholder="@lang('general.Type here to search')...">
                                     </div>
 
                                     <div class="col-md-5">
