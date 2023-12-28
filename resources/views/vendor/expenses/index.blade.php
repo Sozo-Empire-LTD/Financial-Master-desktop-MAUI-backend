@@ -291,6 +291,79 @@
             {{ $expenses->withPath(url()->full())->links('vendor.pagination.default') }}
         </div> <!-- end col-->
     </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/intro.js/7.2.0/intro.min.js" ></script>
+
+@if($onboardStatus==0)
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var intro = introJs().setOptions({
+        steps:[{
+            title: '@lang("onboarding.Welcome to the expenses page")',
+            intro: '@lang("onboarding.Follow the steps provided to know how to better handle this page")'
+        },
+        {
+            element: document.querySelector('.first'),
+            title: '@lang("onboarding.Record new expense")',
+            intro:'@lang("onboarding.You can create new expense here, click the button to create a new expense")'
+        },
+        {
+            element: document.querySelector('.second'),
+            title: '@lang("onboarding.Select expense range")',
+            intro:'@lang("Set expense range for filtering")'
+        },
+        {
+            element: document.querySelector('.third'),
+            title: '@lang("onboarding.Filter expense")',
+            intro:'@lang("onboarding.You can view your expense for a choosen date range")'
+        },
+        
+        {
+            element: document.querySelector('.last'),
+            title: '@lang("onboarding.Print expense")',
+            intro:'@lang("onboarding.You can print this expense page by clicking on this button")'
+        },
+         {
+                intro: '<div class="custom-step"><h3>@lang("onboarding.Do not show again")</h3><p>@lang("onboarding.Would you like to skip the tour in the future?")</p><div><button class="introjs-button do-not-show">@lang("onboarding.Yes")</button><button class="introjs-button">@lang("onboarding.No")</button></div></div>',
+        }
+    
+    ],
+    exitOnOverlayClick: false,
+    showCloseButton: false ,
+    showProgress: true,
+    showSkipButton: true,
+    })
+        var dontShow=false
+        document.addEventListener('click', function(event) {
+            if (event.target.classList.contains('do-not-show')) {
+                // perform action
+                dontShow=true;
+            }
+            });
+            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+            intro.oncomplete(function() {
+                console.log(dontShow)
+                dntShow=dontShow
+                const endOnboarding = {
+                    dontShow:dntShow,
+                    type:'expense'
+                }
+                const url='./expense-onboarding';
+				fetch(url, {
+					method: "POST",
+					headers: {
+						
+						'X-CSRF-TOKEN': csrfToken, 
+					},
+					body: JSON.stringify(endOnboarding),
+				});
+               
+            });
+        intro.start();
+    })
+    </script>
+@endif
 @endsection
 
 @section('script')

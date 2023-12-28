@@ -68,16 +68,12 @@ class IncomeController extends Controller
         }
 
         // check onboarding status for income
-        $onboard= \DB::table('onboarding')->where('business_id',get_b())->where('type','income')->first();      
-       if($onboard!=[])
-       {
-          
-            $data['onboardStatus']=$onboard->dontShow;
-            
-       }
-       else {
-        $data['onboardStatus']=0;
-       }
+        $onboard = \DB::table('onboarding')->where('business_id', get_b())->where('type', 'income')->first();
+        if ($onboard != []) {
+            $data['onboardStatus'] = $onboard->dontShow;
+        } else {
+            $data['onboardStatus'] = 0;
+        }
         $data['search'] = $search;
         $data['title'] = "All Income";
         $data['incomes'] = $incomes->orderBy('id', 'DESC')->paginate($search['limit']);
@@ -289,22 +285,18 @@ class IncomeController extends Controller
     // income onboarding
     public function onboarding(Request $request)
     {
-        $business_id=get_b();
-        $data=$request->json()->all();
-        $onboardExits=  \DB::table('onboarding')->where('business_id',get_b())->where('type',$data['type'])->first();  
-        if($onboardExits!=[])
-        {
-            \DB::table('onboarding')->where('business_id',get_b())->where('type',$data['type'])
-                                    ->update(['dontShow'=>$data['dontShow']]);
-        }
-        else{
+        $business_id = get_b();
+        $data = $request->json()->all();
+        $onboardExits = \DB::table('onboarding')->where('business_id', get_b())->where('type', $data['type'])->first();
+        if ($onboardExits != []) {
+            \DB::table('onboarding')->where('business_id', get_b())->where('type', $data['type'])
+                                    ->update(['dontShow' => $data['dontShow']]);
+        } else {
             DB::table('onboarding')->insert([
                 'business_id' => $business_id,
-                'type'=>$data['type'],
-                'dontShow' =>  $data['dontShow'],
+                'type' => $data['type'],
+                'dontShow' => $data['dontShow'],
             ]);
         }
-     
     }
-
 }
