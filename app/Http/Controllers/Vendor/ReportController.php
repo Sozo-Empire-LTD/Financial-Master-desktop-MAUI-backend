@@ -215,6 +215,8 @@ class ReportController extends Controller {
             'to' => Carbon::now()->format('Y-m-d'),
             'from' => Carbon::now()->subWeek()->format('Y-m-d'),
         ];
+        $selectedDayNumeric = Business::getSelectedDayNumeric();
+        $carbonStartOfWeek = Carbon::now()->startOfWeek($selectedDayNumeric);
 
         $now = Carbon::now()->addDay()->toDateString();
         $data['value1'] = $this->net_transfer_in2(Carbon::now());
@@ -222,7 +224,7 @@ class ReportController extends Controller {
         $data['value3'] = $this->net_transfer_in1(Carbon::now()->startOfMonth()->toDateString(), $now);
 
         $data['value4'] = $this->net_transfer_out2(Carbon::now());
-        $data['value5'] = $this->net_transfer_out1(Carbon::now()->startOfWeek(Carbon::MONDAY)->subWeek()->format('d/m/Y'), );
+        $data['value5'] = $this->net_transfer_out1($carbonStartOfWeek->subWeek()->format('d/m/Y'));
         $data['value6'] = $this->net_transfer_out1(Carbon::now()->startOfMonth()->subMonth()->format('d/m/Y'));
 
         $data['business'] = [get_b()];
@@ -451,11 +453,13 @@ class ReportController extends Controller {
         if($request->get('to')) {
             $search['to'] = $request->get('to');
         }
+        $selectedDayNumeric = Business::getSelectedDayNumeric();
+        $carbonStartOfWeek = Carbon::now()->startOfWeek($selectedDayNumeric);
 
         $data['search'] = $search;
 
         $data['value1'] = $this->net_purchase2(Carbon::now());
-        $data['value2'] = $this->net_purchase(Carbon::now()->startOfWeek(Carbon::MONDAY)->subWeek()->format('d/m/Y'), );
+        $data['value2'] = $this->net_purchase($carbonStartOfWeek->subWeek()->format('d/m/Y'), );
         $data['value3'] = $this->net_purchase(Carbon::now()->startOfMonth()->subMonth()->format('d/m/Y'));
 
 

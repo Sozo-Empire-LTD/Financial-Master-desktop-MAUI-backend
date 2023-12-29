@@ -40,6 +40,7 @@ Route::name('user.')->group(function () {
 
     Route::group(['middleware' => ['auth:user' /**, 'verified'**/]], function () {
         Route::get('dashboard', ['as' => 'dashboard', 'uses' => 'Vendor\DashboardController@index']);
+       
         Route::resource('org', 'Vendor\OrganisationController');
         Route::group(['middleware' => ['active_shop']], function () {
             Route::group(['as' => 'shop.', 'prefix' => 'pos'], function () {
@@ -197,8 +198,8 @@ Route::group(['prefix' => 'user', 'as' => 'user.'], function () {
     // ... other routes ...
 
     Route::post('roles/split-sales', 'RolesController@splitSales')->name('roles.splitSales');
-});
-
+}); 
+Route::post('/dashboard/select-day', 'Vendor\DashboardController@selectDay')->name('selectDay');
 
 // Errors
 Route::get('/denied', 'Admin\UserController@custom403ErrorPage')->name('custom_403_error');

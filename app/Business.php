@@ -1,7 +1,7 @@
 <?php
 
 namespace App;
-
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 
 class Business extends Model
@@ -34,6 +34,56 @@ class Business extends Model
     {
         return ($this->business_type == 2);
     }
+    public static function getSelectedDay()
+    {
+        $business = Business::where('id', get_b())->first();
+    
+        if ($business) {
+            $numericDay = $business->startWeek;
+            $daysOfWeek = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
+    
+            return in_array($numericDay, range(1, 7)) ? $daysOfWeek[$numericDay - 1] : 'Monday'; // Ensure the value is within the valid range
+        }
+    
+        // Default value if the business record is not found
+        return 'MONDAY';
+    }
+    public static function selectedEndDay()
+    {
+        $selectedDay = static::getSelectedDay();
+
+        // Convert the selected day to a Carbon instance
+        $carbonSelectedDay = Carbon::createFromFormat('l', $selectedDay);
+
+        // Calculate the end day by adding 7 days to the selected day
+        $endDay = $carbonSelectedDay->copy()->addDays(6);
+
+        // Return the day name of the end day
+        return $endDay->format('l');
+    }
+    public static function getSelectedDayNumeric()
+    {
+        $selectedDay = static::getSelectedDay();
+
+        // Convert the selected day to a Carbon instance
+        $carbonSelectedDay = Carbon::createFromFormat('l', $selectedDay);
+
+        // Return the numeric value of the selected day
+        return (($carbonSelectedDay->dayOfWeek + 6)% 7)+1;
+    }
+
+    public static function selectedEndDayNumeric()
+    {
+        $selectedDayNumeric = static::getSelectedDayNumeric();
+
+        // Calculate the end day by adding 6 days to the selected day
+        $endDayNumeric = ($selectedDayNumeric + 6) % 7; // Ensure it wraps around to the next week
+
+        return (($endDayNumeric + 6) % 7)+ 1; // Add 1 to match Carbon's numeric representation
+    }
+
+    
+
     public function isOrg()
     {
         return ($this->business_type == 1);
