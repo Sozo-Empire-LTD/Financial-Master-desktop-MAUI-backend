@@ -14,14 +14,27 @@
                             <label class="custom-control-label font-weight-bold" for="select-all">Check all</label>
                         </div>
                     </div>
+                   
+                    @if (\App\Business::find(get_b())->isShop())
                     @foreach(\App\Permission::all() as $perm)
-                        <div class="form-group col-sm-2 col-md-3">
-                            <div class="custom-control custom-checkbox">
+                        <div class="custom-control custom-checkbox col-sm-2 col-md-3">
                                 <input {{($permissions->contains($perm))?'checked':''}} type="checkbox" class="custom-control-input toggle" value="{{$perm->id}}" name="permissions[]" id="{{$perm->slug}}">
                                 <label class="custom-control-label font-weight-normal" for="{{$perm->slug}}">{{$perm->name}}</label>
-                            </div>
                         </div>
                     @endforeach
+                    @elseif (\App\Business::find(get_b())->isOrg())
+                        @php
+                            // Define an array of permission IDs you want to include
+                            $selectedPermissionIds = [4, 6, 7, 8, 9, 14]; // Replace with your desired IDs
+                        @endphp
+
+                        @foreach(\App\Permission::whereIn('permission_group_id', $selectedPermissionIds)->get() as $perm)
+                            <div class="custom-control custom-checkbox col-sm-2 col-md-3">
+                                <input type="checkbox" class="custom-control-input toggle" value="{{$perm->id}}" name="permissions[]" id="{{$perm->slug}}">
+                                <label class="custom-control-label font-weight-normal" for="{{$perm->slug}}">{{$perm->name}}</label>
+                            </div>
+                        @endforeach
+                    @endif
                 </div>
             </div>
         </div> <!-- end card-box-->

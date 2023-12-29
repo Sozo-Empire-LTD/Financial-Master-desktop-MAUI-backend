@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Vendor;
 
 use App\Business;
+use App\Category;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
@@ -52,10 +53,17 @@ class ExportController extends Controller
             '#',
             'Name',
             'Price',
-            'Category Name',
+            'Category_id',
             'Quantity',
             'Description',
             'Image',
+            'Code',
+            'Location',
+            'max',
+            'Min',
+            'signal',
+            'expires_on',
+            'cost_price',
         );
         $delimiter = ",";
 
@@ -63,13 +71,18 @@ class ExportController extends Controller
 
         //output each row of the data ,format as csv and write to file pointer
         $counter = 1;
+        $cats = Business::find(get_b())->categories();
 
         foreach ($products as $product) {
+            $cat = Business::find(get_b())->categories()
+            ->where('id', $product->category_id)
+            ->first();
+            $catz = $cat->name;
             $lineData = array(
                 $counter,
                 $product->name,
                 $product->price,
-                $product->category->name,
+                $catz,
                 $request->quantity ? $product->C_quantity() : 0,
                 $product->description ? $product->description : " ",
                 $product->image,

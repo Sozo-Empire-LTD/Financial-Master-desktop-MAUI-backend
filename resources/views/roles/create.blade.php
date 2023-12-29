@@ -5,23 +5,41 @@
     <form class="row" method="post" action="{{route('user.roles.save')}}">
         @csrf
         <div class="col-lg-8">
-            <div class="card-box">
-                <h4 class="header-title mb-3">Permissions</h4>
-                <div class="row">
-                    <div class="form-group col-sm-12">
-                        <div class="custom-control custom-checkbox  ">
-                            <input type="checkbox" class="custom-control-input" id="select-all">
-                            <label class="custom-control-label font-weight-bold" for="select-all">Check all</label>
-                        </div>
+        <div class="card-box">
+            <h4 class="header-title mb-3">Permissions</h4>
+            <div class="row">
+                <div class="form-group col-sm-12">
+                    <div class="custom-control custom-checkbox">
+                        <input type="checkbox" class="custom-control-input" id="select-all">
+                        <label class="custom-control-label font-weight-bold" for="select-all">Check all</label>
                     </div>
+                </div>
+
+               
+                @if (\App\Business::find(get_b())->isShop())
                     @foreach(\App\Permission::all() as $perm)
                         <div class="custom-control custom-checkbox col-sm-2 col-md-3">
                             <input type="checkbox" class="custom-control-input toggle" value="{{$perm->id}}" name="permissions[]" id="{{$perm->slug}}">
                             <label class="custom-control-label font-weight-normal" for="{{$perm->slug}}">{{$perm->name}}</label>
                         </div>
                     @endforeach
-                </div>
+                    @elseif (\App\Business::find(get_b())->isOrg())
+                        @php
+                            // Define an array of permission IDs you want to include
+                            $selectedPermissionIds = [4, 6, 7, 8, 9, 14]; // Replace with your desired IDs
+                        @endphp
+
+                        @foreach(\App\Permission::whereIn('permission_group_id', $selectedPermissionIds)->get() as $perm)
+                            <div class="custom-control custom-checkbox col-sm-2 col-md-3">
+                                <input type="checkbox" class="custom-control-input toggle" value="{{$perm->id}}" name="permissions[]" id="{{$perm->slug}}">
+                                <label class="custom-control-label font-weight-normal" for="{{$perm->slug}}">{{$perm->name}}</label>
+                            </div>
+                        @endforeach
+                    @endif
+                
             </div>
+        </div>
+
         </div> <!-- end card-box-->
         <div class="col-lg-4">
             <div class="card-box mb-2">

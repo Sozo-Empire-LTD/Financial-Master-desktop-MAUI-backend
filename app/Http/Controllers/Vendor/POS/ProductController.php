@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Vendor\POS;
 use Illuminate\Validation\Rule;
-
 use App\Business;
 use App\Http\Controllers\Controller;
 use App\Imports\ProductImport;
@@ -198,12 +197,12 @@ class ProductController extends Controller
                 foreach ($collection[0] as $product) {
                     Log::debug($product);
                     
-                    // $price = 0;
-                    // if ($product['cost_price']) {
-                    //     $price = $product['cost_price'];
-                    // } else {
-                    //     $price = $product['price'];
-                    // }
+                    $price = 0;
+                    if ($product['cost_price']) {
+                        $price = $product['cost_price'];
+                    } else {
+                        $price = $product['price'];
+                    }
 
                     // Check if product with the same name already exists
                     $existingProduct = Product::where('name', $product['name'])
@@ -256,7 +255,6 @@ class ProductController extends Controller
                             'purchase_id' => $purchase->id,
                             'product_id' => $products->id,
                             'expires_on' => $product['expires_on'],
-                            // expires on
                             'quantity' => $product['quantity'],
                             'price' => $price,
                             'created_at' => $request->date . " 00:00:00"
