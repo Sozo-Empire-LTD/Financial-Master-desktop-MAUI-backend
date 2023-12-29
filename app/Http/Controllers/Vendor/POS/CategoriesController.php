@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers\Vendor\POS;
-
+use Illuminate\Validation\Rule;
 use App\Business;
 use App\Category;
 use App\Http\Controllers\Controller;
@@ -57,6 +57,7 @@ class CategoriesController extends Controller
         return view('vendor.shop.category.index')->with($data);
     }
 
+
     public function store(Request $request)
     {
         if ($request->category_id == 'null') {
@@ -64,10 +65,19 @@ class CategoriesController extends Controller
         } else {
             $category_id = $request->category_id;
         }
+
         $this->validate($request, [
-            'name' => 'required',
+            'name' => [
+                'required',
+                Rule::unique('categories', 'name')->where(function ($query) use ($category_id) {
+                    return $query->where('business_id', get_b())
+                                ->where('category_id', $category_id);
+                })->ignore($request->category_id),
+            ],
             'description' => 'nullable',
             'type' => 'nullable'
+        ], [
+            'name.unique' => 'The combination of name and Parent already exists. Please choose a different name or Parent.',
         ]);
 
         foreach ($request->name as $k => $name) {
@@ -95,6 +105,7 @@ class CategoriesController extends Controller
             return redirect()->to(route('user.shop.categories.index'))->with('success', "Product Category created successfully");
         }
     }
+
 
     public function edit(Request $request, $slug)
     {

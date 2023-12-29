@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers\Vendor\POS;
+use Illuminate\Validation\Rule;
 
 use App\Business;
 use App\Http\Controllers\Controller;
@@ -165,6 +166,8 @@ class ProductController extends Controller
      * @param \Illuminate\Http\Request $request
      * @return \Illuminate\Http\RedirectResponse|mixed
      */
+    
+
     public function store(Request $request)
     {
         set_time_limit(0);
@@ -194,18 +197,32 @@ class ProductController extends Controller
                 }
                 foreach ($collection[0] as $product) {
                     Log::debug($product);
-                    $price = 0;
-                    if ($product['cost_price']) {
-                        $price = $product['cost_price'];
-                    } else {
-                        $price = $product['price'];
+                    
+                    // $price = 0;
+                    // if ($product['cost_price']) {
+                    //     $price = $product['cost_price'];
+                    // } else {
+                    //     $price = $product['price'];
+                    // }
+
+                    // Check if product with the same name already exists
+                    $existingProduct = Product::where('name', $product['name'])
+                        ->where('shop_id', get_b())
+                        ->first();
+
+                    if ($existingProduct) {
+                        // Skip the product and log an error message
+                        Log::error("Product '{$product['name']}' already exists. Skipping...");
+                        continue;
                     }
+
+                    $price = $product['price'];
                     $date = new DateTime();
                     $slug = Hash::make($product['name'] . $date->format('Y-m-d H:i:s'));
                     $products = Product::create([
                         'name' => $product['name'],
                         'price' => round($product['price'], 2),
-                        'category_id' => getCategory($product['category_id']),
+                        'category_id' => getCategory($product['category_id']), 
                         'shop_id' => get_b(),
                         'description' => $product['description'],
                         'slug' => str_replace("/", "", $slug),
@@ -216,6 +233,7 @@ class ProductController extends Controller
                         'signal' => $product['signal'],
                         'max' => $product['max'],
                         'location' => $product['location'],
+                        // code, min, signal, max, location and category_id
                         'created_at' => $request->date . " 00:00:00"
                     ]);
 
@@ -238,6 +256,7 @@ class ProductController extends Controller
                             'purchase_id' => $purchase->id,
                             'product_id' => $products->id,
                             'expires_on' => $product['expires_on'],
+                            // expires on
                             'quantity' => $product['quantity'],
                             'price' => $price,
                             'created_at' => $request->date . " 00:00:00"
@@ -262,14 +281,24 @@ class ProductController extends Controller
                     return redirect()->back()->withInput();
                 }
             }
+    
             $this->validate($request, [
-                'name' => 'required',
+                'name' => [
+                    'required',
+                    Rule::unique('products', 'name')
+                        ->where(function ($query) {
+                            return $query->where('shop_id', get_b())
+                                         ->whereNull('deleted_at');
+                        })
+                        ->ignore($request->id)
+                ],
                 'price' => 'required',
                 'category' => 'required',
                 'description' => 'nullable',
                 'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,jpg|max:1024',
+                // ... (other validation rules)
             ]);
-
+            
             $date = new DateTime();
             $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
             $input = $request->all();
@@ -283,15 +312,18 @@ class ProductController extends Controller
             $input['code'] = $request->code;
             $input['signal'] = $request->signal;
             $input['price'] = round($request->price, 2);
+    
             if ($request->file('image') != null) {
                 $image = explode('/', $request->image->store('public/files'))[1];
                 $input['image'] = $image;
             }
+    
             $product = Product::create($input);
             DB::commit();
             return redirect()->to(route('user.shop.products.index'))->with('success', "Product created successfully");
         }
     }
+
 
     public function edit(Request $request, $slug)
     {
