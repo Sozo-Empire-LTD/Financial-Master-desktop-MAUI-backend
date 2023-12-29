@@ -215,6 +215,7 @@
     <div class="rightbar-overlay"></div>
     <script src="{{ url('/assets') }}/js/vendor.min.js"></script>
     @yield('script')
+
     <script src="{{ url('/assets') }}/js/app.min.js"></script>
     <script src="{{ url('/assets') }}/libs/toastr/toastr.min.js"></script>
     <script>

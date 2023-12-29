@@ -60,10 +60,12 @@
                                         <div class="form-group mx-sm-3 mb-2">
                                             <div class="input-group" data-date="01/01/2014" data-date-format="dd/mm/yyyy">
                                                 <input type="date" placeholder="From..." value="{{ $search['from'] }}"
+                                                    id="event-date"
                                                     class="form-control m-1" name="from">
 
                                                 <span class="input-group-addon m-1 d-flex align-items-center">To</span>
-                                                <input type="date" placeholder="To..." value="{{ $search['to'] }}"
+                                                <input  id="event-date2" type="date" placeholder="To..." value="{{ $search['to'] }}"
+                                                    
                                                     class="form-control m-1" name="to">
                                             </div>
                                         </div>
@@ -270,6 +272,15 @@
             </table>
         </div>
     </div>
+    <script>
+    window.addEventListener('DOMContentLoaded', function() {
+      var inputDate = document.getElementById('event-date');
+      var inputDate2 = document.getElementById('event-date2');
+      var currentDate = new Date().toISOString().split('T')[0];
+      inputDate.max = currentDate;
+      inputDate2.max = currentDate;
+    });
+  </script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/intro.js/7.2.0/intro.min.js" ></script>
 
     @if($onboardStatus==0)

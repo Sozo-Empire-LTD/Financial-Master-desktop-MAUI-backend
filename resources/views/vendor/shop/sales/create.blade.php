@@ -27,7 +27,8 @@
                         </div>
                         <div class="form-group col-lg-4">
                             <label class="col-form-label">@lang('general.Date')</label>
-                            <input type="date" name="date" value="{{ old('date') }}" id="basic-datepicker"
+                            <input type="date" name="date" value="{{ old('date') }}"  id="basic-datepicker"
+                               
                                 class="form-control" placeholder="mm-dd-yyyy">
                         </div>
                         <div class="form-group col-lg-4">

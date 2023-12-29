@@ -9,12 +9,14 @@
                     <div class="col-lg-8">
                         <div class="d-flex justify-content-start align-items-center flex-sm-nowrap">
                             <div class="form-group mx-sm-3 mb-2">
-                                <input type="date" name="start" value="{{ $start }}" id="basic-datepicker"
+                                <input type="date" name="start" value="{{ $start }}" 
+                                    id="basic-datepicker"
                                     class="form-control" placeholder="yyyy-mm-dd">
                             </div>
                             <div>To</div>
                             <div class="form-group mx-sm-3 mb-2">
-                                <input type="date" name="end" value="{{ $end }}" id="basic-datepicker"
+                                <input type="date" name="end" value="{{ $end }}" 
+                                id="basic-datepicker"
                                     class="form-control" placeholder="yyyy-mm-dd">
                             </div>
 
@@ -90,6 +92,7 @@
         </div> <!-- end col -->
     </div>
     <!-- end row -->
+
 @endsection
 
 

@@ -624,6 +624,17 @@ if (get_b() == null && $user->business()->count() > 0) {
     <div class="rightbar-overlay"></div>
     <script src="{{ url('/assets') }}/js/vendor.min.js"></script>
     @yield('script')
+    <script>
+    window.addEventListener('DOMContentLoaded', function() {
+      var dateInputs = document.querySelectorAll('input[type="date"]');
+
+      for (var i = 0; i < dateInputs.length; i++) {
+        var input = dateInputs[i];
+        var currentDate = new Date().toISOString().split('T')[0];
+        input.max = currentDate;
+      }
+    });
+  </script>
     <script type="text/javascript" src="{{ url('/assets') }}/libs/bootstrap-datepicker/bootstrap-datepicker.min.js">
     </script>
     {{-- <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> --}}
