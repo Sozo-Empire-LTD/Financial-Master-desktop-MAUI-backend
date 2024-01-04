@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Vendor;
 
 use App\Business;
 use App\Category;
+use Illuminate\Support\Facades\Session;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
@@ -15,13 +16,87 @@ class ExportController extends Controller
             ->only(['index', 'show', 'add', 'activate', 'suspend']);
     }
 
+ 
+
     public function index(Request $request)
     {
-        $data['products'] = Business::find(get_b())->products;
+        $q = $request->query('q');
+        $sort = $request->query('sort');
+        $location = $request->query('location');
+        $category = $request->query('category');
+        $limit = $request->query('limit');
+    
+        $baseProductsQuery = Business::find(get_b())->products()
+            ->leftJoin('sales_product', 'products.id', '=', 'sales_product.product_id')
+            ->selectRaw('products.*, COALESCE(sum(sales_product.quantity),0) total')
+            ->with('category')
+            ->groupBy('products.id')
+            ->orderBy('products.name');
+    
+        $filteredProductsQuery = clone $baseProductsQuery;
+    
+        // Step 1: Search by name, description, or category
+        if ($q) {
+            $search['q'] = $q;
+    
+            $filteredProductsQuery = $filteredProductsQuery->where(function ($query) use ($search) {
+                $query->where('products.name', 'like', '%' . $search['q'] . '%')
+                    ->orWhere('products.description', 'like', '%' . $search['q'] . '%')
+                    ->orWhereHas('category', function ($categoryQuery) use ($search) {
+                        $categoryQuery->where('name', 'like', '%' . $search['q'] . '%');
+                    });
+            });
+        }
+    
+        // Step 2: Sort the products based on the selected option
+        if ($sort) {
+            $search['sort'] = $sort;
+    
+            switch ($search['sort']) {
+                case 'quantity':
+                    $filteredProductsQuery = $filteredProductsQuery->orderBy('total', 'desc');
+                    break;
+    
+                case 'price':
+                    $filteredProductsQuery = $filteredProductsQuery->orderBy('products.price', 'asc');
+                    break;
+    
+                // Add more cases as needed for different sorting options
+    
+                default:
+                    // Default sorting if 'all' or an unsupported option is selected
+                    $filteredProductsQuery = $filteredProductsQuery->orderBy('products.name', 'asc');
+                    break;
+            }
+        }
+    
+        // Step 3: Filter by location
+        if ($location) {
+            $search['location'] = $location;
+            $filteredProductsQuery = $filteredProductsQuery->where('location', $search['location']);
+        }
+    
+        // Step 4: Filter by category
+        if ($category) {
+            $search['category'] = $category;
+            $filteredProductsQuery = $filteredProductsQuery->whereHas('category', function ($categoryQuery) use ($search) {
+                $categoryQuery->where('name', 'like', '%' . $search['category'] . '%');
+            });
+        }
+        if($limit) {
+            $search['limit'] = $limit;
+        }
+    
+        
+        $filteredProducts = $filteredProductsQuery->get();
+    
+        
+    
+        $data['products'] = $filteredProducts->paginate($search['limit']);
         $data['title'] = "Export Product";
         return view('vendor.shop.product.export')->with($data);
     }
-
+    
     public function incometitle(Request $request)
     {
         $data['incomes'] = Business::find(get_b())->incomes;

@@ -93,6 +93,11 @@
             </table>
         </div>
     </div>
+    <div class="row">
+        <div class="col-12">
+            {{ $products->withPath(url()->full())->links('vendor.pagination.default') }}
+        </div> <!-- end col-->
+    </div>
 @endsection
 
 @section('extrascript')
