@@ -1,6 +1,7 @@
 <?php
 
 namespace App;
+
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 
@@ -37,14 +38,14 @@ class Business extends Model
     public static function getSelectedDay()
     {
         $business = Business::where('id', get_b())->first();
-    
+
         if ($business) {
             $numericDay = $business->startWeek;
             $daysOfWeek = ['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'];
-    
+
             return in_array($numericDay, range(1, 7)) ? $daysOfWeek[$numericDay - 1] : 'Monday'; // Ensure the value is within the valid range
         }
-    
+
         // Default value if the business record is not found
         return 'MONDAY';
     }
@@ -69,7 +70,7 @@ class Business extends Model
         $carbonSelectedDay = Carbon::createFromFormat('l', $selectedDay);
 
         // Return the numeric value of the selected day
-        return (($carbonSelectedDay->dayOfWeek + 6)% 7)+1;
+        return (($carbonSelectedDay->dayOfWeek + 6) % 7) + 1;
     }
 
     public static function selectedEndDayNumeric()
@@ -79,10 +80,10 @@ class Business extends Model
         // Calculate the end day by adding 6 days to the selected day
         $endDayNumeric = ($selectedDayNumeric + 6) % 7; // Ensure it wraps around to the next week
 
-        return (($endDayNumeric + 6) % 7)+ 1; // Add 1 to match Carbon's numeric representation
+        return (($endDayNumeric + 6) % 7) + 1; // Add 1 to match Carbon's numeric representation
     }
 
-    
+
 
     public function isOrg()
     {

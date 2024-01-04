@@ -43,29 +43,28 @@ class ExpensesController extends Controller
 
         //  $expenses = Expenses::whereIn('business_id', $data['business']);
 
-        if($request->get('category')) {
+        if ($request->get('category')) {
             $search['category'] = $request->get('category');
             $expenses = $expenses->where('expenses_category', $search['category']);
         }
 
-        if($request->get('from')) {
+        if ($request->get('from')) {
             $search['from'] = $request->get('from');
             $expenses = $expenses->where('created_at', '>=', Carbon::make($search['from']));
-
         }
 
-        if($request->get('to')) {
+        if ($request->get('to')) {
             $search['to'] = $request->get('to');
             $expenses = $expenses->where('created_at', '<=', Carbon::make($search['to']));
         }
 
-        if($request->get('q')) {
+        if ($request->get('q')) {
             $search['q'] = $request->get('q');
-            $expenses = $expenses->where('expenses.title', 'like', '%'.$search['q'].'%')
-                ->orWhere('expenses.comment', 'like', '%'.$search['q'].'%');
+            $expenses = $expenses->where('expenses.title', 'like', '%' . $search['q'] . '%')
+                ->orWhere('expenses.comment', 'like', '%' . $search['q'] . '%');
         }
 
-        if($request->get('limit')) {
+        if ($request->get('limit')) {
             $search['limit'] = $request->get('limit');
         }
 

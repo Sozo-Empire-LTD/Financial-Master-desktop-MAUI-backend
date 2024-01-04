@@ -40,30 +40,29 @@ class IncomeController extends Controller
         ];
         $incomes = Business::find(get_b())->incomes();
 
-        if($request->get('category')) {
+        if ($request->get('category')) {
             $search['category'] = $request->get('category');
             $incomes = $incomes->where('income_category', $search['category']);
         }
-        if($request->get('from')) {
+        if ($request->get('from')) {
             $search['from'] = $request->get('from');
             $incomes = $incomes->where('created_at', '>=', Carbon::make($search['from']));
-
         }
 
 
-        if($request->get('to')) {
+        if ($request->get('to')) {
             $search['to'] = $request->get('to');
             $incomes = $incomes->where('created_at', '<=', Carbon::make($search['to']));
         }
 
-        if($request->get('q')) {
+        if ($request->get('q')) {
             $search['q'] = $request->get('q');
-            $incomes = $incomes->where('income.title', 'like', '%'.$search['q'].'%')
-                ->orWhere('income.comment', 'like', '%'.$search['q'].'%')
-                ->orWhere('income.category.name', 'like', '%'.$search['q'].'%');
+            $incomes = $incomes->where('income.title', 'like', '%' . $search['q'] . '%')
+                ->orWhere('income.comment', 'like', '%' . $search['q'] . '%')
+                ->orWhere('income.category.name', 'like', '%' . $search['q'] . '%');
         }
 
-        if($request->get('limit')) {
+        if ($request->get('limit')) {
             $search['limit'] = $request->get('limit');
         }
 

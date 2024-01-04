@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers\Vendor\POS;
+
 use Illuminate\Validation\Rule;
 use App\Business;
 use App\Http\Controllers\Controller;
@@ -165,7 +166,7 @@ class ProductController extends Controller
      * @param \Illuminate\Http\Request $request
      * @return \Illuminate\Http\RedirectResponse|mixed
      */
-    
+
 
     public function store(Request $request)
     {
@@ -196,7 +197,7 @@ class ProductController extends Controller
                 }
                 foreach ($collection[0] as $product) {
                     Log::debug($product);
-                    
+
                     $price = 0;
                     if ($product['cost_price']) {
                         $price = $product['cost_price'];
@@ -221,7 +222,7 @@ class ProductController extends Controller
                     $products = Product::create([
                         'name' => $product['name'],
                         'price' => round($product['price'], 2),
-                        'category_id' => getCategory($product['category_id']), 
+                        'category_id' => getCategory($product['category_id']),
                         'shop_id' => get_b(),
                         'description' => $product['description'],
                         'slug' => str_replace("/", "", $slug),
@@ -279,7 +280,7 @@ class ProductController extends Controller
                     return redirect()->back()->withInput();
                 }
             }
-    
+
             $this->validate($request, [
                 'name' => [
                     'required',
@@ -296,7 +297,7 @@ class ProductController extends Controller
                 'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,jpg|max:1024',
                 // ... (other validation rules)
             ]);
-            
+
             $date = new DateTime();
             $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
             $input = $request->all();
@@ -310,12 +311,12 @@ class ProductController extends Controller
             $input['code'] = $request->code;
             $input['signal'] = $request->signal;
             $input['price'] = round($request->price, 2);
-    
+
             if ($request->file('image') != null) {
                 $image = explode('/', $request->image->store('public/files'))[1];
                 $input['image'] = $image;
             }
-    
+
             $product = Product::create($input);
             DB::commit();
             return redirect()->to(route('user.shop.products.index'))->with('success', "Product created successfully");

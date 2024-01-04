@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="utf-8" />
     <title>Financial Master</title>
@@ -7,99 +8,122 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <link rel="shortcut icon" href="{{ url('/image/favicon.png') }}">
     <link href="{{ url('/assets') }}/css/bootstrap.min.css" rel="stylesheet" type="text/css" />
-    <link rel="stylesheet" href="{{ url('/assets')}}/libs/toastr/toastr.min.css">
+    <link rel="stylesheet" href="{{ url('/assets') }}/libs/toastr/toastr.min.css">
     <link href="{{ url('/assets') }}/css/icons.min.css" rel="stylesheet" type="text/css" />
     <link href="{{ url('/assets') }}/css/app.min.css" rel="stylesheet" type="text/css" />
     @yield('style')
 </head>
-    <?php
-        if(get_b() == null && \Auth::user()->business()->count()>0){
-            Session::put('current_business', \Auth::user()->business()->first()->slug);
-        }
-    ?>
+<?php
+if (
+    get_b() == null &&
+    \Auth::user()
+        ->business()
+        ->count() > 0
+) {
+    Session::put(
+        'current_business',
+        \Auth::user()
+            ->business()
+            ->first()->slug,
+    );
+}
+?>
+
 <body style="background-color: #303f9f;">
-    <div id="wrapper" >
+    <div id="wrapper">
         <div class="navbar-custom">
             <ul class="list-unstyled topnav-menu float-right mb-0">
-                 <li class="dropdown dropdown-mega d-none d-lg-block">
-                     <a class="nav-link dropdown-toggle waves-effect waves-light" data-toggle="dropdown" href="#" role="button" aria-haspopup="false" aria-expanded="false">
-                         {{(\App\Business::find(get_b()) == null)?'Create Organisation':\App\Business::find(get_b())->name}}
-                         <i class="mdi mdi-chevron-down"></i>
-                     </a>
-                     <div class="dropdown-menu dropdown-megamenu">
-                         <div class="row">
-                             <div class="col-sm-12">
-                                 <div class="row">
-                                     <div class="col-md-4">
-                                         <h5 class="text-dark mt-0">Organisation</h5>
-                                         <ul class="list-unstyled megamenu-list">
-                                             @forelse(\Auth::user()->businessT(1) as $shop)
-                                             <li>
-                                                  <a href="{{route('set_current', $shop->slug)}}">{{$shop->name}}</a>
-                                              </li>
-                                             @empty
-                                             <li>
-                                                 <a href="{{route('user.org.create')}}?type=organisation">Create Organisation</a>
-                                             </li>
-                                             @endforelse
-                                         </ul>
-                                     </div>
 
-                                     <div class="col-md-4">
-                                         <h5 class="text-dark mt-0">POS</h5>
-                                         <ul class="list-unstyled megamenu-list">
-                                             @forelse(\Auth::user()->businessT(2) as $shop)
-                                                 <li>
-                                                     <a href="{{route('set_current', $shop->slug)}}">{{$shop->name}}</a>
-                                                 </li>
-                                             @empty
-                                                 <li>
-                                                     <a href="{{route('user.org.create')}}?type=pos">Create POS</a>
-                                                 </li>
-                                             @endforelse
-                                         </ul>
-                                     </div>
+                <li class="dropdown dropdown-toggle d-none d-lg-block">
+                    <a class="nav-link dropdown-toggle waves-effect waves-light" data-toggle="dropdown" href="#"
+                        role="button" aria-haspopup="false" aria-expanded="false">
+                        {{ \App\Business::find(get_b()) == null ? 'Create Organisation' : \App\Business::find(get_b())->name }}
+                        <i class="mdi mdi-chevron-down"></i>
+                    </a>
+                    <div class="dropdown-menu dropdown-mega bg-light">
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <div class="row justify-content-between">
+                                    <div class="col-md-4 mr-3 mt-3 mb-3 ml-2">
+                                        <h5 class="text-dark mt-0">Organisation</h5>
+                                        <ul class="list-unstyled megamenu-list">
+                                            @forelse(\Auth::user()->businessT(1) as $shop)
+                                                <li>
+                                                    <a
+                                                        href="{{ route('set_current', $shop->slug) }}">{{ $shop->name }}</a>
+                                                </li>
+                                            @empty
+                                                <li>
+                                                    <a href="{{ route('user.org.create') }}?type=organisation">Create
+                                                        Organisation</a>
+                                                </li>
+                                            @endforelse
+                                        </ul>
+                                    </div>
 
-                                 </div>
-                             </div>
+                                    <div class="col-md-4 mr-4 mt-3 mb-3 ml-2">
+                                        <h5 class="text-dark mt-0">POS</h5>
+                                        <ul class="list-unstyled megamenu-list w-50">
+                                            @forelse(\Auth::user()->businessT(2) as $shop)
+                                                <li>
+                                                    <a
+                                                        href="{{ route('set_current', $shop->slug) }}">{{ $shop->name }}</a>
+                                                </li>
+                                            @empty
+                                                <li>
+                                                    <a href="{{ route('user.org.create') }}?type=pos">Create POS</a>
+                                                </li>
+                                            @endforelse
+                                        </ul>
+                                    </div>
 
-                         </div>
-                     </div>
-                 </li>
-                @if(\Auth::user()->invitations->count() > 0 )
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </li>
+                @if (\Auth::user()->invitations->count() > 0)
                     <li class="dropdown notification-list">
-                        <a class="nav-link dropdown-toggle  waves-effect waves-light" data-toggle="dropdown" href="#" role="button" aria-haspopup="false" aria-expanded="false">
+                        <a class="nav-link dropdown-toggle  waves-effect waves-light" data-toggle="dropdown"
+                            href="#" role="button" aria-haspopup="false" aria-expanded="false">
                             <i class="fe-bell noti-icon"></i>
-                            <span class="badge badge-danger rounded-circle noti-icon-badge">{{\Auth::user()->invitations->count()}}</span>
+                            <span
+                                class="badge badge-danger rounded-circle noti-icon-badge">{{ \Auth::user()->invitations->count() }}</span>
                         </a>
                         <div class="dropdown-menu dropdown-menu-right dropdown-lg">
                             <div class="dropdown-item noti-title">
                                 <h5 class="m-0">
-                                 <span class="float-right">
-                                     <a href="" class="text-dark">
-                                         <small>Clear All</small>
-                                     </a>
-                                 </span>
+                                    <span class="float-right">
+                                        <a href="" class="text-dark">
+                                            <small>Clear All</small>
+                                        </a>
+                                    </span>
 
                                     Notification
                                 </h5>
                             </div>
 
                             <div class="slimscroll noti-scroll">
-                                @foreach(\Auth::user()->invitations()->orderBy('created_at','DESC')->paginate(6) as $inv)
-                                    <a href="{{route('user.inv.show',$inv->slug)}}" class="dropdown-item notify-item active">
+                                @foreach (\Auth::user()->invitations()->orderBy('created_at', 'DESC')->paginate(6) as $inv)
+                                    <a href="{{ route('user.inv.show', $inv->slug) }}"
+                                        class="dropdown-item notify-item active">
                                         <div class="notify-icon">
-                                            <img src="{{ url('/assets') }}/images/users/user-1.jpg" class="img-fluid rounded-circle" alt="" /> </div>
-                                        <p class="notify-details">{{$inv->sender->first_name}} {{$inv->sender->last_name}}</p>
+                                            <img src="{{ url('/assets') }}/images/users/user-1.jpg"
+                                                class="img-fluid rounded-circle" alt="" />
+                                        </div>
+                                        <p class="notify-details">{{ $inv->sender->first_name }}
+                                            {{ $inv->sender->last_name }}</p>
                                         <p class="text-muted mb-0 user-msg">
-                                            <small>{{$inv->message}}</small>
+                                            <small>{{ $inv->message }}</small>
                                         </p>
                                     </a>
                                 @endforeach
                             </div>
 
                             <!-- All-->
-                            <a href="javascript:void(0);" class="dropdown-item text-center text-primary notify-item notify-all">
+                            <a href="javascript:void(0);"
+                                class="dropdown-item text-center text-primary notify-item notify-all">
                                 View all
                                 <i class="fi-arrow-right"></i>
                             </a>
@@ -108,10 +132,12 @@
                     </li>
                 @endif
                 <li class="dropdown notification-list">
-                    <a class="nav-link dropdown-toggle nav-user mr-0 waves-effect waves-light" data-toggle="dropdown" href="#" role="button" aria-haspopup="false" aria-expanded="false">
-                        <img src="{{route('image.render',\Auth::user()->photo)}}" alt="user-image" class="rounded-circle">
+                    <a class="nav-link dropdown-toggle nav-user mr-0 waves-effect waves-light" data-toggle="dropdown"
+                        href="#" role="button" aria-haspopup="false" aria-expanded="false">
+                        <img src="{{ route('image.render', \Auth::user()->photo) }}" alt="user-image"
+                            class="rounded-circle">
                         <span class="pro-user-name ml-1">
-                            {{explode(' ',\Auth::user()->first_name)[0]}}<i class="mdi mdi-chevron-down"></i>
+                            {{ explode(' ', \Auth::user()->first_name)[0] }}<i class="mdi mdi-chevron-down"></i>
                         </span>
                     </a>
                     <div class="dropdown-menu dropdown-menu-right profile-dropdown ">
@@ -121,7 +147,7 @@
                         </div>
 
                         <!-- item-->
-                        <a href="{{route('profile')}}" class="dropdown-item notify-item">
+                        <a href="{{ route('profile') }}" class="dropdown-item notify-item">
                             <i class="fe-user"></i>
                             <span>My Account</span>
                         </a>
@@ -141,7 +167,7 @@
                         <div class="dropdown-divider"></div>
 
                         <!-- item-->
-                        <a href="{{route('user.logout')}}" class="dropdown-item notify-item">
+                        <a href="{{ route('user.logout') }}" class="dropdown-item notify-item">
                             <i class="fe-log-out"></i>
                             <span>Logout</span>
                         </a>
@@ -150,7 +176,7 @@
                 </li>
             </ul>
             <div class="logo-box">
-                <a href="{{route('user.dashboard')}}" class="logo text-center">
+                <a href="{{ route('user.dashboard') }}" class="logo text-center">
                     <span class="logo-lg">
                         <img src="{{ url('/') }}/image/logo-light.png" alt="" height="18">
                         <!-- <span class="logo-lg-text-light">UBold</span> -->
@@ -161,36 +187,40 @@
                 </a>
             </div>
             <ul class="list-unstyled topnav-menu topnav-menu-left m-0">
-                @if(!Route::is('user.org.create'))
-                <li>
-                    <button class="button-menu-mobile waves-effect waves-light">
-                        <i class="fe-menu"></i>
-                    </button>
-                </li>
+                @if (!Route::is('user.org.create'))
+                    <li>
+                        <button class="button-menu-mobile waves-effect waves-light">
+                            <i class="fe-menu"></i>
+                        </button>
+                    </li>
                 @endif
 
                 <li class="dropdown d-none d-lg-block">
-                    <a class="nav-link dropdown-toggle waves-effect waves-light" data-toggle="dropdown" href="#" role="button" aria-haspopup="false" aria-expanded="false">
+                    <a class="nav-link dropdown-toggle waves-effect waves-light" data-toggle="dropdown"
+                        href="#" role="button" aria-haspopup="false" aria-expanded="false">
                         Create New
                         <i class="mdi mdi-chevron-down"></i>
                     </a>
-                    <div class="dropdown-menu"> <div class="logo-box">
-                <a href="{{route('user.dashboard')}}" class="logo text-center">
-                    <span class="logo-lg">
-                        <img src="{{ url('/') }}/image/logo-light.png" alt="" height="18">
-                        <!-- <span class="logo-lg-text-light">UBold</span> -->
-                    </span>
-                    <span class="logo-sm">
-                        <img src="{{ url('/') }}/image/logo-light.png" alt="" height="24">
-                    </span>
-                </a>
-            </div>
-                        <a href="{{route('user.org.create')}}?type=pos" class="dropdown-item">
+                    <div class="dropdown-menu">
+                        <div class="logo-box">
+                            <a href="{{ route('user.dashboard') }}" class="logo text-center">
+                                <span class="logo-lg">
+                                    <img src="{{ url('/') }}/image/logo-light.png" alt=""
+                                        height="18">
+                                    <!-- <span class="logo-lg-text-light">UBold</span> -->
+                                </span>
+                                <span class="logo-sm">
+                                    <img src="{{ url('/') }}/image/logo-light.png" alt=""
+                                        height="24">
+                                </span>
+                            </a>
+                        </div>
+                        <a href="{{ route('user.org.create') }}?type=pos" class="dropdown-item">
                             <i class="fe-briefcase mr-1"></i>
                             <span>New POS</span>
                         </a>
 
-                        <a href="{{route('user.org.create')}}?type=organisation" class="dropdown-item">
+                        <a href="{{ route('user.org.create') }}?type=organisation" class="dropdown-item">
                             <i class="fe-user mr-1"></i>
                             <span>Organization</span>
                         </a>
@@ -205,7 +235,7 @@
                 </li>
             </ul>
         </div>
-         @yield('body')
+        @yield('body')
 
     </div>
     <!-- END wrapper -->
@@ -219,20 +249,21 @@
     <script src="{{ url('/assets') }}/js/app.min.js"></script>
     <script src="{{ url('/assets') }}/libs/toastr/toastr.min.js"></script>
     <script>
-        @if(Session::has('success'))
-                    toastr.success('{{Session::get('success')}}');
-                @endif
-        @if(Session::has('error'))
-            toastr.error('{{Session::get('error')}}');
+        @if (Session::has('success'))
+            toastr.success('{{ Session::get('success') }}');
+        @endif
+        @if (Session::has('error'))
+            toastr.error('{{ Session::get('error') }}');
         @endif
 
-         @if(count($errors)>0)
+        @if (count($errors) > 0)
             @foreach ($errors->all() as $e)
-                toastr.error('{{$e}}');
+                toastr.error('{{ $e }}');
             @endforeach
         @endif
         @yield('extrascript')
     </script>
 
 </body>
+
 </html>

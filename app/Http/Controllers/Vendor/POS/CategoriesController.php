@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers\Vendor\POS;
+
 use Illuminate\Validation\Rule;
 use App\Business;
 use App\Category;

@@ -1,11 +1,13 @@
 <?php
 
-namespace App\Http\Controllers\Vendor; 
+namespace App\Http\Controllers\Vendor;
+
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
 use App\Business;
+
 class DashboardController extends Controller
 {
     public function __construct()
@@ -18,21 +20,21 @@ class DashboardController extends Controller
     {
         Log::debug(Carbon::now()->startOfMonth()->format('d/m/Y'));
 
-        
-       
-        
+
+
+
         $selectedDayNumeric = Business::getSelectedDayNumeric();
         $carbonStartOfWeek = Carbon::now()->startOfWeek($selectedDayNumeric);
         $carbonEndOfWeek = Carbon::now()->startOfWeek($selectedDayNumeric)->addDays(6);
 
-       
 
-       
+
+
         $data['title'] = "Dashboard";
         $data['value1'] = $this->net_income(Carbon::now()->subDay()->format('d/m/Y')) + $this->net_sales2(Carbon::now());
         $data['value2'] = $this->net_income($carbonStartOfWeek->subWeek()->format('d/m/Y')) +
         $this->net_sales3($carbonEndOfWeek->subWeek()->format('d/m/Y'));
-        $data['carbonEndOfWeek']= $carbonEndOfWeek;
+        $data['carbonEndOfWeek'] = $carbonEndOfWeek;
         $data['value3'] = $this->net_income(Carbon::now()->startOfMonth()->format('d/m/Y')) + $this->net_sales3(Carbon::now()->startOfMonth()->format('d/m/Y'));
         $data['value4'] = $this->net_income(Carbon::now()->startOfYear()->format('d/m/Y')) + $this->net_sales3(Carbon::now()->startOfYear()->format('d/m/Y'));
         return view('vendor.index')->with($data);
@@ -50,11 +52,11 @@ class DashboardController extends Controller
     private function setSelectedDay($selectedDay)
     {
         $business = Business::where('id', get_b())->first();
-        
+
         if ($business) {
             $carbonSelectedDay = Carbon::parse($selectedDay);
-            
-            $business->startWeek = (($carbonSelectedDay->dayOfWeek+ 6)% 7)+1;
+
+            $business->startWeek = (($carbonSelectedDay->dayOfWeek + 6) % 7) + 1;
             $business->endWeek = (($carbonSelectedDay->dayOfWeek + 5) % 7 + 1);
 
             $business->save();

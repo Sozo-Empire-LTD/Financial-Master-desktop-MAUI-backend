@@ -20,7 +20,7 @@
     <link href="{{ url('/assets') }}/css/app.min.css" rel="stylesheet" type="text/css" />
     <link href="{{ url('/assets') }}/css/xeus.css" rel="stylesheet" type="text/css" />
     <link rel="stylesheet" href="{{ url('/css') }}/h-style.css" type="text/css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intro.js/7.2.0/introjs.min.css"  />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intro.js/7.2.0/introjs.min.css" />
     <link href="../../introjs.css" rel="stylesheet">
     <link href="../../themes/introjs-nazanin.css" rel="stylesheet">
     @yield('style')
@@ -625,16 +625,16 @@ if (get_b() == null && $user->business()->count() > 0) {
     <script src="{{ url('/assets') }}/js/vendor.min.js"></script>
     @yield('script')
     <script>
-    window.addEventListener('DOMContentLoaded', function() {
-      var dateInputs = document.querySelectorAll('input[type="date"]');
+        window.addEventListener('DOMContentLoaded', function() {
+            var dateInputs = document.querySelectorAll('input[type="date"]');
 
-      for (var i = 0; i < dateInputs.length; i++) {
-        var input = dateInputs[i];
-        var currentDate = new Date().toISOString().split('T')[0];
-        input.max = currentDate;
-      }
-    });
-  </script>
+            for (var i = 0; i < dateInputs.length; i++) {
+                var input = dateInputs[i];
+                var currentDate = new Date().toISOString().split('T')[0];
+                input.max = currentDate;
+            }
+        });
+    </script>
     <script type="text/javascript" src="{{ url('/assets') }}/libs/bootstrap-datepicker/bootstrap-datepicker.min.js">
     </script>
     {{-- <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> --}}
@@ -723,6 +723,9 @@ if (get_b() == null && $user->business()->count() > 0) {
             });
         });
     </script>
+    <!-- Start of HubSpot Embed Code -->
+    <script type="text/javascript" id="hs-script-loader" async defer src="//js-eu1.hs-scripts.com/143874535.js"></script>
+    <!-- End of HubSpot Embed Code -->
 
 </body>
 
