@@ -338,21 +338,26 @@
             return true;
         }
 
-        function addToCart(id, name, price, image, description, slug, max, promotion) {
+        function addToCart(id, name, price, image, description, slug, max, promotion, quantity) {
             if (!hasItemOnCart(id)) {
-                var cart = {};
-                cart.id = id;
-                cart.name = name;
-                cart.price = promotion;
-                cart.image = image;
-                cart.slug = slug;
-                cart.quantity = 1;
-                cart.max = max;
-                cart.description = description;
-                let items = JSON.parse(sessionStorage.getItem('cart'));
-                items.push(cart);
-                sessionStorage.setItem('cart', JSON.stringify(items));
-                refresh();
+                if (quantity > 0){
+                    var cart = {};
+                    cart.id = id;
+                    cart.name = name;
+                    cart.price = promotion;
+                    cart.image = image;
+                    cart.slug = slug;
+                    cart.quantity = 1;
+                    cart.max = max;
+                    cart.description = description;
+                    let items = JSON.parse(sessionStorage.getItem('cart'));
+                    items.push(cart);
+                    sessionStorage.setItem('cart', JSON.stringify(items));
+                    refresh();
+                }else{
+                    alert('Product "' + name + '" is out of stock.');
+                }
+                
             } else {
 
             }
@@ -472,7 +477,7 @@
             for (let i = 0; i < items.length; i++) {
                 item = items[i];
 
-                if (!hasItemOnCart(item.id) && item.quantity > 0) {
+                if (!hasItemOnCart(item.id)) {
                     name = item.name;
                     html += '<tr>' +
                         '<td><img class="rounded-circle mr-3" src="' + item.image + '" width="32" height="32" />' + item
@@ -481,8 +486,7 @@
                         // '<td>'+promos(item)+'</td>' +
                         '<td>' + item.quantity + '</td>' +
                         '<td>' +
-                        '<span onclick=addToCart("' + item.id + '","' + item.name.replace(/ /g, "&nbsp;") + '","' + item
-                        .price + '","","","","' + item.quantity + '","' + promos(item) +
+                        '<span onclick=addToCart("' + item.id + '","' + item.name.replace(/ /g, "&nbsp;") + '","' + item.price + '","","","","' + item.quantity + '","' + promos(item) + '","' + item.quantity + 
                         '") class="btn btn-sm btn-primary rounded-circle">+</span>' +
                         '</td>' +
                         '</tr>'
