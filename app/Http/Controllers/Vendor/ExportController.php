@@ -3,8 +3,6 @@
 namespace App\Http\Controllers\Vendor;
 
 use App\Business;
-use App\Category;
-use Illuminate\Support\Facades\Session;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
@@ -83,7 +81,7 @@ class ExportController extends Controller
                 $categoryQuery->where('name', 'like', '%' . $search['category'] . '%');
             });
         }
-        if($limit) {
+        if ($limit) {
             $search['limit'] = $limit;
         }
 

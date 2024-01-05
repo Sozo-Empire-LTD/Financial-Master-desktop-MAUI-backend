@@ -302,8 +302,6 @@ class ProductController extends Controller
                 // ... (other validation rules)
             ]);
 
-              
-
             $date = new DateTime();
             $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
             $input = $request->all();
@@ -312,7 +310,7 @@ class ProductController extends Controller
             $input['shop_id'] = get_b();
             $input['category_id'] = $request->category;
             $input['min'] = $request->filled('min') ? $request->min : 0;
-            $input['max'] = $request->filled('max') ? $request->max : 1;    
+            $input['max'] = $request->filled('max') ? $request->max : 1;
             $input['location'] = $request->location;
             $input['code'] = $request->code;
             $input['signal'] = $request->signal;
