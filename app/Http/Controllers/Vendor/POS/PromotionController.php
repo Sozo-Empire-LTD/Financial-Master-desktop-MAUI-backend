@@ -52,17 +52,24 @@ class PromotionController extends Controller
 
     public function store(Request $request)
     {
-
         if (empty($request->percentage) && empty($request->amount)) {
             Session::flash('error', 'Either Percentage or Amount must be filled.');
             return back();
         }
+
         $request->merge(['business_id' => get_b()]);
         $promotion = Promotion::create($request->all());
+
+        // Fill and save start_date and end_date
+        $promotion->start_date = $request->start_date;
+        $promotion->end_date = $request->end_date;
+        $promotion->save();
+
         session()->flash('success', "Promotion Created ");
 
         return redirect()->to(route('user.shop.promotions.index'));
     }
+
 
     public function shows($promotion_id)
     {

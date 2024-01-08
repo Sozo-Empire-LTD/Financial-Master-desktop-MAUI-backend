@@ -49,6 +49,7 @@
 {{--                           <label for="product-description">Promotion Amount</label>--}}
 {{--                           <input class="form-control" value="{{old('amount')}}" type="number" name="min" id="min-product" placeholder="Amount to reduce from Product">--}}
 {{--                       </div>--}}
+
                    </div>
                 </div>
             </div>
@@ -89,6 +90,14 @@
                         '<div class="form-group mb-3">'+
                             '<label for="product-description">Promotion Amount</label>'+
                             '<input onchange="amountChange(this.value)" class="form-control" value="'+promotion.amount+'" min="1" type="number" name="amount" id="amount" placeholder="Amount to reduce from Product">'+
+                        '</div>'+
+                        '<div class="form-group mb-3">'+
+                            '<label for="product-description">@lang('general.Start Date')</label>'+
+                            '<input type="date" name="start_date" value="{{ old('start_date') }}" id="basic-datepicker" class="form-control" placeholder="mm-dd-yyyy">'+
+                        '</div>'+
+                        '<div class="form-group mb-3">'+
+                            '<label for="product-description">@lang('general.End Date')</label>'+
+                            '<input type="date" name="end_date" value="{{ old('end_date') }}" id="basic-datepicker" class="form-control" placeholder="mm-dd-yyyy">'+
                         '</div>';
             $('#pricing').html(html);
 

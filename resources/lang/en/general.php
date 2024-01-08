@@ -216,6 +216,8 @@ return [
     "Signal Date" => "Signal Date",
     "Product Promotion" => "Product Promotion",
     "Promotions" => "Promotions",
+    "Start Date" => "Start Date",
+    "End Date" => "End Date",
     "QR Code" => "QR Code",
     "Print QR Code" => "Print QR Code",
     "Product Type" => "Product Type",
