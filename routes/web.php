@@ -21,7 +21,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 Route::name('user.')->group(function () {
     Route::post('login', 'Auth\LoginController@login')->name('login.submit');
     Route::get('login', 'Auth\LoginController@showLoginForm')->name('login');
-    Route::get('select-organisation', 'Auth\LoginController@select')->name('select');
+    Route::get('select-organisation', ['middleware' => 'doNotCacheResponse', 'uses' => 'Auth\LoginController@select'])->name('select');
     Route::post('register', 'Auth\RegisterController@register')->name('register.submit');
     Route::get('register', 'Auth\RegisterController@registerForm')->name('register');
     Route::get('logout', 'Auth\LoginController@logout')->name('logout');
@@ -40,7 +40,7 @@ Route::name('user.')->group(function () {
 
     Route::group(['middleware' => ['auth:user' /**, 'verified'**/]], function () {
         Route::get('dashboard', ['as' => 'dashboard', 'uses' => 'Vendor\DashboardController@index']);
-       
+
         Route::resource('org', 'Vendor\OrganisationController');
         Route::group(['middleware' => ['active_shop']], function () {
             Route::group(['as' => 'shop.', 'prefix' => 'pos'], function () {
@@ -135,9 +135,6 @@ Route::name('user.')->group(function () {
             Route::post('/expense-onboarding', 'Vendor\ExpensesController@onboarding')->name('expenses.onboarding');
             Route::post('/purchase-onboarding', 'Vendor\POS\PurchaseController@onboarding')->name('purchase.onboarding');
             Route::post('/sale-onboarding', 'Vendor\POS\SalesController@onboarding')->name('sale.onboarding');
-
-            
-           
         });
         Route::get('users/invitation/{slug}', 'Vendor\UserController@showInv')->name('inv.show');
         Route::post('users/invitation/{slug}', 'Vendor\UserController@confirmInv')->name('invitation.confirm');
@@ -198,7 +195,7 @@ Route::group(['prefix' => 'user', 'as' => 'user.'], function () {
     // ... other routes ...
 
     Route::post('roles/split-sales', 'RolesController@splitSales')->name('roles.splitSales');
-}); 
+});
 Route::post('/dashboard/select-day', 'Vendor\DashboardController@selectDay')->name('selectDay');
 
 // Errors
