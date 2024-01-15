@@ -727,6 +727,15 @@ if (get_b() == null && $user->business()->count() > 0) {
     <script type="text/javascript" id="hs-script-loader" async defer src="//js-eu1.hs-scripts.com/143874535.js"></script>
     <!-- End of HubSpot Embed Code -->
 
+    {{-- <script src="{{ asset('/sw.js') }}"></script>
+    <script>
+        if (!navigator.serviceWorker.controller) {
+            navigator.serviceWorker.register("/sw.js").then(function(reg) {
+                console.log("Service worker has been registered for scope:" + reg.scope);
+            });
+        }
+    </script> --}}
+
 </body>
 
 </html>
