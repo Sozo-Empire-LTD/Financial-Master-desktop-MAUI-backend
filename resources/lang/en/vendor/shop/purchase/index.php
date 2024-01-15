@@ -29,5 +29,7 @@ return [
     "Income Category Report" => "Income Category Report",
     "Amount" => "Amount",
     "Please enter Company Description" => "Please enter Company Description",
+    "Promotion Description" => "Promotion Description",
+    "Promotion Name" => "Promotion Name",
 
 ];

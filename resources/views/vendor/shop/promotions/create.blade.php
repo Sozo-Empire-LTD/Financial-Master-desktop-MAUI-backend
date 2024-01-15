@@ -15,12 +15,12 @@
 
 
                     <div class="form-group mb-3">
-                        <label for="product-name">@lang("vendor/shop/purchase.index.Promotion Name")</label>
+                        <label for="product-name">@lang("vendor/shop/purchase/index.Promotion Name")</label>
                         <input type="text" id="product-name" value="{{old('name')}}" name="name" class="form-control" placeholder="e.g : Apple iMac">
                     </div>
 
                     <div class="form-group mb-3">
-                        <label for="product-description">@lang("vendor/shop/purchase.index.Promotion Description")</label>
+                        <label for="product-description">@lang("vendor/shop/purchase/index.Promotion Description")</label>
                         <textarea class="form-control" name="description" id="product-description" rows="5" placeholder="@lang("general.Please enter description")">{{old('description')}}</textarea>
                     </div>
 
