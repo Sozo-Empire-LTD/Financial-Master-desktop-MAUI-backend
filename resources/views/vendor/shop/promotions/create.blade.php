@@ -4,18 +4,18 @@
     <link href="{{ url('/assets') }}/libs/dropify/dropify.min.css" rel="stylesheet" type="text/css" />
 @endsection
 @section('section')
-    <x-bread stitle="Promotions" route="user.shop.promotions.index" :title="$title"/>
+    <x-bread stitle="Promotions" route="user.shop.promotions.index" :title="$title" />
 
-    <form action="{{route('user.shop.promotions.store')}}" method="post"  enctype="multipart/form-data">
+    <form action="{{ route('user.shop.promotions.store') }}" method="post" enctype="multipart/form-data">
         @csrf
         <div class="row">
             <div class="col-lg-6">
                 <div class="card-box">
-                    <h5 class="text-uppercase bg-light p-2 mt-0 mb-3">@lang("general.General")</h5>
+                    <h5 class="text-uppercase bg-light p-2 mt-0 mb-3">@lang('general.General')</h5>
 
 
                     <div class="form-group mb-3">
-                        <label for="product-name">@lang("vendor/shop/purchase/index.Promotion Name")</label>
+             <label for="product-name">@lang("vendor/shop/purchase/index.Promotion Name")</label>
                         <input type="text" id="product-name" value="{{old('name')}}" name="name" class="form-control" placeholder="e.g : Apple iMac">
                     </div>
 
@@ -58,14 +58,14 @@
         <div class="row">
             <div class="col-12">
                 <div class="text-center mb-3">
-                    <a href="{{route('user.shop.promotions.index')}}" type="button" class="btn w-sm btn-light waves-effect">@lang("general.Cancel")</a>
-                    <button type="submit" class="btn w-sm btn-success waves-effect waves-light">@lang("general.Save")</button>
+                    <a href="{{ route('user.shop.promotions.index') }}" type="button"
+                        class="btn w-sm btn-light waves-effect">@lang('general.Cancel')</a>
+                    <button type="submit" class="btn w-sm btn-success waves-effect waves-light">@lang('general.Save')</button>
                 </div>
             </div> <!-- end col -->
         </div>
         <!-- end row -->
     </form>
-
 @endsection
 
 @section('script')
@@ -78,11 +78,11 @@
             promotion: "",
             amount: ""
         };
-        sessionStorage.setItem('promotion',JSON.stringify(promotion));
+        sessionStorage.setItem('promotion', JSON.stringify(promotion));
         refresh()
-        function refresh(){
-            let promotion = JSON.parse(sessionStorage.getItem('promotion'));
 
+        function refresh() {
+            let promotion = JSON.parse(sessionStorage.getItem('promotion'));
             let html = '<div class="form-group mb-3">'+
                             '<label for="product-description">Promotion Percentage</label>'+
                             '<input onchange="promotionChange(this.value)" class="form-control" value="'+promotion.promotion+'" min="1" max="100" type="number" name="percentage" id="min-product" placeholder="% to reduce from Product">'+
@@ -102,22 +102,23 @@
             $('#pricing').html(html);
 
         }
+
         function promotionChange(value) {
             let promotion = {
                 promotion: value,
                 amount: ""
             };
-            sessionStorage.setItem('promotion',JSON.stringify(promotion));
+            sessionStorage.setItem('promotion', JSON.stringify(promotion));
             refresh()
         }
+
         function amountChange(value) {
             let promotion = {
                 promotion: "",
                 amount: value
             };
-            sessionStorage.setItem('promotion',JSON.stringify(promotion));
+            sessionStorage.setItem('promotion', JSON.stringify(promotion));
             refresh()
         }
-
     </script>
 @endsection

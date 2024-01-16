@@ -134,6 +134,11 @@ return [
     "Product Name" => "Product Name",
     "Products to purchase" => "Products to purchase",
 
+    //Promotions
+    "Promotion Name" => "Promotion Name",
+    "Promotion Description" => "Promotion Description",
+    "Pricing" => "Pricing",
+
     //Purchase
     "All Purchases from " => "All Purchases from ",
 
