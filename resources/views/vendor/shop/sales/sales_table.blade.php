@@ -79,7 +79,7 @@
                                             <td>{{ $sale->number }}</td>
                                             <td>{{ $sale->quantity }}</td>
                                             <td>{{ $sale->left }}</td>
-                                            <td>XAF {{ $sale->amount }}</td>
+                                            <td>XAF {{ number_format($sale->amount, 2) }}</td>
                                         </tr>
                                     @endforeach
                                 </tbody>
