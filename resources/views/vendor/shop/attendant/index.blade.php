@@ -154,7 +154,7 @@
                                                     $total += $sale->total();
                                                     $grandTotal += $total;
                                                 @endphp
-                                                {{ $sale->total() }}
+                                                {{ App\Helpers\CurrencyConverter::convert($sale->total()) }}
                                             </td>
                                             <td>
 
@@ -208,7 +208,7 @@
                                     <th></th>
                                     <th></th>
                                     <th></th>
-                                    <th>XAF {{ $total }}</th>
+                                    <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($total) }}</th>
                                     <th style="width: 125px;"></th>
                                 </tr>
 
@@ -219,7 +219,7 @@
                                         <th></th>
                                         <th></th>
                                         <th></th>
-                                        <th>XAF {{ $grandTotal }}</th>
+                                        <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($grandTotal) }}</th>
                                         <th style="width: 125px;"></th>
                                     </tr>
                                 @endif
@@ -270,7 +270,7 @@
                                 @php
                                     $total += $sale->total();
                                 @endphp
-                                {{ $sale->total() }}
+                                {{ App\Helpers\CurrencyConverter::convert($sale->total())  }}
                             </td>
                         </tr>
                     @endforeach
@@ -279,7 +279,7 @@
                         <th>@lang('general.Total')</th>
                         <th></th>
                         <th></th>
-                        <th>XAF {{ $total }}</th>
+                        <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($total) }}</th>
 
                     </tr>
                 </tbody>

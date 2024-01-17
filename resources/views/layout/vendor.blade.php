@@ -294,6 +294,29 @@ if (get_b() == null && $user->business()->count() > 0) {
                         </a>
                     </div>
                 </li>
+                <li class="dropdown float-left notification-list">
+    <div class="nav-link dropdown-toggle nav-user mr-0 waves-effect waves-light">
+        @php
+           
+            $business = \App\Business::find(get_b());
+        @endphp
+
+        <form id="updateCurrencyForm" action="{{ route('business.update-currency', $business->id) }}" method="post">
+            @csrf
+            @method('PATCH')
+
+            <select name="business_currency" onchange="updateCurrency()" class="bg-dark color-gray" style="color: gray;">
+                <option value="XAF" {{ $business->business_currency === 'XAF' ? 'selected' : '' }}>XAF</option>
+                <option value="NGN" {{ $business->business_currency === 'NGN' ? 'selected' : '' }}>NGN</option>
+                <option value="USD" {{ $business->business_currency === 'USD' ? 'selected' : '' }}>USD</option>
+                <option value="EUR" {{ $business->business_currency === 'EUR' ? 'selected' : '' }}>EUR</option>
+               
+                <!-- Add more currency options as needed -->
+            </select>
+        </form>
+    </div>
+</li>
+
             </ul>
         </div>
         @if (!Route::is('user.org.create'))
@@ -701,6 +724,10 @@ if (get_b() == null && $user->business()->count() > 0) {
                     console.log(e);
                 }
             });
+        }
+        function updateCurrency() {
+            // Use JavaScript to submit the form when the dropdown changes
+            document.getElementById('updateCurrencyForm').submit();
         }
 
         document.addEventListener('DOMContentLoaded', function() {

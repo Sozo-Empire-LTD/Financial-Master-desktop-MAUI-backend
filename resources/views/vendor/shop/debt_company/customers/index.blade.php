@@ -196,7 +196,7 @@
                                 @php
                                     $total += $customer->amount;
                                 @endphp
-                                {{ $customer->amount }}
+                                {{ App\Helpers\CurrencyConverter::convert($customer->amount )}}
                             </td>
                         </tr>
                     @endforeach
@@ -207,7 +207,7 @@
                         <th></th>
                         <th></th>
                         {{--                                <th>Payment Status</th> --}}
-                        <th>XAF {{ $total }}</th>
+                        <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($total) }}</th>
                         <th style="width: 125px;"></th>
                     </tr>
                 </tbody>

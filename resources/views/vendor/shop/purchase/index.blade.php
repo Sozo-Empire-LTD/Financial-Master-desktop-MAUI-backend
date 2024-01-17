@@ -130,7 +130,7 @@
                                             @php
                                                 $total += $purchase->amount;
                                             @endphp
-                                            {{ $purchase->amount }}
+                                            {{ App\Helpers\CurrencyConverter::convert($purchase->amount) }}
                                         </td>
                                         <td>
                                             @if (Auth::user()->hasPermissions(get_b(), 'delete_purchases'))
@@ -175,7 +175,7 @@
                                     <th></th>
                                     <th></th>
                                     <th></th>
-                                    <th>XAF {{ $total }}</th>
+                                    <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($total) }}</th>
                                     <th style="width: 125px;"></th>
                                 </tr>
                             </tbody>
@@ -231,7 +231,7 @@
                                 @php
                                     $total += $purchase->amount;
                                 @endphp
-                                {{ $purchase->amount }}
+                                {{ App\Helpers\CurrencyConverter::convert($purchase->amount) }}
                             </td>
                         </tr>
                     @endforeach
@@ -241,7 +241,7 @@
                         <th></th>
                         <th></th>
                         <th></th>
-                        <th>XAF {{ $total }}</th>
+                        <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($total) }}</th>
                         <th style="width: 125px;"></th>
                     </tr>
                 </tbody>

@@ -73,7 +73,7 @@
                                         <th class="first-col">@lang('general.SN')</th>
                                         <th class="second-col">@lang('general.Category')</th>
                                         <th>@lang('general.Title')</th>
-                                        <th>@lang('general.Amount') (XAF)</th>
+                                        <th>@lang('general.Amount') ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
                                         <th>@lang('general.Date')</th>
                                         <th>@lang('general.Note')</th>
                                         <th style="width: 125px;">@lang('general.Action')</th>

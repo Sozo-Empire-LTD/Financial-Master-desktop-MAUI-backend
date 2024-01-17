@@ -7,15 +7,40 @@
                 <div class="row">
                     <div class="col-4">
                         <div class="avatar-lg rounded-circle bg-soft-success border-success border">
-                            <i class="fe-dollar-sign font-22 avatar-title text-success"></i>
+                        @php
+                            $businessId = get_b();
+                            $business = App\Business::find(get_b());
+                            $currencyCode = $business->business_currency;
+                        @endphp
+
+                        @switch($currencyCode)
+                            @case('XAF')
+                                <i class="fe-dollar-sign font-22 avatar-title text-success"></i>
+                                @break
+
+                            @case('NGN')
+                                <i class="fe-dollar-signa font-22 avatar-title text-success"></i>
+                                @break
+
+                            @case('USD')
+                                <i class="fe-dollar-signb font-22 avatar-title text-success"></i>
+                                @break
+
+                            @case('EUR')
+                                <i class="fe-dollar-signc font-22 avatar-title text-success"></i>
+                                @break
+
+                            @default
+                                <i class="fe-dollar-sign font-22 avatar-title text-success"></i>
+                        @endswitch
                         </div>
                     </div>
                     <div class="col-8">
                         <div class="text-right">
-                            <h3 class="text-dark mt-1">XAF <span data-plugin="counterup"> {{ round($value1, 2) }}</span>
+                            <h3 class="text-dark mt-1">{{App\Helpers\CurrencyConverter::getCurrencyCode()}} <span data-plugin="counterup"> {{ round(App\Helpers\CurrencyConverter::convert($value1), 2) }}</span>
                             </h3>
                             <p class="text-muted mb-1 text-truncate">Today's Transfers In</p>
-                            <h3 class="text-dark mt-1">XAF <span data-plugin="counterup"> {{ round($value4, 2) }}</span>
+                            <h3 class="text-dark mt-1">{{App\Helpers\CurrencyConverter::getCurrencyCode()}} <span data-plugin="counterup"> {{ round(App\Helpers\CurrencyConverter::convert($value4), 2) }}</span>
                             </h3>
                             <p class="text-muted mb-1 text-truncate">Today's Transfers Out</p>
                         </div>
@@ -29,15 +54,40 @@
                 <div class="row">
                     <div class="col-4">
                         <div class="avatar-lg rounded-circle bg-soft-primary border-primary border">
-                            <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
+                        @php
+                            $businessId = get_b();
+                            $business = App\Business::find(get_b());
+                            $currencyCode = $business->business_currency;
+                        @endphp
+
+                        @switch($currencyCode)
+                            @case('XAF')
+                                <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
+                                @break
+
+                            @case('NGN')
+                                <i class="fe-dollar-signa font-22 avatar-title text-primary"></i>
+                                @break
+
+                            @case('USD')
+                                <i class="fe-dollar-signb font-22 avatar-title text-primary"></i>
+                                @break
+
+                            @case('EUR')
+                                <i class="fe-dollar-signc font-22 avatar-title text-primary"></i>
+                                @break
+
+                            @default
+                                <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
+                        @endswitch
                         </div>
                     </div>
                     <div class="col-8">
                         <div class="text-right">
-                            <h3 class="text-dark mt-1">XAF <span data-plugin="counterup"> {{ round($value2, 2) }}</span>
+                            <h3 class="text-dark mt-1">{{App\Helpers\CurrencyConverter::getCurrencyCode()}} <span data-plugin="counterup"> {{ round(App\Helpers\CurrencyConverter::convert($value2), 2) }}</span>
                             </h3>
                             <p class="text-muted mb-1 text-truncate">This Week Transfers In</p>
-                            <h3 class="text-dark mt-1">XAF <span data-plugin="counterup"> {{ round($value5, 2) }}</span>
+                            <h3 class="text-dark mt-1">{{App\Helpers\CurrencyConverter::getCurrencyCode()}} <span data-plugin="counterup"> {{ round(App\Helpers\CurrencyConverter::convert($value5), 2) }}</span>
                             </h3>
                             <p class="text-muted mb-1 text-truncate">This Week Transfers Out</p>
                         </div>
@@ -51,15 +101,40 @@
                 <div class="row">
                     <div class="col-4">
                         <div class="avatar-lg rounded-circle bg-soft-warning border-warning border">
-                            <i class="fe-dollar-sign font-22 avatar-title text-warning"></i>
+                        @php
+                            $businessId = get_b();
+                            $business = App\Business::find(get_b());
+                            $currencyCode = $business->business_currency;
+                        @endphp
+
+                        @switch($currencyCode)
+                            @case('XAF')
+                                <i class="fe-dollar-sign font-22 avatar-title text-warning"></i>
+                                @break
+
+                            @case('NGN')
+                                <i class="fe-dollar-signa font-22 avatar-title text-warning"></i>
+                                @break
+
+                            @case('USD')
+                                <i class="fe-dollar-signb font-22 avatar-title text-warning"></i>
+                                @break
+
+                            @case('EUR')
+                                <i class="fe-dollar-signc font-22 avatar-title text-warning"></i>
+                                @break
+
+                            @default
+                                <i class="fe-dollar-sign font-22 avatar-title text-warning"></i>
+                        @endswitch
                         </div>
                     </div>
                     <div class="col-8">
                         <div class="text-right">
-                            <h3 class="text-dark mt-1">XAF <span data-plugin="counterup"> {{ round($value3, 2) }}</span>
+                            <h3 class="text-dark mt-1">{{App\Helpers\CurrencyConverter::getCurrencyCode()}} <span data-plugin="counterup"> {{ round(App\Helpers\CurrencyConverter::convert($value3), 2) }}</span>
                             </h3>
                             <p class="text-muted mb-1 text-truncate">This Month Transfers In</p>
-                            <h3 class="text-dark mt-1">XAF <span data-plugin="counterup"> {{ round($value6, 2) }}</span>
+                            <h3 class="text-dark mt-1">{{App\Helpers\CurrencyConverter::getCurrencyCode()}} <span data-plugin="counterup"> {{ round(App\Helpers\CurrencyConverter::convert($value6), 2) }}</span>
                             </h3>
                             <p class="text-muted mb-1 text-truncate">This Month Transfers Out</p>
                         </div>
@@ -154,10 +229,10 @@
                                             <td>{{ $product->name }}</td>
                                             <td>{{ $product->price }}</td>
                                             <td>{{ $product->purchase_quantity }}</td>
-                                            <td>{{ $product->purchase_price }}</td>
+                                            <td>{{ App\Helpers\CurrencyConverter::convert($product->purchase_price) }}</td>
                                             <td></td>
                                             <td>{{ $product->sales_quantity }}</td>
-                                            <td>{{ $product->sales_price }}</td>
+                                            <td>{{ App\Helpers\CurrencyConverter::convert($product->sales_price) }}</td>
                                         </tr>
                                         @php
                                             $total_TO += $product->purchase_price;
@@ -175,10 +250,10 @@
 
                                     <th>@lang('general.Total')</th>
                                     <th>{{ round($totalQ_TO, 2) }}</th>
-                                    <th>{{ round($total_TO, 2) }}</th>
+                                    <th>{{ round(App\Helpers\CurrencyConverter::convert($total_TO), 2) }}</th>
                                     <th></th>
                                     <th>{{ round($totalQ_TI, 2) }}</th>
-                                    <th>{{ round($total_TI, 2) }}</th>
+                                    <th>{{ round(App\Helpers\CurrencyConverter::convert($total_TI), 2) }}</th>
                                 </tr>
                             </tbody>
                         </table>

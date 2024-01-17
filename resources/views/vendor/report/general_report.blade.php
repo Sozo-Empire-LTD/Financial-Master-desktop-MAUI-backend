@@ -45,7 +45,7 @@
                                     <tr>
                                         <th>SN</th>
                                         <th>@lang('general.Name')</th>
-                                        <th align="right">Amount (XAF)</th>
+                                        <th align="right">Amount ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -76,13 +76,13 @@
                                             <tr>
                                                 <td>{{ $k + 1 }}</td>
                                                 <td>@lang('general.Total') {{ $result->name }}</td>
-                                                <td class="pull-right"><b>{{ $result->amount($business_a) }}</b></td>
+                                                <td class="pull-right"><b>{{ App\Helpers\CurrencyConverter::convert($result->amount($business_a)) }}</b></td>
                                             </tr>
                                         @endif
                                     @endforeach
                                     <tr>
                                         <td colspan="2">@lang('general.Total')</td>
-                                        <td class="pull-right"><b>{{ $total }}</b></td>
+                                        <td class="pull-right"><b>{{ App\Helpers\CurrencyConverter::convert($total) }}</b></td>
                                     </tr>
                                 </tbody>
                             </table>

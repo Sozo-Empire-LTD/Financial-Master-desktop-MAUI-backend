@@ -198,5 +198,9 @@ Route::group(['prefix' => 'user', 'as' => 'user.'], function () {
 });
 Route::post('/dashboard/select-day', 'Vendor\DashboardController@selectDay')->name('selectDay');
 
+// currency
+Route::patch('/business/{id}/update-currency', 'Admin\BusinessController@updateCurrency')->name('business.update-currency');
+Route::get('/convert', 'ConversionController@convert');
+
 // Errors
 Route::get('/denied', 'Admin\UserController@custom403ErrorPage')->name('custom_403_error');

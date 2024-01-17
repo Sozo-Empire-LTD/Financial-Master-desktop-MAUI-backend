@@ -10,7 +10,7 @@
                     <div class="row justify-content-ld-between">
                         <input type="hidden" name="data" id="dataV" readonly>
                         <div class="form-group col-lg-4">
-                            <label for="phone-number-1" class="col-form-label">>@lang("general.Registered By")<</label>
+                            <label for="phone-number-1" class="col-form-label">@lang("general.Registered By")</label>
                             <input type="text" name="name" readonly class="form-control" value="{{$defect->user->fullname()}}">
 
                         </div>
@@ -58,9 +58,9 @@
                            <thead class="thead-dark">
                            <tr>
                                <th style="width: 20%;">@lang("general.Product Name")</th>
-                               <th>@lang("general.Price") (XAF)</th>
+                               <th>@lang("general.Price") ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
                                <th>@lang("general.Quantity")</th>
-                               <th style="width: 20%;">@lang("general.Total") (XAF)</th>
+                               <th style="width: 20%;">@lang("general.Total") ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
                            </tr>
                            </thead>
                            <tbody id="defects_body">
@@ -94,7 +94,7 @@
             @foreach($defect->defectProduct as $product)
             addTodefect('{{$product->product->id}}',
                 '{{$product->product->name}}',
-                '{{$product->product->price}}',
+                '{{ App\Helpers\CurrencyConverter::convert($product->product->price)}}',
                 '',
                 '',
                 '{{$product->product->slug}}',

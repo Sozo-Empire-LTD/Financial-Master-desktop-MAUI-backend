@@ -120,14 +120,14 @@
                                         <tr>
                                             <td>{{ $i++ }}</td>
                                             <td>{{ $product->name }}</td>
-                                            <td>{{ $cp }}</td>
-                                            <td>{{ $sp }}</td>
+                                            <td>{{ App\Helpers\CurrencyConverter::convert($cp) }}</td>
+                                            <td>{{ App\Helpers\CurrencyConverter::convert($sp) }}</td>
                                             <td>{{ $quantity }}</td>
                                             <td><b>{{ $sales->quantity }}</td>
                                             <td><b>{{ $purchase->quantity }}</td>
                                             <td><b>{{ $defect->quantity }}</td>
-                                            <td><b>{{ $cp * $quantity }}</td>
-                                            <td><b>{{ $sp * $quantity }}</td>
+                                            <td><b>{{ App\Helpers\CurrencyConverter::convert($cp * $quantity) }}</td>
+                                            <td><b>{{ App\Helpers\CurrencyConverter::convert($sp * $quantity) }}</td>
                                         </tr>
 
                                         <?php
@@ -147,8 +147,8 @@
                                     <td><b>{{ $totalQuantitySoled }}</td>
                                     <td><b>{{ $totalQuantityPurchased }}</td>
                                     <td><b>{{ $totalQuantityDefected }}</td>
-                                    <td><b>XAF {{ $totalvaluation }}</td>
-                                    <td><b>XAF {{ $totalSellingvaluation }}</td>
+                                    <td><b>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($totalvaluation )}}</td>
+                                    <td><b>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($totalSellingvaluation) }}</td>
                                 </tr>
                             </tbody>
                         </table>

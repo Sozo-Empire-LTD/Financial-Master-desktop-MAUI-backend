@@ -57,7 +57,7 @@
                                 <h5 class="m-0"> <span class="text-muted">{{ $product->C_quantity() }}pcs</span></h5>
                             </div>
                             <div class="col-6">
-                                XAF {{ $product->price }}
+                            {{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($product->price) }}
                             </div>
                         </div> <!-- end row -->
                     </div> <!-- end product info-->

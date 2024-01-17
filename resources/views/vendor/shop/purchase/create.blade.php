@@ -76,7 +76,7 @@
                                         <th class="first-col">@lang('general.Name')</th>
                                         <th class="second-col">@lang('general.Price')</th>
                                         <th>@lang('general.Quantity')</th>
-                                        <th>@lang('general.Total') (XAF)</th>
+                                        <th>@lang('general.Total') ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
                                         <th>@lang('general.Expires On')</th>
                                         <th style="width: 125px;">@lang('general.Action')</th>
 

@@ -66,8 +66,8 @@
                                                <b>{{$product->product->name}}</b>
                                            </td>
                                            <td>{{$product->quantity}}</td>
-                                           <td>XAF {{$product->price}}</td>
-                                           <td class="text-right">XAF {{$product->price * $product->quantity}}</td>
+                                           <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{$product->price}}</td>
+                                           <td class="text-right">{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{$product->price * $product->quantity}}</td>
                                        </tr>
                                        @endif
                                    @endforeach
@@ -81,7 +81,7 @@
                 <div class="row">
                     <div class="col-sm-12">
                         <div class="float-right">
-                            <h3>XAF {{$sales->total()}}</h3>
+                            <h3>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{$sales->total()}}</h3>
                         </div>
                         <div class="clearfix"></div>
                     </div> <!-- end col -->

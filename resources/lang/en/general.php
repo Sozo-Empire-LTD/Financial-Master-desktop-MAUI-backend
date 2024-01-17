@@ -235,6 +235,7 @@ return [
     "Select" => "Select",
     "Save" => "Save",
     "Save_Close" => "Save &amp; Close",
+    "Close" => "Close",
     "Save_Add" => "Save &amp; Add",
     "Defected Product" => "Defected Product",
     "Product Images" => "Product Images",

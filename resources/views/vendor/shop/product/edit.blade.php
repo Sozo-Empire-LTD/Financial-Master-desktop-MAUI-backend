@@ -36,7 +36,12 @@
 
                     <div class="form-group mb-3">
                         <label for="product-price">@lang("general.Price") <span class="text-danger">*</span></label>
-                        <input type="text" value="{{old('price')?old('price'):$item->price}}" class="form-control" name="price" id="product-price" placeholder="Enter amount">
+                        <input type="text" 
+                            value="{{ old('price') ? App\Helpers\CurrencyConverter::convert(old('price')) : App\Helpers\CurrencyConverter::convert($item->price) }}"
+                            class="form-control" 
+                            name="price" 
+                            id="product-price" 
+                            placeholder="Enter amount">
                     </div>
                 </div> <!-- end card-box -->
             </div> <!-- end col -->

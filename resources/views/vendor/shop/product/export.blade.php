@@ -58,7 +58,7 @@
                                     onerror="this.onerror=null; this.src='{{ url('public/') }}/image/product.png'"
                                     alt="product-img" height="32" />
                             </td>
-                            <td>XAF {{ $product->price }}</td>
+                            <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ $product->price }}</td>
                             <td>{{ $product->C_quantity() }} pcs</td>
                             <td> <b>{{ \SimpleSoftwareIO\QrCode\Facades\QrCode::size(100)->generate($product->name) }}</b>
                             </td>

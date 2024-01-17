@@ -43,12 +43,12 @@
                                     <tr>
                                         <td>{{$product->product->name}}</td>
                                         <td>
-                                            <input type="number" min="0" value="{{$product->price}}" onchange="upDatePrice('1',this.value)" class="form-control">
+                                            <input type="number" min="0" value="{{App\Helpers\CurrencyConverter::convert($product->price)}}" onchange="upDatePrice('1',this.value)" class="form-control">
                                         </td>
                                         <td>
                                             <input type="number" min="1" value="{{$product->quantity}}" onchange="upDateQuantity('1',this.value)" class="form-control">
                                         </td>
-                                        <td>{{$product->price * $product->quantity}}</td>
+                                        <td>{{App\Helpers\CurrencyConverter::convert($product->price * $product->quantity)}}</td>
                                     </tr>
                                 @endforeach
                             </tbody>
@@ -71,9 +71,9 @@
                                 <th >@lang("general.Name")</th>
                                 <th>@lang("general.Price")</th>
                                 <th>@lang("general.Quantity")</th>
-                                <th >@lang("general.Total") (XAF)</th>
+                                <th >@lang("general.Total") ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
                                 <th >@lang("general.Date")</th>
-                                <th >@lang("general.Total") (XAF)</th>
+                                <th >@lang("general.Total") ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
 
                             </tr>
                             </thead>
@@ -112,7 +112,7 @@
         @foreach($purchase->purchaseProduct as $product)
             addToCart('{{$product->product->id}}',
                         '{{$product->product->name}}',
-                        '{{$product->price}}',
+                        '{{App\Helpers\CurrencyConverter::convert($product->price)}}',
                         '',
                         '',
                         '{{$product->product->slug}}',

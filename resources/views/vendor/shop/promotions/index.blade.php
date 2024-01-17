@@ -83,7 +83,7 @@
                                         @if (empty($promotion->amount))
                                             <td>Empty</td>
                                         @else
-                                            <td>{{ $promotion->amount }}</td>
+                                            <td>{{ App\Helpers\CurrencyConverter::convert($promotion->amount) }}</td>
                                         @endif
                                         <td>{{ count($promotion->products) }}</td>
                                         <td>
@@ -127,7 +127,7 @@
                                 {{--                            <th></th> --}}
                                 {{--                            <th></th> --}}
                                 {{--                            --}}{{--                                <th>Payment Status</th> --}}
-                                {{--                            <th>XAF {{$total}}</th> --}}
+                                {{--                            <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{App\Helpers\CurrencyConverter::convert($total)}}</th> --}}
                                 {{--                            <th style="width: 125px;"></th> --}}
                                 {{--                        </tr> --}}
                             </tbody>

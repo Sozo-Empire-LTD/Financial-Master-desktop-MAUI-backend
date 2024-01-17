@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
+use App\Helpers\CurrencyConverter;
 
 class PurchaseOrderController extends Controller
 {
@@ -102,8 +103,8 @@ class PurchaseOrderController extends Controller
                     $product->quantity = $product->max - $product->C_quantity();
                 }
 
-                $product->price = $last_price;
-                $product->sum_price = $product->min * $last_price;
+                $product->price = CurrencyConverter::invert($last_price);
+                $product->sum_price = $product->min * (CurrencyConverter::invert($last_price));
 
                 DB::table('product_purchase_order')->insert([
                     'product_id' => $product->id,
@@ -184,9 +185,9 @@ class PurchaseOrderController extends Controller
                 'product_id' => $product->id,
                 'quantity' => $product->quantity,
                 'purchase_order_id' => $purchase_order->id,
-                'price' => $product->price,
+                'price' => CurrencyConverter::invert($product->price),
             ]);
-            $total += $product->quantity * $product->price;
+            $total += $product->quantity * (CurrencyConverter::invert($product->price));
         }
         $purchase_order->total = $total;
         $purchase_order->save();

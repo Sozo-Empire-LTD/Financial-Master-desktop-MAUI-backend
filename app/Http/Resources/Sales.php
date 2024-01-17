@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Helpers\CurrencyConverter;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class Sales extends JsonResource
@@ -17,7 +18,7 @@ class Sales extends JsonResource
             'name' => htmlspecialchars($this->name),
             'image' => $this->image ? route('image.render', $this->image) : url('/image/product.png'),
             'quantity' => $this->C_quantity(),
-            'price' => $this->price,
+            'price' => CurrencyConverter::convert($this->price),
             'promotions' => $this->promotions,
         ];
     }

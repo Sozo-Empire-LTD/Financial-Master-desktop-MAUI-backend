@@ -35,6 +35,23 @@ class BusinessController extends Controller
         return view('admin.business.index')->with($data);
     }
 
+    public function updateCurrency(Request $request, $id)
+    {
+        $business = Business::findOrFail($id);
+
+        // Check if the logged-in user is associated with the business
+        if (auth()->user()->id == $business->logged_by) {
+            $business->update(['previous_currency' => $business->business_currency]);
+            $business->update(['business_currency' => $request->business_currency]);
+
+            // Redirect back with a success message
+            return redirect()->back()->with('success', 'Currency updated successfully');
+        }
+
+        // Redirect back with an error message
+        return redirect()->back()->with('error', 'Unauthorized action');
+    }
+
     public function update_business_members(Request $request)
     {
 

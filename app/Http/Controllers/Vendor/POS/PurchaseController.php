@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
+use App\Helpers\CurrencyConverter;
 
 class PurchaseController extends Controller
 {
@@ -168,12 +169,12 @@ class PurchaseController extends Controller
                 $pProduct->product_id = $d->id;
                 $pProduct->quantity = $d->quantity;
                 $pProduct->expires_on = $d->expires_on;
-                $pProduct->price = $d->price;
+                $pProduct->price = CurrencyConverter::invert($d->price);
                 if ($request->date) {
                     $pProduct->created_at = $request->date;
                 }
                 $pProduct->save();
-                $total += $d->quantity * $d->price;
+                $total += $d->quantity * CurrencyConverter::invert($d->price);
             }
             $purchase->amount = $total;
             $purchase->save();
@@ -256,12 +257,12 @@ class PurchaseController extends Controller
                     $pProduct->product_id = $d->id;
                     $pProduct->quantity = $d->quantity;
                     $pProduct->expires_on = $d->expires_on;
-                    $pProduct->price = $d->price;
+                    $pProduct->price = CurrencyConverter::invert($d->price);
                     if ($request->date) {
                         $pProduct->created_at = $request->date . " 00:00:00";
                     }
                     $pProduct->save();
-                    $total += $d->quantity * $d->price;
+                    $total += $d->quantity * (CurrencyConverter::invert($d->price));
                 }
 
                 $transaction = Transactions::where('slug', $slug)->first();

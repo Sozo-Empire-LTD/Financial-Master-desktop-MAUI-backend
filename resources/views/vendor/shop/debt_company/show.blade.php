@@ -45,7 +45,7 @@
                                             <td>{{$k+1}} </td>
                                             <td>{{$customer->name}} </td>
                                             <td>{{$customer->percentage}}</td>
-{{--                                            <td>XAF {{$type->item->C_quantity()}}</td>--}}
+{{--                                            <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{$type->item->C_quantity()}}</td>--}}
 {{--                                            <td>--}}
 {{--                                                <div class="progress-w-percent mb-0">--}}
 {{--                                                    <span class="progress-value">{{$type->price}}</span>--}}

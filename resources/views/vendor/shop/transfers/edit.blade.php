@@ -59,9 +59,9 @@
                            <thead class="thead-dark">
                            <tr>
                                <th style="width: 20%;">@lang("general.Product Name")</th>
-                               <th>@lang("general.Price") (XAF)</th>
+                               <th>@lang("general.Price") ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
                                <th>@lang("general.Quantity")</th>
-                               <th style="width: 20%;">@lang("general.Total") (XAF)</th>
+                               <th style="width: 20%;">@lang("general.Total") ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
                            </tr>
                            </thead>
                            <tbody id="sales_body">

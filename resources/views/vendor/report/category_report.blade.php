@@ -21,7 +21,7 @@
                                         <tr>
                                             <th>SN</th>
                                             <th>@lang('general.Category')</th>
-                                            <th class="text-right">@lang('general.Total')( XAF)</th>
+                                            <th class="text-right">@lang('general.Total'){{App\Helpers\CurrencyConverter::getCurrencyCode()}}</th>
                                         </tr>
                                 </tr>
                             </thead>
@@ -43,7 +43,7 @@
                                 <tr>
                                     <th></th>
                                     <th>@lang('general.Total')</th>
-                                    <th class="text-right">{{ $total }}</th>
+                                    <th class="text-right">{{ App\Helpers\CurrencyConverter::convert($total) }}</th>
                                 </tr>
                             </tbody>
                         </table>

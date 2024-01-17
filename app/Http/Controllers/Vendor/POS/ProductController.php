@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Helpers\CurrencyConverter;
 
 class ProductController extends Controller
 {
@@ -314,7 +315,7 @@ class ProductController extends Controller
             $input['location'] = $request->location;
             $input['code'] = $request->code;
             $input['signal'] = $request->signal;
-            $input['price'] = round($request->price, 2);
+            $input['price'] = CurrencyConverter::invert($request->price);
 
             if ($request->file('image') != null) {
                 $image = explode('/', $request->image->store('public/files'))[1];
@@ -445,7 +446,7 @@ class ProductController extends Controller
             return redirect()->back();
         }
         $item->name = $request->name;
-        $item->price = round($request->price, 2);
+        $item->price = CurrencyConverter::invert(round($request->price, 2));
         $item->description = $request->description;
         $item->category_id = $request->category;
         $item->min = $request->min;

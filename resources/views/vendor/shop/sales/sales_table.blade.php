@@ -79,8 +79,7 @@
                                             <td>{{ $sale->number }}</td>
                                             <td>{{ $sale->quantity }}</td>
                                             <td>{{ $sale->left }}</td>
-                                            <td>XAF {{ number_format($sale->amount, 2) }}</td>
-                                        </tr>
+                                            <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($sale->amount )}}</td>                       </tr>
                                     @endforeach
                                 </tbody>
                             </table>

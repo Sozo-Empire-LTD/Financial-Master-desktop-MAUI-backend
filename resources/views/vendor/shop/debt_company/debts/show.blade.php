@@ -21,8 +21,8 @@
                             @if($debt->company)
                                 <h4 class="mb-2">@lang("general.Company") : <span class="text-muted mr-2"></span> <b>{{$debt->company->name}}</b></h4>
                             @endif
-                            <h4 class="mb-2">@lang("general.Total") : <span class="text-muted mr-2"></span> <b>{{$debt->total}}</b></h4>
-                            <h4 class="mb-2">@lang("general.Paid") : <span class="text-muted mr-2"></span> <b>{{$debt->paid}}</b></h4>
+                            <h4 class="mb-2">@lang("general.Total") : <span class="text-muted mr-2"></span> <b>{{App\Helpers\CurrencyConverter::convert($debt->total)}}</b></h4>
+                            <h4 class="mb-2">@lang("general.Paid") : <span class="text-muted mr-2"></span> <b>{{App\Helpers\CurrencyConverter::convert($debt->paid)}}</b></h4>
 
 
                         </div>
@@ -49,12 +49,12 @@
                                         <td>{{$k+1}} </td>
                                         <td>{{$saleProduct->product->name}} </td>
                                         <td>{{$saleProduct->quantity}}</td>
-                                        <td>{{$saleProduct->price}}</td>
+                                        <td>{{App\Helpers\CurrencyConverter::convert($saleProduct->price)}}</td>
 {{--                                        <td>{{$saleProduct->price * $saleProduct->quantity}}</td>--}}
-                                        {{--                                            <td>XAF {{$type->item->C_quantity()}}</td>--}}
+                                        {{--                                            <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{$type->item->C_quantity()}}</td>--}}
                                         {{--                                            <td>--}}
                                         {{--                                                <div class="progress-w-percent mb-0">--}}
-                                        {{--                                                    <span class="progress-value">{{$type->price}}</span>--}}
+                                        {{--                                                    <span class="progress-value">{{App\Helpers\CurrencyConverter::convert($type->price)}}</span>--}}
                                         {{--                                                </div>--}}
                                         {{--                                            </td>--}}
                                     </tr>

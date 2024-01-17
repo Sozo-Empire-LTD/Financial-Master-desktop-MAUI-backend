@@ -107,9 +107,9 @@
                                                     <b>{{ $product->product->name }}</b>
                                                 </td>
                                                 <td>{{ $product->quantity }}</td>
-                                                <td>XAF {{ $product->price }}</td>
-                                                <td class="text-right">XAF
-                                                    {{ $product->price * $product->quantity }}</td>
+                                                <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{  App\Helpers\CurrencyConverter::convert($product->price) }}</td>
+                                                <td class="text-right">{{App\Helpers\CurrencyConverter::getCurrencyCode()}}
+                                                    {{  App\Helpers\CurrencyConverter::convert($product->price * $product->quantity) }}</td>
                                             </tr>
                                         @endif
                                     @endforeach
@@ -123,9 +123,9 @@
                 <div class="row">
                     <div class="col-sm-12">
                         <div class="float-right">
-                            <h3>XAF
+                            <h3>{{App\Helpers\CurrencyConverter::getCurrencyCode()}}
                                 <input id="sales_total" value="{{ $sales->total() }}" class="d-none" />
-                                {{ $sales->total() }}
+                                {{  App\Helpers\CurrencyConverter::convert($sales->total()) }}
                             </h3>
 
                         </div>
@@ -184,10 +184,10 @@
                                     @php
                                         $total += $item->price * $item->quantity;
                                     @endphp
-                                    {{ $item->price }}
+                                    {{  App\Helpers\CurrencyConverter::convert($item->price) }}
                                 </td>
                                 <td style="font-size: 70px; font-family: monospace; ">
-                                    {{ $item->price * $item->quantity }}
+                                    {{  App\Helpers\CurrencyConverter::convert($item->price * $item->quantity) }}
                                 </td>
                             </tr>
                         @endforeach
@@ -197,7 +197,7 @@
                         <tr>
                             <th>@lang('general.Total')</th>
                             <th></th>
-                            <th style="font-size: 70px; font-family: monospace; " colspan="2">XAF {{ $total }}
+                            <th style="font-size: 70px; font-family: monospace; " colspan="2">{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{  App\Helpers\CurrencyConverter::convert($total) }}
                             </th>
                         </tr>
                         <tr>
@@ -209,7 +209,7 @@
                                 <th>@lang('general.Amount Payed')</th>
                                 <th></th>
                                 <th></th>
-                                <th>XAF {{ $sales->debt->paid }}</th>
+                                <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{  App\Helpers\CurrencyConverter::convert($sales->debt->paid) }}</th>
                             </tr>
                         @endif
                         @if ($sales->debt != null && $sales->debt->company != null)
@@ -217,14 +217,14 @@
                                 <th>@lang('general.Insurance')</th>
                                 <th></th>
                                 <th></th>
-                                <th>{{ $sales->debt->customer->percentage }}%</th>
+                                <th>{{  App\Helpers\CurrencyConverter::convert($sales->debt->customer->percentage) }}%</th>
                             </tr>
                         @elseif($sales->debt != null && $sales->debt->company == null)
                             <tr>
                                 <th>@lang('general.Debt')</th>
                                 <th></th>
                                 <th></th>
-                                <th>XAF -{{ $total - $sales->debt->paid }}</th>
+                                <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} -{{  App\Helpers\CurrencyConverter::convert($total - $sales->debt->paid) }}</th>
                             </tr>
                         @endif
                     </tbody>

@@ -66,7 +66,7 @@
                                         <td>{{ $expense->category->name }}</td>
                                         <td>{{ $expense->title }}</td>
                                         <td>{{ $expense->comment }}</td>
-                                        <td>XAF {{ $expense->amount }}</td>
+                                        <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($expense->amount )}}</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -78,7 +78,7 @@
                 <div class="row">
                     <div class="col-sm-12">
                         <div class="float-right">
-                            <h3>XAF {{ $expense->amount }}</h3>
+                            <h3>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($expense->amount) }}</h3>
                         </div>
                         <div class="clearfix"></div>
                     </div> <!-- end col -->
@@ -135,7 +135,7 @@
 
                                 <div class="form-group col-md-6">
                                     <label for="phone-number-1" class="col-form-label">Amount</label>
-                                    <input type="number" name="amount" value="{{ old('amount', $expense->amount) }}"
+                                    <input type="number" name="amount" value="{{ old('amount') ? App\Helpers\CurrencyConverter::convert(old('amount')) : App\Helpers\CurrencyConverter::convert($expense->amount) }}"
                                         class="form-control" id="phone-number-1" placeholder="">
                                 </div>
                                 <div class="form-group col-md-6">

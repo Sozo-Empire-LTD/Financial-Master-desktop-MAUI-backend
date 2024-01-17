@@ -13,7 +13,7 @@
                     </div>
                     <div class="col-6">
                         <div class="text-right">
-                            <h3 class="text-dark mt-1">XAF <span data-plugin="counterup">{{net_income(get_b())}}</span></h3>
+                            <h3 class="text-dark mt-1">{{App\Helpers\CurrencyConverter::getCurrencyCode()}} <span data-plugin="counterup">{{net_income(get_b())}}</span></h3>
                             <p class="text-muted mb-1 text-truncate">Total Income</p>
                         </div>
                     </div>
@@ -31,7 +31,7 @@
                     </div>
                     <div class="col-6">
                         <div class="text-right">
-                            <h3 class="text-dark mt-1">XAF <span data-plugin="counterup">{{net_expense(get_b())}}</span></h3>
+                            <h3 class="text-dark mt-1">{{App\Helpers\CurrencyConverter::getCurrencyCode()}} <span data-plugin="counterup">{{net_expense(get_b())}}</span></h3>
                             <p class="text-muted mb-1 text-truncate">Total Expenses</p>
                         </div>
                     </div>

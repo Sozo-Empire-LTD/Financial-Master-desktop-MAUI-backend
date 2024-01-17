@@ -15,6 +15,7 @@ use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Helpers\CurrencyConverter;
 use Illuminate\Support\Facades\Session;
 use DateTime;
 
@@ -212,9 +213,9 @@ class SalesController extends Controller
                 if ($d->quantity > Product::find($d->id)->C_quantity()) {
                     return redirect()->back()->with('error', 'Something Went wrong, refresh page and try again');
                 }
-                $pProduct->price = $d->price;
+                $pProduct->price = CurrencyConverter::invert($d->price);
                 $pProduct->save();
-                $total += $d->quantity * $d->price;
+                $total += $d->quantity * (CurrencyConverter::invert($d->price));
             }
 
             $sale->amount = $total;
@@ -331,9 +332,9 @@ class SalesController extends Controller
                     if ($d->quantity > Product::find($d->id)->C_quantity()) {
                         return redirect()->back()->with('error', 'Something Went wrong, refresh page and try again');
                     }
-                    $pProduct->price = $d->price;
+                    $pProduct->price = CurrencyConverter::invert($d->price);
                     $pProduct->save();
-                    $total += $d->quantity * $d->price;
+                    $total += $d->quantity * (CurrencyConverter::invert($d->price));
                 }
                 $transaction = Transactions::where('slug', $slug)->first();
                 $transaction->amount = $total;

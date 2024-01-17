@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Vendor\POS;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use App\Helpers\CurrencyConverter;
 
 class DefectController extends Controller
 {
@@ -76,9 +77,9 @@ class DefectController extends Controller
                 if ($d->quantity > \App\Product::find($d->id)->C_quantity()) {
                     return redirect()->back()->with('error', 'Something Went wrong, refresh page and try again');
                 }
-                $pProduct->amount = $d->price;
+                $pProduct->amount = CurrencyConverter::invert($d->price);
                 $pProduct->save();
-                $total += $d->quantity * $d->price;
+                $total += $d->quantity * (CurrencyConverter::invert($d->price));
             }
             $defect->amount = $total;
             $defect->save();
@@ -156,9 +157,9 @@ class DefectController extends Controller
                     if ($d->quantity > \App\Product::find($d->id)->C_quantity()) {
                         return redirect()->back()->with('error', 'Something Went wrong, refresh page and try again');
                     }
-                    $pProduct->amount = $d->price;
+                    $pProduct->amount = CurrencyConverter::invert($d->price);
                     $pProduct->save();
-                    $total += $d->quantity * $d->price;
+                    $total += $d->quantity * (CurrencyConverter::invert($d->price));
                 }
 
                 $transaction = \App\Transactions::where('slug', $slug)->first();
