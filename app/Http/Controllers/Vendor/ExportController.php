@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Vendor;
 use App\Business;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Helpers\CurrencyConverter;
 
 class ExportController extends Controller
 {
@@ -120,12 +121,12 @@ class ExportController extends Controller
 
         $products = \App\Product::whereIn('id', $request->product)->get();
         $file_pointer = fopen('php://memory', 'w');
-
+        $curr = CurrencyConverter::getCurrencyCode();
         // set column header
         $column_header = array(
             '#',
             'Name',
-            'Price',
+            "Price {$curr}" ,
             'Category_id',
             'Quantity',
             'Description',
@@ -154,7 +155,7 @@ class ExportController extends Controller
             $lineData = array(
                 $counter,
                 $product->name,
-                $product->price,
+                CurrencyConverter::convert($product->price),
                 $catz,
                 $request->quantity ? $product->C_quantity() : 0,
                 $product->description ? $product->description : " ",
@@ -183,6 +184,7 @@ class ExportController extends Controller
             session()->flash("error", "No Income Selected to Export");
             return redirect()->back();
         }
+        $curr = CurrencyConverter::getCurrencyCode();
 
         $incomes = Business::find(get_b())->incomes;
         $file_pointer = fopen('php://memory', 'w');
@@ -193,6 +195,7 @@ class ExportController extends Controller
             'Category',
             'Title',
             'Amount',
+            'Currency',
             'Actual Date',
             'Inserted Date',
 
@@ -204,19 +207,23 @@ class ExportController extends Controller
         //output each row of the data ,format as csv and write to file pointer
         $counter = 1;
         $total = 0;
+        
 
         foreach ($incomes as $income) {
+            $conamount = str_replace(',', '', CurrencyConverter::convert($income->amount));
+            // dd($conamount);
             $lineData = array(
                 $counter,
                 $income->category->name,
                 $income->title,
-                $income->amount,
+                $conamount,
+                CurrencyConverter::getCurrencyCode(),
                 $income->created_at->format('d/m/Y'),
                 $income->updated_at->format('d/m/Y'),
             );
 
             fputcsv($file_pointer, $lineData, $delimiter);
-            $total += $income->amount;
+            $total += $conamount;
             $counter++;
         }
 
@@ -240,6 +247,7 @@ class ExportController extends Controller
             session()->flash("error", "No Expense Selected to Export");
             return redirect()->back();
         }
+        $curr = CurrencyConverter::getCurrencyCode();
 
         $expenses = Business::find(get_b())->expenses;
         $file_pointer = fopen('php://memory', 'w');
@@ -250,6 +258,7 @@ class ExportController extends Controller
             'Category',
             'Title',
             'Amount',
+            'Currency',
             'Actual Date',
             'Inserted Date',
 
@@ -261,18 +270,20 @@ class ExportController extends Controller
         //output each row of the data ,format as csv and write to file pointer
         $counter = 1;
         $total = 0;
-
+       
         foreach ($expenses as $expense) {
+            $conamount = str_replace(',', '', CurrencyConverter::convert($expense->amount));
             $lineData = array(
                 $counter,
                 $expense->category->name,
                 $expense->title,
-                $expense->amount,
+                $conamount,
+                CurrencyConverter::getCurrencyCode(),
                 $expense->created_at->format('d/m/Y'),
                 $expense->updated_at->format('d/m/Y'),
             );
             fputcsv($file_pointer, $lineData, $delimiter);
-            $total += $expense->amount;
+            $total +=  $conamount;
             $counter++;
         }
 

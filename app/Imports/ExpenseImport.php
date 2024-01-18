@@ -5,6 +5,7 @@ namespace App\Imports;
 use App\Expenses;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
+use App\Helpers\CurrencyConverter;
 
 class ExpenseImport implements ToModel, WithHeadingRow
 {
@@ -18,7 +19,8 @@ class ExpenseImport implements ToModel, WithHeadingRow
         return new Expenses([
             'id' => $row['#'],
             'title' => $row['Title'],
-            'amount' => $row['Amount'],
+          
+            
 
         ]);
     }

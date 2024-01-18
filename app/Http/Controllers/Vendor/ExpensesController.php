@@ -143,6 +143,7 @@ class ExpensesController extends Controller
                         $expense['slug'] = str_replace("/", "", $slug);
                         $expense['business_id'] = $businessId;
                         $expense['logged_by'] = Auth::user()->id;
+                        
 
                         Expenses::create($expense);
                     }

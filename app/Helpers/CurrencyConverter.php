@@ -5,14 +5,16 @@
 namespace App\Helpers;
 
 use App\Business;
+use App\Currency;
 
 class CurrencyConverter
 {
-    protected static $manualRates = [
-        'NGN' => 1.60,
-        'USD' => 0.0017,
-        'EUR' => 0.0015,
-    ];
+    // Remove the static property with manual rates
+    // protected static $manualRates = [
+    //     'NGN' => 1.60,
+    //     'USD' => 0.0017,
+    //     'EUR' => 0.0015,
+    // ];
 
     public static function convert($amount)
     {
@@ -26,18 +28,22 @@ class CurrencyConverter
             return $amount;
         }
 
-        if (isset(self::$manualRates[$toCurrency])) {
-            // Convert using manually specified rates
-            $conversionRate = self::$manualRates[$toCurrency];
+        // Fetch conversion rate from the database
+        $conversionRate = Currency::where('name', $toCurrency)->value('rate');
+
+        if ($conversionRate) {
+            // Convert using the fetched rate
             $convertedAmount = $amount * $conversionRate;
             return number_format($convertedAmount, 2);
         } else {
-            // Log a warning if the target currency is not found in the manually defined rates
-            logger()->warning('Target currency not found in manually defined rates.');
+            // Log a warning if the target currency is not found in the database
+            logger()->warning('Target currency not found in the database.');
             // You may want to return the original amount or handle this case differently
             return number_format($amount, 2);
         }
     }
+
+    // Remove the static property with manual rates
     public static function getCurrencyCode()
     {
         // Fetch the business details
@@ -47,6 +53,7 @@ class CurrencyConverter
         return $business->business_currency;
     }
 
+    
     public static function invert($amount)
     {
         $businessId = get_b();
@@ -59,15 +66,46 @@ class CurrencyConverter
             return $amount;
         }
 
-        if (isset(self::$manualRates[$toCurrency])) {
-            // Convert using manually specified rates
-            $conversionRate = self::$manualRates[$toCurrency];
-            return $amount / $conversionRate;
+        // Fetch conversion rate from the database
+        $conversionRate = Currency::where('name', $toCurrency)->value('rate');
+
+        if ($conversionRate) {
+            // Convert using the fetched rate
+            $convertedAmount = $amount / $conversionRate;
+            return number_format($convertedAmount, 2);
         } else {
-            // Log a warning if the target currency is not found in the manually defined rates
-            logger()->warning('Target currency not found in manually defined rates.');
+            // Log a warning if the target currency is not found in the database
+            logger()->warning('Target currency not found in the database.');
             // You may want to return the original amount or handle this case differently
-            return $amount;
+            return number_format($amount, 2);
+        }
+    }
+
+    public static function impinvert($amount, $fromCurrency)
+    {
+        $businessId = get_b();
+        $business = Business::find($businessId);
+
+        // Set default 'toCurrency' to XAF if not provided
+        $toCurrency = 'XAF';
+
+        if ($fromCurrency === $toCurrency) {
+            // No conversion needed if the currencies are the same
+            return number_format($amount, 2);
+        }
+
+        // Fetch conversion rate from the database
+        $conversionRate = Currency::where('name', $fromCurrency)->value('rate');
+
+        if ($conversionRate) {
+            // Convert using the fetched rate
+            $convertedAmount = $amount / $conversionRate;
+            return number_format($convertedAmount, 2);
+        } else {
+            // Log a warning if the source currency is not found in the database
+            logger()->warning('Source currency not found in the database.');
+            // You may want to return the original amount or handle this case differently
+            return number_format($amount, 2);
         }
     }
 }

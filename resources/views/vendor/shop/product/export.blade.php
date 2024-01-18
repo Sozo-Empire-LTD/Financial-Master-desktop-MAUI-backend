@@ -20,7 +20,7 @@
                     <tr>
                         <th scope="col">@lang('general.Select Product')</th>
                         <th scope="col">@lang('general.Image')</th>
-                        <th scope="col">@lang('general.Price')</th>
+                        <th scope="col">@lang('general.Price') ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
                         <th scope="col">@lang('general.Quantity')</th>
                         <th scope="col">@lang('general.QrCode')</th>
                     </tr>
@@ -58,7 +58,7 @@
                                     onerror="this.onerror=null; this.src='{{ url('public/') }}/image/product.png'"
                                     alt="product-img" height="32" />
                             </td>
-                            <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ $product->price }}</td>
+                            <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($product->price )}}</td>
                             <td>{{ $product->C_quantity() }} pcs</td>
                             <td> <b>{{ \SimpleSoftwareIO\QrCode\Facades\QrCode::size(100)->generate($product->name) }}</b>
                             </td>
