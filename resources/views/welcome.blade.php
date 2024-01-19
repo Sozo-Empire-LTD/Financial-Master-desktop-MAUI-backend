@@ -49,10 +49,10 @@
                                     <a href="#home">@lang('welcome.Home')</a>
                                 </li>
                                 <li>
-                                    <a href="#feature">@lang('welcome.Feature')</a>
+                                    <a href="#overview">@lang('welcome.Overview')</a>
                                 </li>
                                 <li>
-                                    <a href="#overview">@lang('welcome.Overview')</a>
+                                    <a href="#feature">@lang('welcome.Feature')</a>
                                 </li>
                                 <li>
                                     <a href="#pricing">@lang('welcome.Pricing')</a>
@@ -102,52 +102,74 @@
     </header>
     <!-- End header -->
 
-    <!-- count -->
-    {{-- <section class="counter-section"> --}}
-    {{--    <div class="container"> --}}
-    {{--        <div class="row"> --}}
-    {{--            <div class="items sec-pad-sm row brdr-btm grad-yellow right-dir-col res-center-sm wow animated fadeInUp" data-wow-duration="2s" data-wow-delay=".2s"> --}}
-    {{--                <div class="col-sm-3 res-margin-sm"> --}}
-    {{--                    <div class="icon-md"> --}}
-    {{--                        <span class="ti-comments-smiley clip-txt" aria-hidden="true"></span> --}}
-    {{--                    </div> --}}
-    {{--                    <div class="text"> --}}
-    {{--                        <h4 class="counter mg-0">367</h4> --}}
-    {{--                        <p>happy Users</p> --}}
-    {{--                    </div> --}}
-    {{--                </div> --}}
-    {{--                <div class="col-sm-3 res-margin-sm"> --}}
-    {{--                    <div class="icon-md"> --}}
-    {{--                        <span class="ti-import  clip-txt" aria-hidden="true"></span> --}}
-    {{--                    </div> --}}
-    {{--                    <div class="text"> --}}
-    {{--                        <h4 class="counter mg-0">736</h4> --}}
-    {{--                        <p>Business</p> --}}
-    {{--                    </div> --}}
-    {{--                </div> --}}
-    {{--                <div class="col-sm-3"> --}}
-    {{--                    <div class="icon-md"> --}}
-    {{--                        <span class="ti-power-off clip-txt" aria-hidden="true"></span> --}}
-    {{--                    </div> --}}
-    {{--                    <div class="text"> --}}
-    {{--                        <h4 class="counter mg-0">279</h4> --}}
-    {{--                        <p>Organizations</p> --}}
-    {{--                    </div> --}}
-    {{--                </div> --}}
-    {{--                <div class="col-sm-3"> --}}
-    {{--                    <div class="icon-md"> --}}
-    {{--                        <span class="ti-comments clip-txt" aria-hidden="true"></span> --}}
-    {{--                    </div> --}}
-    {{--                    <div class="text"> --}}
-    {{--                        <h4 class="counter mg-0">189</h4> --}}
-    {{--                        <p>Positive Reviews</p> --}}
-    {{--                    </div> --}}
-    {{--                </div> --}}
-    {{--            </div> --}}
-    {{--        </div> --}}
-    {{--    </div> --}}
-    {{-- </section> --}}
-    <!-- End counter -->
+    <!-- Overview -->
+    <section id="overview" class="sec-pad-lg">
+        <div class="container">
+            <div class="row">
+                <div class="row">
+                    <div class="flx-container res-center-sm align-flx-center flx-off-sm row">
+                        <div class="col-md-4 col-sm-6 res-margin-sm animated wow fadeInUp" data-wow-duration="2s">
+                            <div class="text">
+                                <h3>Financial Master is a retail management system.</h3>
+                                <div class="spce"></div>
+                                <p>Basic accounting, inventory management, point of sales, and reporting. Designed for
+                                    small and medium sized businesses/organizations</p>
+                            </div>
+                            <div class="btn-holder grad-yellow">
+                                <a class="btn grdnt-yellow" href="{{ route('user.login') }}">
+                                    <i class="fa fa-unlock" aria-hidden="true"></i><span>Sign in</span></a>
+                                <a href="{{ route('user.register') }}" class="btn grdnt-yellow fill" href="#">
+                                    <i class="fa fa-paper-plane clip-txt" aria-hidden="true"></i><span
+                                        class="clip-txt">Create account</span></a>
+                            </div>
+                        </div>
+                        <div class="col-md-7 col-md-offset-1 col-sm-6 animated wow fadeInUp" data-wow-duration="4s">
+                            <img alt="" src="image/img-j.png">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- // -->
+
+    <!--overview 2  -->
+    <section class="sec-pad-lg pt-0">
+        <div class="container">
+            <div class="row">
+                <div class="row">
+                    <div class="flx-container res-center-sm align-flx-center flx-off-xs row">
+                        <div class="col-sm-5 col-md-5 res-margin-sm">
+                            <div class="overview-img wow animated fadeInUp" data-wow-duration="1.2s"
+                                data-wow-delay=".2s">
+                                <img alt="" src="image/img-k.png">
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-md-5 col-md-offset-2">
+                            <div class="overview-text wow animated fadeInUp" data-wow-duration="1.2s"
+                                data-wow-delay=".2s">
+                                <div class="text grad-blue">
+                                    <h3>Built for your proper financial recording</h3>
+                                    <p>Speed up report
+                                        generation, perform accurate calculations, experience seamless stock management
+                                        and
+                                        present different types of reports in real-time</p>
+                                </div>
+                                <div class="btn-holder grad-yellow">
+                                    <a class="btn grdnt-yellow" href="#">
+                                        <i class="fa fa-unlock" aria-hidden="true"></i><span>Sign in</span></a>
+                                    <a class="btn grdnt-yellow fill" href="#">
+                                        <i class="fa fa-paper-plane clip-txt" aria-hidden="true"></i><span
+                                            class="clip-txt">Create account</span></a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!--  -->
 
     <!-- Feature -->
     <section id="feature" class="bg-memphis sec-pad">
@@ -206,12 +228,60 @@
                         </div>
                     </div>
                 </div>
+                <div class="items row">
+                    <div class="text-center col-feat shad-item">
+                        <div class="col-md-3 col-sm-6 res-margin wow animated fadeInUp" data-wow-duration="1.8s"
+                            data-wow-delay=".2s">
+                            <div class="item">
+                                <div class="icon-bg-lg bg-rad-anim grdnt-yellow">
+                                    <span class="ti-import"></span>
+                                </div>
+                                <div class="spce"></div>
+                                <h5>@lang('welcome.Bulk Product Imports')</h5>
+                                <p>@lang('welcome.The software allows you to upload all your products in a bulk upload.')</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6 res-margin wow animated fadeInUp" data-wow-duration="1.8s"
+                            data-wow-delay=".2s">
+                            <div class="item">
+                                <div class="icon-bg-lg bg-rad-anim grdnt-yellow">
+                                    <span class="ti-share"></span>
+                                </div>
+                                <div class="spce"></div>
+                                <h5>@lang('welcome.Stock Transfers and Multi-store Management')</h5>
+                                <p>@lang('welcome.For a store with more than one physical location')</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6 res-margin wow animated fadeInUp" data-wow-duration="1.8s"
+                            data-wow-delay=".2s">
+                            <div class="item">
+                                <div class="icon-bg-lg bg-rad-anim grdnt-yellow">
+                                    <span class="ti-files"></span>
+                                </div>
+                                <div class="spce"></div>
+                                <h5>@lang('welcome.Daily and Periodic Profit, Sales and Product Reports.')</h5>
+                                <p>@lang('welcome.The right reports can help you maintain a connection')</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6 res-margin wow animated fadeInUp" data-wow-duration="1.8s"
+                            data-wow-delay=".2s">
+                            <div class="item">
+                                <div class="icon-bg-lg bg-rad-anim grdnt-yellow">
+                                    <span class="ti-book"></span>
+                                </div>
+                                <div class="spce"></div>
+                                <h5>@lang('welcome.Inventory and Stock Management.')</h5>
+                                <p>@lang('welcome.Our inventory management feature')</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
     <!-- End feature -->
 
-    <!-- cta -->
+    {{-- <!-- cta -->
     <section class="cta sec-pad-lg pt-0">
         <div class="container">
             <div class="row">
@@ -226,7 +296,7 @@
                 </div>
             </div>
         </div>
-    </section>
+    </section> --}}
     <!-- End cta -->
 
     <!-- About -->
@@ -239,15 +309,15 @@
                         <div class="text">
                             <h3>@lang('welcome.Track time anytime from anywhere')</h3>
                             <div class="spce"></div>
-                            <p>@lang('welcome.Exchange ideas within a transparent community of friends think consectetur adipiscing elit, sed do eiusmod tempor.')</p>
+                            <p>@lang('welcome.Exchange')</p>
                             <div class="spce"></div>
                         </div>
                     </div>
                     <div class="col-sm-4 col-md-3 text-center wow animated fadeInUp" data-wow-duration="1s"
                         data-wow-delay=".4s">
-                        <img alt="" src="image/img-i.png">
+                        <img alt="" src="image/dashboard.png">
                         <div class="text-center grad-yellow btn-over">
-                            <a class="btn-round video" href="https://www.youtube.com/watch?v=iaj8ktgL3BY"><i
+                            <a class="btn-round video" href="https://www.youtube.com/watch?v=joFm0hfy-T8"><i
                                     class="fa fa-play clip-txt" aria-hidden="true"></i></a>
                         </div>
                     </div>
@@ -255,31 +325,36 @@
                         <div class="right-dir-col wow animated fadeInUp" data-wow-duration="1s" data-wow-delay=".6s">
                             <div class="list">
                                 <div class="icon-md">
+                                    <span class="ti-money" aria-hidden="true"></span>
+                                </div>
+                                <div class="text">
+                                    <h5>Automatic Calculations and Accurate Billing.</h5>
+                                    <p>The number of manual steps it typically takes to perform a transaction can now be
+                                        reduced
+                                        by using the software, thus enhancing employee productivity and performance.</p>
+                                </div>
+                            </div>
+                            <div class="spce"></div>
+                            <div class="list">
+                                <div class="icon-md">
                                     <span class="ti-face-smile" aria-hidden="true"></span>
                                 </div>
                                 <div class="text">
-                                    <h5>Accelerate your workflow with components</h5>
-                                    <p>Auto notificationthat adapts to your way of working</p>
+                                    <h5>User Friendly</h5>
+                                    <p>Designed to be used by any smartphone or computer user, making it easy
+                                        to use, and requiring very basic training or self-learning.</p>
                                 </div>
                             </div>
                             <div class="spce"></div>
                             <div class="list">
                                 <div class="icon-md">
-                                    <span class="ti-comment-alt" aria-hidden="true"></span>
+                                    <span class="ti-archive" aria-hidden="true"></span>
                                 </div>
                                 <div class="text">
-                                    <h5>Import your designs from your favorite design tools.</h5>
-                                    <p>Hangout withwhat you did and go celebrate your wins.</p>
-                                </div>
-                            </div>
-                            <div class="spce"></div>
-                            <div class="list">
-                                <div class="icon-md">
-                                    <span class="ti-crown" aria-hidden="true"></span>
-                                </div>
-                                <div class="text">
-                                    <h5>Collaborate with those who matter.</h5>
-                                    <p>Play music and give yourself a little boost on online tracking.</p>
+                                    <h5>Daily and Periodic Profit, Sales and Product Reports.</h5>
+                                    <p>The right reports can help you maintain a connection to what is going on in every
+                                        department
+                                        of your business without being physically present.</p>
                                 </div>
                             </div>
                         </div>
@@ -290,79 +365,12 @@
     </section>
     <!-- // -->
 
-    <!-- Overview -->
-    <section id="overview" class="sec-pad-lg">
-        <div class="container">
-            <div class="row">
-                <div class="row">
-                    <div class="flx-container res-center-sm align-flx-center flx-off-sm row">
-                        <div class="col-md-4 col-sm-6 res-margin-sm animated wow fadeInUp" data-wow-duration="2s">
-                            <div class="text">
-                                <h3>Stop irritating organizing tasks</h3>
-                                <div class="spce"></div>
-                                <p>Exchange ideas within a transparent community of friends think consectetur adipiscing
-                                    elit, sed do eiusmod tempor.</p>
-                            </div>
-                            <div class="btn-holder grad-yellow">
-                                <a class="btn grdnt-yellow" href="{{ route('user.login') }}">
-                                    <i class="fa fa-unlock" aria-hidden="true"></i><span>Sign in</span></a>
-                                <a href="{{ route('user.register') }}" class="btn grdnt-yellow fill" href="#">
-                                    <i class="fa fa-paper-plane clip-txt" aria-hidden="true"></i><span
-                                        class="clip-txt">Create account</span></a>
-                            </div>
-                        </div>
-                        <div class="col-md-7 col-md-offset-1 col-sm-6 animated wow fadeInUp" data-wow-duration="4s">
-                            <img alt="" src="image/img-j.png">
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-    <!-- // -->
-
-    <!--overview 2  -->
-    <section class="sec-pad-lg pt-0">
-        <div class="container">
-            <div class="row">
-                <div class="row">
-                    <div class="flx-container res-center-sm align-flx-center flx-off-xs row">
-                        <div class="col-sm-5 col-md-5 res-margin-sm">
-                            <div class="overview-img wow animated fadeInUp" data-wow-duration="1.2s"
-                                data-wow-delay=".2s">
-                                <img alt="" src="image/img-k.png">
-                            </div>
-                        </div>
-                        <div class="col-sm-6 col-md-5 col-md-offset-2">
-                            <div class="overview-text wow animated fadeInUp" data-wow-duration="1.2s"
-                                data-wow-delay=".2s">
-                                <div class="text grad-blue">
-                                    <h3>Build for your daily schedule reporting</h3>
-                                    <p>Exchange ideas within a transparent community of friends think consectetur
-                                        adipiscing elit, sed do eiusmod tempor.</p>
-                                </div>
-                                <div class="btn-holder grad-yellow">
-                                    <a class="btn grdnt-yellow" href="#">
-                                        <i class="fa fa-unlock" aria-hidden="true"></i><span>Sign in</span></a>
-                                    <a class="btn grdnt-yellow fill" href="#">
-                                        <i class="fa fa-paper-plane clip-txt" aria-hidden="true"></i><span
-                                            class="clip-txt">Create account</span></a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-    <!--  -->
-
-    <!-- Screenshot -->
+    {{-- <!-- Screenshot -->
     <section class="sec-pad-lg grdnt-yellow light">
         <div class="container">
             <div class="section-text text-center wow animated fadeInUp" data-wow-duration="1s" data-wow-delay=".2s">
                 <p class="meta-head">App Interface</p>
-                <h3>Simple user interface that users feel easy</h3>
+                <h3>Simple user interface</h3>
             </div>
         </div>
         <div class="screenshot wow animated fadeInUp" data-wow-duration="1.2s" data-wow-delay=".2s">
@@ -388,7 +396,7 @@
             </div>
         </div>
     </section>
-    <!-- End Screenshot -->
+    <!-- End Screenshot --> --}}
 
 
     <!-- Pricing -->
@@ -420,19 +428,22 @@
                                         <div class="inner">
                                             <div class="pricing-header">
                                                 <div class="main-pricing">
-                                                    <h5>Primary Plan</h5>
-                                                    <h3 class="fw-400"><span class="clip-txt">XAF 0</span><span
+                                                    <h5>FM Basic I</h5>
+                                                    <h3 class="fw-400"><span class="clip-txt">XAF 7,000</span><span
                                                             class="meta fw-300"> / month</span></h3>
                                                 </div>
                                             </div>
                                             <div class="pricing-content">
+                                                <p></p>
                                                 <div class="pricing-feature">
+
                                                     <ul>
-                                                        <li>24/7 Support</li>
-                                                        <li>Free Update</li>
-                                                        <li>unimited download</li>
-                                                        <li>1 Year Licnese</li>
-                                                        <li>Source files</li>
+                                                        <li>Installation & And
+                                                            Training Cost: 30.000 XAF</li>
+                                                        <li>Package Fee: 87.000 XAF</li>
+                                                        <li>One shop</li>
+                                                        <li>2 users max</li>
+                                                        <li>200 products max</li>
                                                     </ul>
                                                 </div>
                                             </div>
@@ -450,19 +461,20 @@
                                         <div class="inner">
                                             <div class="pricing-header">
                                                 <div class="main-pricing">
-                                                    <h5>Popular Plan</h5>
-                                                    <h3 class="fw-400"><span class="clip-txt">XAF 40</span><span
+                                                    <h5>FM Basic II</h5>
+                                                    <h3 class="fw-400"><span class="clip-txt">XAF 10,000</span><span
                                                             class="meta fw-300"> / month</span></h3>
                                                 </div>
                                             </div>
                                             <div class="pricing-content">
                                                 <div class="pricing-feature">
                                                     <ul>
-                                                        <li>24/7 Support</li>
-                                                        <li>Free Update</li>
-                                                        <li>unimited download</li>
-                                                        <li>1 Year Licnese</li>
-                                                        <li>Source files</li>
+                                                        <li>Installation & And
+                                                            Training Cost: 30,000 XAF</li>
+                                                        <li>Package Fee: 180,000 XAF</li>
+                                                        <li>One shop</li>
+                                                        <li>3 users max</li>
+                                                        <li>500 products max</li>
                                                     </ul>
                                                 </div>
                                             </div>
@@ -480,20 +492,103 @@
                                         <div class="inner">
                                             <div class="pricing-header">
                                                 <div class="main-pricing">
-                                                    <h5>Professional Plan</h5>
-                                                    <h3 class="fw-400"><span class="clip-txt">XAF 60</span><span
+                                                    <h5>FM Standard I</h5>
+                                                    <h3 class="fw-400"><span class="clip-txt">XAF 15,000</span><span
                                                             class="meta fw-300"> / month</span></h3>
                                                 </div>
                                             </div>
                                             <div class="pricing-content">
                                                 <div class="pricing-feature">
                                                     <ul>
-                                                        <li>24/7 Support</li>
-                                                        <li>Free Update</li>
-                                                        <li>unimited download</li>
-                                                        <li>1 Year Licnese</li>
-                                                        <li>Source files</li>
+                                                        <li>Installation & And
+                                                            Training Cost: 100,000 XAF</li>
+                                                        <li>Package Fee: 275,000 XAF</li>
+                                                        <li>One shop</li>
+                                                        <li>5 users max</li>
+                                                        <li>1000 products max</li>
                                                     </ul>
+                                                </div>
+                                            </div>
+                                            <div class="pricing-footer">
+                                                <div class="pricing-footer grad-prple">
+                                                    <a class="btn grdnt-yellow fill" href="#"><span
+                                                            class="clip-txt">Try iT Now</span></a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="spce"></div>
+                                <div class="col-sm-4">
+                                    <div class="pricing-table bg-gray res-margin-sm">
+                                        <div class="inner">
+                                            <div class="pricing-header">
+                                                <div class="main-pricing">
+                                                    <h5>FM Standard II</h5>
+                                                    <h3 class="fw-400"><span class="clip-txt">XAF 15,000</span><span
+                                                            class="meta fw-300"> / month</span></h3>
+                                                </div>
+                                            </div>
+                                            <div class="pricing-content">
+                                                <div class="pricing-feature">
+                                                    <ul>
+                                                        <li>Installation & And
+                                                            Training Cost: 100,000 XAF</li>
+                                                        <li>Package Fee: 490,000 XAF</li>
+                                                        <li>One shop</li>
+                                                        <li>10 users max</li>
+                                                        <li>Up to 5000 products max</li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                            <div class="pricing-footer">
+                                                <div class="pricing-footer grad-prple">
+                                                    <a class="btn grdnt-yellow fill" href="#"><span
+                                                            class="clip-txt">Try iT Now</span></a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-4">
+                                    <div class="pricing-table bg-gray res-margin-sm">
+                                        <div class="inner">
+                                            <div class="pricing-header">
+                                                <div class="main-pricing">
+                                                    <h5>FM Enterprise</h5>
+                                                    <h3 class="fw-400"><span class="clip-txt">XAF 60,000</span><span
+                                                            class="meta fw-300"> / month</span></h3>
+                                                </div>
+                                            </div>
+                                            <div class="pricing-content">
+                                                <div class="pricing-feature">
+                                                    <ul>
+                                                        <li>Installation & And
+                                                            Training Cost: 135,000 XAF</li>
+                                                        <li>Package Fee: 885,000 XAF</li>
+                                                        <li>Up to 3 sales units/shops</li>
+                                                        <li>25 users max</li>
+                                                        <li>Unlimited products</li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                            <div class="pricing-footer">
+                                                <div class="pricing-footer grad-prple">
+                                                    <a class="btn grdnt-yellow fill" href="#"><span
+                                                            class="clip-txt">Try iT Now</span></a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-4">
+                                    <div class="pricing-table bg-gray res-margin-sm">
+                                        <div class="inner">
+                                            <div class="pricing-header">
+                                                <div class="main-pricing">
+                                                    <h5>FM Customized</h5>
+                                                    <h3 class="fw-400"><span class="clip-txt">Negotiable</span><span
+                                                            class="meta fw-300"></span></h3>
                                                 </div>
                                             </div>
                                             <div class="pricing-footer">
@@ -512,19 +607,21 @@
                                         <div class="inner">
                                             <div class="pricing-header">
                                                 <div class="main-pricing">
-                                                    <h5>Primary Plan</h5>
-                                                    <h3 class="fw-400"><span class="clip-txt">XAF 100</span><span
+                                                    <h5>FM Basic I</h5>
+                                                    <span class="clip-txt fw-20"> 24% OFF </span>
+                                                    <h3 class="fw-400"><span class="clip-txt">XAF 64,000</span><span
                                                             class="meta fw-300"> / year</span></h3>
                                                 </div>
                                             </div>
                                             <div class="pricing-content">
                                                 <div class="pricing-feature">
                                                     <ul>
-                                                        <li>24/7 Support</li>
-                                                        <li>Free Update</li>
-                                                        <li>unimited download</li>
-                                                        <li>1 Year Licnese</li>
-                                                        <li>Source files</li>
+                                                        <li>Installation & And
+                                                            Training Cost: 30.000 XAF</li>
+                                                        <li>Package Fee: 87.000 XAF</li>
+                                                        <li>One shop</li>
+                                                        <li>2 users max</li>
+                                                        <li>200 products max</li>
                                                     </ul>
                                                 </div>
                                             </div>
@@ -542,19 +639,21 @@
                                         <div class="inner">
                                             <div class="pricing-header">
                                                 <div class="main-pricing">
-                                                    <h5>Popular Plan</h5>
-                                                    <h3 class="fw-400"><span class="clip-txt">XAF 200</span><span
+                                                    <h5>FM Basic II</h5>
+                                                    <span class="clip-txt fw-20"> 25% OFF </span>
+                                                    <h3 class="fw-400"><span class="clip-txt">XAF 90,000</span><span
                                                             class="meta fw-300"> / year</span></h3>
                                                 </div>
                                             </div>
                                             <div class="pricing-content">
                                                 <div class="pricing-feature">
                                                     <ul>
-                                                        <li>24/7 Support</li>
-                                                        <li>Free Update</li>
-                                                        <li>unimited download</li>
-                                                        <li>1 Year Licnese</li>
-                                                        <li>Source files</li>
+                                                        <li>Installation & And
+                                                            Training Cost: 30,000 XAF</li>
+                                                        <li>Package Fee: 180,000 XAF</li>
+                                                        <li>One shop</li>
+                                                        <li>3 users max</li>
+                                                        <li>500 products max</li>
                                                     </ul>
                                                 </div>
                                             </div>
@@ -572,19 +671,89 @@
                                         <div class="inner">
                                             <div class="pricing-header">
                                                 <div class="main-pricing">
-                                                    <h5>Professional Plan</h5>
-                                                    <h3 class="fw-400"><span class="clip-txt">XAF 300</span><span
+                                                    <h5>FM Standard I</h5>
+                                                    <span class="clip-txt fw-20"> 28% OFF </span>
+                                                    <h3 class="fw-400"><span class="clip-txt">XAF 130, 00</span><span
                                                             class="meta fw-300"> / year</span></h3>
                                                 </div>
                                             </div>
                                             <div class="pricing-content">
                                                 <div class="pricing-feature">
                                                     <ul>
-                                                        <li>24/7 Support</li>
-                                                        <li>Free Update</li>
-                                                        <li>unimited download</li>
-                                                        <li>1 Year Licnese</li>
-                                                        <li>Source files</li>
+                                                        <li>Installation & And
+                                                            Training Cost: 100,000 XAF</li>
+                                                        <li>Package Fee: 275,000 XAF</li>
+                                                        <li>One shop</li>
+                                                        <li>5 users max</li>
+                                                        <li>1000 products max</li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                            <div class="pricing-footer">
+                                                <div class="pricing-footer grad-prple">
+                                                    <a class="btn grdnt-yellow fill" href="#"><span
+                                                            class="clip-txt">Try iT Now</span></a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="spce"></div>
+                                <div class="col-sm-4">
+                                    <div class="pricing-table bg-gray res-margin-sm">
+                                        <div class="inner">
+                                            <div class="pricing-header">
+                                                <div class="main-pricing">
+                                                    <h5>FM Standard II</h5>
+                                                    <span class="clip-txt fw-20"> 28% OFF </span>
+                                                    <h3 class="fw-400"><span class="clip-txt">XAF 90,000</span><span
+                                                            class="meta fw-300"> / year</span></h3>
+                                                </div>
+                                            </div>
+                                            <div class="pricing-content">
+                                                <div class="pricing-feature">
+                                                    <ul>
+                                                        <li>Installation & And
+                                                            Training Cost: 100,000 XAF</li>
+                                                        <li>Package Fee: 480,000 XAF</li>
+                                                        <li>One shop</li>
+                                                        <li>10 users max</li>
+                                                        <li>Up to 5000 products max</li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                            <div class="pricing-footer">
+                                                <div class="pricing-footer grad-prple">
+                                                    <a class="btn grdnt-yellow fill" href="#"><span
+                                                            class="clip-txt">Try iT Now</span></a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-sm-4">
+                                    <div class="pricing-table bg-gray res-margin-sm">
+                                        <div class="inner">
+                                            <div class="pricing-header">
+                                                <div class="main-pricing">
+                                                    <h5>FM Enterprise</h5>
+                                                    <span class="clip-txt fw-20"> 30% OFF </span>
+                                                    <h3 class="fw-400"><span class="clip-txt">XAF 504,000</span><span
+                                                            class="meta fw-300"> / year</span></h3>
+                                                </div>
+                                            </div>
+                                            <div class="pricing-content">
+                                                <div class="pricing-feature">
+                                                    <ul>
+                                                        <li>Installation & And
+                                                            Training Cost: 135,000 XAF</li>
+                                                        <li>Package Fee: 885,000 XAF</li>
+                                                        <li>Up to 3 sales units/shops</li>
+                                                        <li>25 users max</li>
+                                                        <li>Unlimited products</li>
+                                                        <li>Including
+                                                            monthly financial
+                                                            reporting.</li>
                                                     </ul>
                                                 </div>
                                             </div>
@@ -719,7 +888,7 @@
     </section>
     <!-- End download-section -->
 
-    <!--Blog  -->
+    {{-- <!--Blog  -->
     <section class="sec-pad-lg">
         <div class="container">
             <div class="row">
@@ -812,7 +981,7 @@
             </div>
         </div>
     </section>
-    <!-- End blog -->
+    <!-- End blog --> --}}
 
     <!-- FAQS-->
     <section class="sec-pad-lg pt-0 grad-yellow bg-memphis">
@@ -926,7 +1095,7 @@
                                         </span>
                                         <div class="text">
                                             <h6>Address</h6>
-                                            Campaign Street <br> Buea, Southwest Region <br> Cameroon
+                                            Moki’s garage, Great Soppo <br> Buea, Southwest Region <br> Cameroon
                                         </div>
                                         <div class="spce"></div>
                                     </li>
@@ -935,18 +1104,18 @@
                                             <i class="ti-mobile"></i>
                                         </span>
                                         <div class="text">
-                                            <h6>Phone</h6> +237 676 667 376 <br> +237 000 000 000
+                                            <h6>Phone</h6> +237 678 280 955 <br> +237 676 667 376
                                         </div>
                                         <div class="spce"></div>
                                     </li>
-                                    <li>
+                                    {{-- <li>
                                         <span class="icon-sm clip-txt">
                                             <i class="ti-email"></i>
                                         </span>
                                         <div class="text">
                                             <h6>Mail</h6>info@sozoempire.com <br> financialmaster@sozoempire.com
                                         </div>
-                                    </li>
+                                    </li> --}}
                                 </ul>
 
                             </div>
@@ -1021,7 +1190,7 @@
                         <div class="spce"></div>
                         <p>Best accounting software for small businesses and organizations.</p>
                     </div>
-                    <div class="col-md-2 col-sm-6 col-md-offset-1 res-margin">
+                    {{-- <div class="col-md-2 col-sm-6 col-md-offset-1 res-margin">
                         <h6>Useful Links</h6>
                         <div class="spce"></div>
                         <ul>
@@ -1030,8 +1199,8 @@
                             <li><a href="#">Company</a></li>
 
                         </ul>
-                    </div>
-                    <div class="col-md-3 col-sm-6 res-margin">
+                    </div> --}}
+                    {{-- <div class="col-md-3 col-sm-6 res-margin">
                         <h6>Support</h6>
                         <div class="spce"></div>
                         <ul>
@@ -1040,7 +1209,7 @@
                             <li><a href="#">Customers</a></li>
 
                         </ul>
-                    </div>
+                    </div> --}}
                     <div class="col-md-3 col-sm-6">
                         <h6>Follow Us</h6>
                         <div class="spce"></div>
@@ -1055,7 +1224,13 @@
                 <div class="spce md"></div>
                 <div class="spce"></div>
                 <div class="copyright text-center light">
-                    2020 Copyright <strong>Sozo Empire</strong> . ALL RIGHTS RESERVED
+                    <footer class="footer footer-alt">
+                        &copy;
+                        <script>
+                            var CurrentYear = new Date().getFullYear();
+                            document.write(CurrentYear)
+                        </script> Sozo Empire Ltd. All Rights Reserved.
+                    </footer>
                 </div>
             </div>
         </div>
@@ -1069,7 +1244,7 @@
     <script>
         if (!navigator.serviceWorker.controller) {
             navigator.serviceWorker.register("/sw.js").then(function(reg) {
-                console.log("Service worker has been registered for scope:" + reg.scope);
+
             });
         }
     </script>

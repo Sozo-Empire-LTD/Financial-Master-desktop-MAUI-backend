@@ -17,7 +17,7 @@
                                     @if(Session::has('error'))
                                         <p class="text-muted text-red mb-4 mt-3">{{Session::get('error')}}</p>
                                     @else
-                                         <p class="text-muted mb-4 mt-3">Enter your email address so that we can verify you</p>
+                                         <p class="text-muted mb-4 mt-3">Enter your email address for verification</p>
                                     @endif
 
                                 </div>
