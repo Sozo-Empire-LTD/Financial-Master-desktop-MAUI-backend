@@ -140,7 +140,7 @@
                 <div class="card-body">
                     <div class="row mb-2">
                         <div class="col-lg-9">
-                            <form class="form-row">
+                            <form id="form1" class="form-row">
                                 <div class="form-group col-md-12">
                                     <div class="input-group">
                                         <input type="date" placeholder="From..." value="{{ $search['from'] }}"
@@ -157,7 +157,7 @@
                                             <div class="form-group">
                                                 <select class="selectpicker show-tick border border-4 m-2 rounded"
                                                     data-style="btn-white text-dark" data-live-search="true"
-                                                    date-width='100px' data-live-search-placeholder="Search"
+                                                  
                                                     name="business[]" value="[4,1]" id="business">
                                                     @php
                                                         $business_ids = $business;
@@ -176,6 +176,7 @@
                                     </div>
                                 </div>
                             </form>
+                            
                         </div>
 
                         <div class="col-lg-3">
@@ -312,4 +313,5 @@
             return true;
         }
     </script>
+ 
 @endsection

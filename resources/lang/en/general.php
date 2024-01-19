@@ -92,10 +92,13 @@ return [
     "Income Report" => "Income Report",
     "Expense Report" => "Expense Report",
     "Sales Report" => "Sales Report",
+    "Daily Sales Report" => "Daily Sales Report",
     "Transfers Report" => "Transfers Report",
     "Category Report" => "Category Report",
     "Purchase Report" => "Purchase Report",
     "General Report" => "General Report",
+    "Morning" => "Morning",
+    "Afternoon" => "Afternoon",
 
     //Sales
     "Sales Time" => "Sales Time",

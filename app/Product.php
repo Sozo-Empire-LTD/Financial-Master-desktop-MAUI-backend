@@ -226,6 +226,29 @@ class Product extends Model
             return $this->total_sales_range($date, $date);
         }
     }
+    public function t_morning_sales($date)
+    {
+        $current_date = Carbon::make($date);
+        if ($current_date->gt(Carbon::yesterday())) {
+            Log::debug('today');
+            return $this->total_morning_sales_range(Carbon::today(), Carbon::today());
+        } else {
+            Log::debug('other day ');
+            return $this->total_morning_sales_range($date, $date);
+        }
+    }
+
+    public function t_noon_sales($date)
+    {
+        $current_date = Carbon::make($date);
+        if ($current_date->gt(Carbon::yesterday())) {
+            Log::debug('today');
+            return $this->total_noon_sales_range(Carbon::today(), Carbon::today());
+        } else {
+            Log::debug('other day ');
+            return $this->total_noon_sales_range($date, $date);
+        }
+    }
 
     public function t_purchase($date)
     {
@@ -367,7 +390,35 @@ class Product extends Model
         $sale = DB::select("SELECT sum(quantity*price) as price, sum(quantity) as quantity FROM sales_product where product_id = " . $this->id . " && Date(created_at) >= '" . $start . "' " . " && Date(created_at) <= '" . $end . "'")[0];
         $sale->price = $sale->price == null ? 0 : $sale->price;
         $sale->quantity = $sale->quantity == null ? 0 : $sale->quantity;
+      
+        return $sale;
+    }
 
+    public function total_morning_sales_range($start, $end)
+    {
+        $sale = DB::select("SELECT sum(quantity*price) as price, sum(quantity) as quantity
+                FROM sales_product
+                WHERE product_id = " . $this->id . "
+                && Date(created_at) >= '" . $start . "'
+                && Date(created_at) <= '" . $end . "'
+                && Hour(created_at) < 12")[0];
+        $sale->price = $sale->price == null ? 0 : $sale->price;
+        $sale->quantity = $sale->quantity == null ? 0 : $sale->quantity;
+        
+        return $sale;
+    }
+
+    public function total_noon_sales_range($start, $end)
+    {
+        $sale = DB::select("SELECT sum(quantity*price) as price, sum(quantity) as quantity
+                FROM sales_product
+                WHERE product_id = " . $this->id . "
+                && Date(created_at) >= '" . $start . "'
+                && Date(created_at) <= '" . $end . "'
+                && Hour(created_at) > 12")[0];
+        $sale->price = $sale->price == null ? 0 : $sale->price;
+        $sale->quantity = $sale->quantity == null ? 0 : $sale->quantity;
+        
         return $sale;
     }
 

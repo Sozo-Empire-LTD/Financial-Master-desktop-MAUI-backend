@@ -21,6 +21,7 @@
         "laravel/ui": "^2.1",
         "laravelcollective/html": "^6.2",
         "maatwebsite/excel": "^3.1",
+        "nesbot/carbon": "^2.72",
         "simplesoftwareio/simple-qrcode": "^4.2",
         "snapappointments/bootstrap-select": "^1.13",
         "spatie/laravel-responsecache": "^6.6"

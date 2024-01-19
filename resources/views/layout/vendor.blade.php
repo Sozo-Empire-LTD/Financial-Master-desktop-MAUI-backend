@@ -527,6 +527,14 @@ if (get_b() == null && $user->business()->count() > 0) {
                                         @endif
                                         @if (\App\Business::find(get_b())->isShop())
                                             <li>
+                                                <a href="{{ route('user.daily_sales_report') }}">
+                                                    <i class="fe-shopping-cart"></i>
+                                                    <span> @lang('general.Daily Sales Report')</span>
+                                                </a>
+                                            </li>
+                                        @endif
+                                        @if (\App\Business::find(get_b())->isShop())
+                                            <li>
                                                 <a href="{{ route('user.transfers_report') }}">
                                                     <i class=" mdi mdi-share "></i>
                                                     <span> @lang('general.Transfers Report')</span>
