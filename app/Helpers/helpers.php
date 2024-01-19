@@ -447,3 +447,29 @@ if (!function_exists('getRangeProfit')) {
     }
 
 }
+
+
+function getLastEditedSalesMessage()
+{
+    $lastEditedSale = \App\Sales::whereDate('updated_at', '<=', Carbon::now())->first();
+
+    foreach ($lastEditedSale as $saleEdit) {
+        $editedBy = $saleEdit->user->last_name;
+        $editedAt = $saleEdit->updated_at->format('Y-m-d H:i:s');
+        return "Edited by <i>{$editedBy->last_name}</i> at <i>{$editedAt}</i>";
+    }
+
+    return null;
+}
+
+function getLastEditedPurchasesMessage()
+{
+    $editedPurchases = \App\Purchase::whereDate('created_at', '>=', Carbon::now()->subMinutes(1))->get();
+    foreach ($editedPurchases as $purchase) {
+        $editedBy = $purchase->user->name;
+        $editedAt = $purchase->updated_at->format('Y-m-d H:i:s');
+        return "Edited by <i>{$editedBy}</i> at <i>{$editedAt}</i>";
+    }
+
+    return null;
+}

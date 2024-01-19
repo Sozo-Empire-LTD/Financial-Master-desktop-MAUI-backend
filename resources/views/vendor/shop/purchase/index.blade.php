@@ -87,6 +87,7 @@
                                     <th>@lang('general.Actual Date')</th>
                                     <th>@lang('general.Inserted Date')</th>
                                     <th>@lang('general.Total')</th>
+                                    <th>@lang('general.Last Edited')</th>
                                     <th style="width: 125px;">@lang('general.Action')</th>
                                 </tr>
                             </thead>
@@ -133,6 +134,10 @@
                                             {{ App\Helpers\CurrencyConverter::convert($purchase->amount) }}
                                         </td>
                                         <td>
+                                            <i>Edited by {{ ucwords($agentUser ? $agentUser->last_name : 'N/A') }} at
+                                                {{ $purchase->created_at->format('d/m/Y H:i:s') }}</i>
+                                        </td>
+                                        <td>
                                             @if (Auth::user()->hasPermissions(get_b(), 'delete_purchases'))
                                                 <button data-toggle="modal" data-target="#modals{{ $purchase->id }}"
                                                     class="btn btn-outline-light action-icon text-red">
@@ -175,7 +180,8 @@
                                     <th></th>
                                     <th></th>
                                     <th></th>
-                                    <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($total) }}</th>
+                                    <th>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                                        {{ App\Helpers\CurrencyConverter::convert($total) }}</th>
                                     <th style="width: 125px;"></th>
                                 </tr>
                             </tbody>
@@ -241,7 +247,8 @@
                         <th></th>
                         <th></th>
                         <th></th>
-                        <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($total) }}</th>
+                        <th>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                            {{ App\Helpers\CurrencyConverter::convert($total) }}</th>
                         <th style="width: 125px;"></th>
                     </tr>
                 </tbody>
@@ -249,91 +256,86 @@
         </div>
     </div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/intro.js/7.2.0/intro.min.js" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/intro.js/7.2.0/intro.min.js"></script>
 
-@if($onboardStatus==0)
-
-<script>
-
-document.addEventListener('DOMContentLoaded', function() {
-    var intro = introJs().setOptions({
-                steps:[{
-                title: '@lang("onboarding.Welcome to the purchases page")',
-                intro:'@lang("onboarding.Follow the steps provided to know how to better handle this page")'
-            },
-            {
-                element: document.querySelector('.first'),
-                title:'@lang("onboarding.Adding new purchases")',
-                intro:'@lang("onboarding.You can create new purchases here, click the button to create a new sale")'
-            },
-            {
-                element: document.querySelector('.second'),
-                title: '@lang("onboarding.View purchases table")',
-                intro:'@lang("onboarding.You can view your purchases table here, export and print the purchases table for a particular date range")'
-            },
-            {
-                element: document.querySelector('.third'),
-                title: '@lang("onboarding.Searching purchases")',
-                intro:'@lang("onboarding.You can search purchases here by name and date range")'
-            },
-            {
-                element: document.querySelector('.forth'),
-                title: '@lang("onboarding.Filter purchases limits")',
-                intro:'@lang("onboarding.You can set a search limit and filter search")'
-            },
-            {
-                element: document.querySelector('.last'),
-                title: '@lang("onboarding.Print purchases")',
-                intro:'@lang("onboarding.You can print this purchases page by clicking on this button")'
-            },
-            {
-                    intro: '<div class="custom-step"><h3>@lang("onboarding.Do not show again")</h3><p>@lang("onboarding.Would you like to skip the tour in the future?")</p><div><button class="introjs-button do-not-show">@lang("onboarding.Yes")</button><button class="introjs-button">@lang("onboarding.No")</button></div></div>',
-            }
-        
-      
-      ],
-      exitOnOverlayClick: false,
-      showCloseButton: false ,
-      showProgress: true,
-      showSkipButton: true,
-      })
-        var dontShow=false
-
-        document.addEventListener('click', function(event) {
-            if (event.target.classList.contains('do-not-show')) {
-                // perform action
-                dontShow=true;
-
-            }
-        });
-        const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-
-        intro.oncomplete(function() {
-            console.log(dontShow)
-            dntShow=dontShow
-            const endOnboarding = {
-                dontShow:dntShow,
-                type:'purchase'
-            }
-
-            const url='../purchase-onboarding';
-            fetch(url, {
-                method: "POST",
-                headers: {
-                    
-                    'X-CSRF-TOKEN': csrfToken, 
-                },
-                body: JSON.stringify(endOnboarding),
-            });
-        
-        });
-      intro.start();
-  })
-  </script>
-
-  @endif
+    @if ($onboardStatus == 0)
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                var intro = introJs().setOptions({
+                    steps: [{
+                            title: '@lang('onboarding.Welcome to the purchases page')',
+                            intro: '@lang('onboarding.Follow the steps provided to know how to better handle this page')'
+                        },
+                        {
+                            element: document.querySelector('.first'),
+                            title: '@lang('onboarding.Adding new purchases')',
+                            intro: '@lang('onboarding.You can create new purchases here, click the button to create a new sale')'
+                        },
+                        {
+                            element: document.querySelector('.second'),
+                            title: '@lang('onboarding.View purchases table')',
+                            intro: '@lang('onboarding.You can view your purchases table here, export and print the purchases table for a particular date range')'
+                        },
+                        {
+                            element: document.querySelector('.third'),
+                            title: '@lang('onboarding.Searching purchases')',
+                            intro: '@lang('onboarding.You can search purchases here by name and date range')'
+                        },
+                        {
+                            element: document.querySelector('.forth'),
+                            title: '@lang('onboarding.Filter purchases limits')',
+                            intro: '@lang('onboarding.You can set a search limit and filter search')'
+                        },
+                        {
+                            element: document.querySelector('.last'),
+                            title: '@lang('onboarding.Print purchases')',
+                            intro: '@lang('onboarding.You can print this purchases page by clicking on this button')'
+                        },
+                        {
+                            intro: '<div class="custom-step"><h3>@lang('onboarding.Do not show again')</h3><p>@lang('onboarding.Would you like to skip the tour in the future?')</p><div><button class="introjs-button do-not-show">@lang('onboarding.Yes')</button><button class="introjs-button">@lang('onboarding.No')</button></div></div>',
+                        }
 
 
+                    ],
+                    exitOnOverlayClick: false,
+                    showCloseButton: false,
+                    showProgress: true,
+                    showSkipButton: true,
+                })
+                var dontShow = false
+
+                document.addEventListener('click', function(event) {
+                    if (event.target.classList.contains('do-not-show')) {
+                        // perform action
+                        dontShow = true;
+
+                    }
+                });
+                const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+                intro.oncomplete(function() {
+                    console.log(dontShow)
+                    dntShow = dontShow
+                    const endOnboarding = {
+                        dontShow: dntShow,
+                        type: 'purchase'
+                    }
+
+                    const url = '../purchase-onboarding';
+                    fetch(url, {
+                        method: "POST",
+                        headers: {
+
+                            'X-CSRF-TOKEN': csrfToken,
+                        },
+                        body: JSON.stringify(endOnboarding),
+                    });
+
+                });
+                intro.start();
+            })
+        </script>
+    @endif
 @endsection
 
 @section('extrascript')
