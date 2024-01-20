@@ -207,7 +207,7 @@ class ExportController extends Controller
         //output each row of the data ,format as csv and write to file pointer
         $counter = 1;
         $total = 0;
-        
+
 
         foreach ($incomes as $income) {
             $conamount = str_replace(',', '', CurrencyConverter::convert($income->amount));
@@ -270,7 +270,7 @@ class ExportController extends Controller
         //output each row of the data ,format as csv and write to file pointer
         $counter = 1;
         $total = 0;
-       
+
         foreach ($expenses as $expense) {
             $conamount = str_replace(',', '', CurrencyConverter::convert($expense->amount));
             $lineData = array(
@@ -283,7 +283,7 @@ class ExportController extends Controller
                 $expense->updated_at->format('d/m/Y'),
             );
             fputcsv($file_pointer, $lineData, $delimiter);
-            $total +=  $conamount;
+            $total += $conamount;
             $counter++;
         }
 

@@ -249,7 +249,17 @@ class Product extends Model
             return $this->total_noon_sales_range($date, $date);
         }
     }
-
+    public function t_night_sales($date)
+    {
+        $current_date = Carbon::make($date);
+        if ($current_date->gt(Carbon::yesterday())) {
+            Log::debug('today');
+            return $this->total_night_sales_range(Carbon::today(), Carbon::today());
+        } else {
+            Log::debug('other day ');
+            return $this->total_night_sales_range($date, $date);
+        }
+    }
     public function t_purchase($date)
     {
         $current_date = Carbon::make($date);
@@ -390,7 +400,7 @@ class Product extends Model
         $sale = DB::select("SELECT sum(quantity*price) as price, sum(quantity) as quantity FROM sales_product where product_id = " . $this->id . " && Date(created_at) >= '" . $start . "' " . " && Date(created_at) <= '" . $end . "'")[0];
         $sale->price = $sale->price == null ? 0 : $sale->price;
         $sale->quantity = $sale->quantity == null ? 0 : $sale->quantity;
-      
+
         return $sale;
     }
 
@@ -399,26 +409,55 @@ class Product extends Model
         $sale = DB::select("SELECT sum(quantity*price) as price, sum(quantity) as quantity
                 FROM sales_product
                 WHERE product_id = " . $this->id . "
-                && Date(created_at) >= '" . $start . "'
-                && Date(created_at) <= '" . $end . "'
-                && Hour(created_at) < 12")[0];
+                AND Date(created_at) >= '" . $start . "'
+                AND Date(created_at) <= '" . $end . "'
+                AND Hour(created_at) >= 7
+                AND MINUTE(created_at) > 01
+                AND SECOND(created_at) > 01
+                AND Hour(created_at) <= 13
+                AND MINUTE(created_at) <= 59
+                AND SECOND(created_at) <= 59")[0];
         $sale->price = $sale->price == null ? 0 : $sale->price;
         $sale->quantity = $sale->quantity == null ? 0 : $sale->quantity;
-        
+
         return $sale;
     }
 
     public function total_noon_sales_range($start, $end)
     {
+        $sale = DB::select("SELECT SUM(quantity*price) AS price, SUM(quantity) AS quantity
+                FROM sales_product
+                WHERE product_id = " . $this->id . "
+                AND DATE(created_at) >= '" . $start . "'
+                AND DATE(created_at) <= '" . $end . "'
+                AND HOUR(created_at) >= 14
+                AND MINUTE(created_at) > 1
+                AND SECOND(created_at) > 1
+                AND HOUR(created_at) <= 20
+                AND MINUTE(created_at) <= 59
+                AND SECOND(created_at) <= 59")[0];
+        $sale->price = $sale->price == null ? 0 : $sale->price;
+        $sale->quantity = $sale->quantity == null ? 0 : $sale->quantity;
+
+        return $sale;
+    }
+
+    public function total_night_sales_range($start, $end)
+    {
         $sale = DB::select("SELECT sum(quantity*price) as price, sum(quantity) as quantity
                 FROM sales_product
                 WHERE product_id = " . $this->id . "
-                && Date(created_at) >= '" . $start . "'
-                && Date(created_at) <= '" . $end . "'
-                && Hour(created_at) > 12")[0];
+                AND Date(created_at) >= '" . $start . "'
+                AND Date(created_at) <= '" . $end . "'
+                AND Hour(created_at) >= 21
+                AND MINUTE(created_at) > 01
+                AND SECOND(created_at) > 01
+                AND Hour(created_at) <= 6
+                AND MINUTE(created_at) <= 59
+                AND SECOND(created_at) <= 59")[0];
         $sale->price = $sale->price == null ? 0 : $sale->price;
         $sale->quantity = $sale->quantity == null ? 0 : $sale->quantity;
-        
+
         return $sale;
     }
 

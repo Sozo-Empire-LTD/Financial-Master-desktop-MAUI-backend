@@ -20,7 +20,7 @@ class ExpenseImport implements ToModel, WithHeadingRow
             'id' => $row['#'],
             'title' => $row['Title'],
             'amount' => CurrencyConverter::impinvert($row['Amount']),
-            
+
 
         ]);
     }

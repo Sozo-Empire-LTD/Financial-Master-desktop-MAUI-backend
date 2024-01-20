@@ -53,7 +53,7 @@ class CurrencyConverter
         return $business->business_currency;
     }
 
-    
+
     public static function invert($amount)
     {
         $businessId = get_b();
