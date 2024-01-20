@@ -616,6 +616,15 @@ if (get_b() == null && $user->business()->count() > 0) {
                                                     <span>@lang('general.Roles')</span>
                                                 </a>
                                             </li>
+                                            @if($business->rate_change === 'YES')
+                                            
+                                            <li>
+                                                <a href="{{ route('user.permissions.rates') }}">
+                                                    <i class="fe-airplay"></i>
+                                                    <span>@lang('general.Rates')</span>
+                                                </a>
+                                            </li>
+                                            @endif
                                         </ul>
                                     @endif
                                 @endif

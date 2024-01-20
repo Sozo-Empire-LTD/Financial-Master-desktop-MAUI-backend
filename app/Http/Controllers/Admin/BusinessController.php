@@ -6,6 +6,7 @@ use App\Business;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Mail\Businesses;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 
 class BusinessController extends Controller
@@ -34,6 +35,19 @@ class BusinessController extends Controller
         $data['search'] = $search;
         return view('admin.business.index')->with($data);
     }
+
+    public function updateRateChange(Request $request, $slug)
+    {
+        $orgslug = $slug;
+
+        DB::table('business')
+            ->where('slug', $orgslug)
+            ->update(['rate_change' => $request->input('rate_change')]);
+
+        return redirect()->back()->with('success', 'Rate Change updated successfully!');
+    }
+
+
 
     public function updateCurrency(Request $request, $id)
     {

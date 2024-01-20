@@ -6,6 +6,7 @@ namespace App\Helpers;
 
 use App\Business;
 use App\Currency;
+use App\BusinessRate;
 
 class CurrencyConverter
 {
@@ -29,8 +30,33 @@ class CurrencyConverter
         }
 
         // Fetch conversion rate from the database
-        $conversionRate = Currency::where('name', $toCurrency)->value('rate');
+        $existingRates = BusinessRate::where('business_id', $businessId)
+            ->whereIn('currency_id', [1, 2, 3, 4])
+            ->get();
 
+        if ($existingRates->isNotEmpty()) {
+            // Find the rate for the specified currency in the existing rates
+            $matchingRate = $existingRates->first(function ($rate) use ($toCurrency) {
+                return $rate->currency->name === $toCurrency;
+            });
+
+            // If a matching rate is found, use it
+            if ($matchingRate) {
+                $conversionRate = $matchingRate->rate;
+            } else {
+                // If no matching rate is found, fetch the rate from the Currency table
+                $conversionRate = Currency::where('name', $toCurrency)->value('rate');
+            }
+        } else {
+            // If there are no existing rates, fetch the conversion rate from the default currency
+            $conversionRate = Currency::where('name', $toCurrency)->value('rate');
+        }
+
+        // Now, $conversionRate contains the appropriate rate for the conversion
+
+       
+       
+        
         if ($conversionRate) {
             // Convert using the fetched rate
             $convertedAmount = $amount * $conversionRate;
@@ -67,7 +93,28 @@ class CurrencyConverter
         }
 
         // Fetch conversion rate from the database
-        $conversionRate = Currency::where('name', $toCurrency)->value('rate');
+        $existingRates = BusinessRate::where('business_id', $businessId)
+            ->whereIn('currency_id', [1, 2, 3, 4])
+            ->get();
+
+        if ($existingRates->isNotEmpty()) {
+            // Find the rate for the specified currency in the existing rates
+            $matchingRate = $existingRates->first(function ($rate) use ($toCurrency) {
+                return $rate->currency->name === $toCurrency;
+            });
+
+            // If a matching rate is found, use it
+            if ($matchingRate) {
+                $conversionRate = $matchingRate->rate;
+            } else {
+                // If no matching rate is found, fetch the rate from the Currency table
+                $conversionRate = Currency::where('name', $toCurrency)->value('rate');
+            }
+        } else {
+            // If there are no existing rates, fetch the conversion rate from the default currency
+            $conversionRate = Currency::where('name', $toCurrency)->value('rate');
+        }
+
 
         if ($conversionRate) {
             // Convert using the fetched rate
@@ -95,7 +142,27 @@ class CurrencyConverter
         }
 
         // Fetch conversion rate from the database
-        $conversionRate = Currency::where('name', $fromCurrency)->value('rate');
+        $existingRates = BusinessRate::where('business_id', $businessId)
+            ->whereIn('currency_id', [1, 2, 3, 4])
+            ->get();
+
+        if ($existingRates->isNotEmpty()) {
+            // Find the rate for the specified currency in the existing rates
+            $matchingRate = $existingRates->first(function ($rate) use ($toCurrency) {
+                return $rate->currency->name === $toCurrency;
+            });
+
+            // If a matching rate is found, use it
+            if ($matchingRate) {
+                $conversionRate = $matchingRate->rate;
+            } else {
+                // If no matching rate is found, fetch the rate from the Currency table
+                $conversionRate = Currency::where('name', $toCurrency)->value('rate');
+            }
+        } else {
+            // If there are no existing rates, fetch the conversion rate from the default currency
+            $conversionRate = Currency::where('name', $toCurrency)->value('rate');
+        }
 
         if ($conversionRate) {
             // Convert using the fetched rate

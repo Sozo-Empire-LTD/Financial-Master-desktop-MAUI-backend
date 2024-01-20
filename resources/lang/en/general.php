@@ -18,6 +18,7 @@ return [
     "Delete" => "Delete",
     "Users" => "Users",
     "Roles" => "Roles",
+    "Rates" => "Rates",
     "Reports" => "Reports",
     "Main" => "Main",
     "Edit" => "Edit",

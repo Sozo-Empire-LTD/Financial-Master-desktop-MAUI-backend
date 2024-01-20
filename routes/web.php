@@ -7,9 +7,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('business/pending', 'Admin\BusinessController@pending')->name('business.pending');
         Route::post('business/{status}', 'Admin\BusinessController@update')->name('business.status.update');
+        Route::post('business/rate/{status}', 'Admin\BusinessController@updateRateChange')->name('business.rate.update');
+
         Route::get('business/{status}', 'Admin\BusinessController@status')->name('business.status');
         Route::get('business', 'Admin\BusinessController@index')->name('business.all');
         Route::post('business/update/shop_member/', 'Admin\BusinessController@update_business_members')->name('business.update_member');
+
         Route::post('business/update/shop_products/', 'Admin\BusinessController@update_business_products')->name('business.update_products');
         Route::resource('account', 'Admin\AdminController');
         Route::post('users/{id}', 'Admin\UserController@update')->name('users.status.update');
@@ -107,6 +110,8 @@ Route::name('user.')->group(function () {
             Route::get('roles/{slug}/edit', 'RolesController@edit')->name('roles.edit');
             Route::post('roles/{slug}/edit', 'RolesController@update')->name('roles.update');
             Route::post('roles/create', 'RolesController@save')->name('roles.save');
+            Route::get('roles/rates', 'RolesController@ratesUpdate')->name('permissions.rates');
+            Route::post('rate_update', 'RolesController@updateRates')->name('update.rates');
 
             Route::get('user/roles', 'RolesController@userRoles')->name('users.roles');
             Route::resource('expenses', 'Vendor\ExpensesController');
@@ -197,6 +202,7 @@ Route::group(['prefix' => 'user', 'as' => 'user.'], function () {
 
     Route::post('roles/split-sales', 'RolesController@splitSales')->name('roles.splitSales');
 });
+
 Route::post('/dashboard/select-day', 'Vendor\DashboardController@selectDay')->name('selectDay');
 
 // currency
