@@ -61,6 +61,7 @@ return [
     "Created by" => "Created by",
     "QrCode" => "Qr Code",
     "Add to Cart" => "Add to Cart",
+    "Last Edited" => "Lastly Edited",
 
 
     // Expenses
