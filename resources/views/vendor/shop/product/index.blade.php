@@ -178,7 +178,7 @@
                                 class="btn btn-primary btn-xs waves-effect waves-light"><i class="mdi mdi-eye"></i>
                                 @lang('general.View')</a>
                             <button
-                                onclick="addToCart('{{ $product->id }}','{{ addslashes($product->name) }}','{{ $product->price }}','{{ $product->image() }}','{{ addslashes($product->description) }}','{{ addslashes($product->slug) }}','{{ $product->C_quantity() }}','{{ route('user.shop.sales.create') }}')"
+                                onclick="addToCart('{{ $product->id }}','{{ addslashes($product->name) }}','{{ calculatePromoPrice($product->id) }}','{{ $product->image() }}','{{ addslashes($product->description) }}','{{ addslashes($product->slug) }}','{{ $product->C_quantity() }}','{{ route('user.shop.sales.create') }}')"
                                 class="btn btn-warning btn-xs waves-effect waves-light"><i class="mdi mdi-cart-plus"></i>
                                 @lang('general.Sell')
                             </button>

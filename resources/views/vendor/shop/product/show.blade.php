@@ -70,7 +70,7 @@
                                 class="btn btn-md btn-success border-radius-fix mx-2"><span><i
                                         class="fa fa-edit"></i></span>@lang('general.Edit')</a>
                             <button
-                                onclick="addToCart('{{ $item->id }}','{{ addslashes($item->name) }}','{{ $item->price }}'
+                                onclick="addToCart('{{ $item->id }}','{{ addslashes($item->name) }}','{{ calculatePromoPrice($item->id) }}'
                                 ,'{{ $item->image() }}','{{ addslashes($item->description) }}','{{ $item->slug }}','{{ $item->C_quantity() }}','{{ route('user.shop.sales.create') }}')"
                                 class="btn-danger  btn btn-md waves-effect waves-light"><i
                                     class="mdi mdi-cart-plus"></i>@lang('general.Sell')</button>

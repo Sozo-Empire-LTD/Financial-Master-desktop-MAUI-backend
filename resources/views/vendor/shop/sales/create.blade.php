@@ -521,9 +521,9 @@
         function promos(item) {
             if (item.promotions && item.promotions.length > 0) {
                 let promo = item.promotions[0];
-
+                   
                 // Check if the promotion has an end date and if it has already passed
-                if (promo.end_date && new Date(promo.end_date) < new Date()) {
+                   if (promo.end_date && new Date(promo.end_date) < new Date()) {
                     // The promotion has ended, so return the original price
                     return item.price;
                 }
@@ -535,7 +535,7 @@
             }
         }
 
-
+        
         function calculator(price, promo) {
             if (promo) {
                 if (promo.percentage && Number(promo.percentage) > 0) {
