@@ -297,11 +297,20 @@
         function promos(item) {
             if (item.promotions && item.promotions.length > 0) {
                 let promo = item.promotions[0];
-                return calculator(item.price, promo)
+
+                // Check if the promotion has an end date and if it has already passed
+                if (promo.end_date && new Date(promo.end_date) < new Date()) {
+                    // The promotion has ended, so return the original price
+                    return item.price;
+                }
+
+                // The promotion is still valid, so apply the discount
+                return calculator(item.price, promo);
             } else {
                 return item.price;
             }
         }
+
 
         function calculator(price, promo) {
             console.dir(promo)
