@@ -135,7 +135,7 @@
 
                                 <div class="form-group col-md-6">
                                     <label for="phone-number-1" class="col-form-label">Amount</label>
-                                    <input type="number" name="amount" value="{{ old('amount') ? App\Helpers\CurrencyConverter::convert(old('amount')) : App\Helpers\CurrencyConverter::convert($expense->amount) }}"
+                                    <input type="number" step='0.01' name="amount" value="{{ old('amount') ? App\Helpers\CurrencyConverter::convert(old('amount')) : App\Helpers\CurrencyConverter::convert($expense->amount) }}"
                                         class="form-control" id="phone-number-1" placeholder="">
                                 </div>
                                 <div class="form-group col-md-6">

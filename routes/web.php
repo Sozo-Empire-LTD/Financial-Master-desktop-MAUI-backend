@@ -112,6 +112,7 @@ Route::name('user.')->group(function () {
             Route::post('roles/create', 'RolesController@save')->name('roles.save');
             Route::get('roles/rates', 'RolesController@ratesUpdate')->name('permissions.rates');
             Route::post('rate_update', 'RolesController@updateRates')->name('update.rates');
+            Route::post('admin/rate_update', 'Admin\BusinessController@updateRatez')->name('admin.update.rates');
 
             Route::get('user/roles', 'RolesController@userRoles')->name('users.roles');
             Route::resource('expenses', 'Vendor\ExpensesController');

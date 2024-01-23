@@ -184,7 +184,7 @@
                 item = cart[i];
                 html += "<tr>" +
                     "<td>"+item.name.replace(/ /g,"&nbsp;")+"</td>" +
-                    "<td><input  type='number' min=0 value='"+item.price+"' onchange=upDatePrice('"+item.id+"',this.value) class='form-control'></td>" +
+                    "<td><input  type='number' min=0 step='0.01' value='"+item.price+"' onchange=upDatePrice('"+item.id+"',this.value) class='form-control'></td>" +
                     "<td><input  type='number' min=1 value='"+item.quantity+"' onchange=upDateQuantity('"+item.id+"',this.value) class='form-control'></td>" +
                     "<td>"+( item.quantity * item.price)+"</td>" +
                     "<td><button onclick=removeItem('"+item.id +"') type='button' class='btn btn-outline-light action-icon text-red'><span>@php echo __('general.Delete') @endphp</span> <i  class='mdi mdi-trash-can'></i></button>"+

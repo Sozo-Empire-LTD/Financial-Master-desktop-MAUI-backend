@@ -232,7 +232,7 @@
                 item = cart[i];
                 html += "<tr>" +
                     "<td>" + item.name + "</td>" +
-                    "<td><input type='number' min=0 value='" + item.price + "' onchange=upDatePrice('" + item.id +
+                    "<td><input type='number' min=0 step='0.01' value='" + item.price + "' onchange=upDatePrice('" + item.id +
                     "',this.value) class='form-control'></td>" +
                     "<td><input  type='number' max=" + item.max + " value='" + item.quantity +
                     "' onchange=upDateQuantity('" + item.id + "',this.value) class='form-control'></td>" +

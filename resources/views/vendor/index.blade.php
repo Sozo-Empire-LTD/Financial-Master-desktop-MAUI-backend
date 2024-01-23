@@ -39,7 +39,7 @@
                     </div>
                     <div class="col-6">
                         <div class="text-right">
-                            <h3 class="text-dark mt-1"><span data-plugin="counterup">{{ $value1 }}</span></h3>
+                            <h3 class="text-dark mt-1"><span data-plugin="counterup">{{ round($value1, 2) }}</span></h3>
                             <p class="text-muted mb-0">@lang("vendor/index.Today's Income")</p>
                         </div>
                     </div>
@@ -82,7 +82,7 @@
                     </div>
                     <div class="col-6">
                         <div class="text-right">
-                            <h3 class="text-dark mt-1"><span data-plugin="counterup">{{ $value2 }}</span></h3>
+                            <h3 class="text-dark mt-1"><span data-plugin="counterup">{{ round($value2, 2) }}</span></h3>
                             <p class="text-muted  mb-0">@lang('vendor/index.Weekly Income')</p>
                         </div>
                     </div>
@@ -125,7 +125,7 @@
                     </div>
                     <div class="col-6">
                         <div class="text-right">
-                            <h3 class="text-dark mt-1"><span data-plugin="counterup">{{ $value3 }}</span></h3>
+                            <h3 class="text-dark mt-1"><span data-plugin="counterup">{{ round($value3, 2) }}</span></h3>
                             <p class="text-muted  mb-0">@lang('vendor/index.Monthly Income')</p>
                         </div>
                     </div>
@@ -168,7 +168,7 @@
                     </div>
                     <div class="col-6">
                         <div class="text-right">
-                            <h3 class="text-dark mt-1"><span data-plugin="counterup">{{ $value4 }}</span></h3>
+                            <h3 class="text-dark mt-1"><span data-plugin="counterup">{{ round($value4, 2) }}</span></h3>
                             <p class="text-muted  mb-0">@lang('vendor/index.Annual Income')</p>
                         </div>
                     </div>

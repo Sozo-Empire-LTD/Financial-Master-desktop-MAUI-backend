@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use App\Mail\Businesses;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use App\Currency;
 
 class BusinessController extends Controller
 {
@@ -46,6 +47,43 @@ class BusinessController extends Controller
 
         return redirect()->back()->with('success', 'Rate Change updated successfully!');
     }
+
+    public function updateRatez(Request $request)
+    {
+        try {
+            // Validate the form data
+            $request->validate([
+                'xaf' => 'required|numeric|min:0',
+                'ngn' => 'required|numeric|min:0',
+                'usd' => 'required|numeric|min:0',
+                'eur' => 'required|numeric|min:0',
+            ]);
+
+            // Update rates in the Currency table
+            $this->updateRate(1, $request->input('xaf')); // XAF
+            $this->updateRate(2, $request->input('ngn')); // NGN
+            $this->updateRate(3, $request->input('usd')); // USD
+            $this->updateRate(4, $request->input('eur')); // EUR
+
+            return redirect()->back()->with('success', 'Currency rates updated successfully');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Error updating currency rates: ' . $e->getMessage());
+        }
+    }
+
+    private function updateRate($currencyId, $newRate)
+    {
+        // Find the Currency record by ID
+        $currency = Currency::find($currencyId);
+
+        if ($currency) {
+            // Update the rate for the found Currency record
+            $currency->rate = $newRate;
+            $currency->save();
+        }
+    }
+
+
 
 
 

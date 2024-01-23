@@ -63,7 +63,7 @@
                                         <td>{{ $income->category->name }}</td>
                                         <td>{{ $income->title }}</td>
                                         <td> {{ $income->comment }} </td>
-                                        <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($income->amount) }}</td>
+                                        <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ round(App\Helpers\CurrencyConverter::convert($income->amount), 2) }}</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -131,7 +131,7 @@
 
                                 <div class="form-group col-md-6">
                                     <label for="phone-number-1" class="col-form-label">Amount</label>
-                                    <input type="number" name="amount"  value="{{ old('amount') ? App\Helpers\CurrencyConverter::convert(old('amount')) : App\Helpers\CurrencyConverter::convert($income->amount) }}"
+                                    <input type="number" name="amount" step='0.01'  value="{{ old('amount') ? App\Helpers\CurrencyConverter::convert(old('amount')) : App\Helpers\CurrencyConverter::convert($income->amount) }}"
                                         class="form-control" id="phone-number-1" placeholder="">
                                 </div>
                                 <div class="form-group col-md-6">
