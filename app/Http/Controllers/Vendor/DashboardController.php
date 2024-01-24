@@ -36,10 +36,10 @@ class DashboardController extends Controller
 
         $data['value1'] = CurrencyConverter::convert($this->net_income(Carbon::now()->subDay()->format('d/m/Y')) + $this->net_sales2(Carbon::now()));
 
-        
+
         $data['value2'] = CurrencyConverter::convert($this->net_income($carbonStartOfWeek->subWeek()->format('d/m/Y')) +
         $this->net_sales3($carbonEndOfWeek->subWeek()->format('d/m/Y')));
-        
+
         $data['carbonEndOfWeek'] = $carbonEndOfWeek;
         $data['value3'] = CurrencyConverter::convert($this->net_income(Carbon::now()->startOfMonth()->format('d/m/Y')) + $this->net_sales3(Carbon::now()->startOfMonth()->format('d/m/Y')));
         $data['value4'] = CurrencyConverter::convert($this->net_income(Carbon::now()->startOfYear()->format('d/m/Y')) + $this->net_sales3(Carbon::now()->startOfYear()->format('d/m/Y')));

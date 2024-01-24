@@ -43,7 +43,7 @@ class RolesController extends Controller
     {
         $business = Business::find(get_b());
         $businessAllow = BusinessAllow::where('business_id', get_b())->first();
-    
+
         // Check if rate_change is set to 'YES'
         if ($businessAllow && $businessAllow->rate_change === 'YES') {
             // Your logic here
@@ -53,7 +53,7 @@ class RolesController extends Controller
             $existingRates = BusinessRate::where('business_id', $businessId)
                 ->whereIn('currency_id', [1, 2, 3, 4])
                 ->first();
-    
+
             // Check if a record is found
             if ($existingRates) {
                 // Access the rates for a specific currency_id
@@ -65,13 +65,13 @@ class RolesController extends Controller
                 // No record found
                 $xafRate = $ngnRate = $usdRate = $eurRate = null;
             }
-    
+
             $data['existingRates'] = $existingRates;
             $data['xafRate'] = $xafRate;
             $data['ngnRate'] = $ngnRate;
             $data['usdRate'] = $usdRate;
             $data['eurRate'] = $eurRate;
-    
+
             return view('permissions.rates')->with($data);
         } else {
             // If rate_change is not set to 'YES', handle accordingly
@@ -79,7 +79,7 @@ class RolesController extends Controller
             return redirect()->route('some.other.route')->with('error', 'Rate change not allowed');
         }
     }
-    
+
 
     public function updateRates(Request $request)
     {

@@ -54,9 +54,9 @@ class CurrencyConverter
 
         // Now, $conversionRate contains the appropriate rate for the conversion
 
-       
-       
-        
+
+
+
         if ($conversionRate) {
             // Convert using the fetched rate
             $convertedAmount = $amount * $conversionRate;

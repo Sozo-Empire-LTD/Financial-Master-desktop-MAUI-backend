@@ -26,4 +26,3 @@ class ProductPromotion extends Model
         return $this->belongsTo(Promotion::class, 'promotion_id');
     }
 }
-
