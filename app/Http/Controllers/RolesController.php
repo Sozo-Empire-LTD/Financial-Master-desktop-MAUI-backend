@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Roles;
 use App\Permission;
 use App\Business;
+use App\BusinessAllow;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
@@ -41,9 +42,10 @@ class RolesController extends Controller
     public function ratesUpdate(Request $request)
     {
         $business = Business::find(get_b());
+        $businessAllow = BusinessAllow::where('business_id', get_b())->first();
     
         // Check if rate_change is set to 'YES'
-        if ($business->rate_change === 'YES') {
+        if ($businessAllow && $businessAllow->rate_change === 'YES') {
             // Your logic here
             $data['title'] = "Edit Role";
             $businessId = get_b();

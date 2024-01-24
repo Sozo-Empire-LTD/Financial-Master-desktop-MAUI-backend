@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use App\Mail\Businesses;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use App\BusinessAllow;
 use App\Currency;
 
 class BusinessController extends Controller
@@ -37,14 +38,26 @@ class BusinessController extends Controller
         return view('admin.business.index')->with($data);
     }
 
-    public function updateRateChange(Request $request, $slug)
+    public function updateRateChange(Request $request, $id)
     {
-        $orgslug = $slug;
-
-        DB::table('business')
-            ->where('slug', $orgslug)
-            ->update(['rate_change' => $request->input('rate_change')]);
-
+        $orgsid = $id;
+    
+        DB::table('business_allow')->updateOrInsert(
+            ['business_id' => $orgsid],
+            ['rate_change' => $request->input('rate_change')]
+        );
+    
+        return redirect()->back()->with('success', 'Rate Change updated successfully!');
+    }
+    public function updateSplitSale(Request $request, $id)
+    {
+        $orgsid = $id;
+    
+        DB::table('business_allow')->updateOrInsert(
+            ['business_id' => $orgsid],
+            ['split_sales' => $request->input('split_sales')]
+        );
+    
         return redirect()->back()->with('success', 'Rate Change updated successfully!');
     }
 
@@ -145,7 +158,9 @@ class BusinessController extends Controller
 
     public function status(Request $request, $slug)
     {
-        $data['org'] = \App\Business::whereSlug($slug)->first();
+        $findb = \App\Business::whereSlug($slug)->first();
+        $data['org'] = $findb;
+        $data['businessallow'] =  \App\BusinessAllow::where('business_id', $findb->id)->first();
         $data['title'] = $data['org']->name;
         return view('admin.business.show')->with($data);
     }

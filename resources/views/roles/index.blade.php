@@ -14,10 +14,17 @@
                                 {{-- @if ($roles === ['Cashier', 'Attendant']) --}}
                                 <form action="{{ route('user.roles.splitSales') }}" class="btn" method="POST">
                                     @csrf
+                                    @php
+                                        $allowb = \App\BusinessAllow::where('business_id', get_b())->first();
+                                    @endphp
+
+                                    @if($allowb && $allowb->split_sales === 'YES')
                                     <button type="submit" class="btn btn-primary"
                                             data-toggle="tooltip" title="Get an Attendant and Cashier">
                                         <i class="mdi mdi-account-group mr-1"></i>Split Sales
                                     </button>
+                                    @endif
+                                   
                                 </form>
 
                                 {{-- @endif --}}

@@ -8,6 +8,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('business/pending', 'Admin\BusinessController@pending')->name('business.pending');
         Route::post('business/{status}', 'Admin\BusinessController@update')->name('business.status.update');
         Route::post('business/rate/{status}', 'Admin\BusinessController@updateRateChange')->name('business.rate.update');
+        Route::post('business/splitsale/{status}', 'Admin\BusinessController@updateSplitSale')->name('business.splitsale.update');
 
         Route::get('business/{status}', 'Admin\BusinessController@status')->name('business.status');
         Route::get('business', 'Admin\BusinessController@index')->name('business.all');
