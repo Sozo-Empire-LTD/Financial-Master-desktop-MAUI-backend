@@ -75,7 +75,7 @@
                                         data-style="btn-white text-dark" date-width='100px' name="sort" id="status-select">
 
                                         <option value="all" {{ !isset($search['sort']) && $search['sort'] === 'all' ? 'selected' : '' }} >@lang('general.Name')</option>
-                                       
+
                                         <option value="price" {{ isset($search['sort']) && $search['sort'] === 'price' ? 'selected' : '' }} >@lang('general.Price')</option>
                                     </select>
                                 </div>
@@ -94,7 +94,7 @@
                                         @endforeach
                                     </select>
                                 </div>
-                                
+
                                 <div class="col-md-2 mt-3 mt-md-3">
                                 <select name="category" class="selectpicker border rounded show-tick"
                                         data-live-search="true" data-width="fit" data-style="btn-white">
@@ -105,7 +105,7 @@
                                 </select>
                             </div>
 
-                               
+
                                 <div class="col-md-2 text-right d-flex align-items-end">
                                     <button class="btn btn-success btn-sm h-50 m-3"
                                         type="submit">@lang('general.Filter')</button>

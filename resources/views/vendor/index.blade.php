@@ -176,22 +176,22 @@
             </div> <!-- end widget-rounded-circle-->
         </div> <!-- end col-->
     </div>
-   
+
         @if(\Auth::user()->hasRole(get_b(), 'admin'))
             <form action="{{ route('selectDay') }}" method="post" id="selectDayForm">
                 @csrf
                 <label for="selectedDay">Select First Week Day:</label>
                 <select name="selectedDay" id="selectedDay">
                     @foreach(['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'] as $day)
-                        <option value="{{ $day }}" {{ old('selectedDay', App\Business::getSelectedDay()) === $day ? 'selected' : '' }}>
+                        <option class="custom-select" value="{{ $day }}" {{ old('selectedDay', App\Business::getSelectedDay()) === $day ? 'selected' : '' }}>
                             {{ $day }}
                         </option>
                     @endforeach
                 </select>
             </form>
         @endif
-       
-            
+
+
 
     <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
     <script>
@@ -235,7 +235,7 @@
                         <tbody>
                             @if (App\Business::find(get_b()) != null)
                                 @forelse(App\Business::find(get_b())->transactions()->latest()->paginate(20) as $transaction)
-                               
+
                                 <tr>
                                         <td>{{ ucwords($transaction->user->first_name) }}
                                             {{ ucwords($transaction->user->last_name) }}</td>
@@ -352,7 +352,7 @@
 
 
         }
-        
+
 
         function calculate(value) {
 

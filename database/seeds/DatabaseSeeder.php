@@ -1,5 +1,6 @@
 <?php
 
+use Database\Seeds\CurrencySeeder;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -12,8 +13,8 @@ class DatabaseSeeder extends Seeder
     public function run()
     {
         //  $this->call(AdminSeeder::class);
-        $this->call(PermissionGroupSeeder::class);
-        $this->call(PermissionSeeder::class);
+        // $this->call(PermissionGroupSeeder::class);
+        // $this->call(PermissionSeeder::class);
         $this->call(CurrencySeeder::class);
         //  $this->call(RolesSeeder::class);
         //  $this->call(BuisnessSeeder::class);
