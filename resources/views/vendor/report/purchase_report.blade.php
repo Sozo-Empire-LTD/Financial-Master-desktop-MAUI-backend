@@ -7,8 +7,8 @@
                 <div class="row">
                     <div class="col-4">
                         <div class="avatar-lg rounded-circle bg-soft-success border-success border">
-                      
-                       
+
+
                         @switch(App\Helpers\CurrencyConverter::getCurrencyCode())
                             @case('XAF')
                                 <i class="fe-dollar-sign font-22 avatar-title text-success"></i>
@@ -206,7 +206,7 @@
                                             <td>{{ $i }}</td>
                                             <td>{{ $product->name }}</td>
                                             <td>{{ $purchase->quantity }}</td>
-                                            <td>{{ round(App\Helpers\CurrencyConverter::convert(number_format((float) $averagePrice, 2, '.', '') ), 2)}}</td>
+                                            <td>{{ round(App\Helpers\CurrencyConverter::convert(round((float) $averagePrice, 2, '.', '') ), 2)}}</td>
                                             <td class="text-right">{{ round(App\Helpers\CurrencyConverter::convert($purchase->total), 2) }}</td>
                                         </tr>
                                     @endif
