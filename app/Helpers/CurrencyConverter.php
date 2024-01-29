@@ -10,8 +10,6 @@ use App\BusinessRate;
 
 class CurrencyConverter
 {
-    
-
     public static function convert($amount)
     {
         $businessId = get_b();
@@ -19,7 +17,7 @@ class CurrencyConverter
 
         $toCurrency = $business->business_currency; // Use business_currency if available, default to USD
 
-       
+
 
         // Fetch conversion rate from the database
         $existingRates = BusinessRate::where('business_id', $businessId)
@@ -46,11 +44,11 @@ class CurrencyConverter
                         break;
                     // Add more cases as needed
                 }
-            
+
                 // Check if the currency name matches the target currency
                 return $currencyName === $toCurrency;
             });
-            
+
             if ($matchingRate) {
                 // If a matching rate is found, use it
                 $conversionRate = $matchingRate->rate;
@@ -58,8 +56,6 @@ class CurrencyConverter
                 // If no matching rate is found, fetch the rate from the Currency table
                 $conversionRate = Currency::where('name', $toCurrency)->value('rate');
             }
-            
-
         } else {
             // If there are no existing rates, fetch the conversion rate from the default currency
             $conversionRate = Currency::where('name', $toCurrency)->value('rate');
