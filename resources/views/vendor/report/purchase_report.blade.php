@@ -206,7 +206,7 @@
                                             <td>{{ $i }}</td>
                                             <td>{{ $product->name }}</td>
                                             <td>{{ $purchase->quantity }}</td>
-                                            <td>{{ round(App\Helpers\CurrencyConverter::convert(number_format((float) $averagePrice, 2, '.', '') ), 2)}}</td>
+                                            <td>{{ round(App\Helpers\CurrencyConverter::convert(round((float) $averagePrice, 2, '.', '') ), 2)}}</td>
                                             <td class="text-right">{{ round(App\Helpers\CurrencyConverter::convert($purchase->total), 2) }}</td>
                                         </tr>
                                     @endif

@@ -73,12 +73,12 @@ class CurrencyConverter
         if ($conversionRate) {
             // Convert using the fetched rate
             $convertedAmount = $amount * $conversionRate;
-            return $convertedAmount;
+            return round($convertedAmount, 2);
         } else {
             // Log a warning if the target currency is not found in the database
             logger()->warning('Target currency not found in the database.');
             // You may want to return the original amount or handle this case differently
-            return number_format($amount, 2);
+            return round($amount, 2);
         }
     }
 
@@ -132,12 +132,12 @@ class CurrencyConverter
         if ($conversionRate) {
             // Convert using the fetched rate
             $convertedAmount = $amount / $conversionRate;
-            return $convertedAmount;
+            return round($convertedAmount, 2);
         } else {
             // Log a warning if the target currency is not found in the database
             logger()->warning('Target currency not found in the database.');
             // You may want to return the original amount or handle this case differently
-            return number_format($amount, 2);
+            return round($amount, 2);
         }
     }
 
@@ -151,7 +151,7 @@ class CurrencyConverter
 
         if ($fromCurrency === $toCurrency) {
             // No conversion needed if the currencies are the same
-            return number_format($amount, 2);
+            return round($amount, 2);
         }
 
         // Fetch conversion rate from the database
@@ -180,12 +180,12 @@ class CurrencyConverter
         if ($conversionRate) {
             // Convert using the fetched rate
             $convertedAmount = $amount / $conversionRate;
-            return number_format($convertedAmount, 2);
+            return round($convertedAmount, 2);
         } else {
             // Log a warning if the source currency is not found in the database
             logger()->warning('Source currency not found in the database.');
             // You may want to return the original amount or handle this case differently
-            return number_format($amount, 2);
+            return round($amount, 2);
         }
     }
 }

@@ -226,7 +226,7 @@
                                             <td>{{ $i }}</td>
                                             <td>{{ $product->name }}</td>
                                             <td>{{ $sales->quantity }}</td>
-                                            <td>{{ round(App\Helpers\CurrencyConverter::convert(number_format((float) ($sales->quantity > 0) ? $sales->total / $sales->quantity : 0, 2, '.', '')), 2)}}
+                                            <td>{{ round(App\Helpers\CurrencyConverter::convert(round((float) ($sales->quantity > 0) ? $sales->total / $sales->quantity : 0, 2, '.', '')), 2)}}
                                             </td>
                                             <td class="text-right">{{ round(App\Helpers\CurrencyConverter::convert($sales->total), 2) }}</td>
                                         </tr>
