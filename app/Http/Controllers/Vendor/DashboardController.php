@@ -20,15 +20,9 @@ class DashboardController extends Controller
     {
         Log::debug(Carbon::now()->startOfMonth()->format('d/m/Y'));
 
-
-
-
         $selectedDayNumeric = Business::getSelectedDayNumeric();
         $carbonStartOfWeek = Carbon::now()->startOfWeek($selectedDayNumeric);
         $carbonEndOfWeek = Carbon::now()->startOfWeek($selectedDayNumeric)->addDays(6);
-
-
-
 
         $data['title'] = "Dashboard";
         $data['value1'] = $this->net_income(Carbon::now()->subDay()->format('d/m/Y')) + $this->net_sales2(Carbon::now());
