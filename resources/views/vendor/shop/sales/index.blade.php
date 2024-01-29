@@ -37,8 +37,8 @@
                                     <small>@lang('general.page') {{ $sales->currentPage() }} of {{ $sales->total() }}
                                         @lang('general.result')</small>
                                     <a href="{{ route('user.shop.sales.purchaseTable') }}"
-                                        class="btn btn-info waves-effect waves-light mb-2 mx-2 second" title="View sales table"><i
-                                            class="mdi mdi-table mr-1"></i> @lang('general.Sales Table')</a>
+                                        class="btn btn-info waves-effect waves-light mb-2 mx-2 second"
+                                        title="View sales table"><i class="mdi mdi-table mr-1"></i> @lang('general.Sales Table')</a>
                                     <a href="{{ route('user.shop.sales.create') }}"
                                         class="btn btn-danger waves-effect waves-light mb-2 mx-2 first" title="Add sale"><i
                                             class="mdi mdi-basket mr-1 "></i> @lang('general.Add')</a>
@@ -60,13 +60,11 @@
                                         <div class="form-group mx-sm-3 mb-2">
                                             <div class="input-group" data-date="01/01/2014" data-date-format="dd/mm/yyyy">
                                                 <input type="date" placeholder="From..." value="{{ $search['from'] }}"
-                                                    id="event-date"
-                                                    class="form-control m-1" name="from">
+                                                    id="event-date" class="form-control m-1" name="from">
 
                                                 <span class="input-group-addon m-1 d-flex align-items-center">To</span>
-                                                <input  id="event-date2" type="date" placeholder="To..." value="{{ $search['to'] }}"
-                                                    
-                                                    class="form-control m-1" name="to">
+                                                <input id="event-date2" type="date" placeholder="To..."
+                                                    value="{{ $search['to'] }}" class="form-control m-1" name="to">
                                             </div>
                                         </div>
                                     </div>
@@ -91,7 +89,8 @@
                                     <th>@lang('general.Actual Date')</th>
                                     <th>@lang('general.Inserted Date')</th>
                                     <th>@lang('general.Total')</th>
-                                    <th style="width: 125px;">@lang('general.Date')@lang('general.Action')</th>
+                                    <th>@lang('general.Last Edited')</th>
+                                    <th style="width: 125px;">@lang('general.Action')</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -143,7 +142,11 @@
                                                 $total += $sale->total();
                                                 $grandTotal += $total;
                                             @endphp
-                                            {{ $sale->total() }}
+                                            {{ App\Helpers\CurrencyConverter::convert($sale->total()) }}
+                                        </td>
+                                        <td>
+                                            <i>Edited by <i>{{ ucwords($agentUser ? $agentUser->last_name : 'N/A') }} at
+                                                    {{ $sale->created_at->format('d/m/Y H:i:s') }}</i>
                                         </td>
                                         <td>
                                             <button data-toggle="modal" data-target="#modals{{ $sale->id }}"
@@ -193,7 +196,8 @@
                                     <th></th>
                                     <th></th>
                                     <th></th>
-                                    <th>XAF {{ $total }}</th>
+                                    <th>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                                        {{ App\Helpers\CurrencyConverter::convert($total) }}</th>
                                     <th style="width: 125px;"></th>
                                 </tr>
 
@@ -204,7 +208,8 @@
                                         <th></th>
                                         <th></th>
                                         <th></th>
-                                        <th>XAF {{ $grandTotal }}</th>
+                                        <th>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                                            {{ App\Helpers\CurrencyConverter::convert($grandTotal) }}</th>
                                         <th style="width: 125px;"></th>
                                     </tr>
                                 @endif
@@ -229,7 +234,6 @@
 
                         <th>@lang('general.Client Name')</th>
                         <th>@lang('general.Products')</th>
-
                         <th>@lang('general.Inserted Date')</th>
                         <th>@lang('general.Total')</th>
                     </tr>
@@ -255,7 +259,7 @@
                                 @php
                                     $total += $sale->total();
                                 @endphp
-                                {{ $sale->total() }}
+                                {{ App\Helpers\CurrencyConverter::convert($sale->total()) }}
                             </td>
                         </tr>
                     @endforeach
@@ -265,7 +269,8 @@
                         <th></th>
                         <th></th>
 
-                        <th>XAF {{ $total }}</th>
+                        <th>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                            {{ App\Helpers\CurrencyConverter::convert($total) }}</th>
 
                     </tr>
                 </tbody>
@@ -273,96 +278,93 @@
         </div>
     </div>
     <script>
-    window.addEventListener('DOMContentLoaded', function() {
-      var inputDate = document.getElementById('event-date');
-      var inputDate2 = document.getElementById('event-date2');
-      var currentDate = new Date().toISOString().split('T')[0];
-      inputDate.max = currentDate;
-      inputDate2.max = currentDate;
-    });
-  </script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/intro.js/7.2.0/intro.min.js" ></script>
-
-    @if($onboardStatus==0)
-
-  <script>
-
-    document.addEventListener('DOMContentLoaded', function() {
-            var intro = introJs().setOptions({
-                steps:[{
-                title: '@lang("onboarding.Welcome to the sales page")',
-                intro:'@lang("onboarding.Follow the steps provided to know how to better handle this page")'
-            },
-            {
-                element: document.querySelector('.first'),
-                title:'@lang("onboarding.Adding new sales")',
-                intro:'@lang("onboarding.You can create new sales here, click the button to create a new sale")'
-            },
-            {
-                element: document.querySelector('.second'),
-                title: '@lang("onboarding.View sales table")',
-                intro:'@lang("onboarding.You can view your sales table here, export and print the sales table for a particular date range")'
-            },
-            {
-                element: document.querySelector('.third'),
-                title: '@lang("onboarding.Searching sales")',
-                intro:'@lang("onboarding.You can search sales here by name and date range")'
-            },
-            {
-                element: document.querySelector('.forth'),
-                title: '@lang("onboarding.Filter sales limits")',
-                intro:'@lang("onboarding.You can set a search limit and filter search")'
-            },
-            {
-                element: document.querySelector('.last'),
-                title: '@lang("onboarding.Print sales")',
-                intro:'@lang("onboarding.You can print this sales page by clicking on this button")'
-            },
-            {
-                    intro: '<div class="custom-step"><h3>@lang("onboarding.Do not show again")</h3><p>@lang("onboarding.Would you like to skip the tour in the future?")</p><div><button class="introjs-button do-not-show">@lang("onboarding.Yes")</button><button class="introjs-button">@lang("onboarding.No")</button></div></div>',
-            }
-        
-        ],
-        exitOnOverlayClick: false,
-        showCloseButton: false ,
-        showProgress: true,
-        showSkipButton: true,
-        })
-        var dontShow=false
-
-        document.addEventListener('click', function(event) {
-            if (event.target.classList.contains('do-not-show')) {
-                // perform action
-                dontShow=true;
-
-            }
+        window.addEventListener('DOMContentLoaded', function() {
+            var inputDate = document.getElementById('event-date');
+            var inputDate2 = document.getElementById('event-date2');
+            var currentDate = new Date().toISOString().split('T')[0];
+            inputDate.max = currentDate;
+            inputDate2.max = currentDate;
         });
-        const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-
-        intro.oncomplete(function() {
-            console.log(dontShow)
-            dntShow=dontShow
-            const endOnboarding = {
-                dontShow:dntShow,
-                type:'sale'
-            }
-
-            const url='../sale-onboarding';
-            fetch(url, {
-                method: "POST",
-                headers: {
-                    
-                    'X-CSRF-TOKEN': csrfToken, 
-                },
-                body: JSON.stringify(endOnboarding),
-            });
-
-        });
-       
-        intro.start();
-    })
     </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/intro.js/7.2.0/intro.min.js"></script>
 
+    @if ($onboardStatus == 0)
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                var intro = introJs().setOptions({
+                    steps: [{
+                            title: '@lang('onboarding.Welcome to the sales page')',
+                            intro: '@lang('onboarding.Follow the steps provided to know how to better handle this page')'
+                        },
+                        {
+                            element: document.querySelector('.first'),
+                            title: '@lang('onboarding.Adding new sales')',
+                            intro: '@lang('onboarding.You can create new sales here, click the button to create a new sale')'
+                        },
+                        {
+                            element: document.querySelector('.second'),
+                            title: '@lang('onboarding.View sales table')',
+                            intro: '@lang('onboarding.You can view your sales table here, export and print the sales table for a particular date range')'
+                        },
+                        {
+                            element: document.querySelector('.third'),
+                            title: '@lang('onboarding.Searching sales')',
+                            intro: '@lang('onboarding.You can search sales here by name and date range')'
+                        },
+                        {
+                            element: document.querySelector('.forth'),
+                            title: '@lang('onboarding.Filter sales limits')',
+                            intro: '@lang('onboarding.You can set a search limit and filter search')'
+                        },
+                        {
+                            element: document.querySelector('.last'),
+                            title: '@lang('onboarding.Print sales')',
+                            intro: '@lang('onboarding.You can print this sales page by clicking on this button')'
+                        },
+                        {
+                            intro: '<div class="custom-step"><h3>@lang('onboarding.Do not show again')</h3><p>@lang('onboarding.Would you like to skip the tour in the future?')</p><div><button class="introjs-button do-not-show">@lang('onboarding.Yes')</button><button class="introjs-button">@lang('onboarding.No')</button></div></div>',
+                        }
+
+                    ],
+                    exitOnOverlayClick: false,
+                    showCloseButton: false,
+                    showProgress: true,
+                    showSkipButton: true,
+                })
+                var dontShow = false
+
+                document.addEventListener('click', function(event) {
+                    if (event.target.classList.contains('do-not-show')) {
+                        // perform action
+                        dontShow = true;
+
+                    }
+                });
+                const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+                intro.oncomplete(function() {
+                    console.log(dontShow)
+                    dntShow = dontShow
+                    const endOnboarding = {
+                        dontShow: dntShow,
+                        type: 'sale'
+                    }
+
+                    const url = '../sale-onboarding';
+                    fetch(url, {
+                        method: "POST",
+                        headers: {
+
+                            'X-CSRF-TOKEN': csrfToken,
+                        },
+                        body: JSON.stringify(endOnboarding),
+                    });
+
+                });
+
+                intro.start();
+            })
+        </script>
     @endif
 @endsection
 
@@ -436,6 +438,4 @@
             return true;
         }
     </script>
-
-  
 @endsection

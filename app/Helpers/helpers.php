@@ -3,6 +3,8 @@
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
+use App\ProductPromotion;
+use App\Product;
 
 if (!function_exists('get_b')) {
     function get_b()
@@ -446,4 +448,70 @@ if (!function_exists('getRangeProfit')) {
         return $total_sales_price - $purchase_sum_price - $defects;
     }
 
+}
+
+
+function getLastEditedSalesMessage()
+{
+    $lastEditedSale = \App\Sales::whereDate('updated_at', '<=', Carbon::now())->first();
+
+    foreach ($lastEditedSale as $saleEdit) {
+        $editedBy = $saleEdit->user->last_name;
+        $editedAt = $saleEdit->updated_at->format('Y-m-d H:i:s');
+        return "Edited by <i>{$editedBy->last_name}</i> at <i>{$editedAt}</i>";
+    }
+
+    return null;
+}
+
+function getLastEditedPurchasesMessage()
+{
+    $editedPurchases = \App\Purchase::whereDate('created_at', '>=', Carbon::now()->subMinutes(1))->get();
+    foreach ($editedPurchases as $purchase) {
+        $editedBy = $purchase->user->name;
+        $editedAt = $purchase->updated_at->format('Y-m-d H:i:s');
+        return "Edited by <i>{$editedBy}</i> at <i>{$editedAt}</i>";
+    }
+
+    return null;
+}
+
+if (!function_exists('calculatePromoPrice')) {
+    function calculatePromoPrice($productId)
+    {
+        $productPromotion = ProductPromotion::where('product_id', $productId)->first();
+        $prod = Product::find($productId);
+        if ($productPromotion) {
+            $promo = $productPromotion->promotion;
+
+            // Check if the promotion has an end date and if it has already passed
+            if ($promo->end_date && strtotime($promo->end_date) < time()) {
+                // The promotion has ended, so return the original price
+                return $productPromotion->product->price;
+            }
+
+            // The promotion is still valid, so apply the discount
+            return calculateDiscount($productPromotion->product->price, $promo);
+        } else {
+            // Handle the case where $productPromotion is not found
+            return $prod->price; // or return some default value
+        }
+    }
+}
+
+function calculateDiscount($price, $promo)
+{
+    if ($promo) {
+        if ($promo->percentage && floatval($promo->percentage) > 0) {
+            return $price - (ceil($promo->percentage / 100 * $price));
+        } else {
+            if ($price - $promo->amount <= 0) {
+                return 0;
+            } else {
+                return $price - $promo->amount;
+            }
+        }
+    } else {
+        return $price;
+    }
 }

@@ -28,7 +28,7 @@
                         <div class="form-group col-lg-4">
                             <label class="col-form-label">@lang('general.Date')</label>
                             <input type="date" name="date" value="{{ old('date') }}"  id="basic-datepicker"
-                               
+
                                 class="form-control" placeholder="mm-dd-yyyy">
                         </div>
                         <div class="form-group col-lg-4">
@@ -109,9 +109,9 @@
                                 <thead class="thead-dark">
                                     <tr>
                                         <th class="first-col" style="width: 30%;">@lang('general.Product Name')</th>
-                                        <th class="second-col">@lang('general.Price') (XAF)</th>
+                                        <th class="second-col">@lang('general.Price') ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
                                         <th>@lang('general.Quantity')</th>
-                                        <th>@lang('general.Total') (XAF)</th>
+                                        <th>@lang('general.Total') ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
                                         <th>@lang('general.Action')</th>
                                     </tr>
                                 </thead>
@@ -181,10 +181,10 @@
                                     @php
                                         $total += $item->price * $item->quantity;
                                     @endphp
-                                    {{ $item->price }}
+                                    {{ App\Helpers\CurrencyConverter::convert($item->price) }}
                                 </td>
                                 <td style="font-size: 70px; font-family: monospace; ">
-                                    {{ $item->price * $item->quantity }}
+                                    {{ App\Helpers\CurrencyConverter::convert($item->price * $item->quantity) }}
                                 </td>
                             </tr>
                         @endforeach
@@ -194,7 +194,7 @@
                         <tr>
                             <th>@lang('general.Total')</th>
                             <th></th>
-                            <th style="font-size: 70px; font-family: monospace; " colspan="2">XAF {{ $total }}
+                            <th style="font-size: 70px; font-family: monospace; " colspan="2">{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ $total }}
                             </th>
                         </tr>
                         <tr>
@@ -206,7 +206,7 @@
                                 <th>@lang('general.Amount Payed')</th>
                                 <th></th>
                                 <th></th>
-                                <th>XAF {{ $sale->debt->paid }}</th>
+                                <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($sale->debt->paid) }}</th>
                             </tr>
                         @endif
                         @if ($sale->debt != null && $sale->debt->company != null)
@@ -221,12 +221,12 @@
                                 <th>@lang('general.Debt')</th>
                                 <th></th>
                                 <th></th>
-                                <th>XAF -{{ $total - $sale->debt->paid }}</th>
+                                <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} - {{ App\Helpers\CurrencyConverter::convert($total - $sale->debt->paid) }}</th>
                             </tr>
                         @endif
                     </tbody>
                 </table>
-                
+
             </div>
         </div>
     @endif
@@ -357,7 +357,7 @@
                 }else{
                     alert('Product "' + name + '" is out of stock.');
                 }
-                
+
             } else {
 
             }
@@ -486,7 +486,7 @@
                         // '<td>'+promos(item)+'</td>' +
                         '<td>' + item.quantity + '</td>' +
                         '<td>' +
-                        '<span onclick=addToCart("' + item.id + '","' + item.name.replace(/ /g, "&nbsp;") + '","' + item.price + '","","","","' + item.quantity + '","' + promos(item) + '","' + item.quantity + 
+                        '<span onclick=addToCart("' + item.id + '","' + item.name.replace(/ /g, "&nbsp;") + '","' + item.price + '","","","","' + item.quantity + '","' + promos(item) + '","' + item.quantity +
                         '") class="btn btn-sm btn-primary rounded-circle">+</span>' +
                         '</td>' +
                         '</tr>'
@@ -521,12 +521,21 @@
         function promos(item) {
             if (item.promotions && item.promotions.length > 0) {
                 let promo = item.promotions[0];
-                return calculator(item.price, promo)
+                   
+                // Check if the promotion has an end date and if it has already passed
+                   if (promo.end_date && new Date(promo.end_date) < new Date()) {
+                    // The promotion has ended, so return the original price
+                    return item.price;
+                }
+
+                // The promotion is still valid, so apply the discount
+                return calculator(item.price, promo);
             } else {
                 return item.price;
             }
         }
 
+        
         function calculator(price, promo) {
             if (promo) {
                 if (promo.percentage && Number(promo.percentage) > 0) {

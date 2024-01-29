@@ -76,8 +76,8 @@
                                             </td>
                                             <td>{{ $product->expires_on }}</td>
                                             <td>{{ $product->quantity }}</td>
-                                            <td>XAF {{ $product->price }}</td>
-                                            <td class="text-right">XAF {{ $product->price * $product->quantity }}</td>
+                                            <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}}{{ App\Helpers\CurrencyConverter::convert($product->price) }}</td>
+                                            <td class="text-right">{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($product->price * $product->quantity )}}</td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -90,7 +90,7 @@
                 <div class="row">
                     <div class="col-sm-12">
                         <div class="float-right">
-                            <h3>XAF {{ $purchase->total() }}</h3>
+                            <h3>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($purchase->total()) }}</h3>
                         </div>
                         <div class="clearfix"></div>
                     </div> <!-- end col -->

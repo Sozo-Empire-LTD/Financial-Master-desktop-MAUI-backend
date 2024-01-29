@@ -4,7 +4,7 @@ namespace App\Imports;
 
 use App\Product;
 use Maatwebsite\Excel\Concerns\ToModel;
-use Maatwebsite\Excel\Concerns\WithHeadingRow;
+use App\Helpers\CurrencyConverter;
 
 class ProductImport implements ToModel, WithHeadingRow
 {
@@ -18,7 +18,7 @@ class ProductImport implements ToModel, WithHeadingRow
         return new Product([
             'id' => $row['#'],
             'name' => $row['Name'],
-            'price' => $row['Price'],
+            'price' => CurrencyConverter::invert($row['Price']),
             'quantity' => $row['Quantity'],
             'category_id' => $row['Category_id'],
             'image' => $row['Image'],

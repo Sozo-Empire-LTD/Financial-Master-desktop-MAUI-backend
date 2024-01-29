@@ -18,6 +18,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Session;
+use App\Helpers\CurrencyConverter;
 use DateTime;
 
 class AttendantController extends Controller
@@ -199,9 +200,9 @@ class AttendantController extends Controller
                 if ($d->quantity > Product::find($d->id)->C_quantity()) {
                     return redirect()->back()->with('error', 'Something Went wrong, refresh page and try again');
                 }
-                $pProduct->price = $d->price;
+                $pProduct->price = CurrencyConverter::invert($d->price);
                 $pProduct->save();
-                $total += $d->quantity * $d->price;
+                $total += $d->quantity * (CurrencyConverter::invert($d->price));
             }
 
             $sale->amount = $total;
@@ -319,9 +320,9 @@ class AttendantController extends Controller
                     if ($d->quantity > Product::find($d->id)->C_quantity()) {
                         return redirect()->back()->with('error', 'Something Went wrong, refresh page and try again');
                     }
-                    $pProduct->price = $d->price;
+                    $pProduct->price = CurrencyConverter::invert($d->price);
                     $pProduct->save();
-                    $total += $d->quantity * $d->price;
+                    $total += $d->quantity * (CurrencyConverter::invert($d->price));
                 }
                 $transaction = Transactions::where('slug', $slug)->first();
                 $transaction->amount = $total;

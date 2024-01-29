@@ -7,9 +7,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('business/pending', 'Admin\BusinessController@pending')->name('business.pending');
         Route::post('business/{status}', 'Admin\BusinessController@update')->name('business.status.update');
+        Route::post('business/rate/{status}', 'Admin\BusinessController@updateRateChange')->name('business.rate.update');
+        Route::post('business/splitsale/{status}', 'Admin\BusinessController@updateSplitSale')->name('business.splitsale.update');
+
         Route::get('business/{status}', 'Admin\BusinessController@status')->name('business.status');
         Route::get('business', 'Admin\BusinessController@index')->name('business.all');
         Route::post('business/update/shop_member/', 'Admin\BusinessController@update_business_members')->name('business.update_member');
+
         Route::post('business/update/shop_products/', 'Admin\BusinessController@update_business_products')->name('business.update_products');
         Route::resource('account', 'Admin\AdminController');
         Route::post('users/{id}', 'Admin\UserController@update')->name('users.status.update');
@@ -21,7 +25,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 Route::name('user.')->group(function () {
     Route::post('login', 'Auth\LoginController@login')->name('login.submit');
     Route::get('login', 'Auth\LoginController@showLoginForm')->name('login');
-    Route::get('select-organisation', 'Auth\LoginController@select')->name('select');
+    Route::get('select-organisation', ['middleware' => 'doNotCacheResponse', 'uses' => 'Auth\LoginController@select'])->name('select');
     Route::post('register', 'Auth\RegisterController@register')->name('register.submit');
     Route::get('register', 'Auth\RegisterController@registerForm')->name('register');
     Route::get('logout', 'Auth\LoginController@logout')->name('logout');
@@ -40,7 +44,7 @@ Route::name('user.')->group(function () {
 
     Route::group(['middleware' => ['auth:user' /**, 'verified'**/]], function () {
         Route::get('dashboard', ['as' => 'dashboard', 'uses' => 'Vendor\DashboardController@index']);
-       
+
         Route::resource('org', 'Vendor\OrganisationController');
         Route::group(['middleware' => ['active_shop']], function () {
             Route::group(['as' => 'shop.', 'prefix' => 'pos'], function () {
@@ -107,6 +111,9 @@ Route::name('user.')->group(function () {
             Route::get('roles/{slug}/edit', 'RolesController@edit')->name('roles.edit');
             Route::post('roles/{slug}/edit', 'RolesController@update')->name('roles.update');
             Route::post('roles/create', 'RolesController@save')->name('roles.save');
+            Route::get('roles/rates', 'RolesController@ratesUpdate')->name('permissions.rates');
+            Route::post('rate_update', 'RolesController@updateRates')->name('update.rates');
+            Route::post('admin/rate_update', 'Admin\BusinessController@updateRatez')->name('admin.update.rates');
 
             Route::get('user/roles', 'RolesController@userRoles')->name('users.roles');
             Route::resource('expenses', 'Vendor\ExpensesController');
@@ -115,6 +122,7 @@ Route::name('user.')->group(function () {
             Route::get('report/expenses', 'Vendor\ReportController@expenses')->name('expense_report');
             Route::get('report/income', 'Vendor\ReportController@income')->name('income_report');
             Route::get('report/sales', 'Vendor\ReportController@sales')->name('sales_report');
+            Route::get('report/daily_sales', 'Vendor\Pos\StockController@daily_sales')->name('daily_sales_report');
             Route::get('report/transfers', 'Vendor\ReportController@transfers')->name('transfers_report');
             Route::get('report/purchase', 'Vendor\ReportController@purchase')->name('purchase_report');
             Route::get('report/general', 'Vendor\ReportController@general')->name('general_report');
@@ -135,9 +143,6 @@ Route::name('user.')->group(function () {
             Route::post('/expense-onboarding', 'Vendor\ExpensesController@onboarding')->name('expenses.onboarding');
             Route::post('/purchase-onboarding', 'Vendor\POS\PurchaseController@onboarding')->name('purchase.onboarding');
             Route::post('/sale-onboarding', 'Vendor\POS\SalesController@onboarding')->name('sale.onboarding');
-
-            
-           
         });
         Route::get('users/invitation/{slug}', 'Vendor\UserController@showInv')->name('inv.show');
         Route::post('users/invitation/{slug}', 'Vendor\UserController@confirmInv')->name('invitation.confirm');
@@ -198,8 +203,13 @@ Route::group(['prefix' => 'user', 'as' => 'user.'], function () {
     // ... other routes ...
 
     Route::post('roles/split-sales', 'RolesController@splitSales')->name('roles.splitSales');
-}); 
+});
+
 Route::post('/dashboard/select-day', 'Vendor\DashboardController@selectDay')->name('selectDay');
+
+// currency
+Route::patch('/business/{id}/update-currency', 'Admin\BusinessController@updateCurrency')->name('business.update-currency');
+Route::get('/convert', 'ConversionController@convert');
 
 // Errors
 Route::get('/denied', 'Admin\UserController@custom403ErrorPage')->name('custom_403_error');

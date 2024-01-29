@@ -95,7 +95,7 @@
                                         @php
                                             $total += $purchase_order->total;
                                         @endphp
-                                        {{$purchase_order->total}}
+                                        {{App\Helpers\CurrencyConverter::convert($purchase_order->total)}}
                                     </td>
                                     <td>
                                         @if (Auth::user()->hasPermissions(get_b(), 'delete_transactions'))
@@ -134,7 +134,7 @@
                             <th>@lang("general.Total")</th>
                             <th></th>
                             {{--                                <th>Payment Status</th>--}}
-                            <th>XAF {{$total}}</th>
+                            <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{App\Helpers\CurrencyConverter::convert($total)}}</th>
                             <th style="width: 125px;"></th>
                         </tr>
                         </tbody>
@@ -200,7 +200,7 @@
 {{--                    <th></th>--}}
 {{--                    <th></th>--}}
 {{--                    --}}{{--                                <th>Payment Status</th>--}}
-{{--                    <th>XAF {{$total}}</th>--}}
+{{--                    <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{$total}}</th>--}}
 {{--                    <th style="width: 125px;"></th>--}}
 {{--                </tr>--}}
 {{--                </tbody>--}}

@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Session;
 use App\Transactions;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
+use App\Helpers\CurrencyConverter;
 
 class IncomeController extends Controller
 {
@@ -163,7 +164,7 @@ class IncomeController extends Controller
                     foreach ($dData as $item) {
                         // Store each cart item as a separate Expense record
                         $income = new Income();
-                        $income->amount = $item['amount'];
+                        $income->amount = CurrencyConverter::invert($item['amount']);
                         $income->title = $item['title'];
                         $income->comment = $item['comment'];
                         $date = new DateTime();
@@ -179,7 +180,7 @@ class IncomeController extends Controller
 
                         // Store a corresponding Transaction record
                         $transaction = new Transactions();
-                        $transaction->amount = $item['amount'];
+                        $transaction->amount = CurrencyConverter::invert($item['amount']);
                         $transaction->business_id = get_b();
                         $transaction->logged_by = Auth::user()->id;
                         $transaction->type_id = 4; // Assuming 3 represents expense type
@@ -237,7 +238,7 @@ class IncomeController extends Controller
                 'income_category' => 'required'
             ]);
 
-            $income->amount = $request->amount;
+            $income->amount = CurrencyConverter::invert($request->amount);
             $income->income_category = $request->income_category;
             $income->comment = $request->comment;
             $income->title = $request->title;

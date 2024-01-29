@@ -61,8 +61,8 @@
                                 <!-- <th>@lang("general.Transfer Out")</th> -->
                                 <th>@lang("general.Defect")</th>
 
-                                <th>@lang("general.Profit") (XAF)</th>
-                                <th>@lang("general.Loss") (XAF)</th>
+                                <th>@lang("general.Profit") ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
+                                <th>@lang("general.Loss") ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -128,15 +128,15 @@
                                 <tr>
                                     <td>{{ $k + 1 }}</td>
                                     <td>{{ $product->name }}</td>
-                                    <td>{{ $product->price }}</td>
+                                    <td>{{ App\Helpers\CurrencyConverter::convert($product->price) }}</td>
                                     <td>{{ $totalPQuantity }}</td>
-                                    <td><b>{{ $sales->quantity }}</b> <div>{{ round($sales->price, 2) }}</div></td>
+                                    <td><b>{{ $sales->quantity }}</b> <div>{{ round(App\Helpers\CurrencyConverter::convert($sales->price), 2) }}</div></td>
                                     <!-- <td><b>{{ $transfer_in->quantity }}</b> <div>{{ round($transfer_in->price, 2) }}</div></td> -->
-                                    <td><b>{{ $purchase->quantity }}</b> <div>{{ round($purchase->price, 2) }}</div></td>
+                                    <td><b>{{ $purchase->quantity }}</b> <div>{{ round(App\Helpers\CurrencyConverter::convert($purchase->price), 2) }}</div></td>
                                     <!-- <td><b>{{ $transfer_out->quantity }}</b> <div>{{ round($transfer_out->price, 2) }}</div></td> -->
-                                    <td><b>{{ $defect->quantity }}</b> <div>{{ round($defect->price, 2) }}</div></td>
-                                    <td>{{ round($profit, 2) }}</td>
-                                    <td>{{ round($loss, 2) }}</td>
+                                    <td><b>{{ $defect->quantity }}</b> <div>{{ round(App\Helpers\CurrencyConverter::convert($defect->price), 2) }}</div></td>
+                                    <td>{{ round(App\Helpers\CurrencyConverter::convert($profit), 2) }}</td>
+                                    <td>{{ round(App\Helpers\CurrencyConverter::convert($loss), 2) }}</td>
                                 </tr>
                             @endif
 
@@ -162,15 +162,15 @@
                             <tr>
                                 <td colspan="3"><b>@lang("general.Total")</b></td>
                                 <td><b>{{$totalQuantity}}</b></td>
-                                <td><b>{{$totalQuantitySoled}}</b> <div> {{round($totalSales, 2)}}</div></td>
+                                <td><b>{{$totalQuantitySoled}}</b> <div> {{round(App\Helpers\CurrencyConverter::convert($totalSales), 2)}}</div></td>
 
                                 <!-- <td><b>{{$totalTransferInQ}}</b> <div> {{round($totalTransferInP, 2)}}</div></td> -->
-                                <td><b>{{$totalQuantityPurchased}}</b> <div> {{round($totalPurchases, 2)}}</div></td>
+                                <td><b>{{$totalQuantityPurchased}}</b> <div> {{round(App\Helpers\CurrencyConverter::convert($totalPurchases), 2)}}</div></td>
                                 
                                 <!-- <td><b>{{$totalTransferOutQ}}</b> <div> {{round($totalTransferOutP, 2)}}</div></td> -->
-                                <td><b>{{$totalQuantityDefected}}</b> <div> {{round($totalDefects, 2)}}</div></td>
-                                <td><b>{{ round($totalProfit, 2) }}</b></td>
-                                <td> <b>{{ round($totalLoss, 2) }}</b></td>
+                                <td><b>{{$totalQuantityDefected}}</b> <div> {{round(App\Helpers\CurrencyConverter::convert($totalDefects), 2)}}</div></td>
+                                <td><b>{{ round(App\Helpers\CurrencyConverter::convert($totalProfit), 2) }}</b></td>
+                                <td> <b>{{ round(App\Helpers\CurrencyConverter::convert($totalLoss), 2) }}</b></td>
                             </tr>
                         </tbody>
                     </table>

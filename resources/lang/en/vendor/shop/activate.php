@@ -20,7 +20,4 @@ return [
     "Account Suspended" => "Account Suspended",
     "You have being suspended from business_name , You can no longer perform any action." => "You have being suspended from :name , You can no longer perform any action.",
     "Contact Business administrator to revoke this suspension" => "Contact Business administrator to revoke this suspension",
-    "Be patient our team will review your business as soon as possible and activate. you can work with other businesses you belong to" => "Be patient our team will review your business as soon as possible and activate. you can work with other businesses you belong to",
-    "Business" => "Business",
-
 ];

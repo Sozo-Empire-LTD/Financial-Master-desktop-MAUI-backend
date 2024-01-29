@@ -17,7 +17,7 @@
                                     @if(Session::has('error'))
                                         <p class="text-muted text-red mb-4 mt-3">{{Session::get('error')}}</p>
                                     @else
-                                         <p class="text-muted mb-4 mt-3">Enter your email address and password to access admin panel.</p>
+                                         <p class="text-muted mb-4 mt-3">Enter your email address and password to access your account.</p>
                                     @endif
 
                                 </div>
@@ -53,7 +53,7 @@
                         <div class="row mt-3">
                             <div class="col-12 text-center">
                                 <p> <a href="{{route('user.password.request')}}" class="text-white-50 ml-1">Forgot your password?</a></p>
-                                <p class="text-white-50">Dont have an account? <a href="{{route('user.register')}}" class="text-white ml-1"><b>Sign Up</b></a></p>
+                                <p class="text-white-50">Don't have an account? <a href="{{route('user.register')}}" class="text-white ml-1"><b>Sign Up</b></a></p>
                             </div>
                         </div>
                 </div>

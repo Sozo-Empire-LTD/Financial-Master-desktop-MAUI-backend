@@ -18,6 +18,7 @@ return [
     "Delete" => "Delete",
     "Users" => "Users",
     "Roles" => "Roles",
+    "Rates" => "Rates",
     "Reports" => "Reports",
     "Main" => "Main",
     "Edit" => "Edit",
@@ -61,6 +62,7 @@ return [
     "Created by" => "Created by",
     "QrCode" => "Qr Code",
     "Add to Cart" => "Add to Cart",
+    "Last Edited" => "Lastly Edited",
 
 
     // Expenses
@@ -92,10 +94,13 @@ return [
     "Income Report" => "Income Report",
     "Expense Report" => "Expense Report",
     "Sales Report" => "Sales Report",
+    "Daily Sales Report" => "Daily Sales Report",
     "Transfers Report" => "Transfers Report",
     "Category Report" => "Category Report",
     "Purchase Report" => "Purchase Report",
     "General Report" => "General Report",
+    "Morning" => "Morning",
+    "Afternoon" => "Afternoon",
 
     //Sales
     "Sales Time" => "Sales Time",
@@ -133,6 +138,11 @@ return [
     //Product
     "Product Name" => "Product Name",
     "Products to purchase" => "Products to purchase",
+
+    //Promotions
+    "Promotion Name" => "Promotion Name",
+    "Promotion Description" => "Promotion Description",
+    "Pricing" => "Pricing",
 
     //Purchase
     "All Purchases from " => "All Purchases from ",
@@ -216,6 +226,8 @@ return [
     "Signal Date" => "Signal Date",
     "Product Promotion" => "Product Promotion",
     "Promotions" => "Promotions",
+    "Start Date" => "Start Date",
+    "End Date" => "End Date",
     "QR Code" => "QR Code",
     "Print QR Code" => "Print QR Code",
     "Product Type" => "Product Type",
@@ -228,6 +240,7 @@ return [
     "Select" => "Select",
     "Save" => "Save",
     "Save_Close" => "Save &amp; Close",
+    "Close" => "Close",
     "Save_Add" => "Save &amp; Add",
     "Defected Product" => "Defected Product",
     "Product Images" => "Product Images",

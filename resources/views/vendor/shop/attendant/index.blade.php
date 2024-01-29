@@ -83,8 +83,9 @@
                                     <th>SN</th>
                                     <th>@lang('general.Client Name')</th>
                                     <th>@lang('general.Agent Name')</th>
-                                   <th>@lang('general.Cashier Name')</th>
-                                    <th data-toggle="tooltip" title="Total Products Quantity In Order">@lang('general.Total Items')</th>
+                                    <th>@lang('general.Cashier Name')</th>
+                                    <th data-toggle="tooltip" title="Total Products Quantity In Order">@lang('general.Total Items')
+                                    </th>
                                     <th>@lang('general.Actual Date')</th>
                                     <th>@lang('general.Inserted Date')</th>
                                     <th>@lang('general.Total')</th>
@@ -120,7 +121,7 @@
                                                     $cashier = $cashierId ? \App\User::find($cashierId) : \App\User::find($sale->agent_id);
                                                 @endphp
 
-                                                @if($cashier)
+                                                @if ($cashier)
                                                     {{ ucwords($cashier->first_name) }} {{ ucwords($cashier->last_name) }}
                                                 @else
                                                     None
@@ -129,20 +130,20 @@
 
 
                                             <td style="text-align:center;">
-                                            @php
-                                                $totalQuantity = 0;
-                                            @endphp
+                                                @php
+                                                    $totalQuantity = 0;
+                                                @endphp
 
-                                            @foreach ($sale->salesProduct as $product)
-                                                @if ($product->product)
-                                                    @php
-                                                        $totalQuantity += $product->quantity;
-                                                    @endphp
-                                                @endif
-                                            @endforeach
+                                                @foreach ($sale->salesProduct as $product)
+                                                    @if ($product->product)
+                                                        @php
+                                                            $totalQuantity += $product->quantity;
+                                                        @endphp
+                                                    @endif
+                                                @endforeach
 
-                                            <span>{{ $totalQuantity }}</span>
-                                        </td>
+                                                <span>{{ $totalQuantity }}</span>
+                                            </td>
                                             <td>
                                                 {{ $sale->created_at->format('d/m/Y') }}
                                             </td>
@@ -154,10 +155,13 @@
                                                     $total += $sale->total();
                                                     $grandTotal += $total;
                                                 @endphp
-                                                {{ $sale->total() }}
+                                                {{ App\Helpers\CurrencyConverter::convert($sale->total()) }}
                                             </td>
                                             <td>
-
+                                                <i>Edited by {{ ucwords($agentUser ? $agentUser->last_name : 'N/A') }} at
+                                                    {{ $sale->created_at->format('d/m/Y H:i:s') }}</i>
+                                            </td>
+                                            <td>
                                                 {{-- <button data-toggle="modal" data-target="#modals{{ $sale->id }}"
                                                     class="btn btn-outline-light action-icon text-red">
                                                     <span>@lang('general.Delete')</span> <i class="mdi mdi-trash-can"></i>
@@ -208,7 +212,8 @@
                                     <th></th>
                                     <th></th>
                                     <th></th>
-                                    <th>XAF {{ $total }}</th>
+                                    <th>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                                        {{ App\Helpers\CurrencyConverter::convert($total) }}</th>
                                     <th style="width: 125px;"></th>
                                 </tr>
 
@@ -219,7 +224,8 @@
                                         <th></th>
                                         <th></th>
                                         <th></th>
-                                        <th>XAF {{ $grandTotal }}</th>
+                                        <th>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                                            {{ App\Helpers\CurrencyConverter::convert($grandTotal) }}</th>
                                         <th style="width: 125px;"></th>
                                     </tr>
                                 @endif
@@ -270,7 +276,7 @@
                                 @php
                                     $total += $sale->total();
                                 @endphp
-                                {{ $sale->total() }}
+                                {{ App\Helpers\CurrencyConverter::convert($sale->total()) }}
                             </td>
                         </tr>
                     @endforeach
@@ -279,7 +285,8 @@
                         <th>@lang('general.Total')</th>
                         <th></th>
                         <th></th>
-                        <th>XAF {{ $total }}</th>
+                        <th>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                            {{ App\Helpers\CurrencyConverter::convert($total) }}</th>
 
                     </tr>
                 </tbody>

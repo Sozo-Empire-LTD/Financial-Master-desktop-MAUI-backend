@@ -21,6 +21,31 @@
                                 <button class="btn btn-md btn-danger border-radius-fix mt-2">@lang('general.Suspend')</button>
                             @endif
                         </form>
+                        <br>
+                        <br>
+                       
+                        <form id="rateChangeForm" action="{{ route('admin.business.rate.update', $org->id) }}" method="post">
+                            @csrf
+
+                            <label for="rate_change">Can Change Rate?</label>
+                            <select name="rate_change" id="rate_change" onchange="submitRateChangeForm()">
+                                <option value="NO" {{ isset($businessallow) && $businessallow->rate_change === 'NO' ? 'selected' : '' }}>NO</option>
+                                <option value="YES" {{ isset($businessallow) && $businessallow->rate_change === 'YES' ? 'selected' : '' }}>YES</option>
+                                
+                            </select>
+
+                        </form>
+                        <form id="splitSalesForm" action="{{ route('admin.business.splitsale.update', $org->id) }}" method="post">
+                            @csrf
+
+                            <label for="split_sales">Can Split Sales?</label>
+                            <select name="split_sales" id="rate_change" onchange="submitSplitSalesForm()">
+                                <option value="NO" {{ isset($businessallow) && $businessallow->split_sales === 'NO' ? 'selected' : '' }}>NO</option>
+                                <option value="YES" {{ isset($businessallow) && $businessallow->split_sales === 'YES' ? 'selected' : '' }}>YES</option>
+                                
+                            </select>
+
+                        </form>
                     </div>
                 </div>
 
@@ -134,4 +159,13 @@
         </div> <!-- end col -->
     </div>
     <!-- end row -->
+
+    <script>
+        function submitRateChangeForm() {
+            document.getElementById('rateChangeForm').submit();
+        }
+        function submitSplitSalesForm() {
+            document.getElementById('splitSalesForm').submit();
+        }
+    </script>
 @endsection

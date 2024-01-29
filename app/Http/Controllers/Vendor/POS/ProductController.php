@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Helpers\CurrencyConverter;
 
 class ProductController extends Controller
 {
@@ -219,6 +220,10 @@ class ProductController extends Controller
                     $price = $product['price'];
                     $date = new DateTime();
                     $slug = Hash::make($product['name'] . $date->format('Y-m-d H:i:s'));
+
+                    $productMin = isset($product['min']) ? $product['min'] : 0;
+                    $productMax = isset($product['max']) ? $product['max'] : 1;
+
                     $products = Product::create([
                         'name' => $product['name'],
                         'price' => round($product['price'], 2),
@@ -229,9 +234,9 @@ class ProductController extends Controller
                         'logged_by' => Auth::user()->id,
                         'image' => $product['image'],
                         'code' => $product['code'],
-                        'min' => $product['min'],
+                        'min' => $productMin,
                         'signal' => $product['signal'],
-                        'max' => $product['max'],
+                        'max' => $productMax,
                         'location' => $product['location'],
                         // code, min, signal, max, location and category_id
                         'created_at' => $request->date . " 00:00:00"
@@ -305,12 +310,12 @@ class ProductController extends Controller
             $input['logged_by'] = Auth::user()->id;
             $input['shop_id'] = get_b();
             $input['category_id'] = $request->category;
-            $input['min'] = $request->min;
-            $input['max'] = $request->max;
+            $input['min'] = $request->filled('min') ? $request->min : 0;
+            $input['max'] = $request->filled('max') ? $request->max : 1;
             $input['location'] = $request->location;
             $input['code'] = $request->code;
             $input['signal'] = $request->signal;
-            $input['price'] = round($request->price, 2);
+            $input['price'] = CurrencyConverter::invert($request->price);
 
             if ($request->file('image') != null) {
                 $image = explode('/', $request->image->store('public/files'))[1];
@@ -441,7 +446,7 @@ class ProductController extends Controller
             return redirect()->back();
         }
         $item->name = $request->name;
-        $item->price = round($request->price, 2);
+        $item->price = CurrencyConverter::invert(round($request->price, 2));
         $item->description = $request->description;
         $item->category_id = $request->category;
         $item->min = $request->min;

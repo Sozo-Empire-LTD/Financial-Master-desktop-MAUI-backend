@@ -28,7 +28,7 @@
                                 <th>@lang("vendor/purchaseorder.Min Quantity")</th>
                                 <th>@lang("general.Quantity")</th>
                                 <th>@lang("general.Price")</th>
-                                <th>@lang("general.Total") (XAF)</th>
+                                <th>@lang("general.Total") ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -53,8 +53,8 @@
 {{--                                    </td>--}}
                                     <td>{{ $product->min }}</td>
                                     <td>{{ $product->quantity }}</td>
-                                    <td>{{ $product->price }}</td>
-                                    <td>{{ $product->quantity * $product->price }}</td>
+                                    <td>{{ App\Helpers\CurrencyConverter::convert($product->price) }}</td>
+                                    <td>{{ App\Helpers\CurrencyConverter::convert($product->quantity * $product->price) }}</td>
                                     @php $total += $product->quantity * $product->price @endphp
                                 </tr>
                             @endforeach
@@ -67,7 +67,7 @@
 {{--                            <th>{{ collect($products)->pluck('min')->sum() }}</th>--}}
                             <th>-</th>
                             {{--                                <th>Payment Status</th>--}}
-                            <th>{{$total}}</th>
+                            <th>{{App\Helpers\CurrencyConverter::convert($total)}}</th>
                         </tr>
                         </tbody>
                     </table>
@@ -118,7 +118,7 @@
 {{--                            @php--}}
 {{--                                $total += $product->amount;--}}
 {{--                            @endphp--}}
-{{--                            {{$product->amount}}--}}
+{{--                            {{App\Helpers\CurrencyConverter::convert($product->amount)}}--}}
 {{--                        </td>--}}
 {{--                    </tr>--}}
 {{--                @endforeach--}}
@@ -129,7 +129,7 @@
 {{--                    <th></th>--}}
 {{--                    <th></th>--}}
 {{--                    --}}{{--                                <th>Payment Status</th>--}}
-{{--                    <th>XAF {{$total}}</th>--}}
+{{--                    <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{App\Helpers\CurrencyConverter::convert($total)}}</th>--}}
 {{--                    <th style="width: 125px;"></th>--}}
 {{--                </tr>--}}
 {{--                </tbody>--}}

@@ -18,6 +18,4 @@ return [
     "Search Item by Name , Category or Description" => "Search Item by Name , Category or Description",
     "Type to search" => "Type to search",
     "Promo Price" => "Promo Price",
-    "Select Shop" => "Select Shop",
-
 ];

@@ -104,7 +104,7 @@
                                 <tr>
                                     <td>{{ $transaction->type->name }}</td>
                                     <td>{{ $transaction->created_at->format('d/m/Y') }}</td>
-                                    <td>{{ $transaction->amount }} @lang('general.XAF')</td>
+                                    <td>{{App\Helpers\CurrencyConverter::convert($transaction->amount)}} {{App\Helpers\CurrencyConverter::getCurrencyCode()}}</td>
                                     <td>
                                         <x-transaction-detail :type="$transaction->type_id" :slug="$transaction->slug" />
                                     </td>
@@ -121,7 +121,7 @@
                             <tr>
                                 <th>@lang('general.Total')</th>
                                 <th></th>
-                                <th>XAF <strong>{{ $allTransAmount }}</strong></th>
+                                <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} <strong>{{App\Helpers\CurrencyConverter::convert($allTransAmount)}}</strong></th>
                                 <th style="width: 125px;"></th>
                             </tr>
                         </tbody>

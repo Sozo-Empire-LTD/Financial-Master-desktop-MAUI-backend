@@ -118,7 +118,7 @@
                                             @php
                                                 $total += $defect->total();
                                             @endphp
-                                            {{ $defect->total() }}
+                                            {{ App\Helpers\CurrencyConverter::convert($defect->total()) }}
                                         </td>
                                         <td>
                                             @if (Auth::user()->hasPermissions(get_b(), 'delete_transactions'))
@@ -164,7 +164,7 @@
                                     <th></th>
                                     <th></th>
                                     {{--                                <th>Payment Status</th> --}}
-                                    <th>XAF {{ $total }}</th>
+                                    <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($total) }}</th>
                                     <th style="width: 125px;"></th>
                                 </tr>
                             </tbody>

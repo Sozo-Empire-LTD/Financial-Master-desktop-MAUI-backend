@@ -7,9 +7,35 @@
             <div class="widget-rounded-circle card-box">
                 <div class="row">
                     <div class="col-6">
-                        <div class="avatar-lg rounded-circle bg-soft-primary border">
-                            <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
-                        </div>
+                    <div class="avatar-lg rounded-circle bg-soft-primary border">
+                        @php
+                            $businessId = get_b();
+                            $business = App\Business::find(get_b());
+                            $currencyCode = $business->business_currency;
+                        @endphp
+
+                        @switch($currencyCode)
+                            @case('XAF')
+                                <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
+                                @break
+
+                            @case('NGN')
+                                <i class="fe-dollar-signa font-22 avatar-title text-primary"></i>
+                                @break
+
+                            @case('USD')
+                                <i class="fe-dollar-signb font-22 avatar-title text-primary"></i>
+                                @break
+
+                            @case('EUR')
+                                <i class="fe-dollar-signc font-22 avatar-title text-primary"></i>
+                                @break
+
+                            @default
+                                <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
+                        @endswitch
+                    </div>
+
                     </div>
                     <div class="col-6">
                         <div class="text-right">
@@ -26,7 +52,32 @@
                 <div data-toggle="tooltip" data-placement="bottom" title="Click to View Weekly Chart" class="row">
                     <div class="col-6">
                         <div class="avatar-lg rounded-circle bg-soft-success border">
-                            <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
+                        @php
+                            $businessId = get_b();
+                            $business = App\Business::find(get_b());
+                            $currencyCode = $business->business_currency;
+                        @endphp
+
+                        @switch($currencyCode)
+                            @case('XAF')
+                                <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
+                                @break
+
+                            @case('NGN')
+                                <i class="fe-dollar-signa font-22 avatar-title text-primary"></i>
+                                @break
+
+                            @case('USD')
+                                <i class="fe-dollar-signb font-22 avatar-title text-primary"></i>
+                                @break
+
+                            @case('EUR')
+                                <i class="fe-dollar-signc font-22 avatar-title text-primary"></i>
+                                @break
+
+                            @default
+                                <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
+                        @endswitch
                         </div>
                     </div>
                     <div class="col-6">
@@ -44,7 +95,32 @@
                 <div data-toggle="tooltip" data-placement="bottom" title="Click to View Monthly Chart" class="row">
                     <div class="col-6">
                         <div class="avatar-lg rounded-circle bg-soft-info border">
-                            <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
+                        @php
+                            $businessId = get_b();
+                            $business = App\Business::find(get_b());
+                            $currencyCode = $business->business_currency;
+                        @endphp
+
+                        @switch($currencyCode)
+                            @case('XAF')
+                                <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
+                                @break
+
+                            @case('NGN')
+                                <i class="fe-dollar-signa font-22 avatar-title text-primary"></i>
+                                @break
+
+                            @case('USD')
+                                <i class="fe-dollar-signb font-22 avatar-title text-primary"></i>
+                                @break
+
+                            @case('EUR')
+                                <i class="fe-dollar-signc font-22 avatar-title text-primary"></i>
+                                @break
+
+                            @default
+                                <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
+                        @endswitch
                         </div>
                     </div>
                     <div class="col-6">
@@ -62,7 +138,32 @@
                 <div class="row">
                     <div class="col-6">
                         <div class="avatar-lg rounded-circle bg-soft-warning border">
-                            <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
+                        @php
+                            $businessId = get_b();
+                            $business = App\Business::find(get_b());
+                            $currencyCode = $business->business_currency;
+                        @endphp
+
+                        @switch($currencyCode)
+                            @case('XAF')
+                                <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
+                                @break
+
+                            @case('NGN')
+                                <i class="fe-dollar-signa font-22 avatar-title text-primary"></i>
+                                @break
+
+                            @case('USD')
+                                <i class="fe-dollar-signb font-22 avatar-title text-primary"></i>
+                                @break
+
+                            @case('EUR')
+                                <i class="fe-dollar-signc font-22 avatar-title text-primary"></i>
+                                @break
+
+                            @default
+                                <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
+                        @endswitch
                         </div>
                     </div>
                     <div class="col-6">
@@ -75,22 +176,22 @@
             </div> <!-- end widget-rounded-circle-->
         </div> <!-- end col-->
     </div>
-   
+
         @if(\Auth::user()->hasRole(get_b(), 'admin'))
             <form action="{{ route('selectDay') }}" method="post" id="selectDayForm">
                 @csrf
                 <label for="selectedDay">Select First Week Day:</label>
                 <select name="selectedDay" id="selectedDay">
                     @foreach(['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'] as $day)
-                        <option value="{{ $day }}" {{ old('selectedDay', App\Business::getSelectedDay()) === $day ? 'selected' : '' }}>
+                        <option class="custom-select" value="{{ $day }}" {{ old('selectedDay', App\Business::getSelectedDay()) === $day ? 'selected' : '' }}>
                             {{ $day }}
                         </option>
                     @endforeach
                 </select>
             </form>
         @endif
-    
-    
+
+
 
     <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
     <script>
@@ -134,12 +235,13 @@
                         <tbody>
                             @if (App\Business::find(get_b()) != null)
                                 @forelse(App\Business::find(get_b())->transactions()->latest()->paginate(20) as $transaction)
-                                    <tr>
+
+                                <tr>
                                         <td>{{ ucwords($transaction->user->first_name) }}
                                             {{ ucwords($transaction->user->last_name) }}</td>
                                         <td>{{ $transaction->type->name }}</td>
                                         <td>{{ $transaction->created_at->format('d/m/y') }}</td>
-                                        <td>{{ $transaction->amount }} XAF</td>
+                                    <td>{{ App\Helpers\CurrencyConverter::convert($transaction->amount) }} {{App\Helpers\CurrencyConverter::getCurrencyCode()}}</td>
                                         <td>
                                             <x-transaction-detail :type="$transaction->type_id" :slug="$transaction->slug" />
                                         </td>
@@ -250,6 +352,7 @@
 
 
         }
+
 
         function calculate(value) {
 

@@ -14,13 +14,17 @@
         "fideloper/proxy": "^4.4",
         "fruitcake/laravel-cors": "^1.0",
         "guzzlehttp/guzzle": "^6.3",
+        "illuminate/http": "*",
+        "ladumor/laravel-pwa": "^0.0.4",
         "laravel/framework": "^7.0",
         "laravel/tinker": "^2.0",
         "laravel/ui": "^2.1",
         "laravelcollective/html": "^6.2",
         "maatwebsite/excel": "^3.1",
+        "nesbot/carbon": "^2.72",
         "simplesoftwareio/simple-qrcode": "^4.2",
-        "snapappointments/bootstrap-select": "^1.13"
+        "snapappointments/bootstrap-select": "^1.13",
+        "spatie/laravel-responsecache": "^6.6"
     },
     "require-dev": {
         "facade/ignition": "^2.0",

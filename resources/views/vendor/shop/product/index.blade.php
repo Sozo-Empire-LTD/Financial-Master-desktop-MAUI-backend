@@ -75,7 +75,7 @@
                                         data-style="btn-white text-dark" date-width='100px' name="sort" id="status-select">
 
                                         <option value="all" {{ !isset($search['sort']) && $search['sort'] === 'all' ? 'selected' : '' }} >@lang('general.Name')</option>
-                                       
+
                                         <option value="price" {{ isset($search['sort']) && $search['sort'] === 'price' ? 'selected' : '' }} >@lang('general.Price')</option>
                                     </select>
                                 </div>
@@ -94,7 +94,7 @@
                                         @endforeach
                                     </select>
                                 </div>
-                                
+
                                 <div class="col-md-2 mt-3 mt-md-3">
                                 <select name="category" class="selectpicker border rounded show-tick"
                                         data-live-search="true" data-width="fit" data-style="btn-white">
@@ -105,7 +105,7 @@
                                 </select>
                             </div>
 
-                               
+
                                 <div class="col-md-2 text-right d-flex align-items-end">
                                     <button class="btn btn-success btn-sm h-50 m-3"
                                         type="submit">@lang('general.Filter')</button>
@@ -178,7 +178,7 @@
                                 class="btn btn-primary btn-xs waves-effect waves-light"><i class="mdi mdi-eye"></i>
                                 @lang('general.View')</a>
                             <button
-                                onclick="addToCart('{{ $product->id }}','{{ addslashes($product->name) }}','{{ $product->price }}','{{ $product->image() }}','{{ addslashes($product->description) }}','{{ addslashes($product->slug) }}','{{ $product->C_quantity() }}','{{ route('user.shop.sales.create') }}')"
+                                onclick="addToCart('{{ $product->id }}','{{ addslashes($product->name) }}','{{ calculatePromoPrice($product->id) }}','{{ $product->image() }}','{{ addslashes($product->description) }}','{{ addslashes($product->slug) }}','{{ $product->C_quantity() }}','{{ route('user.shop.sales.create') }}')"
                                 class="btn btn-warning btn-xs waves-effect waves-light"><i class="mdi mdi-cart-plus"></i>
                                 @lang('general.Sell')
                             </button>
@@ -210,7 +210,7 @@
                                 <h5 class="m-0"> <span class="text-muted">{{ $product->C_quantity() }}pcs</span></h5>
                             </div>
                             <div class="col-6">
-                                XAF {{ $product->price }}
+                                 {{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($product->price) }}
                             </div>
                         </div> <!-- end row -->
                     </div> <!-- end product info-->

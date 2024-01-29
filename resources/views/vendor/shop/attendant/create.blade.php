@@ -95,9 +95,9 @@
                                 <thead class="thead-dark">
                                     <tr>
                                         <th class="first-col" style="width: 30%;">@lang('general.Product Name')</th>
-                                        <th class="second-col">@lang('general.Price') (XAF)</th>
+                                        <th class="second-col">@lang('general.Price') ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
                                         <th>@lang('general.Quantity')</th>
-                                        <th>@lang('general.Total') (XAF)</th>
+                                        <th>@lang('general.Total') ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
                                         <th>@lang('general.Action')</th>
                                     </tr>
                                 </thead>
@@ -172,7 +172,7 @@
                         <tr>
                             <th>@lang('general.Total')</th>
                             <th></th>
-                            <th style="font-size: 70px; font-family: monospace; " colspan="2">XAF {{ $total }}
+                            <th style="font-size: 70px; font-family: monospace; " colspan="2">{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ $total }}
                             </th>
                         </tr>
                         <tr>
@@ -184,7 +184,7 @@
                                 <th>@lang('general.Amount Payed')</th>
                                 <th></th>
                                 <th></th>
-                                <th>XAF {{ $sale->debt->paid }}</th>
+                                <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ $sale->debt->paid }}</th>
                             </tr>
                         @endif
                         @if ($sale->debt != null && $sale->debt->company != null)
@@ -199,7 +199,7 @@
                                 <th>@lang('general.Debt')</th>
                                 <th></th>
                                 <th></th>
-                                <th>XAF -{{ $total - $sale->debt->paid }}</th>
+                                <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} -{{ $total - $sale->debt->paid }}</th>
                             </tr>
                         @endif
                     </tbody>
@@ -437,7 +437,15 @@
         function promos(item) {
             if (item.promotions && item.promotions.length > 0) {
                 let promo = item.promotions[0];
-                return calculator(item.price, promo)
+
+                // Check if the promotion has an end date and if it has already passed
+                if (promo.end_date && new Date(promo.end_date) < new Date()) {
+                    // The promotion has ended, so return the original price
+                    return item.price;
+                }
+
+                // The promotion is still valid, so apply the discount
+                return calculator(item.price, promo);
             } else {
                 return item.price;
             }

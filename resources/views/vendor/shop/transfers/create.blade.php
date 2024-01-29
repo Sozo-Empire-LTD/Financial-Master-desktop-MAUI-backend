@@ -114,9 +114,9 @@
                             <thead class="thead-dark">
                                 <tr>
                                     <th>@lang('general.Product Name')</th>
-                                    <th>@lang('general.Price') (XAF)</th>
+                                    <th>@lang('general.Price') ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
                                     <th>@lang('general.Quantity')</th>
-                                    <th style="width: 20%;">@lang('general.Total') (XAF)</th>
+                                    <th style="width: 20%;">@lang('general.Total') ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
                                     <th style="width: 125px;">@lang('general.Action')</th>
                                 </tr>
                             </thead>
@@ -232,7 +232,7 @@
                 item = cart[i];
                 html += "<tr>" +
                     "<td>" + item.name + "</td>" +
-                    "<td><input type='number' min=0 value='" + item.price + "' onchange=upDatePrice('" + item.id +
+                    "<td><input type='number' min=0 step='0.01' value='" + item.price + "' onchange=upDatePrice('" + item.id +
                     "',this.value) class='form-control'></td>" +
                     "<td><input  type='number' max=" + item.max + " value='" + item.quantity +
                     "' onchange=upDateQuantity('" + item.id + "',this.value) class='form-control'></td>" +
@@ -297,11 +297,20 @@
         function promos(item) {
             if (item.promotions && item.promotions.length > 0) {
                 let promo = item.promotions[0];
-                return calculator(item.price, promo)
+
+                // Check if the promotion has an end date and if it has already passed
+                if (promo.end_date && new Date(promo.end_date) < new Date()) {
+                    // The promotion has ended, so return the original price
+                    return item.price;
+                }
+
+                // The promotion is still valid, so apply the discount
+                return calculator(item.price, promo);
             } else {
                 return item.price;
             }
         }
+
 
         function calculator(price, promo) {
             console.dir(promo)

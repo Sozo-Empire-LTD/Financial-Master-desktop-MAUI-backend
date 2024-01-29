@@ -52,7 +52,7 @@
                                 {{ $income->category->name }}
                             </td>
                             <td>{{ $income->title }}</td>
-                            <td>XAF {{ $income->amount }}</td>
+                            <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($income->amount) }}</td>
                             @php
                                 $total += $income->amount;
                             @endphp
@@ -69,7 +69,7 @@
                         <th></th>
 
                         {{--                                <th>Payment Status</th> --}}
-                        <th>XAF {{ $total }}</th>
+                        <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($total) }}</th>
                         <th style="width: 125px;"></th>
                     </tr>
 

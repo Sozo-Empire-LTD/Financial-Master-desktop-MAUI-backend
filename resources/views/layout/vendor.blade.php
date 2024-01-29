@@ -294,6 +294,39 @@ if (get_b() == null && $user->business()->count() > 0) {
                         </a>
                     </div>
                 </li>
+                <li class="dropdown float-left notification-list">
+                    <a class="nav-link dropdown-toggle nav-user mr-0 waves-effect waves-light" role="button"
+                        data-toggle="dropdown" aria-haspopup="false" aria-expanded="false">
+                        <i class="mdi mdi-currency-chf"></i>
+                    </a>
+                    <div class="dropdown-menu m-2">
+                        @php
+                            $business = \App\Business::find(get_b());
+                        @endphp
+                        <form id="updateCurrencyForm" action="{{ route('business.update-currency', $business->id) }}"
+                            method="post">
+                            @csrf
+                            @method('PATCH')
+                            {{-- class="dropdown-item notify-item" --}}
+                            {{-- class="bg-dark color-gray" style="color: gray;" --}}
+                            {{-- class="selectpicker rounded show-tick" data-width="fit" data-style="btn-white" --}}
+                            <select name="business_currency" class="custom-select" onchange="updateCurrency()" class="bg-dark color-gray"
+                                style="color: gray;">
+                                <option value="XAF" class="dropdown-item notify-item" {{ $business->business_currency === 'XAF' ? 'selected' : '' }}>
+                                    XAF</option>
+                                <option value="NGN" class="dropdown-item notify-item" {{ $business->business_currency === 'NGN' ? 'selected' : '' }}>
+                                    NGN</option>
+                                <option value="USD" class="dropdown-item notify-item" {{ $business->business_currency === 'USD' ? 'selected' : '' }}>
+                                    USD</option>
+                                <option value="EUR" class="dropdown-item notify-item" {{ $business->business_currency === 'EUR' ? 'selected' : '' }}>
+                                    EUR</option>
+
+                                <!-- Add more currency options as needed -->
+                            </select>
+                        </form>
+                    </div>
+                </li>
+
             </ul>
         </div>
         @if (!Route::is('user.org.create'))
@@ -504,6 +537,14 @@ if (get_b() == null && $user->business()->count() > 0) {
                                         @endif
                                         @if (\App\Business::find(get_b())->isShop())
                                             <li>
+                                                <a href="{{ route('user.daily_sales_report') }}">
+                                                    <i class="fe-shopping-cart"></i>
+                                                    <span> @lang('general.Daily Sales Report')</span>
+                                                </a>
+                                            </li>
+                                        @endif
+                                        @if (\App\Business::find(get_b())->isShop())
+                                            <li>
                                                 <a href="{{ route('user.transfers_report') }}">
                                                     <i class=" mdi mdi-share "></i>
                                                     <span> @lang('general.Transfers Report')</span>
@@ -585,6 +626,19 @@ if (get_b() == null && $user->business()->count() > 0) {
                                                     <span>@lang('general.Roles')</span>
                                                 </a>
                                             </li>
+                                            @php
+                                                $allowb = \App\BusinessAllow::where('business_id', $business->id)->first();
+                                            @endphp
+
+                                            @if ($allowb && $allowb->rate_change === 'YES')
+                                                <li>
+                                                    <a href="{{ route('user.permissions.rates') }}">
+                                                        <i class="fe-airplay"></i>
+                                                        <span>@lang('general.Rates')</span>
+                                                    </a>
+                                                </li>
+                                            @endif
+
                                         </ul>
                                     @endif
                                 @endif
@@ -703,6 +757,11 @@ if (get_b() == null && $user->business()->count() > 0) {
             });
         }
 
+        function updateCurrency() {
+            // Use JavaScript to submit the form when the dropdown changes
+            document.getElementById('updateCurrencyForm').submit();
+        }
+
         document.addEventListener('DOMContentLoaded', function() {
             var button = document.querySelector('.button-menu-mobile');
             var menuItems = document.querySelectorAll('#side-bar-menu li');
@@ -726,6 +785,15 @@ if (get_b() == null && $user->business()->count() > 0) {
     <!-- Start of HubSpot Embed Code -->
     <script type="text/javascript" id="hs-script-loader" async defer src="//js-eu1.hs-scripts.com/143874535.js"></script>
     <!-- End of HubSpot Embed Code -->
+
+    {{-- <script src="{{ asset('/sw.js') }}"></script>
+    <script>
+        if (!navigator.serviceWorker.controller) {
+            navigator.serviceWorker.register("/sw.js").then(function(reg) {
+                console.log("Service worker has been registered for scope:" + reg.scope);
+            });
+        }
+    </script> --}}
 
 </body>
 

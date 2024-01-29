@@ -7,12 +7,37 @@
                 <div class="row">
                     <div class="col-6">
                         <div class="avatar-lg rounded-circle bg-soft-success border-success border">
-                            <i class="fe-dollar-sign font-22 avatar-title text-success"></i>
+                        @php
+                            $businessId = get_b();
+                            $business = App\Business::find(get_b());
+                            $currencyCode = $business->business_currency;
+                        @endphp
+
+                        @switch($currencyCode)
+                            @case('XAF')
+                                <i class="fe-dollar-sign font-22 avatar-title text-success"></i>
+                                @break
+
+                            @case('NGN')
+                                <i class="fe-dollar-signa font-22 avatar-title text-success"></i>
+                                @break
+
+                            @case('USD')
+                                <i class="fe-dollar-signb font-22 avatar-title text-success"></i>
+                                @break
+
+                            @case('EUR')
+                                <i class="fe-dollar-signc font-22 avatar-title text-success"></i>
+                                @break
+
+                            @default
+                                <i class="fe-dollar-sign font-22 avatar-title text-success"></i>
+                        @endswitch
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="text-right">
-                            <h3 class="text-dark mt-1">XAF <span data-plugin="counterup"> {{ net_sales(get_b()) }}</span>
+                            <h3 class="text-dark mt-1">{{App\Helpers\CurrencyConverter::getCurrencyCode()}} <span data-plugin="counterup"> {{ App\Helpers\CurrencyConverter::convert(net_sales(get_b())) }}</span>
                             </h3>
                             <p class="text-muted mb-1 text-truncate">@lang('general.Sales')</p>
                         </div>
@@ -26,12 +51,37 @@
                 <div class="row">
                     <div class="col-6">
                         <div class="avatar-lg rounded-circle bg-soft-primary border-primary border">
-                            <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
+                        @php
+                            $businessId = get_b();
+                            $business = App\Business::find(get_b());
+                            $currencyCode = $business->business_currency;
+                        @endphp
+
+                        @switch($currencyCode)
+                            @case('XAF')
+                                <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
+                                @break
+
+                            @case('NGN')
+                                <i class="fe-dollar-signa font-22 avatar-title text-primary"></i>
+                                @break
+
+                            @case('USD')
+                                <i class="fe-dollar-signb font-22 avatar-title text-primary"></i>
+                                @break
+
+                            @case('EUR')
+                                <i class="fe-dollar-signc font-22 avatar-title text-primary"></i>
+                                @break
+
+                            @default
+                                <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
+                        @endswitch
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="text-right">
-                            <h3 class="text-dark mt-1">XAF <span data-plugin="counterup"> {{ net_income(get_b()) }}</span>
+                            <h3 class="text-dark mt-1">{{App\Helpers\CurrencyConverter::getCurrencyCode()}} <span data-plugin="counterup"> {{ App\Helpers\CurrencyConverter::convert(net_income(get_b())) }}</span>
                             </h3>
                             <p class="text-muted mb-1 text-truncate">Other income</p>
                         </div>
@@ -45,12 +95,37 @@
                 <div class="row">
                     <div class="col-6">
                         <div class="avatar-lg rounded-circle bg-soft-warning border-warning border">
-                            <i class="fe-dollar-sign font-22 avatar-title text-warning"></i>
+                        @php
+                            $businessId = get_b();
+                            $business = App\Business::find(get_b());
+                            $currencyCode = $business->business_currency;
+                        @endphp
+
+                        @switch($currencyCode)
+                            @case('XAF')
+                                <i class="fe-dollar-sign font-22 avatar-title text-warning"></i>
+                                @break
+
+                            @case('NGN')
+                                <i class="fe-dollar-signa font-22 avatar-title text-warning"></i>
+                                @break
+
+                            @case('USD')
+                                <i class="fe-dollar-signb font-22 avatar-title text-warning"></i>
+                                @break
+
+                            @case('EUR')
+                                <i class="fe-dollar-signc font-22 avatar-title text-warning"></i>
+                                @break
+
+                            @default
+                                <i class="fe-dollar-sign font-22 avatar-title text-warning"></i>
+                        @endswitch
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="text-right">
-                            <h3 class="text-dark mt-1">XAF <span data-plugin="counterup">{{ round($value1, 2) }}</span></h3>
+                            <h3 class="text-dark mt-1">{{App\Helpers\CurrencyConverter::getCurrencyCode()}} <span data-plugin="counterup">{{ round(App\Helpers\CurrencyConverter::convert($value1), 2) }}</span></h3>
                             <p class="text-muted mb-1 text-truncate">Today's Income</p>
                         </div>
                     </div>
@@ -95,7 +170,7 @@
                                         <td>{{ $income->title }}</td>
                                         <td>{{ $income->created_at->format('d/m/Y') }}</td>
                                         <td>{{ $income->created_at->format('d/m/Y') }}</td>
-                                        <td class="text-right">{{ $income->amount }} XAF</td>
+                                        <td class="text-right">{{ App\Helpers\CurrencyConverter::convert($income->amount) }} {{App\Helpers\CurrencyConverter::getCurrencyCode()}}</td>
                                     </tr>
                                     @php
                                         $total += $income->amount;
@@ -108,7 +183,7 @@
                                     <th></th>
                                     <th></th>
                                     <th>@lang('general.Total')</th>
-                                    <th class="text-right">{{ $total }}</th>
+                                    <th class="text-right">{{ App\Helpers\CurrencyConverter::convert($total) }}</th>
                                 </tr>
                             </tbody>
                         </table>

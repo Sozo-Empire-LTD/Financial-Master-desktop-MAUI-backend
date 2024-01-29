@@ -6,7 +6,9 @@ use App\Business;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Mail\Businesses;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use App\Currency;
 
 class BusinessController extends Controller
 {
@@ -33,6 +35,85 @@ class BusinessController extends Controller
         $data['businesses'] = $businesses;
         $data['search'] = $search;
         return view('admin.business.index')->with($data);
+    }
+
+    public function updateRateChange(Request $request, $id)
+    {
+        $orgsid = $id;
+
+        DB::table('business_allow')->updateOrInsert(
+            ['business_id' => $orgsid],
+            ['rate_change' => $request->input('rate_change')]
+        );
+
+        return redirect()->back()->with('success', 'Rate Change updated successfully!');
+    }
+    public function updateSplitSale(Request $request, $id)
+    {
+        $orgsid = $id;
+
+        DB::table('business_allow')->updateOrInsert(
+            ['business_id' => $orgsid],
+            ['split_sales' => $request->input('split_sales')]
+        );
+
+        return redirect()->back()->with('success', 'Rate Change updated successfully!');
+    }
+
+    public function updateRatez(Request $request)
+    {
+        try {
+            // Validate the form data
+            $request->validate([
+                'xaf' => 'required|numeric|min:0',
+                'ngn' => 'required|numeric|min:0',
+                'usd' => 'required|numeric|min:0',
+                'eur' => 'required|numeric|min:0',
+            ]);
+
+            // Update rates in the Currency table
+            $this->updateRate(1, $request->input('xaf')); // XAF
+            $this->updateRate(2, $request->input('ngn')); // NGN
+            $this->updateRate(3, $request->input('usd')); // USD
+            $this->updateRate(4, $request->input('eur')); // EUR
+
+            return redirect()->back()->with('success', 'Currency rates updated successfully');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Error updating currency rates: ' . $e->getMessage());
+        }
+    }
+
+    private function updateRate($currencyId, $newRate)
+    {
+        // Find the Currency record by ID
+        $currency = Currency::find($currencyId);
+
+        if ($currency) {
+            // Update the rate for the found Currency record
+            $currency->rate = $newRate;
+            $currency->save();
+        }
+    }
+
+
+
+
+
+    public function updateCurrency(Request $request, $id)
+    {
+        $business = Business::findOrFail($id);
+
+        // Check if the logged-in user is associated with the business
+        if (auth()->user()->id == $business->logged_by) {
+            $business->update(['previous_currency' => $business->business_currency]);
+            $business->update(['business_currency' => $request->business_currency]);
+
+            // Redirect back with a success message
+            return redirect()->back()->with('success', 'Currency updated successfully');
+        }
+
+        // Redirect back with an error message
+        return redirect()->back()->with('error', 'Unauthorized action');
     }
 
     public function update_business_members(Request $request)
@@ -76,7 +157,9 @@ class BusinessController extends Controller
 
     public function status(Request $request, $slug)
     {
-        $data['org'] = \App\Business::whereSlug($slug)->first();
+        $findb = \App\Business::whereSlug($slug)->first();
+        $data['org'] = $findb;
+        $data['businessallow'] = \App\BusinessAllow::where('business_id', $findb->id)->first();
         $data['title'] = $data['org']->name;
         return view('admin.business.show')->with($data);
     }

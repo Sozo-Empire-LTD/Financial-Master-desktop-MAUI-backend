@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Log;
 use App\Category;
 use App\Imports\ExpenseImport;
 use Maatwebsite\Excel\Facades\Excel;
+use App\Helpers\CurrencyConverter;
 
 class ExpensesController extends Controller
 {
@@ -143,6 +144,7 @@ class ExpensesController extends Controller
                         $expense['business_id'] = $businessId;
                         $expense['logged_by'] = Auth::user()->id;
 
+
                         Expenses::create($expense);
                     }
 
@@ -167,7 +169,7 @@ class ExpensesController extends Controller
                     foreach ($dData as $item) {
                         // Store each cart item as a separate Expense record
                         $expense = new Expenses();
-                        $expense->amount = $item['amount'];
+                        $expense->amount = CurrencyConverter::invert($item['amount']);
                         $expense->title = $item['title'];
                         $expense->comment = $item['comment'];
                         $date = new DateTime();
@@ -183,7 +185,7 @@ class ExpensesController extends Controller
 
                         // Store a corresponding Transaction record
                         $transaction = new Transactions();
-                        $transaction->amount = $item['amount'];
+                        $transaction->amount = CurrencyConverter::invert($item['amount']);
                         $transaction->business_id = get_b();
                         $transaction->logged_by = Auth::user()->id;
                         $transaction->type_id = 3; // Assuming 3 represents expense type
@@ -242,7 +244,7 @@ class ExpensesController extends Controller
                 'expenses_category' => 'required'
             ]);
 
-            $expense->amount = $request->amount;
+            $expense->amount = CurrencyConverter::invert($request->amount);
             $expense->expenses_category = $request->expenses_category;
             $expense->comment = $request->comment;
             $expense->title = $request->title;

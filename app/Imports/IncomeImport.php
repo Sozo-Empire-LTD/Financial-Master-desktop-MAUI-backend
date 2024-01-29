@@ -5,6 +5,7 @@ namespace App\Imports;
 use App\Income;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
+use App\Helpers\CurrencyConverter;
 
 class IncomeImport implements ToModel, WithHeadingRow
 {
@@ -18,7 +19,7 @@ class IncomeImport implements ToModel, WithHeadingRow
         return new Income([
             'id' => $row['#'],
             'title' => $row['Category'],
-            'amount' => $row['Amount'],
+            'amount' => CurrencyConverter::impinvert($row['Amount']),
         ]);
     }
 }

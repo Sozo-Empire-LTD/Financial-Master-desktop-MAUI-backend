@@ -109,9 +109,9 @@
                                             @endif
                                         </td>
                                         <td>
-                                            {{ $debt->paid }}
+                                            {{ App\Helpers\CurrencyConverter::convert($debt->paid )}}
                                         </td>
-                                        <td>{{ $debt->total }}</td>
+                                        <td>{{ App\Helpers\CurrencyConverter::convert($debt->total) }}</td>
                                         <td>
                                             @if ($debt->status === 'PENDING')
                                                 <button data-toggle="modal" data-target="#modals{{ $debt->id }}"

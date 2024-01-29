@@ -24,7 +24,9 @@ class Business extends Model
         'about',
         'logo',
         'slug',
-        'logged_by'
+        'logged_by',
+        'business_currency',
+        'previous_currency'
     ];
 
     public function isMine()

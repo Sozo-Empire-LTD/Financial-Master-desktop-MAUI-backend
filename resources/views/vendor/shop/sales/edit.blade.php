@@ -65,9 +65,9 @@
                                 <thead class="thead-dark">
                                     <tr>
                                         <th class="first-col">@lang('general.Product Name')</th>
-                                        <th class="second-col">@lang('general.Price') (XAF)</th>
+                                        <th class="second-col">@lang('general.Price') ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
                                         <th>@lang('general.Quantity')</th>
-                                        <th>@lang('general.Total') (XAF)</th>
+                                        <th>@lang('general.Total') ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
                                     </tr>
                                 </thead>
                                 <tbody id="sales_body">
@@ -104,7 +104,7 @@
         @foreach ($sales->salesProduct as $product)
             addToCart('{{ $product->product->id }}',
                 '{{ $product->product->name }}',
-                '{{ $product->price }}',
+                '{{ App\Helpers\CurrencyConverter::convert($product->price) }}',
                 '',
                 '',
                 '{{ $product->product->slug }}',

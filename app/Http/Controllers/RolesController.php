@@ -5,11 +5,13 @@ namespace App\Http\Controllers;
 use App\Roles;
 use App\Permission;
 use App\Business;
+use App\BusinessAllow;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\RolePermission;
+use App\BusinessRate;
 
 class RolesController extends Controller
 {
@@ -35,6 +37,98 @@ class RolesController extends Controller
         } catch (\Exception $e) {
             return $e->getMessage(); // For debugging purposes, replace this with appropriate error handling
         }
+    }
+
+    public function ratesUpdate(Request $request)
+    {
+        $business = Business::find(get_b());
+        $businessAllow = BusinessAllow::where('business_id', get_b())->first();
+
+        // Check if rate_change is set to 'YES'
+        if ($businessAllow && $businessAllow->rate_change === 'YES') {
+            // Your logic here
+            $data['title'] = "Edit Role";
+            $businessId = get_b();
+            $data['business'] = $business;
+            $existingRates = BusinessRate::where('business_id', $businessId)
+                ->whereIn('currency_id', [1, 2, 3, 4])
+                ->first();
+
+            // Check if a record is found
+            if ($existingRates) {
+                // Access the rates for a specific currency_id
+                $xafRate = $existingRates->where('currency_id', 1)->first()->rate;
+                $ngnRate = $existingRates->where('currency_id', 2)->first()->rate;
+                $usdRate = $existingRates->where('currency_id', 3)->first()->rate;
+                $eurRate = $existingRates->where('currency_id', 4)->first()->rate;
+            } else {
+                // No record found
+                $xafRate = $ngnRate = $usdRate = $eurRate = null;
+            }
+
+            $data['existingRates'] = $existingRates;
+            $data['xafRate'] = $xafRate;
+            $data['ngnRate'] = $ngnRate;
+            $data['usdRate'] = $usdRate;
+            $data['eurRate'] = $eurRate;
+
+            return view('permissions.rates')->with($data);
+        } else {
+            // If rate_change is not set to 'YES', handle accordingly
+            // For example, redirect to another page or show an error message
+            return redirect()->route('some.other.route')->with('error', 'Rate change not allowed');
+        }
+    }
+
+
+    public function updateRates(Request $request)
+    {
+        // Validate the request data as needed
+        $validatedData = $request->validate([
+            'xaf' => 'required|numeric',
+            'ngn' => 'required|numeric',
+            'usd' => 'required|numeric',
+            'eur' => 'required|numeric',
+        ]);
+
+        // Get the currently logged-in business
+        $businessId = get_b();
+
+        // Check if records exist for the business in the business_rate table
+        $existingRates = BusinessRate::where('business_id', $businessId)->whereIn('currency_id', [1, 2, 3, 4])->get();
+
+        if ($existingRates->isEmpty()) {
+            // Create new records if none exist
+            $newRates = [
+                ['business_id' => $businessId, 'currency_id' => 1, 'rate' => $validatedData['xaf']],
+                ['business_id' => $businessId, 'currency_id' => 2, 'rate' => $validatedData['ngn']],
+                ['business_id' => $businessId, 'currency_id' => 3, 'rate' => $validatedData['usd']],
+                ['business_id' => $businessId, 'currency_id' => 4, 'rate' => $validatedData['eur']],
+            ];
+
+            BusinessRate::insert($newRates);
+        } else {
+            // Update existing records
+            $existingRates->each(function ($rate) use ($validatedData) {
+                switch ($rate->currency_id) {
+                    case 1:
+                        $rate->update(['rate' => $validatedData['xaf']]);
+                        break;
+                    case 2:
+                        $rate->update(['rate' => $validatedData['ngn']]);
+                        break;
+                    case 3:
+                        $rate->update(['rate' => $validatedData['usd']]);
+                        break;
+                    case 4:
+                        $rate->update(['rate' => $validatedData['eur']]);
+                        break;
+                }
+            });
+        }
+
+        // Redirect back or to a success page
+        return redirect()->back()->with('success', 'Rates updated successfully');
     }
 
 
