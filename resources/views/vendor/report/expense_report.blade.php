@@ -1,6 +1,6 @@
 @extends('layout.vendor')
 @section('section')
-    <x-bread stitle="Report" route="user.dashboard" :title="$title" />
+    <x-bread stitle="Report" route="user.dashboard" :title="$title ?? ''" />
 
     <div class="row">
 
@@ -9,37 +9,38 @@
                 <div class="row">
                     <div class="col-6">
                         <div class="avatar-lg rounded-circle bg-soft-danger border-danger border">
-                        @php
-                            $businessId = get_b();
-                            $business = App\Business::find(get_b());
-                            $currencyCode = $business->business_currency;
-                        @endphp
+                            @php
+                                $businessId = get_b();
+                                $business = App\Business::find(get_b());
+                                $currencyCode = $business->business_currency;
+                            @endphp
 
-                        @switch($currencyCode)
-                            @case('XAF')
-                                <i class="fe-dollar-sign font-22 avatar-title text-danger"></i>
+                            @switch($currencyCode)
+                                @case('XAF')
+                                    <i class="fe-dollar-sign font-22 avatar-title text-danger"></i>
                                 @break
 
-                            @case('NGN')
-                                <i class="fe-dollar-signa font-22 avatar-title text-danger"></i>
+                                @case('NGN')
+                                    <i class="fe-dollar-signa font-22 avatar-title text-danger"></i>
                                 @break
 
-                            @case('USD')
-                                <i class="fe-dollar-signb font-22 avatar-title text-danger"></i>
+                                @case('USD')
+                                    <i class="fe-dollar-signb font-22 avatar-title text-danger"></i>
                                 @break
 
-                            @case('EUR')
-                                <i class="fe-dollar-signc font-22 avatar-title text-danger"></i>
+                                @case('EUR')
+                                    <i class="fe-dollar-signc font-22 avatar-title text-danger"></i>
                                 @break
 
-                            @default
-                                <i class="fe-dollar-sign font-22 avatar-title text-danger"></i>
-                        @endswitch
+                                @default
+                                    <i class="fe-dollar-sign font-22 avatar-title text-danger"></i>
+                            @endswitch
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="text-right">
-                            <h3 class="text-dark mt-1">{{App\Helpers\CurrencyConverter::getCurrencyCode()}} <span data-plugin="counterup">
+                            <h3 class="text-dark mt-1">{{ App\Helpers\CurrencyConverter::getCurrencyCode() }} <span
+                                    data-plugin="counterup">
                                     {{ App\Helpers\CurrencyConverter::convert(net_purchases(get_b())) }}</span>
                             </h3>
                             <p class="text-muted mb-1 text-truncate">@lang('general.Purchases')</p>
@@ -54,37 +55,39 @@
                 <div class="row">
                     <div class="col-6">
                         <div class="avatar-lg rounded-circle bg-soft-warning border-warning border">
-                        @php
-                            $businessId = get_b();
-                            $business = App\Business::find(get_b());
-                            $currencyCode = $business->business_currency;
-                        @endphp
+                            @php
+                                $businessId = get_b();
+                                $business = App\Business::find(get_b());
+                                $currencyCode = $business->business_currency;
+                            @endphp
 
-                        @switch($currencyCode)
-                            @case('XAF')
-                                <i class="fe-dollar-sign font-22 avatar-title text-warning"></i>
+                            @switch($currencyCode)
+                                @case('XAF')
+                                    <i class="fe-dollar-sign font-22 avatar-title text-warning"></i>
                                 @break
 
-                            @case('NGN')
-                                <i class="fe-dollar-signa font-22 avatar-title text-warning"></i>
+                                @case('NGN')
+                                    <i class="fe-dollar-signa font-22 avatar-title text-warning"></i>
                                 @break
 
-                            @case('USD')
-                                <i class="fe-dollar-signb font-22 avatar-title text-warning"></i>
+                                @case('USD')
+                                    <i class="fe-dollar-signb font-22 avatar-title text-warning"></i>
                                 @break
 
-                            @case('EUR')
-                                <i class="fe-dollar-signc font-22 avatar-title text-warning"></i>
+                                @case('EUR')
+                                    <i class="fe-dollar-signc font-22 avatar-title text-warning"></i>
                                 @break
 
-                            @default
-                                <i class="fe-dollar-sign font-22 avatar-title text-warning"></i>
-                        @endswitch
+                                @default
+                                    <i class="fe-dollar-sign font-22 avatar-title text-warning"></i>
+                            @endswitch
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="text-right">
-                            <h3 class="text-dark mt-1">{{App\Helpers\CurrencyConverter::getCurrencyCode()}} <span data-plugin="counterup"> {{ App\Helpers\CurrencyConverter::convert(net_expense(get_b())) }}</span>
+                            <h3 class="text-dark mt-1">{{ App\Helpers\CurrencyConverter::getCurrencyCode() }} <span
+                                    data-plugin="counterup">
+                                    {{ App\Helpers\CurrencyConverter::convert(net_expense(get_b())) }}</span>
                             </h3>
                             <p class="text-muted mb-1 text-truncate">Other Expenses</p>
                         </div>
@@ -98,38 +101,40 @@
                 <div class="row">
                     <div class="col-6">
                         <div class="avatar-lg rounded-circle bg-soft-primary border-primary border">
-                        @php
-                            $businessId = get_b();
-                            $business = App\Business::find(get_b());
-                            $currencyCode = $business->business_currency;
-                        @endphp
+                            @php
+                                $businessId = get_b();
+                                $business = App\Business::find(get_b());
+                                $currencyCode = $business->business_currency;
+                            @endphp
 
-                        @switch($currencyCode)
-                            @case('XAF')
-                                <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
+                            @switch($currencyCode)
+                                @case('XAF')
+                                    <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
                                 @break
 
-                            @case('NGN')
-                                <i class="fe-dollar-signa font-22 avatar-title text-primary"></i>
+                                @case('NGN')
+                                    <i class="fe-dollar-signa font-22 avatar-title text-primary"></i>
                                 @break
 
-                            @case('USD')
-                                <i class="fe-dollar-signb font-22 avatar-title text-primary"></i>
+                                @case('USD')
+                                    <i class="fe-dollar-signb font-22 avatar-title text-primary"></i>
                                 @break
 
-                            @case('EUR')
-                                <i class="fe-dollar-signc font-22 avatar-title text-primary"></i>
+                                @case('EUR')
+                                    <i class="fe-dollar-signc font-22 avatar-title text-primary"></i>
                                 @break
 
-                            @default
-                                <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
-                        @endswitch
+                                @default
+                                    <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
+                            @endswitch
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="text-right">
-                            <h3 class="text-dark mt-1">{{App\Helpers\CurrencyConverter::getCurrencyCode()}} <span data-plugin="counterup">
-                                    {{ App\Helpers\CurrencyConverter::convert(net_purchases(get_b()) + net_expense(get_b())) }}</span></h3>
+                            <h3 class="text-dark mt-1">{{ App\Helpers\CurrencyConverter::getCurrencyCode() }} <span
+                                    data-plugin="counterup">
+                                    {{ App\Helpers\CurrencyConverter::convert(net_purchases(get_b()) + net_expense(get_b())) }}</span>
+                            </h3>
                             <p class="text-muted mb-1 text-truncate">Total Expenses</p>
                         </div>
                     </div>
@@ -169,6 +174,7 @@
                                 @php
                                     $total = 0;
                                 @endphp
+
                                 @foreach ($expenses as $k => $expense)
                                     @php
                                         $total += $expense->amount;
@@ -179,7 +185,9 @@
                                         <td>{{ $expense->title }}</td>
                                         <td>{{ $expense->created_at->format('d/m/Y') }}</td>
                                         <td>{{ $expense->updated_at->format('d/m/Y') }}</td>
-                                        <td class="text-right">{{ App\Helpers\CurrencyConverter::convert($expense->amount) }} {{App\Helpers\CurrencyConverter::getCurrencyCode()}}</td>
+                                        <td class="text-right">
+                                            {{ App\Helpers\CurrencyConverter::convert($expense->amount) }}
+                                            {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}</td>
                                     </tr>
                                 @endforeach
                                 <tr>
@@ -195,7 +203,7 @@
                     </div>
 
                 </div> <!-- end card body-->
-                {{ $expenses->links('vendor.pagination.default') }}
+            {{ $expenses->links('vendor.pagination.default') }}
             </div> <!-- end card -->
 
 
@@ -317,7 +325,7 @@
                 '                    <div class="col-md-4">' +
                 '                    </div><!-- end col -->' +
                 '                </div>')
-            w.document.write('<h2 class="mt-4">{{ $title }}</h2>');
+            w.document.write('<h2 class="mt-4">{{ $title ?? '' }}</h2>');
             w.document.write(printContents);
             w.document.write(copyrightText);
             w.document.write('</body>');

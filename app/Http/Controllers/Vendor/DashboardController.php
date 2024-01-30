@@ -21,21 +21,15 @@ class DashboardController extends Controller
     {
         Log::debug(Carbon::now()->startOfMonth()->format('d/m/Y'));
 
-
-
-
         $selectedDayNumeric = Business::getSelectedDayNumeric();
         $carbonStartOfWeek = Carbon::now()->startOfWeek($selectedDayNumeric);
         $carbonEndOfWeek = Carbon::now()->startOfWeek($selectedDayNumeric)->addDays(6);
-
-
 
         $business = Business::find(get_b());
         $data['business'] = $business;
         $data['title'] = "Dashboard";
 
         $data['value1'] = CurrencyConverter::convert($this->net_income(Carbon::now()->subDay()->format('d/m/Y')) + $this->net_sales2(Carbon::now()));
-
 
         $data['value2'] = CurrencyConverter::convert($this->net_income($carbonStartOfWeek->subWeek()->format('d/m/Y')) +
         $this->net_sales3($carbonEndOfWeek->subWeek()->format('d/m/Y')));

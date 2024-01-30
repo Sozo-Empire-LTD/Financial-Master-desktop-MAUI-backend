@@ -7,8 +7,8 @@
                 <div class="row">
                     <div class="col-4">
                         <div class="avatar-lg rounded-circle bg-soft-success border-success border">
-                      
-                       
+
+
                         @switch(App\Helpers\CurrencyConverter::getCurrencyCode())
                             @case('XAF')
                                 <i class="fe-dollar-sign font-22 avatar-title text-success"></i>

@@ -18,7 +18,6 @@ class CurrencyConverter
         $toCurrency = $business->business_currency; // Use business_currency if available, default to USD
 
 
-
         // Fetch conversion rate from the database
         $existingRates = BusinessRate::where('business_id', $businessId)
             ->whereIn('currency_id', [1, 2, 3, 4])

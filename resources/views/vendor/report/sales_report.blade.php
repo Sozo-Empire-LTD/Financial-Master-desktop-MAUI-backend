@@ -157,7 +157,7 @@
                                             <div class="form-group">
                                                 <select class="selectpicker show-tick border border-4 m-2 rounded"
                                                     data-style="btn-white text-dark" data-live-search="true"
-                                                  
+
                                                     name="business[]" value="[4,1]" id="business">
                                                     @php
                                                         $business_ids = $business;
@@ -176,7 +176,7 @@
                                     </div>
                                 </div>
                             </form>
-                            
+
                         </div>
 
                         <div class="col-lg-3">
@@ -226,7 +226,7 @@
                                             <td>{{ $i }}</td>
                                             <td>{{ $product->name }}</td>
                                             <td>{{ $sales->quantity }}</td>
-                                            <td>{{ round(App\Helpers\CurrencyConverter::convert(round((float) ($sales->quantity > 0) ? $sales->total / $sales->quantity : 0, 2, '.', '')), 2)}}
+                                            <td>{{ round((float) App\Helpers\CurrencyConverter::convert(($sales->quantity > 0) ? $sales->total / $sales->quantity : 0, 2, '.', ''), 2)}}
                                             </td>
                                             <td class="text-right">{{ round(App\Helpers\CurrencyConverter::convert($sales->total), 2) }}</td>
                                         </tr>
@@ -238,7 +238,7 @@
                                     <th></th>
                                     <th></th>
                                     <th>@lang('general.Total')</th>
-                                    <th class="text-right">{{ round(App\Helpers\CurrencyConverter::convert($total), 2) }}</th>
+                                    <th class="text-right">{{ round(App\Helpers\CurrencyConverter::convert($total), 2)}}</th>
                                 </tr>
                             </tbody>
                         </table>
@@ -313,5 +313,5 @@
             return true;
         }
     </script>
- 
+
 @endsection
