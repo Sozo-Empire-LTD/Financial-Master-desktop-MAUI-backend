@@ -404,7 +404,7 @@ class SalesController extends Controller
             ->whereDate('updated_at', '>=', Carbon::make($start))
             ->whereDate('updated_at', '<=', Carbon::make($end))
             ->groupBy('product_id')
-            ->orderBy('quantity', 'ASC')
+            ->orderBy('quantity', 'DESC')
             ->get(
                 array(
                     DB::raw('product_id as id'),
