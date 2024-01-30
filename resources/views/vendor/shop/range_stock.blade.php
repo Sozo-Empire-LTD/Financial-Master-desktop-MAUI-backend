@@ -148,10 +148,12 @@
                                             <td>{{ $product->name }}</td>
                                             <td>{{ App\Helpers\CurrencyConverter::convert($product->price) }}</td>
                                             <td>{{ $totalPQuantity }}</td>
+
+                                            <td><b>{{ $transfer_in->quantity }}</b> <div>{{ round(App\Helpers\CurrencyConverter::convert($transfer_in->price), 2) }}</div></td>
+
                                             <td><b>{{ $sales->quantity }}</b>
                                                 <div> {{ round(App\Helpers\CurrencyConverter::convert($sales->price), 2) }}</div>
                                             </td>
-                                            <td><b>{{ $transfer_in->quantity }}</b> <div>{{ round(App\Helpers\CurrencyConverter::convert($transfer_in->price), 2) }}</div></td>
                                             <td><b>{{ $purchase->quantity }}</b>
                                                 <div> {{ round(App\Helpers\CurrencyConverter::convert($purchase->price), 2) }}</div>
                                             </td>
@@ -184,10 +186,13 @@
                                 <tr>
                                     <td colspan="3"><b>@lang('general.Total')</b></td>
                                     <td><b>{{ $totalQuantity }}</b></td>
+                                    
+                                    <td><b>{{$totalTransferInQ}}</b> <div> {{App\Helpers\CurrencyConverter::convert(round($totalTransferInP), 2)}}</div></td>
+                                    
                                     <td><b>{{ $totalQuantitySoled }}</b>
                                         <div> {{ round(App\Helpers\CurrencyConverter::convert($totalSales), 2) }}</div>
                                     </td>
-                                    <td><b>{{$totalTransferInQ}}</b> <div> {{App\Helpers\CurrencyConverter::convert(round($totalTransferInP), 2)}}</div></td>
+                                    
                                     <td><b>{{ $totalQuantityPurchased }}</b>
                                         <div> {{ round(App\Helpers\CurrencyConverter::convert($totalPurchases), 2) }}</div>
                                     </td>

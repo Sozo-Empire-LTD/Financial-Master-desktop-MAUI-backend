@@ -129,6 +129,7 @@
                     </table>
                 </div> <!-- end table-responsive -->
 
+                {{ $transactions->withPath(url()->full())->links('vendor.pagination.default') }}
             </div> <!-- end card-box-->
         </div>
 
