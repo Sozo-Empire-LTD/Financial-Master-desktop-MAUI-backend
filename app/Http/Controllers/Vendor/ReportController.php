@@ -467,7 +467,7 @@ class ReportController extends Controller
         $data['search'] = $search;
 
         $data['value1'] = $this->net_purchase2(Carbon::now());
-        $data['value2'] = $this->net_purchase($carbonStartOfWeek->subWeek()->format('d/m/Y'), );
+        $data['value2'] = $this->net_purchase($carbonStartOfWeek->subWeek()->format('d/m/Y'),);
         $data['value3'] = $this->net_purchase(Carbon::now()->startOfMonth()->subMonth()->format('d/m/Y'));
 
 
