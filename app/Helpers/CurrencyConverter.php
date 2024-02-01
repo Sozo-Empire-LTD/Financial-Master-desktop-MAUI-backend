@@ -54,9 +54,7 @@ class CurrencyConverter
                 $conversionRate = Currency::where('name', $toCurrency)->value('rate');
             }
 
-            $convertedAmount = $conversionRate ? round($amount * $conversionRate, 2) : round($amount, 2);
-
-            return $convertedAmount;
+            return $conversionRate ? round($amount * $conversionRate, 2) : round($amount, 2);
         } else {
             // If no business ID is found, default to 'XAF'
             $toCurrency = 'XAF';
