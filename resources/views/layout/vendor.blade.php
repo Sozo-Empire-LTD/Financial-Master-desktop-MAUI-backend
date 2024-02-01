@@ -300,30 +300,23 @@ if (get_b() == null && $user->business()->count() > 0) {
                         <i class="mdi mdi-currency-chf"></i>
                     </a>
                     <div class="dropdown-menu m-2">
+                    @if(get_b())
                         @php
                             $business = \App\Business::find(get_b());
                         @endphp
-                        <form id="updateCurrencyForm" action="{{ route('business.update-currency', $business->id) }}"
-                            method="post">
+                        <form id="updateCurrencyForm" action="{{ route('business.update-currency', $business->id) }}" method="post">
                             @csrf
                             @method('PATCH')
-                            {{-- class="dropdown-item notify-item" --}}
-                            {{-- class="bg-dark color-gray" style="color: gray;" --}}
-                            {{-- class="selectpicker rounded show-tick" data-width="fit" data-style="btn-white" --}}
-                            <select name="business_currency" class="custom-select" onchange="updateCurrency()" class="bg-dark color-gray"
-                                style="color: gray;">
-                                <option value="XAF" class="dropdown-item notify-item" {{ $business->business_currency === 'XAF' ? 'selected' : '' }}>
-                                    XAF</option>
-                                <option value="NGN" class="dropdown-item notify-item" {{ $business->business_currency === 'NGN' ? 'selected' : '' }}>
-                                    NGN</option>
-                                <option value="USD" class="dropdown-item notify-item" {{ $business->business_currency === 'USD' ? 'selected' : '' }}>
-                                    USD</option>
-                                <option value="EUR" class="dropdown-item notify-item" {{ $business->business_currency === 'EUR' ? 'selected' : '' }}>
-                                    EUR</option>
-
+                            <select name="business_currency" class="custom-select bg-dark color-gray" style="color: gray;" onchange="updateCurrency()">
+                                <option value="XAF" {{ $business->business_currency === 'XAF' ? 'selected' : '' }}>XAF</option>
+                                <option value="NGN" {{ $business->business_currency === 'NGN' ? 'selected' : '' }}>NGN</option>
+                                <option value="USD" {{ $business->business_currency === 'USD' ? 'selected' : '' }}>USD</option>
+                                <option value="EUR" {{ $business->business_currency === 'EUR' ? 'selected' : '' }}>EUR</option>
                                 <!-- Add more currency options as needed -->
                             </select>
                         </form>
+                    @endif
+
                     </div>
                 </li>
 

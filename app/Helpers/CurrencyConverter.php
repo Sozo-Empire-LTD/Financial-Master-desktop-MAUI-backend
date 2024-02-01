@@ -51,11 +51,15 @@ class CurrencyConverter
                 // If a matching rate is found, use it
                 $conversionRate = $matchingRate->rate;
             } else {
-                // If no matching rate is found, fetch the rate from the Currency table
                 $conversionRate = Currency::where('name', $toCurrency)->value('rate');
             }
+
+            $convertedAmount = $conversionRate ? round($amount * $conversionRate, 2) : round($amount, 2);
+
+            return $convertedAmount;
         } else {
-            // If there are no existing rates, fetch the conversion rate from the default currency
+            // If no business ID is found, default to 'XAF'
+            $toCurrency = 'XAF';
             $conversionRate = Currency::where('name', $toCurrency)->value('rate');
         }
 
@@ -71,6 +75,7 @@ class CurrencyConverter
             return round($amount, 2);
         }
     }
+
 
     // Remove the static property with manual rates
     public static function getCurrencyCode()
