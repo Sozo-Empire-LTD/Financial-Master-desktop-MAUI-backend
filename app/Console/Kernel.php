@@ -105,7 +105,7 @@ class Kernel extends ConsoleKernel
                     }
                 }
             }
-        })->everyMinute();
+        })->everyThirtyMinutes();
     }
 
     /**
