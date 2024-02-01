@@ -66,6 +66,7 @@ class CurrencyConverter
     }
 
 
+
     // Remove the static property with manual rates
     public static function getCurrencyCode()
     {
