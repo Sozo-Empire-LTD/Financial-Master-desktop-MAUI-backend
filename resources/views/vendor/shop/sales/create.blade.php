@@ -340,23 +340,44 @@
 
         function addToCart(id, name, price, image, description, slug, max, promotion, quantity) {
             if (!hasItemOnCart(id)) {
-                if (quantity > 0){
-                    var cart = {};
-                    cart.id = id;
-                    cart.name = name;
-                    cart.price = promotion;
-                    cart.image = image;
-                    cart.slug = slug;
-                    cart.quantity = 1;
-                    cart.max = max;
-                    cart.description = description;
-                    let items = JSON.parse(sessionStorage.getItem('cart'));
-                    items.push(cart);
-                    sessionStorage.setItem('cart', JSON.stringify(items));
-                    refresh();
-                }else{
-                    alert('Product "' + name + '" is out of stock.');
-                }
+
+                var isStockBorrowAllowed = {!! a_borrow() ? 'true' : 'false' !!};
+               if(isStockBorrowAllowed){
+                    if (quantity > 0 ){
+                        var cart = {};
+                        cart.id = id;
+                        cart.name = name;
+                        cart.price = promotion;
+                        cart.image = image;
+                        cart.slug = slug;
+                        cart.quantity = 1;
+                        cart.max = max;
+                        cart.description = description;
+                        let items = JSON.parse(sessionStorage.getItem('cart'));
+                        items.push(cart);
+                        sessionStorage.setItem('cart', JSON.stringify(items));
+                        refresh();
+                    }else{
+                        alert('Product "' + name + '" is out of stock.');
+                    }
+               }else{
+                        var cart = {};
+                        cart.id = id;
+                        cart.name = name;
+                        cart.price = promotion;
+                        cart.image = image;
+                        cart.slug = slug;
+                        cart.quantity = 1;
+                        cart.max = max;
+                        cart.description = description;
+                        let items = JSON.parse(sessionStorage.getItem('cart'));
+                        items.push(cart);
+                        sessionStorage.setItem('cart', JSON.stringify(items));
+                        refresh();
+               }
+                
+                  
+               
 
             } else {
 
@@ -386,15 +407,18 @@
         function upDateQuantity(item, input) {
             let items = JSON.parse(sessionStorage.getItem('cart'));
             const index = items.findIndex(x => x.id == item);
-            if (input <= 0) {
+            var isStockBorrowAllowed = {!! a_borrow() ? 'true' : 'false' !!};
+            
+                if (input <= 0) {
                 if (index !== undefined) {
                     items.splice(index, 1);
                 }
-            } else {
+                } else {
                 if (index !== undefined) {
                     items[index].quantity = input;
                 }
-            }
+                }
+           
             sessionStorage.setItem('cart', JSON.stringify(items));
             refresh();
         }
@@ -433,9 +457,15 @@
                             .price + "' onchange=upDatePrice('" + item.id + "',this.value) class='form-control'></td>" +
                     @endif
 
-                // "<td class='second-col'><input type='number' step='.01' min=0 value='"+item.price+"' onchange=upDatePrice('"+item.id+"',this.value) class='form-control'></td>" +
-                "<td><input  type='number' max=" + item.max + " value='" + item.quantity + "' onchange=upDateQuantity('" +
+                    @if (a_borrow())
+                    "<td><input  type='number' max=" + item.max + " value='" + item.quantity + "' onchange=upDateQuantity('" +
                     item.id + "',this.value) class='form-control'></td>" +
+                    @else
+                        "<td><input  type='number' value='" + item.quantity + "' onchange=upDateQuantity('" +
+                        item.id + "',this.value) class='form-control'></td>" +
+                    @endif
+
+
                     "<td>" + (item.quantity * item.price) + "</td>" +
                     "<td><button onclick=removeItem('" + item.id +
                     "') type='button' class='btn btn-outline-light action-icon text-red'><span>@php echo __('general.Delete') @endphp</span> <i  class='mdi mdi-trash-can'></i></button>" +

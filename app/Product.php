@@ -4,6 +4,7 @@ namespace App;
 
 use App\PurchaseProduct;
 use App\SalesProduct;
+use App\BusinessAllow;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -51,10 +52,7 @@ class Product extends Model
         return $this->belongsToMany(Promotion::class);
     }
 
-    // public function C_quantity()
-    // {
-    //     return ($this->purchases() - $this->sales() - $this->defects());
-    // }
+    
 
     public function sales()
     {
