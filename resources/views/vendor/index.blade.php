@@ -18,22 +18,22 @@
                                 <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
                                 @break
 
-                            @case('NGN')
-                                <i class="fe-dollar-signa font-22 avatar-title text-primary"></i>
+                                @case('NGN')
+                                    <i class="fe-dollar-signa font-22 avatar-title text-primary"></i>
                                 @break
 
-                            @case('USD')
-                                <i class="fe-dollar-signb font-22 avatar-title text-primary"></i>
+                                @case('USD')
+                                    <i class="fe-dollar-signb font-22 avatar-title text-primary"></i>
                                 @break
 
-                            @case('EUR')
-                                <i class="fe-dollar-signc font-22 avatar-title text-primary"></i>
+                                @case('EUR')
+                                    <i class="fe-dollar-signc font-22 avatar-title text-primary"></i>
                                 @break
 
-                            @default
-                                <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
-                        @endswitch
-                    </div>
+                                @default
+                                    <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
+                            @endswitch
+                        </div>
 
                     </div>
                     <div class="col-6">
@@ -51,6 +51,7 @@
                 <div data-toggle="tooltip" data-placement="bottom" title="Click to View Weekly Chart" class="row">
                     <div class="col-6">
                         <div class="avatar-lg rounded-circle bg-soft-success border">
+
                         @php
     $businessId = get_b();
     $currencyCode = $businessId ? App\Business::find(get_b())->business_currency : 'XAF';
@@ -61,21 +62,21 @@
                                 <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
                                 @break
 
-                            @case('NGN')
-                                <i class="fe-dollar-signa font-22 avatar-title text-primary"></i>
+                                @case('NGN')
+                                    <i class="fe-dollar-signa font-22 avatar-title text-primary"></i>
                                 @break
 
-                            @case('USD')
-                                <i class="fe-dollar-signb font-22 avatar-title text-primary"></i>
+                                @case('USD')
+                                    <i class="fe-dollar-signb font-22 avatar-title text-primary"></i>
                                 @break
 
-                            @case('EUR')
-                                <i class="fe-dollar-signc font-22 avatar-title text-primary"></i>
+                                @case('EUR')
+                                    <i class="fe-dollar-signc font-22 avatar-title text-primary"></i>
                                 @break
 
-                            @default
-                                <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
-                        @endswitch
+                                @default
+                                    <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
+                            @endswitch
                         </div>
                     </div>
                     <div class="col-6">
@@ -93,6 +94,7 @@
                 <div data-toggle="tooltip" data-placement="bottom" title="Click to View Monthly Chart" class="row">
                     <div class="col-6">
                         <div class="avatar-lg rounded-circle bg-soft-info border">
+
                         @php
     $businessId = get_b();
     $currencyCode = $businessId ? App\Business::find(get_b())->business_currency : 'XAF';
@@ -103,21 +105,21 @@
                                 <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
                                 @break
 
-                            @case('NGN')
-                                <i class="fe-dollar-signa font-22 avatar-title text-primary"></i>
+                                @case('NGN')
+                                    <i class="fe-dollar-signa font-22 avatar-title text-primary"></i>
                                 @break
 
-                            @case('USD')
-                                <i class="fe-dollar-signb font-22 avatar-title text-primary"></i>
+                                @case('USD')
+                                    <i class="fe-dollar-signb font-22 avatar-title text-primary"></i>
                                 @break
 
-                            @case('EUR')
-                                <i class="fe-dollar-signc font-22 avatar-title text-primary"></i>
+                                @case('EUR')
+                                    <i class="fe-dollar-signc font-22 avatar-title text-primary"></i>
                                 @break
 
-                            @default
-                                <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
-                        @endswitch
+                                @default
+                                    <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
+                            @endswitch
                         </div>
                     </div>
                     <div class="col-6">
@@ -135,6 +137,7 @@
                 <div class="row">
                     <div class="col-6">
                         <div class="avatar-lg rounded-circle bg-soft-warning border">
+
                         @php
     $businessId = get_b();
     $currencyCode = $businessId ? App\Business::find(get_b())->business_currency : 'XAF';
@@ -174,26 +177,27 @@
         </div> <!-- end col-->
     </div>
 
-        @if(\Auth::user()->hasRole(get_b(), 'admin'))
-            <form action="{{ route('selectDay') }}" method="post" id="selectDayForm">
-                @csrf
-                <label for="selectedDay">Select First Week Day:</label>
-                <select name="selectedDay" id="selectedDay">
-                    @foreach(['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'] as $day)
-                        <option class="custom-select" value="{{ $day }}" {{ old('selectedDay', App\Business::getSelectedDay()) === $day ? 'selected' : '' }}>
-                            {{ $day }}
-                        </option>
-                    @endforeach
-                </select>
-            </form>
-        @endif
+    @if (\Auth::user()->hasRole(get_b(), 'admin'))
+        <form action="{{ route('selectDay') }}" method="post" id="selectDayForm">
+            @csrf
+            <label for="selectedDay">Select First Week Day:</label>
+            <select name="selectedDay" id="selectedDay">
+                @foreach (['MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY', 'SUNDAY'] as $day)
+                    <option class="custom-select" value="{{ $day }}"
+                        {{ old('selectedDay', App\Business::getSelectedDay()) === $day ? 'selected' : '' }}>
+                        {{ $day }}
+                    </option>
+                @endforeach
+            </select>
+        </form>
+    @endif
 
 
 
     <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
     <script>
-        $(document).ready(function () {
-            $('#selectedDay').on('change', function () {
+        $(document).ready(function() {
+            $('#selectedDay').on('change', function() {
                 $('#selectDayForm').submit();
             });
         });
@@ -226,19 +230,19 @@
                                 <th class="border-top-0">@lang('vendor/index.Type')</th>
                                 <th class="border-top-0">@lang('vendor/index.Date')</th>
                                 <th class="border-top-0">@lang('vendor/index.Amount')</th>
-                                <th class="border-top-0"></th>
+                                <th class="border-top-0">@lang('general.Action')</th>
                             </tr>
                         </thead>
                         <tbody>
                             @if (App\Business::find(get_b()) != null)
                                 @forelse(App\Business::find(get_b())->transactions()->latest()->paginate(20) as $transaction)
-
-                                <tr>
+                                    <tr>
                                         <td>{{ ucwords($transaction->user->first_name) }}
                                             {{ ucwords($transaction->user->last_name) }}</td>
                                         <td>{{ $transaction->type->name }}</td>
                                         <td>{{ $transaction->created_at->format('d/m/y') }}</td>
-                                    <td>{{ App\Helpers\CurrencyConverter::convert($transaction->amount) }} {{App\Helpers\CurrencyConverter::getCurrencyCode()}}</td>
+                                        <td>{{ App\Helpers\CurrencyConverter::convert($transaction->amount) }}
+                                            {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}</td>
                                         <td>
                                             <x-transaction-detail :type="$transaction->type_id" :slug="$transaction->slug" />
                                         </td>
@@ -354,7 +358,7 @@
         function calculate(value) {
 
             if (value === 7) {
-                let weekdays = ["Wednesday","Tuesday","Monday" ,"Sunday" ,"Saturday", "Friday" , "Thursday" ];
+                let weekdays = ["Wednesday", "Tuesday", "Monday", "Sunday", "Saturday", "Friday", "Thursday"];
                 //Use the getDay() method to get the day.
                 let date = new Date();
                 let day = date.getDay();
@@ -431,8 +435,8 @@
                 }
                 let month_days = new Date(year, month, 0).getDate();
                 // console.log(month)
-                for (let i =1; i <=month_days; ++i) {
-                        label.push(i);
+                for (let i = 1; i <= month_days; ++i) {
+                    label.push(i);
                 }
                 for (let i = 0; i < 30; i++) {
                     // console.log(i);
