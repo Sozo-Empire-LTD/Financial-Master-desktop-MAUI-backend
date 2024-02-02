@@ -23,15 +23,15 @@
                         </form>
                         <br>
                         <br>
-                       
+
                         <form id="rateChangeForm" action="{{ route('admin.business.rate.update', $org->id) }}" method="post">
                             @csrf
-
+                            @method('PATCH')
                             <label for="rate_change">Can Change Rate?</label>
                             <select name="rate_change" id="rate_change" onchange="submitRateChangeForm()">
                                 <option value="NO" {{ isset($businessallow) && $businessallow->rate_change === 'NO' ? 'selected' : '' }}>NO</option>
                                 <option value="YES" {{ isset($businessallow) && $businessallow->rate_change === 'YES' ? 'selected' : '' }}>YES</option>
-                                
+
                             </select>
 
                         </form>
@@ -42,7 +42,7 @@
                             <select name="split_sales" id="rate_change" onchange="submitSplitSalesForm()">
                                 <option value="NO" {{ isset($businessallow) && $businessallow->split_sales === 'NO' ? 'selected' : '' }}>NO</option>
                                 <option value="YES" {{ isset($businessallow) && $businessallow->split_sales === 'YES' ? 'selected' : '' }}>YES</option>
-                                
+
                             </select>
 
                         </form>

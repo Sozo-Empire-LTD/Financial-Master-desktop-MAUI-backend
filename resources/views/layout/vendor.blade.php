@@ -319,7 +319,6 @@ if (get_b() == null && $user->business()->count() > 0) {
 
                     </div>
                 </li>
-
             </ul>
         </div>
         @if (!Route::is('user.org.create'))
