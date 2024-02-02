@@ -35,10 +35,21 @@
                             </select>
 
                         </form>
+                        <form id="stockBorrowForm" action="{{ route('admin.business.stockborrow.update', $org->id) }}" method="post">
+                            @csrf
+
+                            <label for="split_sales">Can borrow Stock?</label>
+                            <select name="stock_borrow" id="stock_borrow" onchange="submitStockBorrowForm()">
+                                <option value="NO" {{ isset($businessallow) && $businessallow->stock_borrow === 'NO' ? 'selected' : '' }}>NO</option>
+                                <option value="YES" {{ isset($businessallow) && $businessallow->stock_borrow === 'YES' ? 'selected' : '' }}>YES</option>
+                                
+                            </select>
+
+                        </form>
                         <form id="splitSalesForm" action="{{ route('admin.business.splitsale.update', $org->id) }}" method="post">
                             @csrf
 
-                            <label for="split_sales">Can Split Sales?</label>
+                            <label for="split_sales">Can Split the Sales?</label>
                             <select name="split_sales" id="rate_change" onchange="submitSplitSalesForm()">
                                 <option value="NO" {{ isset($businessallow) && $businessallow->split_sales === 'NO' ? 'selected' : '' }}>NO</option>
                                 <option value="YES" {{ isset($businessallow) && $businessallow->split_sales === 'YES' ? 'selected' : '' }}>YES</option>
@@ -46,6 +57,7 @@
                             </select>
 
                         </form>
+                       
                     </div>
                 </div>
 
@@ -166,6 +178,9 @@
         }
         function submitSplitSalesForm() {
             document.getElementById('splitSalesForm').submit();
+        }
+        function submitStockBorrowForm() {
+            document.getElementById('stockBorrowForm').submit();
         }
     </script>
 @endsection

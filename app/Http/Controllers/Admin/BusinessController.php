@@ -57,7 +57,19 @@ class BusinessController extends Controller
             ['split_sales' => $request->input('split_sales')]
         );
 
-        return redirect()->back()->with('success', 'Rate Change updated successfully!');
+        return redirect()->back()->with('success', 'Split Sale updated successfully!');
+    }
+
+    public function updateStockBorrow(Request $request, $id)
+    {
+        $orgsid = $id;
+
+        DB::table('business_allow')->updateOrInsert(
+            ['business_id' => $orgsid],
+            ['stock_borrow' => $request->input('stock_borrow')]
+        );
+
+        return redirect()->back()->with('success', 'Stock Borrow updated successfully!');
     }
 
     public function updateRatez(Request $request)

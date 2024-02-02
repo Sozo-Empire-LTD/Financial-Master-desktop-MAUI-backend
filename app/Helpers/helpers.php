@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 use App\ProductPromotion;
 use App\Product;
+use App\BusinessAllow;
 
 if (!function_exists('get_b')) {
     function get_b()
@@ -15,6 +16,15 @@ if (!function_exists('get_b')) {
         } else {
             return \App\Business::whereSlug($slug)->first()->id;
         }
+    }
+}
+
+if (!function_exists('a_borrow')) {
+    function a_borrow()
+    {
+       $isStockBorrowAllowed = BusinessAllow::where("business_id", get_b())->value("stock_borrow") === "NO";
+       return $isStockBorrowAllowed;
+
     }
 }
 
