@@ -4,7 +4,6 @@ namespace App;
 
 use App\PurchaseProduct;
 use App\SalesProduct;
-use App\BusinessAllow;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -52,7 +51,7 @@ class Product extends Model
         return $this->belongsToMany(Promotion::class);
     }
 
-    
+
 
     public function sales()
     {

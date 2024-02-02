@@ -198,13 +198,12 @@ class AttendantController extends Controller
                     $pProduct->created_at = $request->date;
                 }
 
-               
+
                 if (a_borrow() && ($d->quantity > Product::find($d->id)->C_quantity())) {
                     return redirect()->back()->with('error', 'Something Went wrong, refresh page and try again');
-                }else{
-                    
+                } else {
                 }
-                
+
                 $pProduct->price = CurrencyConverter::invert($d->price);
                 $pProduct->save();
                 $total += $d->quantity * (CurrencyConverter::invert($d->price));

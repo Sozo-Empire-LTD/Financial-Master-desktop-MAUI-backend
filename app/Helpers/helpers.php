@@ -22,9 +22,7 @@ if (!function_exists('get_b')) {
 if (!function_exists('a_borrow')) {
     function a_borrow()
     {
-       $isStockBorrowAllowed = BusinessAllow::where("business_id", get_b())->value("stock_borrow") === "NO";
-       return $isStockBorrowAllowed;
-
+        return BusinessAllow::where("business_id", get_b())->value("stock_borrow") === "NO";
     }
 }
 

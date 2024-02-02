@@ -87,12 +87,12 @@ parameters:
 
 		-
 			message: "#^Call to static method table\\(\\) on an unknown class DB\\.$#"
-			count: 3
+			count: 1
 			path: app/Http/Controllers/Auth/RegisterController.php
 
 		-
 			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
-			count: 2
+			count: 1
 			path: app/Http/Controllers/Auth/RegisterController.php
 
 		-

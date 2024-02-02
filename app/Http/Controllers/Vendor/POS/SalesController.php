@@ -38,7 +38,7 @@ class SalesController extends Controller
             'from' => Carbon::now()->subWeek()
         ];
         $sales = Business::find(get_b())->sales();
-        
+
 
         // Condition for Searching
         if ($request->get('q')) {
@@ -209,15 +209,14 @@ class SalesController extends Controller
                 $pProduct->percentage = $percentage;
                 if ($request->date) {
                     $pProduct->created_at = $request->date;
-                }     
+                }
 
                 if (a_borrow() && ($d->quantity > Product::find($d->id)->C_quantity())) {
                     return redirect()->back()->with('error', 'Quantity is greater than remaining stock');
-                }else{
-                    
+                } else {
                 }
-                
-                
+
+
                 $pProduct->price = CurrencyConverter::invert($d->price);
                 $pProduct->save();
                 $total += $d->quantity * (CurrencyConverter::invert($d->price));
