@@ -63,6 +63,7 @@ return [
     "QrCode" => "Qr Code",
     "Add to Cart" => "Add to Cart",
     "Last Edited" => "Lastly Edited",
+    "Comment" => "Comment",
 
 
     // Expenses

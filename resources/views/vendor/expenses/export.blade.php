@@ -17,12 +17,13 @@
             <table class="table table-bordered">
                 <thead>
                     <tr>
-                                <th>SN</th>
-                                <th>@lang('general.Category')</th>
-                                <th>@lang('general.Title')</th>
-                                <th>@lang('general.Amount')</th>
-                                <th>@lang('general.Actual Date')</th>
-                                <th>@lang('general.Inserted Date')</th>
+                        <th>SN</th>
+                        <th>@lang('general.Category')</th>
+                        <th>@lang('general.Title')</th>
+                        <th>@lang('general.Amount')</th>
+                        <th>@lang('general.Comment')</th>
+                        <th>@lang('general.Actual Date')</th>
+                        <th>@lang('general.Inserted Date')</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -35,10 +36,10 @@
                             </div>
                         </td>
                     </tr>
-                            @php
-                                $total = 0;
-                            @endphp
-                            @foreach ($expenses as $k => $expense)
+                    @php
+                        $total = 0;
+                    @endphp
+                    @foreach ($expenses as $k => $expense)
                         <tr>
                             <td>
                                 <div class="custom-control custom-checkbox">
@@ -49,13 +50,15 @@
                                 </div>
                             </td>
                             <td>
-                                {{ $expense->category->name}}
+                                {{ $expense->category->name }}
                             </td>
                             <td>{{ $expense->title }}</td>
-                            <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($expense->amount) }}</td>
+                            <td>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                                {{ App\Helpers\CurrencyConverter::convert($expense->amount) }}</td>
                             @php
                                 $total += $expense->amount;
                             @endphp
+                            <td>{{$expense->comment}}</td>
                             <td>{{ $expense->created_at->format('d/m/Y') }}</td>
                             <td> <b>{{ $expense->updated_at->format('d/m/Y') }}</b>
                             </td>
@@ -65,7 +68,8 @@
                         <th></th>
                         <th>@lang('general.Total')</th>
                         <th></th>
-                        <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($total)}}</th>
+                        <th>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                            {{ App\Helpers\CurrencyConverter::convert($total) }}</th>
                         <th></th>
                         <th style="width: 125px;"></th>
                     </tr>
@@ -76,8 +80,6 @@
             </table>
         </div>
     </form>
-
-
 @endsection
 
 @section('extrascript')

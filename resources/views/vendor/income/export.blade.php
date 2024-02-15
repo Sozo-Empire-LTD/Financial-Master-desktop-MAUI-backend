@@ -21,6 +21,7 @@
                         <th>@lang('general.Category')</th>
                         <th>@lang('general.Title')</th>
                         <th>@lang('general.Amount')</th>
+                        <th>@lang('general.Comment')</th>
                         <th>@lang('general.Actual Date')</th>
                         <th>@lang('general.Inserted Date')</th>
                     </tr>
@@ -56,6 +57,7 @@
                             @php
                                 $total += $income->amount;
                             @endphp
+                            <td>{{$income->comment}}</td>
                             <td>{{ $income->created_at->format('d/m/Y') }}</td>
                             <td> <b>{{ $income->updated_at->format('d/m/Y') }}</b>
                             </td>

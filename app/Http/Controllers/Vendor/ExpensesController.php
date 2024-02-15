@@ -69,10 +69,10 @@ class ExpensesController extends Controller
             $search['limit'] = $request->get('limit');
         }
 
-           // check onboarding status for expense
-           $onboard = \DB::table('onboarding')->where('business_id', get_b())->where('type', 'expense')->first();
+        // check onboarding status for expense
+        $onboard = \DB::table('onboarding')->where('business_id', get_b())->where('type', 'expense')->first();
         if ($onboard != []) {
-             $data['onboardStatus'] = $onboard->dontShow;
+            $data['onboardStatus'] = $onboard->dontShow;
         } else {
             $data['onboardStatus'] = 0;
         }
@@ -103,7 +103,7 @@ class ExpensesController extends Controller
                 if (in_array(strtolower($extension), $valid_extension)) {
                     $collection = Excel::toArray(new ExpenseImport(), $file);
 
-                    $filePath = storage_path('app/files/' . $filename);
+                    // $filePath = storage_path('app/files/' . $filename);
                     $file->move(storage_path('app/files'), $filename);
 
                     foreach ($collection[0] as $expense) {
@@ -147,7 +147,6 @@ class ExpensesController extends Controller
 
                         Expenses::create($expense);
                     }
-
 
                     DB::commit();
 
@@ -287,7 +286,7 @@ class ExpensesController extends Controller
         }
         return redirect()->to(route('user.expenses.index'));
     }
-       // expense onboarding
+    // expense onboarding
     public function onboarding(Request $request)
     {
         $business_id = get_b();
@@ -295,7 +294,7 @@ class ExpensesController extends Controller
         $onboardExits = \DB::table('onboarding')->where('business_id', get_b())->where('type', $data['type'])->first();
         if ($onboardExits != []) {
             \DB::table('onboarding')->where('business_id', get_b())->where('type', $data['type'])
-                                    ->update(['dontShow' => $data['dontShow']]);
+                ->update(['dontShow' => $data['dontShow']]);
         } else {
             DB::table('onboarding')->insert([
                 'business_id' => $business_id,

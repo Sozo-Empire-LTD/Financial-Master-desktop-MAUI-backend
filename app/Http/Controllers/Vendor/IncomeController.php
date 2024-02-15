@@ -290,7 +290,7 @@ class IncomeController extends Controller
         $onboardExits = \DB::table('onboarding')->where('business_id', get_b())->where('type', $data['type'])->first();
         if ($onboardExits != []) {
             \DB::table('onboarding')->where('business_id', get_b())->where('type', $data['type'])
-                                    ->update(['dontShow' => $data['dontShow']]);
+                ->update(['dontShow' => $data['dontShow']]);
         } else {
             DB::table('onboarding')->insert([
                 'business_id' => $business_id,

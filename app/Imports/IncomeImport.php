@@ -20,6 +20,8 @@ class IncomeImport implements ToModel, WithHeadingRow
             'id' => $row['#'],
             'title' => $row['Category'],
             'amount' => CurrencyConverter::impinvert($row['Amount']),
+            'comment' => $row['Comment'],
+            // 'created_at' => $row['Date'],
         ]);
     }
 }

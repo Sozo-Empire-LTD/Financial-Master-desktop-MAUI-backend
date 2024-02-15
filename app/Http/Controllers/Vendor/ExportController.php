@@ -184,7 +184,6 @@ class ExportController extends Controller
             session()->flash("error", "No Income Selected to Export");
             return redirect()->back();
         }
-        $curr = CurrencyConverter::getCurrencyCode();
 
         $incomes = Business::find(get_b())->incomes;
         $file_pointer = fopen('php://memory', 'w');
@@ -196,6 +195,7 @@ class ExportController extends Controller
             'Title',
             'Amount',
             'Currency',
+            'Comment',
             'Actual Date',
             'Inserted Date',
 
@@ -218,6 +218,7 @@ class ExportController extends Controller
                 $income->title,
                 $conamount,
                 CurrencyConverter::getCurrencyCode(),
+                $income->comment,
                 $income->created_at->format('d/m/Y'),
                 $income->updated_at->format('d/m/Y'),
             );
@@ -247,7 +248,6 @@ class ExportController extends Controller
             session()->flash("error", "No Expense Selected to Export");
             return redirect()->back();
         }
-        $curr = CurrencyConverter::getCurrencyCode();
 
         $expenses = Business::find(get_b())->expenses;
         $file_pointer = fopen('php://memory', 'w');
@@ -259,9 +259,9 @@ class ExportController extends Controller
             'Title',
             'Amount',
             'Currency',
+            'Comment',
             'Actual Date',
             'Inserted Date',
-
         );
         $delimiter = ",";
 
@@ -279,6 +279,7 @@ class ExportController extends Controller
                 $expense->title,
                 $conamount,
                 CurrencyConverter::getCurrencyCode(),
+                $expense->comment,
                 $expense->created_at->format('d/m/Y'),
                 $expense->updated_at->format('d/m/Y'),
             );
