@@ -72,6 +72,19 @@ class BusinessController extends Controller
         return redirect()->back()->with('success', 'Stock Borrow updated successfully!');
     }
 
+    public function updateCompaniesDebtsAllow(Request $request, $id)
+    {
+        $orgsid = $id;
+
+        DB::table('business_allow')->updateOrInsert(
+            ['business_id' => $orgsid],
+            ['allow_companies_debts' => $request->input('allow_companies_debts')]
+        );
+
+        return redirect()->back()->with('success', 'Companies/Debts View updated successfully!');
+    }
+
+   
     public function updateRatez(Request $request)
     {
         try {

@@ -568,8 +568,12 @@ if (get_b() == null && $user->business()->count() > 0) {
 
                             </li>
                             <li class="mm-active" id="sidebar-menu">
+                                @php
+                                    $allowb = \App\BusinessAllow::where('business_id', $business->id)->first();
+                                @endphp
+
                                 @if (get_b() != null && \App\Business::find(get_b()) != null)
-                                    @if (\App\Business::find(get_b())->isShop())
+                                    @if (\App\Business::find(get_b())->isShop() && $allowb && $allowb->allow_companies_debts === 'YES')
                                         <a href="#" aria-expanded="true">
                                             <i class="fas fa-store"></i>
                                             <span>@lang('general.Debts & Companies')</span>

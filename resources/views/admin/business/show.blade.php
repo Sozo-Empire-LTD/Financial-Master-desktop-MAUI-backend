@@ -57,7 +57,18 @@
                             </select>
 
                         </form>
-                       
+                        <form id="allowCompaniesDebtsForm" action="{{ route('admin.business.allowcomdebts.update', $org->id) }}" method="post">
+                            @csrf
+
+                            <label for="allow_companies_debts">Can Access Companies/Debts?</label>
+                            <select name="allow_companies_debts" id="allow_debts" onchange="submitAllowCompaniesDebtsForm()">
+                                <option value="NO" {{ isset($businessallow) && $businessallow->allow_companies_debts === 'NO' ? 'selected' : '' }}>NO</option>
+                                <option value="YES" {{ isset($businessallow) && $businessallow->allow_companies_debts === 'YES' ? 'selected' : '' }}>YES</option>
+                                
+                            </select>
+
+                        </form>
+                     
                     </div>
                 </div>
 
@@ -178,6 +189,9 @@
         }
         function submitSplitSalesForm() {
             document.getElementById('splitSalesForm').submit();
+        }
+        function submitAllowCompaniesDebtsForm() {
+            document.getElementById('allowCompaniesDebtsForm').submit();
         }
         function submitStockBorrowForm() {
             document.getElementById('stockBorrowForm').submit();
