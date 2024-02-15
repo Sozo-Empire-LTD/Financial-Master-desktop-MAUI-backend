@@ -83,7 +83,6 @@
                                     <th>SN</th>
                                     <th>@lang('general.Supplier')</th>
                                     <th>@lang('general.Agent Name')</th>
-                                    <th>@lang('general.Products')</th>
                                     <th>@lang('general.Actual Date')</th>
                                     <th>@lang('general.Inserted Date')</th>
                                     <th>@lang('general.Total')</th>
@@ -109,17 +108,6 @@
                                             @endphp
                                             {{ ucwords($agentUser ? $agentUser->first_name : 'N/A') }}
                                             {{ ucwords($agentUser ? $agentUser->last_name : 'N/A') }}
-                                        </td>
-                                        <td>
-                                            @foreach ($purchase->purchaseProduct()->paginate(5) as $product)
-                                                @if ($product->product)
-                                                    <a
-                                                        href="{{ route('user.shop.products.show', $product->product->slug) }}">
-                                                        <span>{{ $product->product->name ? $product->product->name : '' }},
-                                                        </span>
-                                                    </a>
-                                                @endif
-                                            @endforeach
                                         </td>
                                         <td>
                                             {{ $purchase->created_at->format('d/m/Y') }}

@@ -37,7 +37,7 @@
                                 <a href="{{ route('user.shop.defects.create') }}"
                                     class="btn btn-danger waves-effect waves-light mb-2 mx-2"><i
                                         class="mdi mdi-basket mr-1"></i> Add</a>
-                                <button type="button" onclick="print()" title="Print defects" 
+                                <button type="button" onclick="print()" title="Print defects"
                                     class="btn btn-light waves-effect mb-2">@lang('general.Print')</button>
                             </div>
                         </div>
@@ -78,7 +78,6 @@
                                 <tr>
                                     <th>SN</th>
                                     <th>@lang('general.Registered By')</th>
-                                    <th>@lang('general.Products')</th>
                                     <th>@lang('general.Actual Date')</th>
                                     <th>@lang('general.Inserted Date')</th>
                                     <th>@lang('general.Total')</th>
@@ -96,17 +95,6 @@
                                         </td>
                                         <td><a href="{{ route('user.shop.defects.show', $defect->slug) }}"
                                                 class="text-body font-weight-bold">{{ $defect->user->fullname() }}</a>
-                                        </td>
-                                        <td>
-                                            @foreach ($defect->defectProduct()->paginate(5) as $product)
-                                                @if ($product->product)
-                                                     <a
-                                                        href="{{ route('user.shop.products.show', $product->product->slug) }}">
-                                                        <span>{{ $product->product->name ? $product->product->name : '' }},
-                                                        </span>
-                                                    </a>
-                                                @endif
-                                            @endforeach
                                         </td>
                                         <td>
                                             {{ $defect->created_at->format('d/m/Y') }}

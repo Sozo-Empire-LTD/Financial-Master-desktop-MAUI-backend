@@ -82,7 +82,6 @@
                                     <th>SN</th>
                                     <th>@lang('general.Client Name')</th>
                                     <th>@lang('general.Agent Name')</th>
-                                    <th>@lang('general.Products')</th>
                                     <th>@lang('general.Actual Date')</th>
                                     <th>@lang('general.Inserted Date')</th>
                                     <th>@lang('general.Type')</th>
@@ -130,36 +129,6 @@
                                                 {{ ucwords($agentUser ? $agentUser->last_name : 'N/A') }}
                                             </td>
                                         @endif
-
-                                        <td>
-                                            @if (array_key_exists('seller_id', $salee))
-                                                @foreach ($sale->purchaseProduct()->paginate(3) as $product)
-                                                    @if ($product->product)
-                                                        <a
-                                                            href="{{ route('user.shop.products.show', $product->product->slug) }}">
-                                                            <span>{{ $product->product->name ? $product->product->name : '' }},
-                                                            </span>
-                                                        </a>
-                                                    @endif
-                                                @endforeach
-                                            @else
-                                                @foreach ($sale->salesProduct()->paginate(3) as $product)
-                                                    @if ($product->product)
-                                                        {{-- <a
-                                                            href="{{ route('user.shop.products.show', $product->product->slug) }}">
-                                                            <img src="{{ route('image.render', $product->product->image ? $product->product->image : '') }}"
-                                                                onerror="this.onerror=null; this.src='{{ url('public/') }}/image/product.png'"
-                                                                alt="product-img" height="32" />
-                                                        </a> --}}
-                                                        <a
-                                                            href="{{ route('user.shop.products.show', $product->product->slug) }}">
-                                                            <span>{{ $product->product->name ? $product->product->name : '' }},
-                                                            </span>
-                                                        </a>
-                                                    @endif
-                                                @endforeach
-                                            @endif
-                                        </td>
                                         <td>
                                             {{ $sale->created_at->format('d/m/Y') }}
                                         </td>
