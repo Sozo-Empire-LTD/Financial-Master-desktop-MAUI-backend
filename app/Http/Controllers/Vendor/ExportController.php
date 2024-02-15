@@ -15,10 +15,12 @@ class ExportController extends Controller
             ->only(['index', 'show', 'add', 'activate', 'suspend']);
     }
 
-
-
     public function index(Request $request)
     {
+        $search = [
+            'limit' => 200,
+        ];
+
         $q = $request->query('q');
         $sort = $request->query('sort');
         $location = $request->query('location');

@@ -39,16 +39,17 @@
                             @if (\Auth::user()->hasPermissionTo(get_b(), 'create_products'))
                                 <div class="text-lg-right d-flex flex-nowrap mt-3 mt-lg-0">
                                     <a href="#import" data-animation="fadein" data-plugin="custommodal"
-                                        data-overlaycolor="#38414a" class="btn btn-success waves-effect m-1 waves-light" title="Import products">
+                                        data-overlaycolor="#38414a" class="btn btn-success waves-effect m-1 waves-light"
+                                        title="Import products">
                                         <i class="mdi mdi-import mr-1"></i> @lang('general.Import')</a>
-                                        <a href="{{ route('user.shop.export_product', [
+                                    <a href="{{ route('user.shop.export_product', [
                                         'q' => $search['q'] ?? '',
                                         'sort' => $search['sort'] ?? '',
                                         'location' => $search['location'] ?? '',
                                         'category' => $search['category'] ?? '',
-                                        'limit' => $search['limit'] ?? '',
+                                        'limit' => 'limit' == 100,
                                     ]) }}"
-                                    class="btn btn-primary waves-effect m-1 waves-light" title="Export products">
+                                        class="btn btn-primary waves-effect m-1 waves-light" title="Export products">
                                         <i class="mdi mdi-export mr-1"></i> @lang('general.Export')
                                     </a>
                                     <a href="{{ route('user.shop.products.create') }}"
@@ -62,7 +63,8 @@
                         </div>
                     </div>
 
-                    <div class="collapse {{ $search['q'] || isset($search['sort']) && $search['sort'] !== 'all' || isset($search['location']) && $search['location'] !== 'Select Location' || isset($search['category']) && $search['category'] !== 'Select Category' ? 'show' : '' }}" id="collapseFilter">
+                    <div class="collapse {{ $search['q'] || (isset($search['sort']) && $search['sort'] !== 'all') || (isset($search['location']) && $search['location'] !== 'Select Location') || (isset($search['category']) && $search['category'] !== 'Select Category') ? 'show' : '' }}"
+                        id="collapseFilter">
                         <form action="{{ route('user.shop.products.index') }}">
                             <input type="hidden" name="limit" value="{{ $search['limit'] }}">
                             <div class="row">
@@ -72,23 +74,31 @@
                                 </div>
                                 <div class="col-md-2 mt-3 mr-md-3 mt-md-0">
                                     <select class="selectpicker show-tick border border-4 m-3 rounded"
-                                        data-style="btn-white text-dark" date-width='100px' name="sort" id="status-select">
+                                        data-style="btn-white text-dark" date-width='100px' name="sort"
+                                        id="status-select">
 
-                                        <option value="all" {{ !isset($search['sort']) && $search['sort'] === 'all' ? 'selected' : '' }} >@lang('general.Name')</option>
+                                        <option value="all"
+                                            {{ !isset($search['sort']) && $search['sort'] === 'all' ? 'selected' : '' }}>
+                                            @lang('general.Name')</option>
 
-                                        <option value="price" {{ isset($search['sort']) && $search['sort'] === 'price' ? 'selected' : '' }} >@lang('general.Price')</option>
+                                        <option value="price"
+                                            {{ isset($search['sort']) && $search['sort'] === 'price' ? 'selected' : '' }}>
+                                            @lang('general.Price')</option>
                                     </select>
                                 </div>
 
 
                                 <div class="col-md-2 mt-3 ml-md-3 mt-md-3">
                                     <select class="selectpicker border rounded show-tick" data-live-search="true"
-                                        data-width="fit" data-style="btn-white" class="custom-select m-3" name="location" id="status-select">
-                                        <option value="" {{ isset($search['location']) && $search['location'] === '' ? 'selected' : '' }}>
+                                        data-width="fit" data-style="btn-white" class="custom-select m-3" name="location"
+                                        id="status-select">
+                                        <option value=""
+                                            {{ isset($search['location']) && $search['location'] === '' ? 'selected' : '' }}>
                                             @lang('general.Select Location')
                                         </option>
                                         @foreach ($locations as $location)
-                                            <option value="{{ $location }}" {{ isset($search['location']) && $search['location'] === $location ? 'selected' : '' }}>
+                                            <option value="{{ $location }}"
+                                                {{ isset($search['location']) && $search['location'] === $location ? 'selected' : '' }}>
                                                 {{ $location }}
                                             </option>
                                         @endforeach
@@ -96,14 +106,17 @@
                                 </div>
 
                                 <div class="col-md-2 mt-3 mt-md-3">
-                                <select name="category" class="selectpicker border rounded show-tick"
+                                    <select name="category" class="selectpicker border rounded show-tick"
                                         data-live-search="true" data-width="fit" data-style="btn-white">
-                                    <option {{ !isset($search['category']) ? 'selected' : '' }} value="">@lang('general.Select Category')</option>
-                                    @foreach ($categories as $category)
-                                        <option {{ isset($search['category']) && $category == $search['category'] ? 'selected' : '' }} value="{{ $category }}">{{ $category }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
+                                        <option {{ !isset($search['category']) ? 'selected' : '' }} value="">
+                                            @lang('general.Select Category')</option>
+                                        @foreach ($categories as $category)
+                                            <option
+                                                {{ isset($search['category']) && $category == $search['category'] ? 'selected' : '' }}
+                                                value="{{ $category }}">{{ $category }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
 
 
                                 <div class="col-md-2 text-right d-flex align-items-end">
@@ -210,7 +223,8 @@
                                 <h5 class="m-0"> <span class="text-muted">{{ $product->C_quantity() }}pcs</span></h5>
                             </div>
                             <div class="col-6">
-                                 {{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($product->price) }}
+                                {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                                {{ App\Helpers\CurrencyConverter::convert($product->price) }}
                             </div>
                         </div> <!-- end row -->
                     </div> <!-- end product info-->

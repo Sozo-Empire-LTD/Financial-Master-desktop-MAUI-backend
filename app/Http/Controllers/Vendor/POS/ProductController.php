@@ -62,8 +62,6 @@ class ProductController extends Controller
             ->groupBy('products.id')
             ->orderBy('products.name');
 
-
-
         $filteredProductsQuery = clone $baseProductsQuery;
 
         // Step 1: Search by name, description, or category
@@ -106,7 +104,6 @@ class ProductController extends Controller
             $filteredProductsQuery = $filteredProductsQuery->where('location', $search['location']);
         }
 
-
         if ($request->get('limit')) {
             $search['limit'] = $request->get('limit');
             Session::put('per_page', $request->limit);
@@ -116,10 +113,7 @@ class ProductController extends Controller
             }
         }
 
-
         $locations = $baseProductsQuery->pluck('location')->unique();
-
-
 
         $categories_id = Product::where('shop_id', get_b())
             ->pluck('category_id')
@@ -136,8 +130,6 @@ class ProductController extends Controller
         }
         $categories = collect($new_category);
 
-
-
         if ($request->has('category')) {
             $search['category'] = $request->get('category');
             $category = Category::where('name', $search['category'])->first();
@@ -149,7 +141,6 @@ class ProductController extends Controller
                 });
             }
         }
-
 
         $data['title'] = "Products";
         $data['products'] = $filteredProductsQuery->paginate($search['limit']);
@@ -292,7 +283,7 @@ class ProductController extends Controller
                     Rule::unique('products', 'name')
                         ->where(function ($query) {
                             return $query->where('shop_id', get_b())
-                                         ->whereNull('deleted_at');
+                                ->whereNull('deleted_at');
                         })
                         ->ignore($request->id)
                 ],
