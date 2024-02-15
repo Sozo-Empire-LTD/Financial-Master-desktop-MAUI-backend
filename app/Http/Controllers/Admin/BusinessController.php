@@ -84,7 +84,7 @@ class BusinessController extends Controller
         return redirect()->back()->with('success', 'Companies/Debts View updated successfully!');
     }
 
-   
+
     public function updateRatez(Request $request)
     {
         try {

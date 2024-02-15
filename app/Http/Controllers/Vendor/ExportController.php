@@ -18,7 +18,7 @@ class ExportController extends Controller
     public function index(Request $request)
     {
         $search = [
-            'limit' => 200,
+            'limit' => 100,
         ];
 
         $q = $request->query('q');
@@ -128,7 +128,7 @@ class ExportController extends Controller
         $column_header = array(
             '#',
             'Name',
-            "Price {$curr}" ,
+            "Price {$curr}",
             'Category_id',
             'Quantity',
             'Description',
@@ -151,8 +151,8 @@ class ExportController extends Controller
 
         foreach ($products as $product) {
             $cat = Business::find(get_b())->categories()
-            ->where('id', $product->category_id)
-            ->first();
+                ->where('id', $product->category_id)
+                ->first();
             $catz = $cat->name;
             $lineData = array(
                 $counter,

@@ -47,7 +47,7 @@
                                         'sort' => $search['sort'] ?? '',
                                         'location' => $search['location'] ?? '',
                                         'category' => $search['category'] ?? '',
-                                        'limit' => 'limit' == 100,
+                                        'limit' => $search['limit' == 100] ?? '',
                                     ]) }}"
                                         class="btn btn-primary waves-effect m-1 waves-light" title="Export products">
                                         <i class="mdi mdi-export mr-1"></i> @lang('general.Export')
