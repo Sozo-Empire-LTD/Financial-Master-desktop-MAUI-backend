@@ -195,12 +195,12 @@
                                 class="btn btn-warning btn-xs waves-effect waves-light"><i class="mdi mdi-cart-plus"></i>
                                 @lang('general.Sell')
                             </button>
-                            @if (\Auth::user()->hasPermissions(get_b(), 'delete_products'))
+                            @if (\Auth::user()->hasPermissions(get_b(), 'delete_products' && \Auth::user()->isAdmin()))
                                 <button data-toggle="modal" data-target="#modalsTemp{{ $product->id }}"
                                     class="btn btn-danger btn-xs waves-effect waves-light text-white"> <i
                                         class="mdi mdi-delete"></i> @lang('general.Soft delete')</button>
                             @endif
-                            @if (\Auth::user()->hasPermissions(get_b(), 'delete_products'))
+                            @if (\Auth::user()->hasPermissions(get_b(), 'delete_products' && \Auth::user()->isAdmin()))
                                 <button data-toggle="modal" data-target="#modals{{ $product->id }}"
                                     class="btn btn-danger btn-xs waves-effect waves-light text-white mt-1"> <i
                                         class="mdi mdi-delete"></i> @lang('general.Delete')</button>
