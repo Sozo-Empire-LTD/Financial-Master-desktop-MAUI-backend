@@ -141,6 +141,31 @@ parameters:
 			path: app/Http/Controllers/RolesController.php
 
 		-
+			message: "#^Call to static method beginTransaction\\(\\) on an unknown class DB\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/AssetsController.php
+
+		-
+			message: "#^Call to static method rollback\\(\\) on an unknown class App\\\\Http\\\\Controllers\\\\Vendor\\\\DB\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/AssetsController.php
+
+		-
+			message: "#^Call to static method table\\(\\) on an unknown class DB\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/AssetsController.php
+
+		-
+			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/AssetsController.php
+
+		-
+			message: "#^Caught class App\\\\Http\\\\Controllers\\\\Vendor\\\\Exception not found\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/AssetsController.php
+
+		-
 			message: "#^Call to static method table\\(\\) on an unknown class DB\\.$#"
 			count: 3
 			path: app/Http/Controllers/Vendor/ExpensesController.php
@@ -159,6 +184,26 @@ parameters:
 			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
 			count: 1
 			path: app/Http/Controllers/Vendor/IncomeController.php
+
+		-
+			message: "#^Call to static method table\\(\\) on an unknown class DB\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/LiabilitiesController.php
+
+		-
+			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/LiabilitiesController.php
+
+		-
+			message: "#^Caught class App\\\\Http\\\\Controllers\\\\Vendor\\\\Exception not found\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/LiabilitiesController.php
+
+		-
+			message: "#^Undefined variable\\: \\$income$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/LiabilitiesController.php
 
 		-
 			message: "#^Call to static method beginTransaction\\(\\) on an unknown class DB\\.$#"
@@ -204,6 +249,41 @@ parameters:
 			message: "#^Method App\\\\Http\\\\Controllers\\\\Vendor\\\\OrganisationController\\:\\:destroy\\(\\) should return Illuminate\\\\Http\\\\Response but return statement is missing\\.$#"
 			count: 1
 			path: app/Http/Controllers/Vendor/OrganisationController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\Vendor\\\\POS\\\\AccountingController\\:\\:create\\(\\) should return Illuminate\\\\Http\\\\Response but return statement is missing\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/POS/AccountingController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\Vendor\\\\POS\\\\AccountingController\\:\\:destroy\\(\\) should return Illuminate\\\\Http\\\\Response but return statement is missing\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/POS/AccountingController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\Vendor\\\\POS\\\\AccountingController\\:\\:edit\\(\\) should return Illuminate\\\\Http\\\\Response but return statement is missing\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/POS/AccountingController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\Vendor\\\\POS\\\\AccountingController\\:\\:index\\(\\) should return Illuminate\\\\Http\\\\Response but return statement is missing\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/POS/AccountingController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\Vendor\\\\POS\\\\AccountingController\\:\\:show\\(\\) should return Illuminate\\\\Http\\\\Response but return statement is missing\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/POS/AccountingController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\Vendor\\\\POS\\\\AccountingController\\:\\:store\\(\\) should return Illuminate\\\\Http\\\\Response but return statement is missing\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/POS/AccountingController.php
+
+		-
+			message: "#^Method App\\\\Http\\\\Controllers\\\\Vendor\\\\POS\\\\AccountingController\\:\\:update\\(\\) should return Illuminate\\\\Http\\\\Response but return statement is missing\\.$#"
+			count: 1
+			path: app/Http/Controllers/Vendor/POS/AccountingController.php
 
 		-
 			message: "#^Call to static method commit\\(\\) on an unknown class DB\\.$#"

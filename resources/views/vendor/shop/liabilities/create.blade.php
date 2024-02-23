@@ -1,0 +1,240 @@
+@extends('layout.vendor')
+
+@section('section')
+    <x-bread stitle="Categories" route="user.shop.inventory.liabilities.index" :title="$title" />
+
+    <form onkeydown="return event.key != 'Enter';" method="put" action="#">
+        <div class="row">
+            @csrf
+            {{-- Form entry --}}
+            <div class="col-xl-5 order-xl-1 order-2x" id="form_body">
+                <div class="card-box mb-2" id="liabilities_form">
+                    <div class="form-group">
+                        <label for="example-select">@lang('general.Liabilities Category')</label>
+                        <select class="form-control" name="liabilities_category" id="example-select">
+                            <option selected disabled>--Select category--</option>
+                            <option value="tax">Taxes</option>
+                            <option value="wages">Wages</option>
+                            <option value="l_debts">Long term Debts</option>
+                            <option value="s_debts">Short term Debts</option>
+                            <!-- <option value="v_liabilities">Operating Expenses</option> -->
+                            <option value="others">Others</option>
+
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-12">
+                            <label for="title" class="col-form-label">@lang('general.Title')
+                            </label>
+                            <input type="text" name="title" id="title" class="form-control" placeholder="">
+                        </div>
+
+                        <div class="form-group col-md-6">
+                            <label for="amount" class="col-form-label">@lang('general.Amount')</label>
+                            <input type="number" step='0.01' name="amount" class="form-control" id="amount" placeholder="">
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="date" class="col-form-label">@lang('general.Date')</label>
+                            <!--TODO: Set default date to today-->
+                            <input type="date" name="date" id="date" class="form-control"
+                                placeholder="yyyy-mm-dd">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="textarea">@lang('general.Note')</label>
+                        <textarea class="form-control" name="comment" id="textarea" rows="5"></textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-xl-5">
+                            <div class="text-start mb-2 mt-3">
+                                <span id="add-to-cart" class="btn btn-sm btn-primary waves-effect waves-light">Add to
+                                    Cart</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div> <!-- end card body-->
+
+            {{-- Cart section --}}
+            <div class="col-xl-7 order-xl-2 order-1x">
+                <div class="card-box">
+                    <div class="row">
+                        <div class="col-sm-6 align-content-center">
+                            <h4 class="header-title mb-3">@lang('general.Liabilities to Register')</h4>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="div1">
+                            <table class=" table mb-0">
+                                <thead class="thead-dark">
+                                    <tr class="trs">
+                                        <th class="first-col">@lang('general.SN')</th>
+                                        <th class="second-col">@lang('general.Category')</th>
+                                        <th>@lang('general.Title')</th>
+                                        <th>@lang('general.Amount') ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
+                                        <th>@lang('general.Date')</th>
+                                        <th>@lang('general.Note')</th>
+                                        <th style="width: 125px;">@lang('general.Action')</th>
+
+                                    </tr>
+                                </thead>
+                                <tbody id="liabilities_body">
+
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div> <!-- end card-box-->
+            </div> <!-- end col -->
+
+        </div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="text-center mb-3">
+                    <a href="{{ route('user.shop.inventory.liabilities.index') }}" type="button"
+                        class="btn w-sm btn-light waves-effect">@lang('general.Cancel')</a>
+                    <button id="deleteAll" type="button" class="btn w-sm btn-danger waves-effect waves-light">
+                        @lang('general.Clear All')
+                    </button>
+                    <button id="submit" type="submit"
+                        class="btn w-sm btn-success waves-effect waves-light">@lang('general.Save')</button>
+                </div>
+            </div> <!-- end col -->
+        </div>
+    </form>
+@endsection
+
+@section('script')
+    <script>
+        $(document).ready(function() {
+            let cart = [];
+
+            // Event handler for "Add to Cart" button click
+            $("#add-to-cart").click(function() {
+                // Retrieve the form data
+                let category = $("#example-select option:selected").text();
+                let title = $("#title").val();
+                let amount = $("#amount").val();
+                let date = $("#date").val();
+                let comment = $("#textarea").val();
+
+                // Validate the form data before adding to the cart
+                if (category && title && amount && date && comment) {
+                    // Create a new cart item object
+                    let item = {
+                        category: category,
+
+                        title: title,
+                        amount: amount,
+                        date: date,
+                        comment: comment
+                    };
+
+                    // Add the item to the cart array
+                    cart.push(item);
+
+                    // Store the updated cart in sessionStorage
+                    sessionStorage.setItem("cart", JSON.stringify(cart));
+
+                    // Render the cart
+                    renderCart(cart);
+
+                    // Clear the form fields
+                    $("#example-select").val("");
+                    $("#title").val("");
+                    $("#amount").val("");
+                    $("#date").val("");
+                    $("#textarea").val("");
+                } else {
+                    alert("Please fill in all fields before adding to the cart.");
+                }
+            });
+
+
+            // Event handler for deleting items from the cart
+            $(document).on("click", ".delete-item", function() {
+                let index = $(this).data("index");
+                cart.splice(index, 1);
+                renderCart(cart);
+                sessionStorage.setItem("cart", JSON.stringify(cart));
+
+            });
+
+            // Event handler for clearing all items from the cart
+            $("#deleteAll").click(function() {
+                cart = [];
+                renderCart(cart);
+                sessionStorage.removeItem("cart");
+
+            });
+
+            function renderCart(cart) {
+                let html = "";
+                for (let i = 0; i < cart.length; i++) {
+                    let item = cart[i];
+                    html += "<tr>" +
+                        "<td>" + (i + 1) + "</td>" +
+                        "<td>" + item.category + "</td>" +
+                        "<td>" + item.title + "</td>" +
+                        "<td>" + item.amount + "</td>" +
+                        "<td>" + item.date + "</td>" +
+                        "<td>" + item.comment + "</td>" +
+                        "<td><button class='btn btn-outline-light text-red delete-item' data-index='" + i +
+                        "'><span>@php echo __('general.Delete') @endphp</span> <i class='mdi mdi-trash-can'></i></button></td>" +
+                        "</tr>";
+                }
+                $("#liabilities_body").html(html);
+
+                if ($('#liabilities_body') === null) {} else {
+                    $('#liabilities_body').html(html);
+                    if (cart.length == 0) {
+                        if (!$('#deleteAll').hasClass('d-none')) {
+                            $('#deleteAll').addClass('d-none');
+                        }
+                        if (!$('#submit').hasClass('d-none')) {
+                            $('#submit').addClass('d-none');
+                        }
+                    } else {
+                        if ($('#deleteAll').hasClass('d-none')) {
+                            $('#deleteAll').removeClass('d-none');
+                        }
+                        if ($('#submit').hasClass('d-none')) {
+                            $('#submit').removeClass('d-none');
+                        }
+                    }
+                }
+            }
+
+            $(document).on('click', '#submit', function() {
+                // Retrieve the form data
+                let formData = {
+                    '_token': $('input[name="_token"]').val(),
+                    'cart': cart
+                };
+
+                $.ajax({
+                    type: "POST",
+                    url: "{{ route('user.shop.inventory.liabilities.store') }}",
+                    dataType: 'JSON',
+                    data: formData,
+                    success: function(response) {
+                        // Handle the response from the controller
+                        console.log(response);
+                    },
+                    error: function(e) {
+                        console.log(e);
+                    }
+                });
+
+            });
+
+        });
+    </script>
+@endsection

@@ -1,7 +1,6 @@
 <?php
 
 namespace App\Http\Controllers\Vendor;
-namespace App\Http\Controllers\Vendor;
 
 use App\Expenses;
 use App\Http\Controllers\Controller;

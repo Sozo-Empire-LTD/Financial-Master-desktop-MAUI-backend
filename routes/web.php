@@ -11,7 +11,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('business/splitsale/{status}', 'Admin\BusinessController@updateSplitSale')->name('business.splitsale.update');
         Route::post('business/stockborrow/{status}', 'Admin\BusinessController@updateStockBorrow')->name('business.stockborrow.update');
         Route::post('business/companies_debts/{status}', 'Admin\BusinessController@updateCompaniesDebtsAllow')->name('business.allowcomdebts.update');
-        
+
 
         Route::get('business/{status}', 'Admin\BusinessController@status')->name('business.status');
         Route::get('business', 'Admin\BusinessController@index')->name('business.all');
@@ -60,6 +60,7 @@ Route::name('user.')->group(function () {
                 Route::resource('attendant', 'Vendor\POS\AttendantController');
                 Route::resource('cashier', 'Vendor\POS\CashierController');
                 Route::resource('income', 'Vendor\IncomeController');
+
                 Route::resource('expenses', 'Vendor\ExpensesController');
 
                 Route::resource('defects', 'Vendor\POS\DefectController');
@@ -89,7 +90,23 @@ Route::name('user.')->group(function () {
                 Route::post('stock/vendor/promotion_update/{promotion_id}', 'Vendor\POS\PromotionController@promotionProductAssign');
                 Route::get('stock/vendor/promotion_update/{promotion_id}', 'Vendor\POS\PromotionController@promotionProductsShow');
 
+                // Start of Assets and Liability Routs
                 Route::get('stock', 'Vendor\POS\StockController@stock')->name('stock');
+                Route::get('balance_sheet', 'Vendor\POS\AccountingController@balanceSheet')->name('balance_sheet_report');
+
+
+                Route::group(['as' => 'inventory.', 'prefix' => 'inventory'], function () {
+                    Route::resource('assets', 'Vendor\AssetsController');
+                    Route::resource('liabilities', 'Vendor\LiabilitiesController');
+
+                    // Route::get('liabilities', 'Vendor\POS\LiabilitiesController@index')->name('liabilities');
+                    // Route::get('create_liabilities', 'Vendor\POS\AssetsLiabilitiesController@LiabilitiesCreate')->name('liabilities.create');
+                    // Route::get('liabilities\{slug}', 'Vendor\POS\AssetsLiabilitiesController@LiabilitiesShow')->name('liabilities.show');
+                    // Route::post('liability_store', 'Vendor\POS\AssetsLiabilitiesController@LiabilitiesStore')->name('liabilities.store');
+                    // Route::post('liability_update', 'Vendor\POS\AssetsLiabilitiesController@LiabilitiesUpdate')->name('liabilities.update');
+                });
+
+
                 Route::get('stock/vendor/purchase_order', 'Vendor\POS\StockController@purchaseOrder')->name('purchase_order');
                 Route::get('stock/vendor/purchase_order/create', 'Vendor\POS\StockController@createPurchaseOrder')->name('purchase_order_create');
                 Route::get('stock/vendor/purchase_order/purchase/{purchase_order_id}', 'Vendor\POS\PurchaseOrderController@purchaseOrderPurchase')->name('purchase_order_purchase');

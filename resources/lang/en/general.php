@@ -20,6 +20,11 @@ return [
     "Roles" => "Roles",
     "Rates" => "Rates",
     "Reports" => "Reports",
+    "Accounting" => "Accounting",
+    "Assets" => "Assets",
+    "Liabilities" => "Liabilities",
+    "Inventory" => "Inventory",
+    "Balance Sheet Report" => "Balance Sheet Report",
     "Main" => "Main",
     "Edit" => "Edit",
     "Price" => "Price",
@@ -303,6 +308,9 @@ return [
     "TO Total" => "TO Total",
     "Product Price" => "Product Price",
 
+    // Inventory
+    "Assets Category" => "Assets Category",
+    "Assets to Register" => "Assets to Register",
 
     // Views
     // Admins

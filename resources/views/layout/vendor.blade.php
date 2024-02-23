@@ -567,6 +567,57 @@ if (get_b() == null && $user->business()->count() > 0) {
                                 @endif
 
                             </li>
+
+                            <li class="mm-active" id="sidebar-menu">
+                                @if (get_b() != null && \Auth::user()->hasPermissions(get_b(), 'see_reports') && \App\Business::find(get_b()) != null)
+                                    <a href="#" aria-expanded="false">
+                                        <i class="fe-briefcase"></i>
+                                        <span>@lang('general.Inventory')</span>
+                                    </a>
+                                    <ul>
+                                        @if (\App\Business::find(get_b())->isShop())
+                                            <li>
+                                                <a href="{{ route('user.shop.inventory.assets.index') }}">
+                                                    <i class="fas fa-receipt "></i>
+                                                    <span>@lang('general.Assets')</span>
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="{{ route('user.shop.inventory.liabilities.index') }}">
+                                                    <i class="fas fa-receipt "></i>
+                                                    <span>@lang('general.Liabilities')</span>
+                                                </a>
+                                            </li>
+                                        @endif
+
+
+                                    </ul>
+                                @endif
+
+                            </li>
+
+
+                            <li class="mm-active" id="sidebar-menu">
+                                @if (get_b() != null && \Auth::user()->hasPermissions(get_b(), 'see_reports') && \App\Business::find(get_b()) != null)
+                                    <a href="#" aria-expanded="false">
+                                        <i class="fe-briefcase"></i>
+                                        <span>@lang('general.Accounting')</span>
+                                    </a>
+                                    <ul>
+                                        @if (\App\Business::find(get_b())->isShop())
+                                            <li>
+                                                <a href="{{ route('user.shop.balance_sheet_report') }}">
+                                                    <i class="fas fa-receipt "></i>
+                                                    <span>@lang('general.Balance Sheet Report')</span>
+                                                </a>
+                                            </li>
+                                        @endif
+
+
+                                    </ul>
+                                @endif
+
+                            </li>
                             <li class="mm-active" id="sidebar-menu">
                                 @php
                                     $allowb = \App\BusinessAllow::where('business_id', $business->id)->first();

@@ -94,8 +94,8 @@
 
         <div class="row">
             <div class="col-12">
-                <div class="text-center mb-3">
-                    <a href="{{ route('user.expenses.index') }}" type="button"
+                <div class="text-center mb-3">`
+                    <a href="{{ route('user.income.index') }}" type="button"
                         class="btn w-sm btn-light waves-effect">@lang('general.Cancel')</a>
                     <button id="deleteAll" type="button" class="btn w-sm btn-danger waves-effect waves-light">
                         @lang('general.Clear All')
@@ -188,7 +188,7 @@
                         "'><span>@php echo __('general.Delete') @endphp</span> <i class='mdi mdi-trash-can'></i></button></td>" +
                         "</tr>";
                 }
-                $("#expenses_body").html(html);
+                $("#income_body").html(html);
 
                 if ($('#income_body') === null) {} else {
                     $('#income_body').html(html);
@@ -219,7 +219,7 @@
 
                 $.ajax({
                     type: "POST",
-                    url: "{{ route('user.income.store') }}",
+                    url: "{{ route('user.shop.income.store') }}",
                     dataType: 'JSON',
                     data: formData,
                     success: function(response) {

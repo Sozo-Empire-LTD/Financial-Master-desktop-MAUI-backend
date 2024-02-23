@@ -139,6 +139,16 @@ class Business extends Model
         return $this->hasMany(Debt::class);
     }
 
+    public function assets()
+    {
+        return $this->hasMany(Asset::class);
+    }
+
+    public function Liabilities()
+    {
+        return $this->hasMany(Liability::class);
+    }
+
     public function products()
     {
         return $this->hasMany(Product::class, 'shop_id');

@@ -32,4 +32,14 @@ return [
     'COMMON_PERMISSION' => ['See', 'Create', 'Update', 'Delete', 'Suspend', 'Activate'],
     'TRANSACTION_PERMISSION' => ['Validate', 'Activate'],
     'ROLES' => ['Admin', 'ShopAdmin'],
+
+    'ASSETS' => [
+        'Prepaid Expenses',
+        'Property,Plant,Equipment',
+        'Long term Investment',
+        'Short term Investment',
+        'Intangible Assets',
+        'Others'
+    ],
+
 ];

@@ -1,0 +1,159 @@
+<?php
+
+namespace App\Http\Controllers\Vendor;
+
+use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use App\Helpers\CurrencyConverter;
+use DateTime;
+use App\Business;
+use Carbon\Carbon;
+use App\Liability;
+
+class LiabilitiesController extends Controller
+{
+    public function index(Request $request)
+    {
+        $search = [
+            'q' => null,
+            'limit' => 20,
+            'category' => 0,
+            'to' => Carbon::now(),
+            'from' => Carbon::now()->subWeek()
+        ];
+        $liabilities = Business::find(get_b())->liabilities();
+
+        if ($request->get('category')) {
+            $search['category'] = $request->get('category');
+            $liabilities = $liabilities->where('category', $search['category']);
+        }
+        if ($request->get('from')) {
+            $search['from'] = $request->get('from');
+            $liabilities = $liabilities->where('created_at', '>=', Carbon::make($search['from']));
+        }
+
+
+        if ($request->get('to')) {
+            $search['to'] = $request->get('to');
+            $liabilities = $liabilities->where('created_at', '<=', Carbon::make($search['to']));
+        }
+
+        if ($request->get('q')) {
+            $search['q'] = $request->get('q');
+            $liabilities = $liabilities->where('liabilities.title', 'like', '%' . $search['q'] . '%')
+                ->orWhere('liabilities.description', 'like', '%' . $search['q'] . '%')
+                ->orWhere('liabilities.category', 'like', '%' . $search['q'] . '%');
+        }
+
+        if ($request->get('limit')) {
+            $search['limit'] = $request->get('limit');
+        }
+
+        // check onboarding status for income
+        $onboard = \DB::table('onboarding')->where('business_id', get_b())->where('type', 'liabilities')->first();
+        if ($onboard != []) {
+            $data['onboardStatus'] = $onboard->dontShow;
+        } else {
+            $data['onboardStatus'] = 0;
+        }
+        $data['search'] = $search;
+        $data['liabilities'] = $liabilities->orderBy('id', 'DESC')->paginate($search['limit']);
+        //
+        $data['title'] = "Liabilities";
+        return view('vendor.shop.liabilities.index')->with($data);
+    }
+
+
+
+    public function show(Request $request, $id)
+    {
+        //
+        $data['liabilities'] = Liability::find($id)->first();
+        if (!$data['liabilities']) {
+            abort(404);
+        }
+        $data['title'] = "Liabilities Details";
+        return view('vendor.shop.liabilities.show')->with($data);
+    }
+
+
+
+
+    public function update(Request $request, $slug)
+    {
+        $liabilities = Liability::whereSlug($slug)->first();
+        if (\Auth::user()->hasPermissions(get_b(), 'update_report')) {
+            $this->validate($request, [
+                'amount' => 'required',
+                'title' => 'required',
+                'date' => 'nullable',
+                'category' => 'required'
+            ]);
+
+            $liabilities->amount = CurrencyConverter::invert($request->amount);
+            $liabilities->category = $request->category;
+            $liabilities->comment = $request->description;
+            $liabilities->title = $request->title;
+
+            $liabilities->save();
+            $request->session()->flash('success', "Liabilities updated successfully");
+        } else {
+            $request->session()->flash('error', "Not permitted to perform this action");
+        }
+        return redirect()->to(route('user.shop.liabilities.show', $liabilities->slug));
+    }
+
+
+
+
+    public function create()
+    {
+        $data['title'] = "Create Liability";
+        return view('vendor.shop.liabilities.create')->with($data);
+    }
+
+    public function store(Request $request)
+    {
+        set_time_limit(0);
+        DB::beginTransaction();
+
+
+        try {
+            $dData = $request->input('cart');
+
+            if (count($dData) == 0) {
+                return redirect()->back()->with('error', "Add at list one expense to cart");
+            }
+
+            foreach ($dData as $item) {
+                // Store each cart item as a separate Expense record
+                $liability = new Liability();
+                $liability->amount = CurrencyConverter::invert($item['amount']);
+                $liability->title = $item['title'];
+                $liability->comment = $item['comment'];
+                $date = new DateTime();
+                $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
+                $liability->income_category = $item['category_id'];
+                $liability->slug = str_replace("/", "", $slug);
+                $liability->logged_by = Auth::user()->id;
+                $liability->business_id = get_b();
+                if (\request('date')) {
+                    $liability->created_at = $item['date'];
+                }
+                $income->save();
+            }
+
+            DB::commit();
+
+            // Return a response indicating success or failure
+            return redirect()->to(route('user.income.index'))
+                ->with('success', 'New Incomes saved successfully');
+        } catch (Exception $e) {
+            DB::rollback();
+            echo ($e);
+        }
+    }
+}
