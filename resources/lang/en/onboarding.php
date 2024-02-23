@@ -56,4 +56,9 @@ return [
     "You can view your income for a choosen date range" => "You can view your income for a choosen date range",
     "You can print this income page by clicking on this button" => "You can print this income page by clicking on this button",
 
+
+    //TODO: Add Liability onboarding description
+
+
+    //TODO: Add Assets onboarding description
 ];

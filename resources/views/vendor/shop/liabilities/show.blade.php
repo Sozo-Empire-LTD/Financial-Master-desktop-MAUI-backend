@@ -84,7 +84,7 @@
 
                 <div class="mt-4 mb-1">
                     <div class="text-right d-print-none">
-                        @if (\Auth::user()->hasPermissions(get_b(), 'update_report') || $liabilities->created_at->isToday())
+                        @if (\Auth::user()->hasPermissions(get_b(), 'update_reports') || $liabilities->created_at->isToday())
                             <a href="#custom-modal" data-animation="fadein" data-plugin="custommodal"
                                 data-overlaycolor="#38414a" class="btn btn-success waves-effect waves-light"><i
                                     class="fa fa-edit mr-1"></i> Edit</a>
@@ -104,8 +104,7 @@
         </button>
         <div class="order-xl-1 order-2x">
             <div class="card-box mb-2">
-
-            <form method="post" action="{{ route('user.shop.liabilities.update', $liabilities->slug) }}">
+            <form method="post" action="{{ route('user.shop.inventory.liabilities.update', $liabilities->slug) }}">
                     @csrf
                     <input type="hidden" name="_method" value="put" />
                     <div class="row">
@@ -115,12 +114,10 @@
                                 <label for="example-select">@lang('general.Liabilities Category')</label>
                                 <select class="form-control" name="category" id="example-select">
                                         <option selected disabled>--Select category--</option>
-                                        <option value="tax">Taxes</option>
-                                        <option value="wages">Wages</option>
-                                        <option value="l_debts">Long term Debts</option>
-                                        <option value="s_debts">Short term Debts</option>
-                                        <!-- <option value="v_liabilities">Operating Expenses</option> -->
-                                        <option value="others">Others</option>
+                                        @foreach (\App\InventoryCategory::where('type', 'liability')->get() as $liabilityCategory)
+                                            <option value="{{ $liabilityCategory->id }}" id="category">{{ $liabilityCategory->name }}
+                                            </option>
+                                        @endforeach
                                 </select>
                             </div>
 

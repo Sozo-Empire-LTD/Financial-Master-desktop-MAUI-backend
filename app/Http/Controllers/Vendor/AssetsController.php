@@ -10,6 +10,10 @@ use App\Asset;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Hash;
 use DateTime;
+use App\Transactions;
+use Illuminate\Support\Facades\DB;
+// use
+
 
 class AssetsController extends Controller
 {
@@ -56,7 +60,7 @@ class AssetsController extends Controller
         }
 
         // check onboarding status for income
-        $onboard = \DB::table('onboarding')->where('business_id', get_b())->where('type', 'assets')->first();
+        $onboard = DB::table('onboarding')->where('business_id', get_b())->where('type', 'assets')->first();
         if ($onboard != []) {
             $data['onboardStatus'] = $onboard->dontShow;
         } else {
@@ -78,8 +82,8 @@ class AssetsController extends Controller
 
     public function store(Request $request)
     {
-        set_time_limit(0);
-        \DB::beginTransaction();
+        set_time_limit(0)
+        DB::beginTransaction();
 
         try {
             $dData = $request->input('cart');
@@ -109,13 +113,13 @@ class AssetsController extends Controller
                 $asset->save();
 
                 // // Store a corresponding Transaction record
-                // $transaction = new Transactions();
-                // $transaction->amount = CurrencyConverter::invert($item['amount']);
-                // $transaction->business_id = get_b();
-                // $transaction->logged_by = \Auth::user()->id;
-                // $transaction->type_id = 4; // Assuming 3 represents expense type
-                // $transaction->slug = $asset->slug; // Make sure Expense model has a slug property
-                // $transaction->save();
+                $transaction = new Transactions();
+                $transaction->amount = CurrencyConverter::invert($item['amount']);
+                $transaction->business_id = get_b();
+                $transaction->logged_by = \Auth::user()->id;
+                $transaction->type_id = 6; // Assuming 6 represents asset type
+                $transaction->slug = $asset->slug; // Make sure assets model has a slug property
+                $transaction->save();
             }
 
             DB::commit();
@@ -123,7 +127,8 @@ class AssetsController extends Controller
             // Return a response indicating success or failure
             return redirect()->to(route('user.shop.assets'))
                 ->with('success', 'New Asset saved successfully');
-        } catch (Exception $e) {
+        } catch (\Exception $e) {
+
             DB::rollback();
             return redirect()->back()->withInput()->with('error', $e->getMessage());
         }
@@ -131,7 +136,7 @@ class AssetsController extends Controller
 
     public function show(Request $request, $id)
     {
-        //
+
         $data['assets'] = Asset::find($id)->first();
         if (!$data['assets']) {
             abort(404);

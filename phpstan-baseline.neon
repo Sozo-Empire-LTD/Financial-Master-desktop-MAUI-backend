@@ -141,6 +141,7 @@ parameters:
 			path: app/Http/Controllers/RolesController.php
 
 		-
+
 			message: "#^Call to static method beginTransaction\\(\\) on an unknown class DB\\.$#"
 			count: 1
 			path: app/Http/Controllers/Vendor/AssetsController.php
@@ -161,6 +162,7 @@ parameters:
 			path: app/Http/Controllers/Vendor/AssetsController.php
 
 		-
+
 			message: "#^Caught class App\\\\Http\\\\Controllers\\\\Vendor\\\\Exception not found\\.$#"
 			count: 1
 			path: app/Http/Controllers/Vendor/AssetsController.php

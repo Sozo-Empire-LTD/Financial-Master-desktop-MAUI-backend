@@ -70,7 +70,6 @@ return [
     "Last Edited" => "Lastly Edited",
     "Comment" => "Comment",
 
-
     // Expenses
     "Expenses" => "Expenses",
     "Expense Description" => "Expense Description",
@@ -80,8 +79,6 @@ return [
     "Expense Categories" => "Expense Categories",
     "Expenses to Register" => "Expenses to Register",
     "Select expenses to export" => "Select expenses to export",
-
-
 
     "Amount" => "Amount",
     "Invoice" => "Invoice",
@@ -311,6 +308,8 @@ return [
     // Inventory
     "Assets Category" => "Assets Category",
     "Assets to Register" => "Assets to Register",
+    "Liabilities Category" => "Liabilities Category",
+    "Liabilities to Register" => "Liabilities to Register",
 
     // Views
     // Admins

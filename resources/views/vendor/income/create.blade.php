@@ -210,6 +210,8 @@
                 }
             }
 
+             console.log(cart);
+
             $(document).on('click', '#submit', function() {
                 // Retrieve the form data
                 let formData = {

@@ -13,12 +13,10 @@
                         <label for="example-select">@lang('general.Assets Category')</label>
                         <select class="form-control" name="assets_category" id="example-select">
                             <option selected disabled>--Select category--</option>
-                            <option value="prepaid">Prepaid Expenses</option>
-                            <option value="pp$e">Property,Plant,Equipment</option>
-                            <option value="l_investment">Long term Investment</option>
-                            <option value="s_investment">Short term Investment</option>
-                            <option value="v_assets">Intangible Assets</option>
-                            <option value="others">Others</option>
+                            @foreach (\App\InventoryCategory::where('type', 'asset')->get() as $assetCategory)
+                                <option value="{{ $assetCategory->id }}" id="category">{{ $assetCategory->name }}
+                                </option>
+                            @endforeach
                         </select>
                     </div>
 

@@ -569,7 +569,13 @@ if (get_b() == null && $user->business()->count() > 0) {
                             </li>
 
                             <li class="mm-active" id="sidebar-menu">
-                                @if (get_b() != null && \Auth::user()->hasPermissions(get_b(), 'see_reports') && \App\Business::find(get_b()) != null)
+                                @php
+                                    $allowb = \App\BusinessAllow::where('business_id', $business->id)->first();
+                                @endphp
+
+                                @if (get_b() != null && \App\Business::find(get_b()) != null)
+                                    @if (\App\Business::find(get_b())->isShop() && $allowb && $allowb->accounting === 'YES')
+
                                     <a href="#" aria-expanded="false">
                                         <i class="fe-briefcase"></i>
                                         <span>@lang('general.Inventory')</span>
@@ -593,12 +599,18 @@ if (get_b() == null && $user->business()->count() > 0) {
 
                                     </ul>
                                 @endif
+                                @endif
 
                             </li>
 
 
                             <li class="mm-active" id="sidebar-menu">
-                                @if (get_b() != null && \Auth::user()->hasPermissions(get_b(), 'see_reports') && \App\Business::find(get_b()) != null)
+                                @php
+                                    $allowb = \App\BusinessAllow::where('business_id', $business->id)->first();
+                                @endphp
+
+                                @if (get_b() != null && \App\Business::find(get_b()) != null)
+                                    @if (\App\Business::find(get_b())->isShop() && $allowb && $allowb->accounting === 'YES')
                                     <a href="#" aria-expanded="false">
                                         <i class="fe-briefcase"></i>
                                         <span>@lang('general.Accounting')</span>
@@ -615,6 +627,7 @@ if (get_b() == null && $user->business()->count() > 0) {
 
 
                                     </ul>
+                                    @endif
                                 @endif
 
                             </li>

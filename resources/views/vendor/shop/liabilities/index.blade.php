@@ -73,13 +73,10 @@
                                             data-style="btn-white text-dark" data-live-search="true"
                                             data-live-search-placeholder="Search" name="category" id="example-select">
                                             <option selected>All Categories</option>
-                                            <option value="tax">Taxes</option>
-                                            <option value="wages">Wages</option>
-                                            <option value="l_debts">Long term Debts</option>
-                                            <option value="s_debts">Short term Debts</option>
-                                            <!-- <option value="v_liabilities">Operating Expenses</option> -->
-                                            <option value="others">Others</option>
-
+                                            @foreach (\App\InventoryCategory::where('type', 'liability')->get() as $liabilityCategory)
+                                                <option value="{{ $liabilityCategory->id }}" id="category">{{ $liabilityCategory->name }}
+                                                </option>
+                                            @endforeach
                                         </select>
                                     </div>
                                     <div class="col-md-3">
@@ -164,7 +161,7 @@
                                                         <p>@lang('general.Are you sure about this ?')</p>
                                                     </div>
                                                     <div class="modal-footer">
-                                                        {!! Form::open(['method' => 'DELETE', 'route' => ['user.shop.liabilities.show', $liability->id]]) !!}
+                                                        {!! Form::open(['method' => 'DELETE', 'route' => ['user.shop.inventory.liabilities.show', $liability->id]]) !!}
                                                         <div class="form-group">
                                                             {!! Form::submit('Delete', ['class' => 'button btn-primary btn-md']) !!}
                                                         </div>

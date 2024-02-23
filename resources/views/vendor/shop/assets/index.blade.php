@@ -73,13 +73,10 @@
                                             data-style="btn-white text-dark" data-live-search="true"
                                             data-live-search-placeholder="Search" name="category" id="example-select">
                                             <option selected>All Categories</option>
-                                            <option value="prepaid">Prepaid Expenses</option>
-                                            <option value="pp$e">Property,Plant,Equipment</option>
-                                            <option value="l_investment">Long term Investment</option>
-                                            <option value="s_investment">Short term Investment</option>
-                                            <option value="v_assets">Intangible Assets</option>
-                                            <option value="others">Others</option>
-
+                                            @foreach (\App\InventoryCategory::where('type', 'asset')->get() as $assetCategory)
+                                                <option value="{{ $assetCategory->id }}" id="category">{{ $assetCategory->name }}
+                                                </option>
+                                            @endforeach
                                         </select>
                                     </div>
                                     <div class="col-md-3">
@@ -164,7 +161,7 @@
                                                         <p>@lang('general.Are you sure about this ?')</p>
                                                     </div>
                                                     <div class="modal-footer">
-                                                        {!! Form::open(['method' => 'DELETE', 'route' => ['user.shop.assets.show', $asset->id]]) !!}
+                                                        {!! Form::open(['method' => 'DELETE', 'route' => ['user.shop.inventory.assets.show', $asset->id]]) !!}
                                                         <div class="form-group">
                                                             {!! Form::submit('Delete', ['class' => 'button btn-primary btn-md']) !!}
                                                         </div>
@@ -173,7 +170,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <a href="{{ route('user.shop.assets.show', $asset->id) }}"
+                                        <a href="{{ route('user.shop.inventory.assets.show', $asset->id) }}"
                                             class="btn btn-outline-light action-icon">
                                             <span>@lang('general.View')</span> <i
                                                 class="mdi mdi-arrow-right-bold-circle"></i></a>

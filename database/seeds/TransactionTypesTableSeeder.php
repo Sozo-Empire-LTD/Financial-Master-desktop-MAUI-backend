@@ -1,12 +1,11 @@
 <?php
 
-
-
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 class TransactionTypesTableSeeder extends Seeder
 {
+
     /**
      * Run the database seeds.
      *

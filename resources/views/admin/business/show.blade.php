@@ -68,6 +68,18 @@
                             </select>
 
                         </form>
+
+                        <form id="accountingForm" action="{{ route('admin.business.accounting.update', $org->id) }}" method="post">
+                            @csrf
+
+                            <label for="accounting">Can Access Accounting?</label>
+                            <select name="accounting" id="allow_debts" onchange="submitAccountingForm()">
+                                <option value="NO" {{ isset($businessallow) && $businessallow->accounting === 'NO' ? 'selected' : '' }}>NO</option>
+                                <option value="YES" {{ isset($businessallow) && $businessallow->accounting === 'YES' ? 'selected' : '' }}>YES</option>
+                                
+                            </select>
+
+                        </form>
                      
                     </div>
                 </div>
@@ -195,6 +207,9 @@
         }
         function submitStockBorrowForm() {
             document.getElementById('stockBorrowForm').submit();
+        }
+        function submitAccountingForm() {
+            document.getElementById('accountingForm').submit();
         }
     </script>
 @endsection
