@@ -55,10 +55,27 @@ return [
     "Print income" => "Print income",
     "You can view your income for a choosen date range" => "You can view your income for a choosen date range",
     "You can print this income page by clicking on this button" => "You can print this income page by clicking on this button",
+    
+    //  assets
+    "Welcome to the assets page" => "Welcome to the assets page",
+    "Record new assets" => "Record new assets",
+    "You can create new assets here, click the button to create a new assets" => "You can create new assets here, click the button to create a new assets",
+    "Select assets range" => "Select assets range",
+    "Set assets range for filtering" => "Set assets range for filtering",
+    "Filter assets" => "Filter assets",
+    "Print assets" => "Print assets",
+    "You can view your assets for a choosen date range" => "You can view your assets for a choosen date range",
+    "You can print this assets page by clicking on this button" => "You can print this assets page by clicking on this button",
 
 
-    //TODO: Add Liability onboarding description
-
-
-    //TODO: Add Assets onboarding description
+    //  liabilities
+    "Welcome to the liabilities page" => "Welcome to the liabilities page",
+    "Record new liabilities" => "Record new liabilities",
+    "You can create new liabilities here, click the button to create a new liabilities" => "You can create new liabilities here, click the button to create a new liabilities",
+    "Select liabilities range" => "Select liabilities range",
+    "Set liabilities range for filtering" => "Set liabilities range for filtering",
+    "Filter liabilities" => "Filter liabilities",
+    "Print liabilities" => "Print liabilities",
+    "You can view your liabilities for a choosen date range" => "You can view your liabilities for a choosen date range",
+    "You can print this liabilities page by clicking on this button" => "You can print this liabilities page by clicking on this button",
 ];

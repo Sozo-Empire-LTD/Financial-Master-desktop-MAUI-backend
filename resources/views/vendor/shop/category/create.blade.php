@@ -21,14 +21,16 @@
                 <div class="col-lg-6">
                     <div class="">
                         <label for="category_id">@lang("general.Parent Category")</label>
-                        <select class="form-control select2" name="category_id" id="category_id">
+                        <select class="form-control select2" name="category_id" id="category_id" required>
                             <option value="null">Select Parent Category</option>
-                            @foreach(\App\Category::where('business_id', get_b())->where('category_id', null)->get() as $category)
-                                <option value="{{$category->id}}">{{ $category->name }}</option>
+                            @foreach (\App\InventoryCategory::where('type', $cat_type)->get() as $category_type)
+                                <option value="{{ $category_type->id }}" id="category">{{ $category_type->name }}</option>
                             @endforeach
                         </select>
                     </div>
+                    <span id="parentCategoryError" class="text-danger"></span>
                 </div>
+
             </div>
         </div>
 
@@ -125,5 +127,13 @@
             sessionStorage.setItem('categories_{{request('type')}}',JSON.stringify(categories));
             refresh();
         }
+
+        // Form submission validation
+        $('form').submit(function() {
+            if ($('#category_id').val() === 'null') {
+                $('#parentCategoryError').text('Please select a parent category');
+                return false; // Prevent form submission
+            }
+        });
     </script>
 @endsection

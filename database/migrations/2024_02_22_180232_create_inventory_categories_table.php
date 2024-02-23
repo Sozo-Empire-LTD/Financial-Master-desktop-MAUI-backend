@@ -14,7 +14,7 @@ class CreateInventoryCategoriesTable extends Migration
             $table->text('name');
             $table->text('description')->nullable();
             $table->string('slug')->unique();
-            $table->enum('type', ['asset','liability']);
+            $table->enum('type', ['asset','liability','income','expense']);
             $table->integer('logged_by')->nullable();
             $table->timestamps();
         });

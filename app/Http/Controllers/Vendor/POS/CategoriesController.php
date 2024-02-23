@@ -28,6 +28,7 @@ class CategoriesController extends Controller
     {
         $search = $this->search;
         $categories = [];
+        
         if (\request('type') == 'income') {
             $data['title'] = "Income Categories";
             $categories = Business::find(get_b())->i_categories();
@@ -55,6 +56,7 @@ class CategoriesController extends Controller
 
         $data['categories'] = $categories->paginate($search['limit']);
         $data['search'] = $search;
+        
         return view('vendor.shop.category.index')->with($data);
     }
 
@@ -123,7 +125,9 @@ class CategoriesController extends Controller
 
     public function create()
     {
+        $cat_type = (\request('type'));
         $data['title'] = "Create Category";
+        $data['cat_type'] = $cat_type;
         return view('vendor.shop.category.create')->with($data);
     }
 

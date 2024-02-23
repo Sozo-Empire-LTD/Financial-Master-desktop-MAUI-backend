@@ -13,16 +13,16 @@
                         <div class="row">
                             <div class="col-md-3 col-sm-12 mb-1 mt-1">
                                 <div class="d-flex">
-                                    <button class="btn btn-outline-danger btn-sm btn-rounded waves-effect mr-2"
+                                    <button class="btn btn-outline-danger btn-sm btn-rounded waves-effect mr-2 third"
                                         title="Filter results" type="button" data-toggle="collapse"
                                         data-target="#collapseFilter" aria-expanded="false" aria-controls="collapseFilter">
                                         <i class="mdi mdi-filter"></i>
                                     </button>
-                                    <div class="dropdown">
+                                    <div class="dropdown second" >
                                         <button class="btn btn-outline-danger px-2 btn-sm" id="resultCount"
                                             data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                             {{ $search['limit'] ?: 20 }} <i class=" ml-2 fa fa-angle-down"></i></button>
-                                        <div class="dropdown-menu w-25" aria-labelledby="resultCount">
+                                        <div class="dropdown-menu w-25 third" aria-labelledby="resultCount">
                                             <a class="dropdown-item"
                                                 href="{{ route('user.income.index', ['q' => $search['q'], 'limit' => 10]) }}">10</a>
                                             <a class="dropdown-item"
@@ -44,7 +44,7 @@
                                         
                                     
                                         <a type="button" href="{{ route('user.income.create') }}"
-                                            class="btn btn-danger waves-effect waves-light ml-2"><i
+                                            class="btn btn-danger waves-effect waves-light ml-2 first"><i
                                                 class="mdi mdi-plus-circle mr-1"></i>
                                             Record Income </a>
                                         <a href="#import" data-animation="fadein" data-plugin="custommodal"

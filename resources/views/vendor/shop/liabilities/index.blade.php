@@ -13,12 +13,12 @@
                         <div class="row">
                             <div class="col-md-3 col-sm-12 mb-1 mt-1">
                                 <div class="d-flex">
-                                    <button class="btn btn-outline-danger btn-sm btn-rounded waves-effect mr-2"
+                                    <button class="btn btn-outline-danger btn-sm btn-rounded waves-effect mr-2 third"
                                         title="Filter results" type="button" data-toggle="collapse"
                                         data-target="#collapseFilter" aria-expanded="false" aria-controls="collapseFilter">
                                         <i class="mdi mdi-filter"></i>
                                     </button>
-                                    <div class="dropdown">
+                                    <div class="dropdown second">
                                         <button class="btn btn-outline-danger px-2 btn-sm" id="resultCount"
                                             data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                             {{ $search['limit'] ?: 20 }} <i class=" ml-2 fa fa-angle-down"></i></button>
@@ -44,8 +44,8 @@
 
 
                                         <a type="button" href="{{ route('user.shop.inventory.liabilities.create') }}"
-                                            class="btn btn-danger waves-effect waves-light ml-2"><i
-                                                class="mdi mdi-plus-circle mr-1"></i>
+                                            class="btn btn-danger waves-effect waves-light ml-2 first"><i
+                                                class="mdi mdi-plus-circle mr-1 "></i>
                                             Record Liabilities </a>
                                         <a href="#import" data-animation="fadein" data-plugin="custommodal"
                                             data-overlaycolor="#38414a" class="btn btn-success waves-effect m-1 waves-light"
@@ -97,7 +97,7 @@
                                     </div>
 
                                     <div class="col-md-2 text-right d-flex align-items-start mb-4 mt-md-0">
-                                        <button class="btn btn-danger btn-md m-1 third" type="submit">@lang('general.Filter')</button>
+                                        <button class="btn btn-danger btn-md m-1" type="submit">@lang('general.Filter')</button>
 
 
                                     </div>
