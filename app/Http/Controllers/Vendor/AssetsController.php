@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Hash;
 use DateTime;
 use App\Transactions;
 use Illuminate\Support\Facades\DB;
+
 // use
 
 
@@ -82,7 +83,7 @@ class AssetsController extends Controller
 
     public function store(Request $request)
     {
-        set_time_limit(0)
+        set_time_limit(0);
         DB::beginTransaction();
 
         try {
@@ -128,7 +129,6 @@ class AssetsController extends Controller
             return redirect()->to(route('user.shop.assets'))
                 ->with('success', 'New Asset saved successfully');
         } catch (\Exception $e) {
-
             DB::rollback();
             return redirect()->back()->withInput()->with('error', $e->getMessage());
         }
