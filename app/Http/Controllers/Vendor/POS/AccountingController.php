@@ -69,6 +69,15 @@ class AccountingController extends Controller
         return view('vendor.shop.accounting.balance_sheet_report')->with($data);
     }
 
+    public function PLStatement()
+    {
+
+       
+        $data['title'] = "Profit Loss Statement";
+        return view('vendor.shop.accounting.profit_loss_statement')->with($data);
+        
+    }
+
 
     /**
      * Show the form for creating a new resource.

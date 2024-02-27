@@ -623,10 +623,19 @@ if (get_b() == null && $user->business()->count() > 0) {
                                                     <span>@lang('general.Balance Sheet Report')</span>
                                                 </a>
                                             </li>
+                                       
+                                            <li>
+                                                <a href="{{ route('user.shop.p_l_statement') }}">
+                                                    <i class="fas fa-receipt "></i>
+                                                    <span>@lang('general.Profit|Loss Statement')</span>
+                                                </a>
+                                            </li>
                                         @endif
 
 
+
                                     </ul>
+                                
                                     @endif
                                 @endif
 

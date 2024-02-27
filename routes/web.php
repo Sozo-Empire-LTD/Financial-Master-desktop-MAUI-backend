@@ -94,6 +94,7 @@ Route::name('user.')->group(function () {
                 // Start of Assets and Liability Routs
                 Route::get('stock', 'Vendor\POS\StockController@stock')->name('stock');
                 Route::get('balance_sheet', 'Vendor\POS\AccountingController@balanceSheet')->name('balance_sheet_report');
+                Route::get('profit_loss', 'Vendor\POS\AccountingController@PLStatement')->name('p_l_statement');
 
                 Route::group(['as' => 'inventory.', 'prefix' => 'inventory'], function () {
                     Route::resource('assets', 'Vendor\AssetsController');

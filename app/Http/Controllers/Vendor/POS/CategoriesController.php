@@ -63,34 +63,35 @@ class CategoriesController extends Controller
 
     public function store(Request $request)
     {
-        if ($request->category_id == 'null') {
-            $category_id = null;
-        } else {
-            $category_id = $request->category_id;
-        }
+       
 
-        $this->validate($request, [
-            'name' => [
-                'required',
-                Rule::unique('categories', 'name')->where(function ($query) use ($category_id) {
-                    return $query->where('business_id', get_b())
-                                ->where('category_id', $category_id);
-                })->ignore($request->category_id),
-            ],
-            'description' => 'nullable',
-            'type' => 'nullable'
-        ], [
-            'name.unique' => 'The combination of name and Parent already exists. Please choose a different name or Parent.',
-        ]);
+        
+        foreach ($request->name as $k => $name) {
+            $category_id = $request->input('parentCategory_' . $k);
+
+            $this->validate($request, [
+                'name' => [
+                    'required',
+                    Rule::unique('categories', 'name')->where(function ($query) use ($category_id) {
+                        return $query->where('business_id', get_b())
+                                    ->where('category_id', $category_id);
+                    })->ignore($request->category_id),
+                ],
+                'description' => 'nullable',
+                'type' => 'nullable'
+            ], [
+                'name.unique' => 'The combination of name and Parent already exists. Please choose a different name or Parent.',
+            ]);
+        }
 
         foreach ($request->name as $k => $name) {
             if (!empty($name)) {
                 $date = new DateTime();
                 $slug = \Hash::make($name . $date->format('Y-m-d H:i:s'));
-
+        
                 $category = Category::create([
                     'name' => $name,
-                    'category_id' => $category_id,
+                    'category_id' => $request->input('parentCategory_' . $k), // Access parent category using unique name
                     'business_id' => get_b(),
                     'description' => $request->description[$k],
                     'slug' => str_replace("/", "", $slug),
@@ -99,6 +100,7 @@ class CategoriesController extends Controller
                 ]);
             }
         }
+        
 
         if (\request('type') == "income") {
             return redirect()->to(route('user.shop.categories.index') . "?type=income")->with('success', "Income category creates successfully!");

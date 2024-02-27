@@ -25,6 +25,7 @@ return [
     "Liabilities" => "Liabilities",
     "Inventory" => "Inventory",
     "Balance Sheet Report" => "Balance Sheet Report",
+    "Profit|Loss Statement" => "Profit|Loss Statement",
     "Main" => "Main",
     "Edit" => "Edit",
     "Price" => "Price",
