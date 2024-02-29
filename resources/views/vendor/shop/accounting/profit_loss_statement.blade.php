@@ -27,18 +27,18 @@
                     <td>Revenue </td>
                    
                   
-                    <td>992500</td>
+                    <td>{{round($revenue, 2)}}</td>
                     <td></td>
                 </tr>
                 <tr>
                     <td>Cost of Service</td>
-                    <td>349083</td>
+                    <td>{{round($expenseRecords)}}</td>
                     <td></td>
                 </tr>
                 <tr>
                     <td style="font-weight: bold; padding-top: 0px; padding-bottom: 0px; "><h4>Gross Profit</h4> </td>
                     <td></td>
-                    <td>601,000</td>
+                    <td>{{round($grossP,2)}}</td>
                 </tr>
                 <tr>
                     <td></td>
@@ -55,59 +55,56 @@
 
                 <tr>
                     <td>Rent </td>
-                    <td>65,000</td>
+                    <td>{{round($rentOrLease,2)}}</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td>Equipment Rent </td>
+                    <td>{{round($equipmentRental,2)}}</td>
                     <td></td>
                 </tr>
                 <tr>
                     <td>Salaries </td>
                    
-                    <td>400,000</td>
+                    <td>{{round($salariesWages, 2)}}</td>
                     <td></td>
                 </tr>
                 <tr>
                     <td>Supplies/Toiletries </td>
-                    <td>13,000</td>
+                    <td>{{round($supplies, 2)}}</td>
                     <td></td>
                 </tr>
 
 
                 <tr>
                     <td>Transportation </td>
-                    <td>13,000</td>
+                    <td>{{round($travel,2)}}</td>
                     <td></td>
                 </tr>
                 <tr>
                     <td>Marketing </td>
                    
-                    <td>15,000</td>
+                    <td>{{round($marketingExp,2)}}</td>
                     <td></td>
                 </tr>
                 <tr>
                     <td>Bills (Water And light)</td>
-                    <td>50,000</td>
+                    <td>{{round($utilities,2)}}</td>
                     <td></td>
                 </tr>
                 <tr>
-                    <td>Stationaries  </td>
-                    <td>13,000</td>
-                    <td></td>
-                </tr>
-
-
-                <tr>
-                    <td>Airtime/Internet </td>
-                    <td>13,000</td>
+                    <td>Employee Benefits </td>
+                    <td>{{round($employeeB,2)}}</td>
                     <td></td>
                 </tr>
                 <tr>
-                    <td>Renovations </td>
-                   
-                    <td>15,000</td>
+                    <td>Renovations </td>  
+                    <td>{{round($maintenance, 2)}}</td>
                     <td></td>
                 </tr>
                 <tr>
                     <td>Bank Charges </td>
-                    <td>50,000</td>
+                    <td>{{round($bankFees,2)}}</td>
                     <td></td>
                 </tr>
 
@@ -122,22 +119,22 @@
                 <tr>
                     <td style="font-weight: bold; padding-top: 0px; padding-bottom: 0px; "><h4>Total</h4> </td>
                     <td></td>
-                    <td>601,000</td>
+                    <td>{{round($total, 2)}}</td>
                 </tr>
                 <tr>
                     <td style="font-weight: bold; padding-top: 0px; padding-bottom: 0px; "><h4>Operating Profit before Tax</h4> </td>
                     <td></td>
-                    <td>601,000</td>
+                    <td>{{round($profit_b_tax, 2)}}</td>
                 </tr>
                 <tr>
                     <td style=" padding-top: 0px; padding-bottom: 0px; "><h4>Tax Expense</h4> </td>
                     <td></td>
-                    <td>601,000</td>
+                    <td>{{round($taxExp, 2)}}</td>
                 </tr>
                 <tr>
                     <td style="font-weight: bold; padding-top: 0px; padding-bottom: 0px; "><h4>Profit after tax</h4> </td>
                     <td></td>
-                    <td>601,000</td>
+                    <td>{{round( $profit_a_tax, 2)}}</td>
                 </tr>
                
                 

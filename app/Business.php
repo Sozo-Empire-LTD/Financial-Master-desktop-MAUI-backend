@@ -123,6 +123,11 @@ class Business extends Model
     {
         return $this->hasMany(Income::class, 'business_id');
     }
+    public function inventory_categories()
+    {
+        // Since there's no direct relationship, return null or an empty collection
+        return null; // or collect();
+    }
 
     public function companies()
     {
@@ -163,6 +168,7 @@ class Business extends Model
     {
         return $this->hasMany(Category::class, 'business_id')->where('type', 'income');
     }
+    
 
     public function x_categories()
     {

@@ -72,6 +72,12 @@ class Product extends Model
         return ($this->purchaseQuantities() - $this->salesQuantities() - $this->defectQuantities());
     }
 
+    public function totalQuantitySold()
+    {
+        // Retrieve the sum of quantities sold for this product
+        return $this->sales();
+    }
+
     public function C_quantityDated($date)
     {
         $current_date = Carbon::make($date);

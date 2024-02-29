@@ -13,8 +13,8 @@
                         <label for="example-select">@lang('general.Liabilities Category')</label>
                         <select class="form-control" name="liabilities_category" id="example-select">
                             <option selected disabled>--Select category--</option>
-                            @foreach (\App\InventoryCategory::where('type', 'asset')->get() as $assetCategory)
-                                <option value="{{ $assetCategory->id }}" id="category">{{ $assetCategory->name }}
+                            @foreach (\App\InventoryCategory::where('type', 'liability')->get() as $liabilityCategory)
+                                <option value="{{ $liabilityCategory->id }}" id="category">{{ $liabilityCategory->name }}
                                 </option>
                             @endforeach
                         </select>
