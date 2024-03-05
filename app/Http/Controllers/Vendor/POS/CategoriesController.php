@@ -28,7 +28,7 @@ class CategoriesController extends Controller
     {
         $search = $this->search;
         $categories = [];
-        
+
         if (\request('type') == 'income') {
             $data['title'] = "Income Categories";
             $categories = Business::find(get_b())->i_categories();
@@ -56,16 +56,16 @@ class CategoriesController extends Controller
 
         $data['categories'] = $categories->paginate($search['limit']);
         $data['search'] = $search;
-        
+
         return view('vendor.shop.category.index')->with($data);
     }
 
 
     public function store(Request $request)
     {
-       
 
-        
+
+
         foreach ($request->name as $k => $name) {
             $category_id = $request->input('parentCategory_' . $k);
 
@@ -88,7 +88,7 @@ class CategoriesController extends Controller
             if (!empty($name)) {
                 $date = new DateTime();
                 $slug = \Hash::make($name . $date->format('Y-m-d H:i:s'));
-        
+
                 $category = Category::create([
                     'name' => $name,
                     'category_id' => $request->input('parentCategory_' . $k), // Access parent category using unique name
@@ -100,7 +100,7 @@ class CategoriesController extends Controller
                 ]);
             }
         }
-        
+
 
         if (\request('type') == "income") {
             return redirect()->to(route('user.shop.categories.index') . "?type=income")->with('success', "Income category creates successfully!");

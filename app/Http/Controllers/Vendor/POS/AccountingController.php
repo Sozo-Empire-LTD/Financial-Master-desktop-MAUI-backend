@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\DB;
 use App\Category;
 use App\Expenses;
 use App\Product;
-use App\PurchaseProduct;
 
 class AccountingController extends Controller
 {
@@ -31,7 +30,7 @@ class AccountingController extends Controller
         $data['incomes'] = Business::find(get_b())->incomes()->get()->sum('amount');
         $data['sales'] = $business->sales()->where('status', 'paid')->get()->sum('amount');
         $data['expenses'] = Business::find(get_b())->expenses()->where('status', 'spent')->get()->sum('amount');
-        
+
 
         // tax
         $taxExpId = DB::table('inventory_categories')->where('slug', 'taxes')->first()->id;
@@ -51,33 +50,35 @@ class AccountingController extends Controller
         $sDebtId = DB::table('inventory_categories')->where('slug', 's_debts')->value('id');
         $otherLId = DB::table('inventory_categories')->where('slug', 'other_liabilities')->value('id');
 
-        
+
 
         $data['cash'] = $data['sales'] + $data['incomes'];
         $data['debts'] = Business::find(get_b())->debts()->where('status', 'PENDING')->get()->sum('amount');
-        $data['prepaid']  = Business::find(get_b())->assets()->where('category', $prepaidId)->get()->sum('amount');  
+        $data['prepaid'] = Business::find(get_b())->assets()->where('category', $prepaidId)->get()->sum('amount');
         $data['purchases'] = Business::find(get_b())->purchases()->where('status', 'paid')->get()->sum('amount');
         $data['s_investment'] = Business::find(get_b())->assets()->where('category', $sInvestId)->get()->sum('amount');
 
-        $data['ppe'] = Business::find(get_b())->assets()->where('category',  $ppeId)->get()->sum('amount');
+        $data['ppe'] = Business::find(get_b())->assets()->where('category', $ppeId)->get()->sum('amount');
         $data['v_assets'] = Business::find(get_b())->assets()->where('category', $vAssetsId)->get()->sum('amount');
         $data['l_investment'] = Business::find(get_b())->assets()->where('category', $lInvestId)->get()->sum('amount');
 
-        $data['other'] = Business::find(get_b())->assets()->where('category',  $otherAId)->get()->sum('amount');
-        $data['t_asset_a'] =  $data['cash'] + $data['other'] + $data['prepaid']+ $data['s_investment']+  $data['debts'] + $data['s_investment']  ;
-        $data['t_asset_b'] = $data['ppe']+ $data['l_investment']+  $data['v_assets'];
+        $data['other'] = Business::find(get_b())->assets()->where('category', $otherAId)->get()->sum('amount');
+        $data['t_asset_a'] = $data['cash'] + $data['prepaid'] + $data['s_investment'] + $data['debts'] + $data['s_investment'] ;
+        $data['t_asset_b'] = $data['ppe'] + $data['l_investment'] + $data['v_assets'];
+
         $data['t_assets'] = $data['t_asset_a'] + $data['t_asset_b'];
 
 
         $data['s_debts'] = Business::find(get_b())->liabilities()->where('category', $sDebtId)->get()->sum('amount');
-        $data['l_debts'] = Business::find(get_b())->liabilities()->where('category', $sDebtId)->get()->sum('amount'); 
+        $data['l_debts'] = Business::find(get_b())->liabilities()->where('category', $sDebtId)->get()->sum('amount');
         $data['wages'] = Business::find(get_b())->liabilities()->where('category', $wagesId)->get()->sum('amount');
-        $data['others'] = Business::find(get_b())->liabilities()->where('category',  $otherLId)->get()->sum('amount');
-        
-        
-        // add stock borrow later when calculated
-       
+      
+        $data['others'] = Business::find(get_b())->liabilities()->where('category', $otherLId)->get()->sum('amount');
 
+//         $data['t_liab_a'] = $data['s_debts'] + $data['expenses'];
+        // add stock borrow later when calculated
+//         $data['t_liab_b'] = $data['l_debts'] + $data['tax'] + $data['others'];
+//         $data['t_liab'] = $data['t_liab_a'] + $data['t_liab_b'];
 
 
 
@@ -92,31 +93,31 @@ class AccountingController extends Controller
         foreach ($products as $product) {
             // Retrieve the total quantity sold for the current product
             $salesQty = $product->totalQuantitySold();
-        
+
             // Initialize variables for tracking accumulated quantity and total purchase price
             $accumulatedQuantity = 0;
             $totalPurchasePrice = 0;
-        
+
             // Retrieve purchase records for the current product until sales quantity is reached
             $purchaseRecords = DB::table('product_purchase_order')
                 ->where('product_id', $product->id)
                 ->orderBy('created_at')
                 ->get();
-        
+
             // Iterate over each purchase record
             foreach ($purchaseRecords as $purchaseRecord) {
                 // Calculate the remaining quantity needed to reach the sales quantity
                 $remainingQuantity = $salesQty - $accumulatedQuantity;
-        
+
                 // Determine the quantity to consider for this purchase record
                 $quantityToConsider = min($purchaseRecord->quantity, $remainingQuantity);
-        
+
                 // Accumulate the purchase quantity
                 $accumulatedQuantity += $quantityToConsider;
-        
+
                 // Calculate the total purchase price for this product
                 $totalPurchasePrice += $quantityToConsider * $purchaseRecord->price;
-        
+
                 $cogs += $totalPurchasePrice;
                 $EndingInventory = $Inventory - $cogs;
                 // Check if the accumulated quantity matches or exceeds the sales quantity
@@ -126,13 +127,12 @@ class AccountingController extends Controller
             }
             foreach ($purchaseRecords as $purchaseRecord) {
                 $InventoryValue = $purchaseRecord->quantity * $purchaseRecord->price ;
-                $Inventory +=  $InventoryValue ;
+                $Inventory += $InventoryValue ;
             }
-        
+
             // Calculate the profit for this product
             $profit = $product->price * $salesQty - $totalPurchasePrice;
             $grossp += $profit ;
- 
 
             if($product->C_quantity() < 0){
                 $neg = $product->C_quantity() * $product->price;
@@ -143,6 +143,7 @@ class AccountingController extends Controller
 
         
         $data['Inventory'] = $Inventory + $data['incomes'] + $data['t_assets'];
+      
         $data['cogs'] = $cogs;
         $data['stockborrow'] = -($stockborrow);
         $data['t_liab_a'] = $data['s_debts']+  $data['expenses'] + $data['stockborrow']; 
@@ -192,9 +193,9 @@ class AccountingController extends Controller
         $salariesWagesId = DB::table('inventory_categories')->where('slug', 'wages')->first()->id;
         $employeeBId = DB::table('inventory_categories')->where('slug', 'employee_benefits')->first()->id;
         $marketingExpId = DB::table('inventory_categories')->where('slug', 'marketing_advertising')->first()->id;
-    
+
         $rentOrLeaseC = Category::whereIn('category_id', [$rentOrLeaseId])->get();
-        $utilitiesC = Category::whereIn('category_id',  [$utilitiesId])->get();
+        $utilitiesC = Category::whereIn('category_id', [$utilitiesId])->get();
         $suppliesC = Category::whereIn('category_id', [$suppliesId])->get();
         $maintenanceC = Category::whereIn('category_id', [$maintenanceId])->get();
         $travelC = Category::whereIn('category_id', [$travelId])->get();
@@ -215,7 +216,7 @@ class AccountingController extends Controller
         $data['employeeB'] = Expenses::whereIn('expenses_category', $employeeBC->pluck('id')->toArray())->sum('amount');
         $data['marketingExp'] = Expenses::whereIn('expenses_category', $marketingExpC->pluck('id')->toArray())->sum('amount');
 
-        
+
         // TAX EXPENSE
         $taxExpId = DB::table('inventory_categories')->where('slug', 'taxes')->first()->id;
         $taxExp = Category::whereIn('category_id', [$taxExpId])->get();
@@ -224,18 +225,18 @@ class AccountingController extends Controller
         $insureExpId = DB::table('inventory_categories')->where('slug', 'insurance_expenses')->first()->id;
         $insureExp = Category::whereIn('category_id', [$insureExpId])->get();
         $data['insureExp'] = Expenses::whereIn('expenses_category', $insureExp->pluck('id')->toArray())->sum('amount');
-        
+
         $data['taxExp'] = $data['taxExpense'] + $data['insureExp'];
 
         $data['grossP'] = $sales + $incomes + $expenseRecords;
-        $data['total'] = $data['rentOrLease']+ $data['utilities']+ $data['supplies']+ $data['maintenance']+ $data['travel']+ $data['bankFees']+ $data['equipmentRental']+ $data['salariesWages']+ $data['employeeB']+ $data['marketingExp'];
-        $data['profit_b_tax'] =  $data['grossP'] - $data['total'];
-        $data['profit_a_tax'] =  $data['profit_b_tax'] -  $data['taxExp'];
+        $data['total'] = $data['rentOrLease'] + $data['utilities'] + $data['supplies'] + $data['maintenance'] + $data['travel'] + $data['bankFees'] + $data['equipmentRental'] + $data['salariesWages'] + $data['employeeB'] + $data['marketingExp'];
+        $data['profit_b_tax'] = $data['grossP'] - $data['total'];
+        $data['profit_a_tax'] = $data['profit_b_tax'] - $data['taxExp'];
+      
         $data['expenseRecords'] = $expenseRecords + $data['purchases'];
         $data['revenue'] = $sales + $incomes;
         $data['title'] = "Profit Loss Statement";
         return view('vendor.shop.accounting.profit_loss_statement')->with($data);
-        
     }
 
 

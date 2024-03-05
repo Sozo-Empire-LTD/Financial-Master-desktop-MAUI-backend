@@ -141,29 +141,7 @@ parameters:
 			path: app/Http/Controllers/RolesController.php
 
 		-
-
-			message: "#^Call to static method beginTransaction\\(\\) on an unknown class DB\\.$#"
-			count: 1
-			path: app/Http/Controllers/Vendor/AssetsController.php
-
-		-
-			message: "#^Call to static method rollback\\(\\) on an unknown class App\\\\Http\\\\Controllers\\\\Vendor\\\\DB\\.$#"
-			count: 1
-			path: app/Http/Controllers/Vendor/AssetsController.php
-
-		-
-			message: "#^Call to static method table\\(\\) on an unknown class DB\\.$#"
-			count: 1
-			path: app/Http/Controllers/Vendor/AssetsController.php
-
-		-
 			message: "#^Call to static method user\\(\\) on an unknown class Auth\\.$#"
-			count: 1
-			path: app/Http/Controllers/Vendor/AssetsController.php
-
-		-
-
-			message: "#^Caught class App\\\\Http\\\\Controllers\\\\Vendor\\\\Exception not found\\.$#"
 			count: 1
 			path: app/Http/Controllers/Vendor/AssetsController.php
 

@@ -174,7 +174,7 @@ class Business extends Model
     {
         return $this->hasMany(Category::class, 'business_id')->where('type', 'income');
     }
-    
+
 
     public function x_categories()
     {
