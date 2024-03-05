@@ -43,12 +43,12 @@
                 </tr>
                 <tr>
                     <td>Accounts Receivables</td>
-                    <td>{{round( $debts, 2)}}</td>
+                    <td>{{round( $debts, 0)}}</td>
                     <td></td>
                 </tr>
                 <tr>
                     <td>Inventory</td>
-                    <td>{{round($wages, 0)}}</td>
+                    <td>{{round($Inventory, 0)}}</td>
                    
                     <td></td>
                 </tr>
@@ -61,6 +61,12 @@
                     <td>Short-term Investments</td>
                    
                     <td>{{round($s_investment, 2)}}</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td>Other Assets</td>
+                   
+                    <td>{{round($other, 2)}}</td>
                     <td></td>
                 </tr>
                 <tr>
@@ -126,7 +132,7 @@
                 <tr>
                     <td>Accounts payable</td>
                    
-                    <td>stock_borrow</td>
+                    <td>{{round($stockborrow, 2)}}</td>
                     <td></td>
                 </tr>
                 <tr>
@@ -230,7 +236,7 @@
                 </tr>
                 <tr>
                     <td>Begining Inventory</td>
-                    <td>{{round($Inventory, 2)}}</td>
+                    <td>{{round($commonS, 2)}}</td>
                     <td></td>
                 </tr>
                 <tr>
@@ -247,6 +253,8 @@
                 </tr>
                 <tr>
                     <td>Gross Profit</td>
+                   
+                    <td>{{round($grossp,2)}}</td>
                    
                     <td>{{round($grossp,2)}}</td>
                     <td></td>

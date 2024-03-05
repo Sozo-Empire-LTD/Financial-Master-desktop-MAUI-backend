@@ -64,7 +64,7 @@ class AccountingController extends Controller
         $data['l_investment'] = Business::find(get_b())->assets()->where('category', $lInvestId)->get()->sum('amount');
 
         $data['other'] = Business::find(get_b())->assets()->where('category',  $otherAId)->get()->sum('amount');
-        $data['t_asset_a'] =  $data['cash'] + $data['prepaid']+ $data['s_investment']+  $data['debts'] + $data['s_investment']  ;
+        $data['t_asset_a'] =  $data['cash'] + $data['other'] + $data['prepaid']+ $data['s_investment']+  $data['debts'] + $data['s_investment']  ;
         $data['t_asset_b'] = $data['ppe']+ $data['l_investment']+  $data['v_assets'];
         $data['t_assets'] = $data['t_asset_a'] + $data['t_asset_b'];
 
@@ -74,10 +74,9 @@ class AccountingController extends Controller
         $data['wages'] = Business::find(get_b())->liabilities()->where('category', $wagesId)->get()->sum('amount');
         $data['others'] = Business::find(get_b())->liabilities()->where('category',  $otherLId)->get()->sum('amount');
         
-        $data['t_liab_a'] = $data['s_debts']+  $data['expenses']; 
+        
         // add stock borrow later when calculated
-        $data['t_liab_b'] = $data['l_debts']+  $data['tax'] + $data['others'];
-        $data['t_liab'] = $data['t_liab_a'] + $data['t_liab_b'];
+       
 
 
 
@@ -88,6 +87,7 @@ class AccountingController extends Controller
         $Inventory = 0 ;
         $cogs = 0 ;
         $grossp = 0;
+        $stockborrow = 0;
 
         foreach ($products as $product) {
             // Retrieve the total quantity sold for the current product
@@ -133,14 +133,25 @@ class AccountingController extends Controller
             $profit = $product->price * $salesQty - $totalPurchasePrice;
             $grossp += $profit ;
  
+
+            if($product->C_quantity() < 0){
+                $neg = $product->C_quantity() * $product->price;
+                $stockborrow += $neg;
+            };
+            
         }
+
         
-        $data['Inventory'] = $Inventory;
+        $data['Inventory'] = $Inventory + $data['incomes'] + $data['t_assets'];
         $data['cogs'] = $cogs;
+        $data['stockborrow'] = -($stockborrow);
+        $data['t_liab_a'] = $data['s_debts']+  $data['expenses'] + $data['stockborrow']; 
+        $data['t_liab_b'] = $data['l_debts']+  $data['tax'] + $data['others'];
+        $data['t_liab'] = $data['t_liab_a'] + $data['t_liab_b'];
         $data['EndingInventory'] = $EndingInventory;
         $data['grossp'] = $grossp;
 
-        $data['commonS'] = $Inventory + $data['incomes'] + $data['t_assets'];
+        $data['commonS'] = $Inventory ;
         $data['retainedE'] = $data['commonS'] - $data['expenses'] - $data['t_liab'];
         $data['tsEquity'] = $data['commonS'];
         $data['title'] = "Balance Sheet Report";
@@ -152,6 +163,7 @@ class AccountingController extends Controller
         $business = Business::find(get_b());
         $sales = $business->sales()->where('status', 'paid')->get()->sum('amount');
         $incomes = Business::find(get_b())->incomes()->get()->sum('amount');
+        $data['purchases'] = Business::find(get_b())->purchases()->where('status', 'paid')->get()->sum('amount');
 
      // COST OF SERVICE ID
         // Retrieve the IDs of the inventory categories
@@ -219,7 +231,7 @@ class AccountingController extends Controller
         $data['total'] = $data['rentOrLease']+ $data['utilities']+ $data['supplies']+ $data['maintenance']+ $data['travel']+ $data['bankFees']+ $data['equipmentRental']+ $data['salariesWages']+ $data['employeeB']+ $data['marketingExp'];
         $data['profit_b_tax'] =  $data['grossP'] - $data['total'];
         $data['profit_a_tax'] =  $data['profit_b_tax'] -  $data['taxExp'];
-        $data['expenseRecords'] = $expenseRecords;
+        $data['expenseRecords'] = $expenseRecords + $data['purchases'];
         $data['revenue'] = $sales + $incomes;
         $data['title'] = "Profit Loss Statement";
         return view('vendor.shop.accounting.profit_loss_statement')->with($data);
