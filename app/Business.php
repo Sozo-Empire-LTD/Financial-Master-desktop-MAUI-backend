@@ -4,10 +4,12 @@ namespace App;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Business extends Model
 {
     public $table = "business";
+    use SoftDeletes;
 
     protected $fillable = [
         'business_type',
@@ -97,6 +99,10 @@ class Business extends Model
         return $this->hasMany(Roles::class, 'business_id');
     }
     public function owner()
+    {
+        return $this->belongsTo(User::class, 'logged_by');
+    }
+    public function loggedBy()
     {
         return $this->belongsTo(User::class, 'logged_by');
     }

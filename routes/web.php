@@ -173,6 +173,7 @@ Route::post('email/resend', 'Auth\VerificationController@resend')->name('verific
 
 // soft delete for products
 Route::post('pos/products/softDelete/{product_id}', 'Vendor\POS\ProductController@softDelete')->name('products.softDelete');
+Route::post('pos/softDelete/{org_id}', 'Admin\BusinessController@softDelete')->name('shops.softDelete');
 
 Route::get('/image/{filename}', 'ImageController@renderImage')->name('image.render');
 Route::get('/document/{filename}', 'DocumentController@renderDocument')->name('document.render');

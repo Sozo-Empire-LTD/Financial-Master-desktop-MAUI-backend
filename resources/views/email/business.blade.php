@@ -26,7 +26,7 @@
                             </a>
                         </div>
                         <h6>Hi <strong>
-                            {{$business->logged_by->first_name}}
+                            {{$business->logged_by}}
                             </strong>
                         </h6>
                             <p class="text-muted font-14 mt-2">Your business <strong>{{$business->name}}</strong> has been approved <br> Congratulations!</p>

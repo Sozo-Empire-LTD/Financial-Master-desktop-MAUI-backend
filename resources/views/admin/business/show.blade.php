@@ -21,6 +21,10 @@
                                 <button class="btn btn-md btn-danger border-radius-fix mt-2">@lang('general.Suspend')</button>
                             @endif
                         </form>
+                        
+                        <button data-toggle="modal" data-target="#modalsTemp{{ $org->id }}"
+                                    class="btn btn-danger waves-effect waves-light border-radius-fix mt-2 text-white"> <i
+                                        class="mdi mdi-delete"></i> @lang('general.Soft delete')</button>
                         <br>
                         <br>
 
@@ -83,6 +87,30 @@
                      
                     </div>
                 </div>
+
+                @if (\Auth::user()->hasPermissionTo(get_b(), 'update_shops'))
+                <div class="modal fade" id="modalsTemp{{ $org->id }}" role="dialog">
+                    <div class="modal-dialog">
+                        <!-- Modal content-->
+                        <div class="modal-content">
+                            <div class="modal-header d-flex justify-content-between">
+                                <h4 class="modal-title">@lang('general.Confirm action')</h4>
+                                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                            </div>
+                            <div class="modal-body">
+                                <p>@lang('general.Are you sure about this ?')</p>
+                            </div>
+                            <div class="modal-footer">
+
+                                <form action="{{ url('pos/softDelete/' . $org->id) }}" method="POST">
+                                    @csrf
+                                    <button class="button btn-primary btn-md" type="submit">@lang('general.Delete')</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @endif
 
                 <h5 class="mb-3 mt-4 text-uppercase bg-light p-2"><i class="mdi mdi-home mr-1"></i>@lang('general.Business Info')</h5>
                 <div class="">
