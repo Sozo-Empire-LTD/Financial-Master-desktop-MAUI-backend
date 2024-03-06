@@ -21,13 +21,13 @@
                                             {{ $search['limit'] ?: 20 }} <i class=" ml-2 fa fa-angle-down"></i></button>
                                         <div class="dropdown-menu w-25" aria-labelledby="resultCount">
                                             <a class="dropdown-item"
-                                                href="{{ route('user.shop.sales.index', ['q' => $search['q'], 'limit' => 10]) }}">10</a>
+                                                href="{{ route('user.shop.transfers.index', ['q' => $search['q'], 'limit' => 10]) }}">10</a>
                                             <a class="dropdown-item"
-                                                href="{{ route('user.shop.sales.index', ['q' => $search['q'], 'limit' => 20]) }}">20</a>
+                                                href="{{ route('user.shop.transfers.index', ['q' => $search['q'], 'limit' => 20]) }}">20</a>
                                             <a class="dropdown-item"
-                                                href="{{ route('user.shop.sales.index', ['q' => $search['q'], 'limit' => 50]) }}">50</a>
+                                                href="{{ route('user.shop.transfers.index', ['q' => $search['q'], 'limit' => 50]) }}">50</a>
                                             <a class="dropdown-item"
-                                                href="{{ route('user.shop.sales.index', ['q' => $search['q'], 'limit' => 100]) }}">100</a>
+                                                href="{{ route('user.shop.transfers.index', ['q' => $search['q'], 'limit' => 100]) }}">100</a>
                                         </div>
                                     </div>
                                 </div>
@@ -36,7 +36,7 @@
                                 <div class=" align-items-center">
                                     <small>@lang('general.page') {{ $sales->currentPage() }} of {{ $sales->total() }}
                                         @lang('general.result')</small>
-                                    {{--                            <a href="{{route('user.shop.sales.purchaseTable')}}" class="btn btn-info waves-effect waves-light mb-2 mx-2"><i class="mdi mdi-table mr-1"></i> Sales Table</a> --}}
+                                    {{--<a href="{{route('user.shop.sales.purchaseTable')}}" class="btn btn-info waves-effect waves-light mb-2 mx-2"><i class="mdi mdi-table mr-1"></i> Sales Table</a> --}}
                                     <a href="{{ route('user.shop.transfers.create') }}"
                                         class="btn btn-danger waves-effect waves-light mb-2 mx-2"><i
                                             class="mdi mdi-basket mr-1"></i> Add</a>
