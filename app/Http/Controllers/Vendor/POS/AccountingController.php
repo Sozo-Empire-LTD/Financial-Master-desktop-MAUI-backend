@@ -72,7 +72,7 @@ class AccountingController extends Controller
         $data['s_debts'] = Business::find(get_b())->liabilities()->where('category', $sDebtId)->get()->sum('amount');
         $data['l_debts'] = Business::find(get_b())->liabilities()->where('category', $sDebtId)->get()->sum('amount');
         $data['wages'] = Business::find(get_b())->liabilities()->where('category', $wagesId)->get()->sum('amount');
-      
+
         $data['others'] = Business::find(get_b())->liabilities()->where('category', $otherLId)->get()->sum('amount');
 
 //         $data['t_liab_a'] = $data['s_debts'] + $data['expenses'];
@@ -134,20 +134,19 @@ class AccountingController extends Controller
             $profit = $product->price * $salesQty - $totalPurchasePrice;
             $grossp += $profit ;
 
-            if($product->C_quantity() < 0){
+            if ($product->C_quantity() < 0) {
                 $neg = $product->C_quantity() * $product->price;
                 $stockborrow += $neg;
             };
-            
         }
 
-        
+
         $data['Inventory'] = $Inventory + $data['incomes'] + $data['t_assets'];
-      
+
         $data['cogs'] = $cogs;
         $data['stockborrow'] = -($stockborrow);
-        $data['t_liab_a'] = $data['s_debts']+  $data['expenses'] + $data['stockborrow']; 
-        $data['t_liab_b'] = $data['l_debts']+  $data['tax'] + $data['others'];
+        $data['t_liab_a'] = $data['s_debts'] + $data['expenses'] + $data['stockborrow'];
+        $data['t_liab_b'] = $data['l_debts'] + $data['tax'] + $data['others'];
         $data['t_liab'] = $data['t_liab_a'] + $data['t_liab_b'];
         $data['EndingInventory'] = $EndingInventory;
         $data['grossp'] = $grossp;
@@ -232,7 +231,7 @@ class AccountingController extends Controller
         $data['total'] = $data['rentOrLease'] + $data['utilities'] + $data['supplies'] + $data['maintenance'] + $data['travel'] + $data['bankFees'] + $data['equipmentRental'] + $data['salariesWages'] + $data['employeeB'] + $data['marketingExp'];
         $data['profit_b_tax'] = $data['grossP'] - $data['total'];
         $data['profit_a_tax'] = $data['profit_b_tax'] - $data['taxExp'];
-      
+
         $data['expenseRecords'] = $expenseRecords + $data['purchases'];
         $data['revenue'] = $sales + $incomes;
         $data['title'] = "Profit Loss Statement";

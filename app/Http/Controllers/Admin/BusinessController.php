@@ -227,20 +227,19 @@ class BusinessController extends Controller
         return redirect()->back();
     }
 
-   
+
 
     public function softDelete($request)
     {
         $item = Business::find($request);
-       
+
         if (!$item) {
             session()->flash('error', "Cannot delete this product because it doesn't exist or has some saved transactions.");
         } else {
             $item->delete();
             session()->flash('success', "Product deleted successfully.");
         }
-        
+
         return redirect()->route('admin.business.all');
     }
-    
 }
