@@ -281,6 +281,15 @@ class AttendantController extends Controller
         return view('vendor.shop.attendant.create')->with($data);
         // return view('vendor.shop.attendant.create')->with($data);
     }
+    public function toggleStats(Request $request)
+    {
+        $currentStatus = session('status', 'Paid');
+        $newStatus = ($currentStatus === 'Paid') ? 'Denied' : 'Paid';
+        session(['status' => $newStatus]);
+
+        return response()->json(['newStatus' => $newStatus]);
+    }
+
 
     public function update(Request $request, $slug)
     {

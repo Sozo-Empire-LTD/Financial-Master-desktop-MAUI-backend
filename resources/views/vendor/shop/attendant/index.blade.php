@@ -37,13 +37,53 @@
                                     <small>@lang('general.page') {{ $sales->currentPage() }} of {{ $sales->total() }}
                                         @lang('general.result')</small>
                                     <a href="{{ route('user.shop.sales.purchaseTable') }}"
-                                        class="btn btn-info waves-effect waves-light mb-2 mx-2"><i
+                                        class="btn btn-info waves-effect waves-light mb-2 mx-1"><i
                                             class="mdi mdi-table mr-1"></i> @lang('general.Sales Table')</a>
                                     <a href="{{ route('user.shop.attendant.create') }}"
-                                        class="btn btn-danger waves-effect waves-light mb-2 mx-2"><i
+                                        class="btn btn-danger waves-effect waves-light mb-2 mx-1"><i
                                             class="mdi mdi-basket mr-1 "></i> @lang('general.Add')</a>
                                     <button type="button" onclick="print()"
-                                        class="btn btn-light waves-effect mr-1 mb-2">@lang('general.Print')</button>
+                                        class="btn btn-light waves-effect mb-2">@lang('general.Print')</button>
+
+                                        @php
+                                            $status = session('status', 'Paid'); // Retrieve the status from session or default to 'Paid'
+                                        @endphp
+
+                                        <!-- Button to toggle status -->
+                                       
+                                        <!-- Button to toggle status -->
+                                        @if ($status === 'Paid')
+                                            <a href="{{ route('toggleStatus') }}" id="toggleStatus" class="btn btn-md waves-effect waves-light bg-blue border-radius-fix mb-2 mx-2">
+                                                @lang('general.See Denied')
+                                            </a>
+                                        @else
+                                            <a href="{{ route('toggleStatus') }}" id="toggleStatus" class="btn btn-md waves-effect waves-light bg-blue border-radius-fix mb-2 mx-2">
+                                                @lang('general.See Paid')
+                                            </a>
+                                        @endif
+
+                                        <!-- JavaScript to handle status toggling and page refresh -->
+                                        <script>
+                                            document.getElementById('toggleStatus').addEventListener('click', function(event) {
+                                                event.preventDefault(); // Prevent the default behavior of the link
+                                                // Send an AJAX request to toggle the status
+                                                fetch('{{ route('toggleStatus') }}', {
+                                                    method: 'POST',
+                                                    headers: {
+                                                        'Content-Type': 'application/json',
+                                                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                                                    }
+                                                })
+                                                .then(response => response.json())
+                                                .then(data => {
+                                                    // Refresh the page
+                                                    window.location.href = window.location.href;
+                                                })
+                                                .catch(error => console.error('Error toggling status:', error));
+                                            });
+                                        </script>
+
+
                                 </div>
                             </div>
                         </div>
@@ -89,7 +129,8 @@
                                     <th>@lang('general.Actual Date')</th>
                                     <th>@lang('general.Inserted Date')</th>
                                     <th>@lang('general.Total')</th>
-                                    <th style="width: 125px;">@lang('general.Date')@lang('general.Action')</th>
+                                    <th style="width: 125px;">@lang('general.Date')</th>
+                                    <th>@lang('general.Action')</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -98,7 +139,7 @@
                                     $grandTotal = 0;
                                 @endphp
                                 @foreach ($sales as $k => $sale)
-                                    @if ($sale->status != 'Awaiting Approval')
+                                    @if ($sale->status === $status)
                                         <tr>
                                             <td>
                                                 {{ $k + 1 }}
@@ -211,9 +252,11 @@
                                     <th>@lang('general.Total')</th>
                                     <th></th>
                                     <th></th>
+                                   
                                     <th></th>
                                     <th>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
                                         {{ App\Helpers\CurrencyConverter::convert($total) }}</th>
+                                    <th></th>
                                     <th style="width: 125px;"></th>
                                 </tr>
 

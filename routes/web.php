@@ -219,6 +219,7 @@ Route::group(['prefix' => 'user', 'as' => 'user.'], function () {
 });
 
 Route::post('/dashboard/select-day', 'Vendor\DashboardController@selectDay')->name('selectDay');
+Route::post('/attendant/update_stats', 'Vendor\POS\AttendantController@toggleStats')->name('toggleStatus');
 
 // currency
 Route::patch('/business/{id}/update-currency', 'Admin\BusinessController@updateCurrency')->name('business.update-currency');

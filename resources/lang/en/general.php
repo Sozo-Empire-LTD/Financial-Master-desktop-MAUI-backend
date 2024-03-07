@@ -168,6 +168,8 @@ return [
     "Purchased" => "Purchased",
     "Profit" => "Profit",
     "Loss" => "Loss",
+    "See Denied" => "See Denied",
+    "See Paid" => "See Paid",
     "Sold/T.Out" => "Sold/T.Out",
     "Purchased/T.In" => "Purchased/T.In",
     "Select Option" => "Select Option",

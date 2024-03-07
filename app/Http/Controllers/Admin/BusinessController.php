@@ -135,9 +135,6 @@ class BusinessController extends Controller
     }
 
 
-
-
-
     public function updateCurrency(Request $request, $id)
     {
         $business = Business::findOrFail($id);
@@ -228,11 +225,10 @@ class BusinessController extends Controller
     }
 
 
-
     public function softDelete($request)
     {
         $item = Business::find($request);
-
+       
         if (!$item) {
             session()->flash('error', "Cannot delete this product because it doesn't exist or has some saved transactions.");
         } else {
@@ -242,4 +238,5 @@ class BusinessController extends Controller
 
         return redirect()->route('admin.business.all');
     }
+
 }
