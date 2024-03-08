@@ -30,56 +30,64 @@ class ReportController extends Controller
      * @return \Illuminate\View\View|mixed
      */
 
-    public function expenses(Request $request)
-    {
+
+     public function expenses(Request $request)
+     {
         $search = [
             'q' => '',
-            'category' => 0,
+            'category' => 'All Categories',
             'limit' => 20,
             'to' => Carbon::now(),
-            'from' => Carbon::now()->subWeek()
+            'from' => Carbon::now()->startOfWeek()->subWeek()
         ];
+
         $data['business'] = [get_b()];
+
         if (!empty($request->business)) {
-            $data['business'] = [];
-
-            foreach ($request->business as $id) {
-                array_push($data['business'], $id);
-            }
+            $data['business'] = $request->business;
         }
-        $expenses = Expenses::whereIn('business_id', $data['business']);
 
-        if ($request->get('category')) {
+        $expenses = Expenses::query();
+
+        // Filter by category if specified and not 'All Categories'
+        if ($request->has('category') && $request->get('category') !== 'All Categories') {
             $search['category'] = $request->get('category');
-            $expenses = $expenses->where('expenses_category', $search['category']);
+            $expenses->where('expenses_category', $search['category']);
         }
 
-        if ($request->get('from')) {
-            $search['from'] = $request->get('from');
-            $expenses = $expenses->where('created_at', '>=', Carbon::make($search['from']));
-        }
-
-        if ($request->get('to')) {
-            $search['to'] = $request->get('to');
-            $expenses = $expenses->where('created_at', '<=', Carbon::make($search['to']));
-        }
-
-        if ($request->get('q')) {
+        // Filter by search query 'q'
+        if ($request->has('q')) {
             $search['q'] = $request->get('q');
-            $expenses = $expenses->where('expenses.title', 'like', '%' . $search['q'] . '%')
-                ->orWhere('expenses.comment', 'like', '%' . $search['q'] . '%');
+            $expenses->where(function ($query) use ($search) {
+                $query->where('title', 'like', '%' . $search['q'] . '%')
+                    ->orWhere('comment', 'like', '%' . $search['q'] . '%');
+            });
         }
 
-        if ($request->get('limit')) {
-            $search['limit'] = $request->get('limit');
+        // Filter by 'from' date if specified and not null
+        if ($request->has('from') && $request->get('from')) {
+            $search['from'] = $request->get('from');
+            // Adjusted the date comparison by using 'greater than or equal to' operator and start of day for the 'from' date
+            $expenses->whereDate('created_at', '>=', Carbon::parse($search['from'])->startOfDay());
         }
 
+        // Filter by 'to' date if specified and not null
+        if ($request->has('to') && $request->get('to')) {
+            $search['to'] = $request->get('to');
+            // Adjusted the date comparison by using 'less than or equal to' operator and end of day for the 'to' date
+            $expenses->whereDate('created_at', '<=', Carbon::parse($search['to'])->endOfDay());
+        }
+
+        // Apply pagination and retrieve the filtered expenses
         $data['search'] = $search;
         $data['title'] = "All Expenses from " . Carbon::make($search['from'])->format('d M, Y') . " to "
             . Carbon::make($search['to'])->format('d M, Y');
         $data['expenses'] = $expenses->paginate($search['limit']);
+
         return view('vendor.report.expense_report')->with($data);
-    }
+     }
+
+     
 
 
     /**
@@ -88,60 +96,64 @@ class ReportController extends Controller
      * @return \Illuminate\View\View|mixed
      */
 
-    public function income(Request $request)
-    {
-        $search = [
-            'q' => '',
-            'category' => 0,
-            'limit' => 20,
-            'to' => Carbon::now(),
-            'from' => Carbon::now()->startOfWeek()->subWeek()
-
-        ];
-        $data['business'] = [get_b()];
-        if (!empty($request->business)) {
-            $data['business'] = [];
-
-            foreach ($request->business as $id) {
-                array_push($data['business'], $id);
-            }
-        }
-        $incomes = Income::whereIn('business_id', $data['business']);
-
-        if ($request->get('category')) {
-            $search['category'] = $request->get('category');
-            $incomes = $incomes->where('income_category', $search['category']);
-        }
-        if ($request->get('from')) {
+     public function income(Request $request)
+     {
+         $search = [
+             'q' => '',
+             'category' => 'All Categories',
+             'limit' => 20,
+             'to' => Carbon::now(),
+             'from' => Carbon::now()->startOfWeek()->subWeek()
+         ];
+     
+         $data['business'] = [get_b()];
+     
+         if (!empty($request->business)) {
+             $data['business'] = $request->business;
+         }
+     
+         $incomes = Income::query();
+     
+         // Filter by category if specified and not 'All Categories'
+         if ($request->has('category') && $request->get('category') !== 'All Categories') {
+             $search['category'] = $request->get('category');
+             $incomes->where('income_category', $search['category']);
+         }
+     
+         // Filter by search query 'q'
+         if ($request->has('q')) {
+             $search['q'] = $request->get('q');
+             $incomes->where(function ($query) use ($search) {
+                 $query->where('title', 'like', '%' . $search['q'] . '%')
+                       ->orWhere('comment', 'like', '%' . $search['q'] . '%');
+             });
+         }
+     
+      
+        if ($request->has('from') && $request->get('from')) {
             $search['from'] = $request->get('from');
-            $incomes = $incomes->where('created_at', '>=', Carbon::make($search['from']));
+            // Adjusted the date comparison by using 'greater than or equal to' operator and start of day for the 'from' date
+            $incomes->whereDate('created_at', '>=', Carbon::parse($search['from'])->startOfDay());
         }
 
-
-        if ($request->get('to')) {
+        // Filter by 'to' date if specified and not null
+        if ($request->has('to') && $request->get('to')) {
             $search['to'] = $request->get('to');
-            $incomes = $incomes->where('created_at', '<=', Carbon::make($search['to']));
+            // Adjusted the date comparison by using 'less than or equal to' operator and end of day for the 'to' date
+            $incomes->whereDate('created_at', '<=', Carbon::parse($search['to'])->endOfDay());
         }
 
-        if ($request->get('q')) {
-            $search['q'] = $request->get('q');
-            $incomes = $incomes->where('income.title', 'like', '%' . $search['q'] . '%')
-                ->orWhere('income.comment', 'like', '%' . $search['q'] . '%')
-                ->orWhere('income.category.name', 'like', '%' . $search['q'] . '%');
-        }
-
-        if ($request->get('limit')) {
-            $search['limit'] = $request->get('limit');
-        }
-
-        $data['search'] = $search;
-        $data['title'] = "All Income from " . Carbon::make($search['from'])->format('d M, Y') . " to "
-            . Carbon::make($search['to'])->format('d M, Y');
-
-        $data['value1'] = $this->net_sales2(Carbon::now());
-        $data['incomes'] = $incomes->paginate($search['limit']);
-        return view('vendor.report.income_report')->with($data);
-    }
+     
+         // Apply pagination and retrieve the filtered incomes
+         $data['search'] = $search;
+         $data['title'] = "All Income from " . Carbon::make($search['from'])->format('d M, Y') . " to "
+             . Carbon::make($search['to'])->format('d M, Y');
+         $data['value1'] = $this->net_sales2(Carbon::now());
+         $data['incomes'] = $incomes->paginate($search['limit']);
+     
+         return view('vendor.report.income_report')->with($data);
+     }
+     
 
 
     /**

@@ -223,19 +223,7 @@
                                     @endforeach
                                 </select>
                             </div>
-                            <div class="form-group m-2">
-                                <label for="example-select">Select Businesses</label>
-                                <select name="business[]" value="[4,1]" id="business" class="form-control custom-select">
-                                    @php
-                                        $business_ids = $business;
-                                    @endphp
-                                    @foreach (\Auth::user()->business()->get() as $business)
-                                        @if ($business->business_type == 2)
-                                            <option value="{{ $business->id }}">{{ $business->name }}</option>
-                                        @endif
-                                    @endforeach
-                                </select>
-                            </div>
+                           
                             <div class="form-row justify-content-start">
                                 <div class="form-group col-md-12">
                                     <div class="input-group">
@@ -265,7 +253,7 @@
 
 @section('script')
     <script>
-        let business_ids = {!! json_encode($business_ids) !!};
+        let business_ids = {!! json_encode(get_b()) !!};
         console.log(business_ids);
         $("#business").val(business_ids);
 
