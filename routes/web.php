@@ -61,8 +61,9 @@ Route::name('user.')->group(function () {
                 Route::resource('attendant', 'Vendor\POS\AttendantController');
                 Route::resource('cashier', 'Vendor\POS\CashierController');
                 Route::resource('income', 'Vendor\IncomeController');
-
                 Route::resource('expenses', 'Vendor\ExpensesController');
+                Route::resource('liabilities', 'Vendor\LiabilitiesController');
+                Route::resource('shop_assets', 'Vendor\AssetsController');
 
                 Route::resource('defects', 'Vendor\POS\DefectController');
                 Route::resource('purchase', 'Vendor\POS\PurchaseController');
@@ -91,15 +92,12 @@ Route::name('user.')->group(function () {
                 Route::post('stock/vendor/promotion_update/{promotion_id}', 'Vendor\POS\PromotionController@promotionProductAssign');
                 Route::get('stock/vendor/promotion_update/{promotion_id}', 'Vendor\POS\PromotionController@promotionProductsShow');
 
-                // Start of Assets and Liability Routs
+               
                 Route::get('stock', 'Vendor\POS\StockController@stock')->name('stock');
                 Route::get('balance_sheet', 'Vendor\POS\AccountingController@balanceSheet')->name('balance_sheet_report');
                 Route::get('profit_loss', 'Vendor\POS\AccountingController@PLStatement')->name('p_l_statement');
 
-                Route::group(['as' => 'inventory.', 'prefix' => 'inventory'], function () {
-                    Route::resource('assets', 'Vendor\AssetsController');
-                    Route::resource('liabilities', 'Vendor\LiabilitiesController');
-                });
+               
 
                 Route::get('stock/vendor/purchase_order', 'Vendor\POS\StockController@purchaseOrder')->name('purchase_order');
                 Route::get('stock/vendor/purchase_order/create', 'Vendor\POS\StockController@createPurchaseOrder')->name('purchase_order_create');
@@ -114,6 +112,9 @@ Route::name('user.')->group(function () {
                 Route::get('export_income', 'Vendor\ExportController@incometitle')->name('export_income');
                 Route::post('export_income', 'Vendor\ExportController@exportinc')->name('export_income');
                 Route::get('income', 'Vendor\IncomeController@index')->name('vendor.income.index');
+                Route::get('shop_assets', 'Vendor\AssetsController@index')->name('vendor.shop_assets.index');
+                Route::get('liabilities', 'Vendor\LiabilitiesController@index')->name('vendor.liabilities.index');
+               
 
                 Route::get('export_expenses', 'Vendor\ExportController@expensestitle')->name('export_expenses');
                 Route::post('export_expenses', 'Vendor\ExportController@exportexp')->name('export_expenses');
@@ -132,6 +133,8 @@ Route::name('user.')->group(function () {
             Route::get('user/roles', 'RolesController@userRoles')->name('users.roles');
             Route::resource('expenses', 'Vendor\ExpensesController');
             Route::resource('income', 'Vendor\IncomeController');
+            Route::resource('liabilities', 'Vendor\LiabilitiesController');
+            Route::resource('shop_assets', 'Vendor\AssetsController');
 
             Route::get('report/expenses', 'Vendor\ReportController@expenses')->name('expense_report');
             Route::get('report/income', 'Vendor\ReportController@income')->name('income_report');
@@ -217,6 +220,13 @@ Route::group(['prefix' => 'user', 'as' => 'user.'], function () {
 
     Route::post('roles/split-sales', 'RolesController@splitSales')->name('roles.splitSales');
 });
+Route::get('shop_assets', 'Vendor\AssetsController@index')->name('user.shop_assets.index');
+Route::post('shop_assets_store', 'Vendor\AssetsController@store')->name('user.shop_assetz.store');
+Route::get('liabilities', 'Vendor\LiabilitiesController@index')->name('user.liabilities.index');
+Route::post('shop_liabilities_store', 'Vendor\LiabilitiesController@store')->name('user.liabilitiez.store');
+
+
+
 
 Route::post('/dashboard/select-day', 'Vendor\DashboardController@selectDay')->name('selectDay');
 Route::post('/attendant/update_stats', 'Vendor\POS\AttendantController@toggleStats')->name('toggleStatus');

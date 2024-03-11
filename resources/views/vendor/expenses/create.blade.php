@@ -189,6 +189,8 @@
                 }
                 $("#expenses_body").html(html);
 
+                console.log(cart);
+
                 if ($('#expenses_body') === null) {} else {
                     $('#expenses_body').html(html);
                     if (cart.length == 0) {

@@ -3,7 +3,7 @@
     <link href="{{ url('/assets') }}/libs/custombox/custombox.min.css" rel="stylesheet">
 @endsection
 @section('section')
-    <x-bread stitle="Purchases" route="user.shop.inventory.assets.index" :title="$title" />
+    <x-bread stitle="Assets" route="user.shop_assets.index" :title="$title" />
 
     <div id="layout" class="row">
         <div class="col-12">
@@ -105,7 +105,7 @@
         </button>
         <div class="order-xl-1 order-2x">
             <div class="card-box mb-2">
-                <form method="post" action="{{ route('user.shop.inventory.assets.update', $assets->slug) }}">
+                <form method="post" action="{{ route('user.shop_assets.update', $assets->slug) }}">
                     @csrf
                     <input type="hidden" name="_method" value="put" />
                     <div class="row">

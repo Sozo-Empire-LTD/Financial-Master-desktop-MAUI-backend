@@ -583,13 +583,13 @@ if (get_b() == null && $user->business()->count() > 0) {
                                     <ul>
                                         @if (\App\Business::find(get_b())->isShop())
                                             <li>
-                                                <a href="{{ route('user.shop.inventory.assets.index') }}">
+                                                <a href="{{ route('user.shop_assets.index') }}">
                                                     <i class="fas fa-receipt "></i>
                                                     <span>@lang('general.Assets')</span>
                                                 </a>
                                             </li>
                                             <li>
-                                                <a href="{{ route('user.shop.inventory.liabilities.index') }}">
+                                                <a href="{{ route('user.liabilities.index') }}">
                                                     <i class="fas fa-receipt "></i>
                                                     <span>@lang('general.Liabilities')</span>
                                                 </a>

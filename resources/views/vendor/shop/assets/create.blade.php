@@ -1,11 +1,11 @@
 @extends('layout.vendor')
 
 @section('section')
-    <x-bread stitle="Categories" route="user.shop.inventory.assets.index" :title="$title" />
+    <x-bread stitle="Categories" route="user.shop_assets.index" :title="$title" />
 
     <form onkeydown="return event.key != 'Enter';" method="put" action="#">
-        @csrf
         <div class="row">
+            @csrf
             {{-- Form entry --}}
             <div class="col-xl-5 order-xl-1 order-2x" id="form_body">
                 <div class="card-box mb-2" id="expenses_form">
@@ -22,14 +22,14 @@
 
                     <div class="form-row">
                         <div class="form-group col-md-12">
-                            <label for="title" class="col-form-label">@lang('general.Title')</label>
+                            <label for="title" class="col-form-label">@lang('general.Title')
+                            </label>
                             <input type="text" name="title" id="title" class="form-control" placeholder="">
                         </div>
 
                         <div class="form-group col-md-6">
                             <label for="amount" class="col-form-label">@lang('general.Amount')</label>
-                            <input type="number" step='0.01' name="amount" class="form-control" id="amount"
-                                placeholder="">
+                            <input type="number" step='0.01' name="amount" class="form-control" id="amount" placeholder="">
                         </div>
                         <div class="form-group col-md-6">
                             <label for="date" class="col-form-label">@lang('general.Date')</label>
@@ -52,7 +52,9 @@
                             </div>
                         </div>
                     </div>
+
                 </div>
+
             </div> <!-- end card body-->
 
             {{-- Cart section --}}
@@ -71,28 +73,35 @@
                                         <th class="first-col">@lang('general.SN')</th>
                                         <th class="second-col">@lang('general.Category')</th>
                                         <th>@lang('general.Title')</th>
-                                        <th>@lang('general.Amount') ({{ App\Helpers\CurrencyConverter::getCurrencyCode() }})</th>
+                                        <th>@lang('general.Amount') ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
                                         <th>@lang('general.Date')</th>
                                         <th>@lang('general.Note')</th>
                                         <th style="width: 125px;">@lang('general.Action')</th>
+
                                     </tr>
                                 </thead>
-                                <tbody id="assets_body"></tbody>
+                                <tbody id="income_body">
+
+                                </tbody>
                             </table>
                         </div>
                     </div>
+
                 </div> <!-- end card-box-->
             </div> <!-- end col -->
+
         </div>
 
         <div class="row">
             <div class="col-12">
-                <div class="text-center mb-3">
-                    <a href="{{ route('user.shop.inventory.assets.index') }}" type="button"
+                <div class="text-center mb-3">`
+                    <a href="{{ route('user.shop_assets.index') }}" type="button"
                         class="btn w-sm btn-light waves-effect">@lang('general.Cancel')</a>
-                    <button id="deleteAll" type="button"
-                        class="btn w-sm btn-danger waves-effect waves-light">@lang('general.Clear All')</button>
-                    <button type="submit" class="btn w-sm btn-success waves-effect waves-light">@lang('general.Save')</button>
+                    <button id="deleteAll" type="button" class="btn w-sm btn-danger waves-effect waves-light">
+                        @lang('general.Clear All')
+                    </button>
+                    <button id="submit" type="submit"
+                        class="btn w-sm btn-success waves-effect waves-light">@lang('general.Save')</button>
                 </div>
             </div> <!-- end col -->
         </div>
@@ -108,6 +117,7 @@
             $("#add-to-cart").click(function() {
                 // Retrieve the form data
                 let category = $("#example-select option:selected").text();
+                let category_id = $("#example-select option:selected").val();
                 let title = $("#title").val();
                 let amount = $("#amount").val();
                 let date = $("#date").val();
@@ -118,6 +128,7 @@
                     // Create a new cart item object
                     let item = {
                         category: category,
+                        category_id: category_id,
                         title: title,
                         amount: amount,
                         date: date,
@@ -174,13 +185,13 @@
                         "<td>" + item.date + "</td>" +
                         "<td>" + item.comment + "</td>" +
                         "<td><button class='btn btn-outline-light text-red delete-item' data-index='" + i +
-                        "'><span>@lang('general.Delete')</span> <i class='mdi mdi-trash-can'></i></button></td>" +
+                        "'><span>@php echo __('general.Delete') @endphp</span> <i class='mdi mdi-trash-can'></i></button></td>" +
                         "</tr>";
                 }
-                $("#assets_body").html(html);
+                $("#income_body").html(html);
 
-                if ($('#assets_body') === null) {} else {
-                    $('#assets_body').html(html);
+                if ($('#income_body') === null) {} else {
+                    $('#income_body').html(html);
                     if (cart.length == 0) {
                         if (!$('#deleteAll').hasClass('d-none')) {
                             $('#deleteAll').addClass('d-none');
@@ -199,6 +210,8 @@
                 }
             }
 
+             console.log(cart);
+
             $(document).on('click', '#submit', function() {
                 // Retrieve the form data
                 let formData = {
@@ -208,7 +221,7 @@
 
                 $.ajax({
                     type: "POST",
-                    url: "{{ route('user.shop.inventory.assets.store') }}",
+                    url: "{{ route('user.shop_assetz.store') }}",
                     dataType: 'JSON',
                     data: formData,
                     success: function(response) {

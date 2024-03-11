@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Liability extends Model
 {
-    protected $fillable = ['category', 'description', 'amount', 'business_id', 'date_added', 'slug'];
+    protected $fillable = ['inventory_category', 'description', 'amount', 'business_id', 'slug'];
 
     public function business()
     {

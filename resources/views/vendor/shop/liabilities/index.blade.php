@@ -3,7 +3,7 @@
     <link href="{{ url('/liabilities') }}/libs/custombox/custombox.min.css" rel="stylesheet">
 @endsection
 @section('section')
-    <x-bread stitle="Liabilities" route="user.shop.inventory.liabilities.index" :title="$title" />
+    <x-bread stitle="Liabilities" route="user.liabilities.index" :title="$title" />
 
     <div class="row">
         <div class="col-xl-12 order-xl-2 order-1x">
@@ -24,13 +24,13 @@
                                             {{ $search['limit'] ?: 20 }} <i class=" ml-2 fa fa-angle-down"></i></button>
                                         <div class="dropdown-menu w-25" aria-labelledby="resultCount">
                                             <a class="dropdown-item"
-                                                href="{{ route('user.shop.inventory.liabilities.index', ['q' => $search['q'], 'limit' => 10]) }}">10</a>
+                                                href="{{ route('user.liabilities.index', ['q' => $search['q'], 'limit' => 10]) }}">10</a>
                                             <a class="dropdown-item"
-                                                href="{{ route('user.shop.inventory.liabilities.index', ['q' => $search['q'], 'limit' => 20]) }}">20</a>
+                                                href="{{ route('user.liabilities.index', ['q' => $search['q'], 'limit' => 20]) }}">20</a>
                                             <a class="dropdown-item"
-                                                href="{{ route('user.shop.inventory.liabilities.index', ['q' => $search['q'], 'limit' => 50]) }}">50</a>
+                                                href="{{ route('user.liabilities.index', ['q' => $search['q'], 'limit' => 50]) }}">50</a>
                                             <a class="dropdown-item"
-                                                href="{{ route('user.shop.inventory.liabilities.index', ['q' => $search['q'], 'limit' => 100]) }}">100</a>
+                                                href="{{ route('user.liabilities.index', ['q' => $search['q'], 'limit' => 100]) }}">100</a>
                                         </div>
 
                                     </div>
@@ -43,7 +43,7 @@
 
 
 
-                                        <a type="button" href="{{ route('user.shop.inventory.liabilities.create') }}"
+                                        <a type="button" href="{{ route('user.liabilities.create') }}"
                                             class="btn btn-danger waves-effect waves-light ml-2 first"><i
                                                 class="mdi mdi-plus-circle mr-1 "></i>
                                             Record Liabilities </a>
@@ -63,7 +63,7 @@
                             </div>
                         </div>
                         <div class="collapse {{ $search['q'] ? 'show' : '' }}" id="collapseFilter">
-                            <form action="{{ route('user.shop.inventory.liabilities.index') }}">
+                            <form action="{{ route('user.liabilities.index') }}">
                                 <input type="hidden" name="limit" value="{{ $search['limit'] }}">
                                 <div class="row mt-3">
 
@@ -161,7 +161,7 @@
                                                         <p>@lang('general.Are you sure about this ?')</p>
                                                     </div>
                                                     <div class="modal-footer">
-                                                        {!! Form::open(['method' => 'DELETE', 'route' => ['user.shop.inventory.liabilities.show', $liability->id]]) !!}
+                                                        {!! Form::open(['method' => 'DELETE', 'route' => ['user.liabilities.show', $liability->slug]]) !!}
                                                         <div class="form-group">
                                                             {!! Form::submit('Delete', ['class' => 'button btn-primary btn-md']) !!}
                                                         </div>
@@ -170,7 +170,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <a href="{{ route('user.shop.inventory.liabilities.show', $liability->id) }}"
+                                        <a href="{{ route('user.liabilities.show', $liability->slug) }}"
                                             class="btn btn-outline-light action-icon">
                                             <span>@lang('general.View')</span> <i
                                                 class="mdi mdi-arrow-right-bold-circle"></i></a>

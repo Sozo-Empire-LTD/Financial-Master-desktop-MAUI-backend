@@ -313,6 +313,12 @@ return [
     "Assets to Register" => "Assets to Register",
     "Liabilities Category" => "Liabilities Category",
     "Liabilities to Register" => "Liabilities to Register",
+    "Assets Title" => "Assets Title",
+    "Assets Description" =>  "Assets Description",
+    "Liabilities Title" => "Liabilities Title",
+    "Liabilities Description" =>  "Liabilities Description",
+
+
 
     // Views
     // Admins

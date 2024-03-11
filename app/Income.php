@@ -9,7 +9,14 @@ class Income extends Model
     public $table = "income";
 
     protected $fillable = [
-        'amount','income_category','comment','slug','logged_by','business_id','title','created_at'
+        'amount',
+        'income_category',
+        'comment',
+        'slug',
+        'logged_by',
+        'business_id',
+        'title',
+        'created_at'
     ];
 
     public function category()

@@ -202,7 +202,7 @@ class ExpensesController extends Controller
         } catch (Exception $e) {
             DB::rollback();
             return redirect()->back()->withInput()->with('error', $e->getMessage());
-            echo ($e);
+            // echo ($e);
         }
     }
 

@@ -180,6 +180,16 @@ class Business extends Model
     {
         return $this->hasMany(Category::class, 'business_id')->where('type', 'expense');
     }
+    // public function a_categories()
+    // {
+    //     return $this->hasMany(InventoryCategory::class, 'business_id')->where('type', 'asset');
+    // }
+
+    // public function l_categories()
+    // {
+    //     return $this->hasMany(InventoryCategory::class, 'business_id')->where('type', 'liability');
+    // }
+
 
     public function transactions()
     {

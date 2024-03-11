@@ -7,7 +7,14 @@ use Illuminate\Database\Eloquent\Model;
 class Expenses extends Model
 {
     protected $fillable = [
-        'amount','expenses_category','comment','slug','logged_by','business_id','title','created_at'
+        'amount',
+        'expenses_category',
+        'comment',
+        'slug',
+        'logged_by',
+        'business_id',
+        'title',
+        'created_at'
     ];
 
     public function category()

@@ -2,16 +2,24 @@
 
 namespace App\Http\Controllers\Vendor;
 
-use Illuminate\Http\Request;
+use App\Liability;
 use App\Http\Controllers\Controller;
+use App\Income;
+use App\Category;
+use App\Imports\IncomeImport;
+use Maatwebsite\Excel\Facades\Excel;
+use DateTime;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use App\Helpers\CurrencyConverter;
-use DateTime;
 use App\Business;
+use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Session;
+use App\Transactions;
 use Carbon\Carbon;
-use App\Liability;
+use Illuminate\Support\Facades\Log;
+use App\Helpers\CurrencyConverter;
 
 class LiabilitiesController extends Controller
 {
@@ -66,16 +74,77 @@ class LiabilitiesController extends Controller
         return view('vendor.shop.liabilities.index')->with($data);
     }
 
-
-
-    public function show(Request $request, $id)
+    public function store(Request $request)
     {
-        //
-        $data['liabilities'] = Liability::find($id)->first();
+        set_time_limit(0);
+        DB::beginTransaction();
+
+        // for storing expenses via import
+        try {
+            if (!$request->action) {
+                try {
+                    $dData = $request->input('cart');
+
+                    Log::alert($dData);
+                    
+                    if (count($dData) == 0) {
+                        return redirect()->back()->with('error', "Add at least one expense to cart");
+                    }
+
+                    foreach ($dData as $item) {
+                        // Store each cart item as a separate Expense record
+                        $liability = new Liability();
+                        $liability->amount = CurrencyConverter::invert($item['amount']);
+                        $liability->title = $item['title'];
+                        $liability->description = $item['comment'];
+                        $date = new DateTime();
+                        $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
+                        $liability->category = $item['category_id'];
+                        $liability->slug = str_replace("/", "", $slug);
+                        $liability->logged_by = Auth::user()->id;
+                        $liability->business_id = get_b();
+                        if (\request('date')) {
+                            $liability->created_at = $item['date'];
+                        }
+                        $liability->save();
+
+                        // Store a corresponding Transaction record
+                        $transaction = new Transactions();
+                        $transaction->amount = CurrencyConverter::invert($item['amount']);
+                        $transaction->business_id = get_b();
+                        $transaction->logged_by = Auth::user()->id;
+                        $transaction->type_id = 4; // Assuming 3 represents expense type
+                        $transaction->slug = $liability->slug; // Make sure Expense model has a slug property
+                        $transaction->save();
+                    }
+
+                    DB::commit();
+
+                    // Return a response indicating success or failure
+                    return redirect()->to(route('user.liabilities.index'))
+                        ->with('success', 'New Liabilitys saved successfully');
+                } catch (Exception $e) {
+                    DB::rollback();
+                    echo ($e);
+                }
+            } else{
+
+            }
+        } catch (Exception $e) {
+            DB::rollback();
+            return redirect()->back()->withInput()->with('error', $e->getMessage());
+        }
+    }
+
+
+
+    public function show(Request $request, $slug)
+    {
+        $data['liabilities'] = Liability::whereSlug($slug)->first();
         if (!$data['liabilities']) {
             abort(404);
         }
-        $data['title'] = "Liabilities Details";
+        $data['title'] = "Liability Details";
         return view('vendor.shop.liabilities.show')->with($data);
     }
 
@@ -115,45 +184,4 @@ class LiabilitiesController extends Controller
         return view('vendor.shop.liabilities.create')->with($data);
     }
 
-    public function store(Request $request)
-    {
-        set_time_limit(0);
-        DB::beginTransaction();
-
-
-        try {
-            $dData = $request->input('cart');
-
-            if (count($dData) == 0) {
-                return redirect()->back()->with('error', "Add at list one expense to cart");
-            }
-
-            foreach ($dData as $item) {
-                // Store each cart item as a separate Expense record
-                $liability = new Liability();
-                $liability->amount = CurrencyConverter::invert($item['amount']);
-                $liability->title = $item['title'];
-                $liability->comment = $item['comment'];
-                $date = new DateTime();
-                $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
-                $liability->income_category = $item['category_id'];
-                $liability->slug = str_replace("/", "", $slug);
-                $liability->logged_by = Auth::user()->id;
-                $liability->business_id = get_b();
-                if (\request('date')) {
-                    $liability->created_at = $item['date'];
-                }
-                $income->save();
-            }
-
-            DB::commit();
-
-            // Return a response indicating success or failure
-            return redirect()->to(route('user.income.index'))
-                ->with('success', 'New Incomes saved successfully');
-        } catch (Exception $e) {
-            DB::rollback();
-            echo ($e);
-        }
-    }
 }

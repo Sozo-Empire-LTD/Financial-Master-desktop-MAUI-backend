@@ -2,27 +2,31 @@
 
 namespace App\Http\Controllers\Vendor;
 
-use Illuminate\Http\Request;
-use Carbon\Carbon;
-use App\Business;
-use App\Helpers\CurrencyConverter;
 use App\Asset;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Hash;
+use App\Income;
+use App\Category;
+use App\Imports\IncomeImport;
+use Maatwebsite\Excel\Facades\Excel;
 use DateTime;
-use App\Transactions;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Auth;
+use App\Business;
+use Exception;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Session;
+use App\Transactions;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
+use App\Helpers\CurrencyConverter;
 
 // use
 
 
 class AssetsController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
+   
     public function index(Request $request)
     {
         $search = [
@@ -32,7 +36,7 @@ class AssetsController extends Controller
             'to' => Carbon::now(),
             'from' => Carbon::now()->subWeek()
         ];
-
+        
         $assets = Business::find(get_b())->assets();
 
         if ($request->get('category')) {
@@ -60,7 +64,7 @@ class AssetsController extends Controller
             $search['limit'] = $request->get('limit');
         }
 
-        // check onboarding status for income
+ 
         $onboard = DB::table('onboarding')->where('business_id', get_b())->where('type', 'assets')->first();
         if ($onboard != []) {
             $data['onboardStatus'] = $onboard->dontShow;
@@ -74,6 +78,68 @@ class AssetsController extends Controller
         return view('vendor.shop.assets.index')->with($data);
     }
 
+    public function store(Request $request)
+    {
+        set_time_limit(0);
+        DB::beginTransaction();
+
+        // for storing expenses via import
+        try {
+            if (!$request->action) {
+                try {
+                    $dData = $request->input('cart');
+
+                    Log::alert($dData);
+                    
+                    if (count($dData) == 0) {
+                        return redirect()->back()->with('error', "Add at least one expense to cart");
+                    }
+
+                    foreach ($dData as $item) {
+                        // Store each cart item as a separate Expense record
+                        $asset = new Asset();
+                        $asset->amount = CurrencyConverter::invert($item['amount']);
+                        $asset->title = $item['title'];
+                        $asset->description = $item['comment'];
+                        $date = new DateTime();
+                        $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
+                        $asset->category = $item['category_id'];
+                        $asset->slug = str_replace("/", "", $slug);
+                        $asset->logged_by = Auth::user()->id;
+                        $asset->business_id = get_b();
+                        if (\request('date')) {
+                            $asset->created_at = $item['date'];
+                        }
+                        $asset->save();
+
+                        // Store a corresponding Transaction record
+                        $transaction = new Transactions();
+                        $transaction->amount = CurrencyConverter::invert($item['amount']);
+                        $transaction->business_id = get_b();
+                        $transaction->logged_by = Auth::user()->id;
+                        $transaction->type_id = 4; // Assuming 3 represents expense type
+                        $transaction->slug = $asset->slug; // Make sure Expense model has a slug property
+                        $transaction->save();
+                    }
+
+                    DB::commit();
+
+                    // Return a response indicating success or failure
+                    return redirect()->to(route('user.shop_assets.index'))
+                        ->with('success', 'New Assetss saved successfully');
+                } catch (Exception $e) {
+                    DB::rollback();
+                    echo ($e);
+                }
+            } else{
+
+            }
+        } catch (Exception $e) {
+            DB::rollback();
+            return redirect()->back()->withInput()->with('error', $e->getMessage());
+        }
+    }
+
 
     public function create()
     {
@@ -81,63 +147,11 @@ class AssetsController extends Controller
         return view('vendor.shop.assets.create')->with($data);
     }
 
-    public function store(Request $request)
+  
+    
+    public function show(Request $request, $slug)
     {
-        set_time_limit(0);
-        DB::beginTransaction();
-
-        try {
-            $dData = $request->input('cart');
-
-            dd($dData);
-
-            if (count($dData) == 0) {
-                return redirect()->back()->with('error', "Add at least one Asset to cart");
-            }
-
-            foreach ($dData as $item) {
-                // Store each cart item as a separate Expense record
-                $asset = new Asset();
-                $asset->amount = CurrencyConverter::invert($item['amount']);
-                $asset->title = $item['title'];
-                $asset->description = $item['comment'];
-                $date = new DateTime();
-                $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
-                $asset->slug = str_replace("/", "", $slug);
-                $asset->category = $item['category'];
-                $asset->logged_by = \Auth::user()->id;
-                $asset->business_id = get_b();
-                if (\request('date')) {
-                    $asset->created_at = $item['date'];
-                    $asset->updated_at = $item['date'];
-                }
-                $asset->save();
-
-                // // Store a corresponding Transaction record
-                $transaction = new Transactions();
-                $transaction->amount = CurrencyConverter::invert($item['amount']);
-                $transaction->business_id = get_b();
-                $transaction->logged_by = \Auth::user()->id;
-                $transaction->type_id = 6; // Assuming 6 represents asset type
-                $transaction->slug = $asset->slug; // Make sure assets model has a slug property
-                $transaction->save();
-            }
-
-            DB::commit();
-
-            // Return a response indicating success or failure
-            return redirect()->to(route('user.shop.assets'))
-                ->with('success', 'New Asset saved successfully');
-        } catch (\Exception $e) {
-            DB::rollback();
-            return redirect()->back()->withInput()->with('error', $e->getMessage());
-        }
-    }
-
-    public function show(Request $request, $id)
-    {
-
-        $data['assets'] = Asset::find($id)->first();
+        $data['assets'] = Asset::whereSlug($slug)->first();
         if (!$data['assets']) {
             abort(404);
         }

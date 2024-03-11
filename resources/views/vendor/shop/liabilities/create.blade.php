@@ -1,14 +1,14 @@
 @extends('layout.vendor')
 
 @section('section')
-    <x-bread stitle="Categories" route="user.shop.inventory.liabilities.index" :title="$title" />
+    <x-bread stitle="Categories" route="user.liabilities.index" :title="$title" />
 
     <form onkeydown="return event.key != 'Enter';" method="put" action="#">
         <div class="row">
             @csrf
             {{-- Form entry --}}
             <div class="col-xl-5 order-xl-1 order-2x" id="form_body">
-                <div class="card-box mb-2" id="liabilities_form">
+                <div class="card-box mb-2" id="expenses_form">
                     <div class="form-group">
                         <label for="example-select">@lang('general.Liabilities Category')</label>
                         <select class="form-control" name="liabilities_category" id="example-select">
@@ -80,7 +80,7 @@
 
                                     </tr>
                                 </thead>
-                                <tbody id="liabilities_body">
+                                <tbody id="income_body">
 
                                 </tbody>
                             </table>
@@ -94,8 +94,8 @@
 
         <div class="row">
             <div class="col-12">
-                <div class="text-center mb-3">
-                    <a href="{{ route('user.shop.inventory.liabilities.index') }}" type="button"
+                <div class="text-center mb-3">`
+                    <a href="{{ route('user.liabilities.index') }}" type="button"
                         class="btn w-sm btn-light waves-effect">@lang('general.Cancel')</a>
                     <button id="deleteAll" type="button" class="btn w-sm btn-danger waves-effect waves-light">
                         @lang('general.Clear All')
@@ -117,6 +117,7 @@
             $("#add-to-cart").click(function() {
                 // Retrieve the form data
                 let category = $("#example-select option:selected").text();
+                let category_id = $("#example-select option:selected").val();
                 let title = $("#title").val();
                 let amount = $("#amount").val();
                 let date = $("#date").val();
@@ -127,7 +128,7 @@
                     // Create a new cart item object
                     let item = {
                         category: category,
-
+                        category_id: category_id,
                         title: title,
                         amount: amount,
                         date: date,
@@ -187,10 +188,10 @@
                         "'><span>@php echo __('general.Delete') @endphp</span> <i class='mdi mdi-trash-can'></i></button></td>" +
                         "</tr>";
                 }
-                $("#liabilities_body").html(html);
+                $("#income_body").html(html);
 
-                if ($('#liabilities_body') === null) {} else {
-                    $('#liabilities_body').html(html);
+                if ($('#income_body') === null) {} else {
+                    $('#income_body').html(html);
                     if (cart.length == 0) {
                         if (!$('#deleteAll').hasClass('d-none')) {
                             $('#deleteAll').addClass('d-none');
@@ -209,6 +210,8 @@
                 }
             }
 
+             console.log(cart);
+
             $(document).on('click', '#submit', function() {
                 // Retrieve the form data
                 let formData = {
@@ -218,7 +221,7 @@
 
                 $.ajax({
                     type: "POST",
-                    url: "{{ route('user.shop.inventory.liabilities.store') }}",
+                    url: "{{ route('user.liabilitiez.store') }}",
                     dataType: 'JSON',
                     data: formData,
                     success: function(response) {

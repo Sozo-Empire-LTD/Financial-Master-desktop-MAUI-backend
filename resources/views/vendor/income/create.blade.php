@@ -11,10 +11,10 @@
                 <div class="card-box mb-2" id="expenses_form">
                     <div class="form-group">
                         <label for="example-select">@lang('general.Income Category')</label>
-                        <select class="form-control" name="expenses_category" id="example-select">
+                        <select class="form-control" name="liabilities_category" id="example-select">
                             <option selected disabled>--Select category--</option>
-                            @foreach (\App\Business::find(get_b())->i_categories as $incomeCat)
-                                <option value="{{ $incomeCat->id }}" id="category">{{ $incomeCat->name }}
+                            @foreach (\App\InventoryCategory::where('type', 'liability')->get() as $liabilityCategory)
+                                <option value="{{ $liabilityCategory->id }}" id="category">{{ $liabilityCategory->name }}
                                 </option>
                             @endforeach
                         </select>
