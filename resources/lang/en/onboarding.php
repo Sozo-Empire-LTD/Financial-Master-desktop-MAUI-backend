@@ -55,7 +55,11 @@ return [
     "Print income" => "Print income",
     "You can view your income for a choosen date range" => "You can view your income for a choosen date range",
     "You can print this income page by clicking on this button" => "You can print this income page by clicking on this button",
-    
+    "Import new income" => "Import new income",
+    "You can import new income here" => "You can import new income here using a template file, Please click the button to import a file",
+    "Export new income" => "Export Recorded income ",
+    "You can export income records here" => "You can export income records here, Please click the button to export income records",
+
     //  assets
     "Welcome to the assets page" => "Welcome to the assets page",
     "Record new assets" => "Record new assets",

@@ -21,7 +21,7 @@
 
                     <div class="form-group mb-3">
                         <label for="product-description">@lang("general.Please enter description")</label>
-                        <textarea class="form-control" name="description" id="product-description" rows="5" placeholder=>@lang("general.Please enter description")<>{{old('description')?old('description'):$item->description}}</textarea>
+                        <textarea class="form-control" name="description" id="product-description" rows="5" placeholder=@lang("general.Please enter description")>{{old('description')?old('description'):$item->description}}</textarea>
                     </div>
 
                     <div class="form-group mb-3">
@@ -36,11 +36,11 @@
 
                     <div class="form-group mb-3">
                         <label for="product-price">@lang("general.Price") <span class="text-danger">*</span></label>
-                        <input type="text" 
+                        <input type="text"
                             value="{{ old('price') ? App\Helpers\CurrencyConverter::convert(old('price')) : App\Helpers\CurrencyConverter::convert($item->price) }}"
-                            class="form-control" 
-                            name="price" 
-                            id="product-price" 
+                            class="form-control"
+                            name="price"
+                            id="product-price"
                             placeholder="Enter amount">
                     </div>
                 </div> <!-- end card-box -->
