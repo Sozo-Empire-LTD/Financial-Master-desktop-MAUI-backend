@@ -221,6 +221,7 @@ return [
     "All" => "All",
     "Sell" => "Sell",
     "Select file" => "Select File",
+    "Select Agent" => "Select Agent",
     "NOTE" => "NOTE",
     "Image" => "Image",
     "Export with quantity" => "Export with quantity",

@@ -38,6 +38,12 @@ class SalesController extends Controller
             'from' => Carbon::now()->subWeek()
         ];
         $sales = Business::find(get_b())->sales();
+        $salesAgents = Business::find(get_b())->sales()
+        ->where('type', 'NORMAL')
+        ->join('users', 'sales.agent_id', '=', 'users.id')
+        ->select('users.*')
+        ->distinct()
+        ->get();
 
 
         // Condition for Searching
@@ -119,6 +125,11 @@ class SalesController extends Controller
             $sales = $sales->where('updated_at', '<=', Carbon::make($search['to'])->addDay());
         }
 
+        if ($request->filled('agent_name')) {
+            $search['agent_name'] = $request->input('agent_name');
+            $sales = $sales->where('agent_id', $search['agent_name']);
+        }
+
         if ($request->get('limit')) {
             $search['limit'] = $request->get('limit');
             Session::put('per_page', $request->limit);
@@ -136,6 +147,7 @@ class SalesController extends Controller
             $data['onboardStatus'] = 0;
         }
 
+        $data['agents'] = $salesAgents;
         $data['search'] = $search;
         $data['title'] = ucwords(__("general.All Sales from ")) . Carbon::make($search['from'])->format('d M, Y')
             . " to " . Carbon::make($search['to'])->format('d M, Y');

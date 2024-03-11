@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Vendor\POS;
 
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
+use DateTime;
+use App\Business;
+use App\User;
 use Illuminate\Http\Request;
 use App\Helpers\CurrencyConverter;
 
@@ -25,25 +28,42 @@ class DefectController extends Controller
             'to' => date('d/m/Y'),
             'from' => Carbon::now()->subWeek()->format('d/m/Y')
         ];
-        $defects = \App\Business::find(get_b())->defects();
+        $defects = Business::find(get_b())->defects();
+        $defectAgents = Business::find(get_b())->defects()
+        ->join('users', 'defects.user_id', '=', 'users.id')
+        ->select('users.*')
+        ->distinct()
+        ->get();
 
         if ($request->get('from')) {
-            $search['from'] = $request->get('from');
-            $defects = $defects->where('updated_at', '>=', Carbon::createFromFormat('d/m/Y', $search['from'])->format('Y-m-d'));
+            $search['from'] = $request->input('from');
+            $search['from'] = Carbon::createFromFormat('d/m/Y', $search['from'])->format('Y-m-d');
+            
+            $defects = $defects->where('updated_at', '>=', Carbon::parse($search['from']));
         }
 
 
         if ($request->get('to')) {
-            $search['to'] = $request->get('to');
-            $defects = $defects->where('updated_at', '<=', Carbon::createFromFormat('d/m/Y', $search['to'])->addDay()->format('Y-m-d'));
+            $search['to'] = $request->input('to');
+            $search['to'] = Carbon::createFromFormat('d/m/Y', $search['to'])->format('Y-m-d');
+            
+            $defects = $defects->where('updated_at', '<=', Carbon::parse($search['to'])->addDay());
+        }
+        if ($request->filled('agent_name')) {
+            $search['agent_name'] = $request->input('agent_name');
+            $defects = $defects->where('user_id', $search['agent_name']);
         }
 
         if ($request->get('limit')) {
             $search['limit'] = $request->get('limit');
         }
+
+      
+        $data['agents'] = $defectAgents;
         $data['search'] = $search;
-        $data['title'] = "All Defects from " . Carbon::createFromFormat('d/m/Y', $search['from'])->format('d, M Y') . " to "
-            . Carbon::createFromFormat('d/m/Y', $search['to'])->format('d, M Y');
+        $data['title'] = "All Defects from " . Carbon::createFromFormat('d/m/Y', $search['from'])->format('d M, Y') . " to "
+        . Carbon::createFromFormat('d/m/Y', $search['to'])->format('d M, Y');
+    
         $data['defects'] = $defects->orderBy('updated_at', 'DESC')->paginate($search['limit']);
         return view('vendor.shop.defects.index')->with($data);
     }

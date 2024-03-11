@@ -39,94 +39,81 @@ class PurchaseController extends Controller
             'to' => Carbon::now(),
             'from' => Carbon::now()->subWeek()
         ];
+
         $purchases = Business::find(get_b())->purchases();
 
-        if ($request->get('q')) {
-            $search['q'] = $request->get('q');
-            $search[''] = $request->get('');
-            $purchases = $purchases->with(['user', 'products'])
-                ->where('type', 'NORMAL')
-                ->where(function ($query) use ($search) {
-                    $columns = ['supplier', 'amount'];
-                    foreach ($columns as $column) {
-                        $query->orWhere($column, 'LIKE', '%' . $search['q'] . '%');
-                    }
-                    $query->orWhereHas('products', function ($q) use ($search) {
+        // Retrieve all unique sales agents
+        $salesAgents = Business::find(get_b())->purchases()
+        ->where('type', 'NORMAL')
+        ->join('users', 'purchases.seller_id', '=', 'users.id')
+        ->select('users.*')
+        ->distinct()
+        ->get();
+    
+
+        if ($request->filled('q')) {
+            $search['q'] = $request->input('q');
+            $purchases = $purchases->where(function ($query) use ($search) {
+                $query->where('supplier', 'like', '%' . $search['q'] . '%')
+                    ->orWhere('amount', 'like', '%' . $search['q'] . '%')
+                    ->orWhereHas('products', function ($q) use ($search) {
                         $q->where('name', 'like', '%' . $search['q'] . '%');
+                    })
+                    ->orWhereHas('user', function ($q) use ($search) {
+                        $q->where('first_name', 'like', '%' . $search['q'] . '%')
+                            ->orWhere('last_name', 'like', '%' . $search['q'] . '%');
                     });
-
-                    // Search by agent name using agent_id
-                    $Name = $search['q'];
-
-                    // Split the input into separate first and last names
-                    $nameParts = explode(' ', $Name);
-                    $firstName = $nameParts[0];
-                    $lastName = isset($nameParts[1]) ? $nameParts[1] : '';
-
-                    $query->orWhereHas('user', function ($q) use ($firstName, $lastName) {
-                        $q->where(function ($query) use ($firstName, $lastName) {
-                            $query->where(function ($query) use ($firstName, $lastName) {
-                                $query->where('first_name', 'like', '%' . $firstName . '%')
-                                    ->where('last_name', 'like', '%' . $lastName . '%');
-                            })
-                                ->orWhere(function ($query) use ($firstName, $lastName) {
-                                    $query->where('last_name', 'like', '%' . $firstName . '%')
-                                        ->where('first_name', 'like', '%' . $lastName . '%');
-                                });
-                        });
-                    });
-
-                    $query->orWhereHas('user', function ($q) use ($firstName, $lastName) {
-                        $q->whereIn('id', function ($query) use ($firstName, $lastName) {
-                            $query->select('id')
-                                ->from('users')
-                                ->where('first_name', 'like', '%' . $firstName . '%')
-                                ->orWhere('last_name', 'like', '%' . $lastName . '%');
-                        });
-                    });
-                })
-
-                // Search by Client Name using
-                ->orWhereHas('user', function ($q) use ($search) {
-                    $q->where('first_name', 'like', '%' . $search['q'] . '%')
-                        ->orWhere('last_name', 'like', '%' . $search['q'] . '%');
-                })->orWhere('supplier', 'LIKE', '%' . $search['q'] . '%');
+            });
         }
 
-        if ($request->get('from')) {
-            $search['from'] = $request->get('from');
-            $purchases = $purchases->where('updated_at', '>=', Carbon::make($search['from']));
+        if ($request->filled('from')) {
+            $search['from'] = $request->input('from');
+            $purchases = $purchases->where('updated_at', '>=', Carbon::parse($search['from']));
         }
 
-
-        if ($request->get('to')) {
-            $search['to'] = $request->get('to');
-            $purchases = $purchases->where('updated_at', '<=', Carbon::make($search['to'])->addDay());
+        if ($request->filled('to')) {
+            $search['to'] = $request->input('to');
+            $purchases = $purchases->where('updated_at', '<=', Carbon::parse($search['to'])->addDay());
         }
 
-        if ($request->get('limit')) {
-            $search['limit'] = $request->get('limit');
+        if ($request->filled('agent_name')) {
+            $search['agent_name'] = $request->input('agent_name');
+            $purchases = $purchases->where('seller_id', $search['agent_name']);
+        }
+
+        if ($request->filled('limit')) {
+            $search['limit'] = $request->input('limit');
             Session::put('per_page', $request->limit);
         } else {
             if (!empty(Session::get('per_page'))) {
                 $search['limit'] = Session::get('per_page');
             }
         }
-        $data['search'] = $search;
-        $data['title'] = ucwords(__("general.All Purchases from ")) . Carbon::make($search['from'])->format('d M, Y') . " to "
-            . Carbon::make($search['to'])->format('d M, Y');
 
-        $data['purchases'] = $purchases->where('type', 'NORMAL')->orderBy('updated_at', 'DESC')->where('shop_id', get_b())->paginate($search['limit']);
-          // check onboarding status for purchase
-          $onboard = \DB::table('onboarding')->where('business_id', get_b())->where('type', 'purchase')->first();
-        if ($onboard != []) {
-             $data['onboardStatus'] = $onboard->dontShow;
-        } else {
-            $data['onboardStatus'] = 0;
-        }
-        return view('vendor.shop.purchase.index')->with($data);
+        // Pagination
+        $purchases = $purchases->where('type', 'NORMAL')
+            ->where('shop_id', get_b())
+            ->orderBy('updated_at', 'DESC')
+            ->paginate($search['limit']);
+
+        $data['agents'] = $salesAgents;
+        $data['search'] = $search;
+        $data['title'] = ucwords(__('general.All Purchases from ')) . Carbon::parse($search['from'])->format('d M, Y') . " to "
+            . Carbon::parse($search['to'])->format('d M, Y');
+
+        $data['purchases'] = $purchases;
+
+        // check onboarding status for purchase
+        $onboard = \DB::table('onboarding')->where('business_id', get_b())->where('type', 'purchase')->first();
+        $data['onboardStatus'] = $onboard ? $onboard->dontShow : 0;
+
+        return view('vendor.shop.purchase.index', $data);
     }
 
+
+
+
+   
     public function store(Request $request)
     {
         /** If You Edit please edit PurchaseOrder Purchase Thank */

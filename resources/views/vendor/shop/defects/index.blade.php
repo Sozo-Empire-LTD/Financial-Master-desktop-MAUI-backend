@@ -1,6 +1,6 @@
 @extends('layout.vendor')
 @section('section')
-    <x-bread stitle="home" route="user.dashboard" :title="$title" />
+    <x-bread stitle="Defects" route="user.shop.defects.index" :title="$title" />
 
     <div class="row">
         <div class="col-12">
@@ -42,34 +42,50 @@
                             </div>
                         </div>
 
-                        <div class="collapse {{ $search['q'] ? 'show' : '' }}" id="collapseFilter">
+                        <div class="collapse {{ $search['q'] || (isset($search['agent_name']) ? 'show' : '') }}" id="collapseFilter">
                             <form action="{{ route('user.shop.defects.index') }}">
                                 <input type="hidden" name="limit" value="{{ $search['limit'] }}">
                                 <div class="row">
-                                    <div class="col-md-5">
+                                    <div class="col-md-3">
                                         <input type="text" name="q" value="{{ $search['q'] }}"
-                                            class="form-control m-1 w-75" placeholder="@lang('general.Type here to search')...">
+                                            class="form-control m-1 w-65" placeholder="@lang('general.Type here to search')...">
                                     </div>
 
-                                    <div class="col-md-5">
+                                    <div class="col-md-4">
                                         <div class="form-group mx-sm-3 mb-2">
-                                            <div class="input-group" data-date="01/01/2014" data-date-format="mm/dd/yyyy">
+                                            <div class="input-group" data-date="01/01/2014" data-date-format="dd/mm/yyyy">
                                                 <input type="date" placeholder="From..." value="{{ $search['from'] }}"
                                                     class="form-control m-1" name="from">
-                                                <span
-                                                    class="input-group-addon d-flex align-items-center justify-content-center m-1">To</span>
+                                                <span class="input-group-addon d-flex m-1 align-items-center">To</span>
                                                 <input type="date" placeholder="To..." value="{{ $search['to'] }}"
                                                     class="form-control m-1" name="to">
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="text-right d-flex align-items-start justify-content-end">
+
+                                    <div class="col-md-3">
+                                        <div class="form-group mb-2 mt-1">
+                                            <select name="agent_name" class="selectpicker border rounded show-tick"
+                                                data-live-search="true" data-width="fit" data-style="btn-white">
+                                                <option {{ !isset($search['agent_name']) ? 'selected' : '' }} value="">
+                                                    @lang('general.Select Agent')</option>
+                                                @foreach ($agents as $agent)
+                                                    <option
+                                                        {{ isset($search['agent_name']) && $agent->id == $search['agent_name'] ? 'selected' : '' }}
+                                                        value="{{ $agent->id }}">{{ $agent->first_name }} {{ $agent->last_name }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-2 text-right d-flex align-items-start justify-content-end">
                                         <button class="btn btn-danger btn-md m-1 mr-2"
                                             type="submit">@lang('general.Filter')</button>
                                     </div>
                                 </div>
                             </form>
                         </div>
+
                     </div>
 
                     <div id="layout" class="table-responsive">
@@ -149,7 +165,7 @@
                                     <th></th>
                                     <th>@lang('general.Total')</th>
                                     <th></th>
-                                    <th></th>
+                                    
                                     <th></th>
                                     {{--                                <th>Payment Status</th> --}}
                                     <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($total) }}</th>

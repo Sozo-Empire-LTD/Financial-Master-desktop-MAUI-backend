@@ -39,6 +39,24 @@ class TransferController extends Controller
         $purchases = Business::find(get_b())->purchases()->where('type', 'TRANSFER');
         //        $sales = new Collection($sales);
 
+        $SsalesAgents = Business::find(get_b())->sales()
+        ->where('type', 'TRANSFER')
+        ->join('users', 'sales.agent_id', '=', 'users.id')
+        ->select('users.*')
+        ->distinct()
+        ->get();
+    
+        $psalesAgents = Business::find(get_b())->purchases()
+            ->where('type', 'TRANSFER')
+            ->join('users', 'purchases.seller_id', '=', 'users.id')
+            ->select('users.*')
+            ->distinct()
+            ->get();
+        
+        // Merge both sets of results into one variable
+        $salesAgents = $SsalesAgents->merge($psalesAgents);
+
+
 
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
@@ -118,6 +136,13 @@ class TransferController extends Controller
             $purchases = $purchases->where('updated_at', '<=', Carbon::createFromFormat('Y-m-d', $search['to'])->addDay()->format('Y-m-d'));
         }
 
+        if ($request->filled('agent_name')) {
+            $search['agent_name'] = $request->input('agent_name');
+            $sales = $sales->where('agent_id', $search['agent_name']);
+            $purchases = $purchases->where('agent_id', $search['agent_name']);
+        }
+
+
         if ($request->get('limit')) {
             $search['limit'] = $request->get('limit');
             Session::put('per_page', $request->limit);
@@ -126,6 +151,8 @@ class TransferController extends Controller
                 $search['limit'] = Session::get('per_page');
             }
         }
+
+        $data['agents'] = $salesAgents;
         $data['search'] = $search;
         $data['title'] = "All Transfers from " . Carbon::createFromFormat('Y-m-d', $search['from'])->format('d M, Y') . " to "
             . Carbon::createFromFormat('Y-m-d', $search['to'])->format('d M, Y');

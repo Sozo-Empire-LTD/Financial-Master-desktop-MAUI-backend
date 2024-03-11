@@ -47,16 +47,16 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="collapse {{ $search['q'] ? 'show' : '' }}" id="collapseFilter">
+                        <div class="collapse {{ $search['q'] || isset($search['agent_name']) ?  'show' : '' }}" id="collapseFilter">
                             <form action="{{ route('user.shop.sales.index') }}">
                                 <input type="hidden" name="limit" value="{{ $search['limit'] }}">
                                 <div class="row mt-3">
-                                    <div class="col-md-5">
+                                    <div class="col-md-3">
                                         <input type="text" name="q" value="{{ $search['q'] }}"
-                                            class="form-control m-1 w-75" placeholder="@lang('general.Type here to search')...">
+                                            class="form-control m-1 w-65" placeholder="@lang('general.Type here to search')...">
                                     </div>
 
-                                    <div class="col-md-5">
+                                    <div class="col-md-4">
                                         <div class="form-group mx-sm-3 mb-2">
                                             <div class="input-group" data-date="01/01/2014" data-date-format="dd/mm/yyyy">
                                                 <input type="date" placeholder="From..." value="{{ $search['from'] }}"
@@ -68,6 +68,22 @@
                                             </div>
                                         </div>
                                     </div>
+
+                                    <div class="col-md-3">
+                                        <div class="form-group mb-2 mt-1">
+                                            <select name="agent_name" class="selectpicker border rounded show-tick"
+                                                data-live-search="true" data-width="fit" data-style="btn-white">
+                                                <option {{ !isset($search['agent_name']) ? 'selected' : '' }} value="">
+                                                    @lang('general.Select Agent')</option>
+                                                @foreach ($agents as $agent)
+                                                    <option
+                                                        {{ isset($search['agent_name']) && $agent->id == $search['agent_name'] ? 'selected' : '' }}
+                                                        value="{{ $agent->id }}">{{ $agent->first_name }} {{ $agent->last_name }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                    </div>
+
                                     <div class="col-md-2 text-right d-flex align-items-start mb-4 mt-md-0">
                                         <button class="btn btn-danger btn-md m-1" type="submit">@lang('general.Filter')</button>
                                     </div>
@@ -192,6 +208,7 @@
                                 <tr>
                                     <th></th>
                                     <th>@lang('general.Total')</th>
+                                    <th></th>
                                     <th></th>
                                     <th></th>
                                     <th></th>
