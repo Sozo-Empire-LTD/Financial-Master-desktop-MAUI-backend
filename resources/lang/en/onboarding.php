@@ -44,6 +44,11 @@ return [
     "Print expense" => "Print expense",
     "You can view your expense for a choosen date range" => "You can view your expense for a choosen date range",
     "You can print this expense page by clicking on this button" => "You can print this expense page by clicking on this button",
+    "Import new epense" => "Import new Expense",
+    "You can import new expense here" => "You can import new expense here using a template file, Please click the button to import a file",
+    "Export Expense" => "Export Recorded expenses",
+    "You can export expense records here" => "You can export expense records here, Please click the button to export expense records",
+
 
     // income
     "Welcome to the income page" => "Welcome to the income page",
