@@ -224,8 +224,7 @@
                     dataType: 'JSON',
                     data: formData,
                     success: function(response) {
-                        // Handle the response from the controller
-                        console.log(response);
+                        window.location.href = "{{ route('user.expenses.index') }}";
                     },
                     error: function(e) {
                         console.log(e);

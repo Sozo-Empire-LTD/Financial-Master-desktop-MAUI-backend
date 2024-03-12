@@ -16,6 +16,7 @@ class UpdateAssetsTable extends Migration
       
         // Make column changes
         Schema::table('assets', function (Blueprint $table) {
+            $table->dropForeign(['business_id']);
             // Change amount column type to double
             $table->float('amount', 8, 2)->change();
 

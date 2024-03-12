@@ -125,8 +125,7 @@ class AssetsController extends Controller
                     DB::commit();
 
                     // Return a response indicating success or failure
-                    return redirect()->to(route('user.shop_assets.index'))
-                        ->with('success', 'New Assetss saved successfully');
+                    return response()->json(['redirect_url' => route('user.shop_assets.index'), 'message' => 'New Assets saved successfully']);
                 } catch (Exception $e) {
                     DB::rollback();
                     echo ($e);

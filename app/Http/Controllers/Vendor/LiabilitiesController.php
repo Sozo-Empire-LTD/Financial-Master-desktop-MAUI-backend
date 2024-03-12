@@ -121,8 +121,7 @@ class LiabilitiesController extends Controller
                     DB::commit();
 
                     // Return a response indicating success or failure
-                    return redirect()->to(route('user.liabilities.index'))
-                        ->with('success', 'New Liabilitys saved successfully');
+                    return response()->json(['redirect_url' => route('user.liabilities.index'), 'message' => 'New Liabilities saved successfully']);
                 } catch (Exception $e) {
                     DB::rollback();
                     echo ($e);

@@ -192,8 +192,7 @@ class ExpensesController extends Controller
                     }
 
                     DB::commit();
-                    return redirect()->to(route('user.expenses.index'))
-                        ->with('success', 'New Expenses saved successfully');
+                    return response()->json(['redirect_url' => route('user.expenses.index'), 'message' => 'New Expenses saved successfully']);
                 } catch (Exception $e) {
                     DB::rollback();
                     echo ($e);

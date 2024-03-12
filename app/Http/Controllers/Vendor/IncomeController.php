@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Vendor;
 
 use App\Http\Controllers\Controller;
 use App\Income;
-use App\Asset;
 use App\Category;
 use App\Imports\IncomeImport;
 use Maatwebsite\Excel\Facades\Excel;
@@ -60,8 +59,7 @@ class IncomeController extends Controller
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
             $incomes = $incomes->where('income.title', 'like', '%' . $search['q'] . '%')
-                ->orWhere('income.comment', 'like', '%' . $search['q'] . '%')
-                ->orWhere('income.category.name', 'like', '%' . $search['q'] . '%');
+                ->orWhere('income.comment', 'like', '%' . $search['q'] . '%');
         }
 
         if ($request->get('limit')) {
@@ -159,7 +157,7 @@ class IncomeController extends Controller
                     Log::alert($dData);
 
                     if (count($dData) == 0) {
-                        return redirect()->back()->with('error', "Add at least one expense to cart");
+                        return redirect()->back()->with('error', "Add at list one expense to cart");
                     }
 
                     foreach ($dData as $item) {
@@ -191,9 +189,9 @@ class IncomeController extends Controller
 
                     DB::commit();
 
-                    // Return a response indicating success or failure
-                    return redirect()->to(route('user.income.index'))
-                        ->with('success', 'New Incomes saved successfully');
+                   
+                    return response()->json(['redirect_url' => route('user.income.index'), 'message' => 'New Incomes saved successfully']);
+
                 } catch (Exception $e) {
                     DB::rollback();
                     echo ($e);

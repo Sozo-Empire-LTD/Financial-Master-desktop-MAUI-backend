@@ -3,9 +3,12 @@
     <link href="{{ url('/assets') }}/libs/custombox/custombox.min.css" rel="stylesheet">
 @endsection
 @section('section')
+
+
     <x-bread stitle="Income" route="user.income.index" :title="$title" />
 
     <div class="row">
+  
         <div class="col-xl-12 order-xl-2 order-1x">
             <div class="card-box">
                 <h4 class="header-title mb-3">Recent Income</h4>
@@ -423,4 +426,5 @@
             return true;
         }
     </script>
+  
 @endsection
