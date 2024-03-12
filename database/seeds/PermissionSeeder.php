@@ -36,6 +36,7 @@ class PermissionSeeder extends Seeder{
                        'slug' =>  strtolower('Delete_'.$group['name']),
                        'permission_group_id' => $group['id'],
                     ]);
+                    
                 }else{
                     foreach(config('constants.COMMON_PERMISSION') as $pem){
                         DB::table('permission')->insert([

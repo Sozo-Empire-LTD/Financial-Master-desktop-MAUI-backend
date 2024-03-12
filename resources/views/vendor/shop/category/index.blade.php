@@ -112,7 +112,7 @@
                                             {{ ucwords($category->creator->last_name) }}
                                         </td>
                                         <td>
-                                            @if (\Auth::user()->hasPermissions(get_b(), 'update_categories', 'delete_categories'))
+                                            @if (\Auth::user()->hasPermissions(get_b(), 'update_categories', 'delete_categories' && \Auth::user()->isAdmin()))
                                                 <a href="{{ route('user.shop.categories.edit', $category->slug) }}"
                                                     class="action-icon text-primary"> <span>Edit</span> <i
                                                         class="mdi mdi-square-edit-outline"></i> </a>

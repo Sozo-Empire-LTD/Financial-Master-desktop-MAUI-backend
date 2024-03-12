@@ -146,7 +146,8 @@
                                                 {{ $purchase->created_at->format('d/m/Y H:i:s') }}</i>
                                         </td>
                                         <td>
-                                            @if (Auth::user()->hasPermissions(get_b(), 'delete_purchases'))
+                                      
+                                            @if  (\Auth::user()->hasPermissions(get_b(), 'delete_purchases' && \Auth::user()->isAdmin()))
                                                 <button data-toggle="modal" data-target="#modals{{ $purchase->id }}"
                                                     class="btn btn-outline-light action-icon text-red">
                                                     <span>@lang('general.Delete')</span> <i

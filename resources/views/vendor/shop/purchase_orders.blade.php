@@ -98,7 +98,7 @@
                                         {{App\Helpers\CurrencyConverter::convert($purchase_order->total)}}
                                     </td>
                                     <td>
-                                        @if (Auth::user()->hasPermissions(get_b(), 'delete_transactions'))
+                                        @if (Auth::user()->hasPermissions(get_b(), 'delete_transactions' && \Auth::user()->isAdmin()))
                                         <button  data-toggle="modal" data-target="#modals{{ $purchase_order->id }}"  class="btn btn-outline-light action-icon text-red">
                                             <span>@lang("general.Delete")</span>    <i  class="mdi mdi-trash-can"></i></button>
                                         @endif

@@ -7,6 +7,7 @@ use App\Category;
 use App\Http\Controllers\Controller;
 use App\Product;
 use App\Sales;
+use App\Purchase;
 use App\SalesProduct;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -596,4 +597,75 @@ class TransferController extends Controller
             'logged_by' => \Auth::user()->id
         ]);
     }
+
+    public function destroyP(Request $request, $slug)
+    {
+        $purchase = Purchase::whereSlug($slug)->first();
+        try {
+            DB::beginTransaction();
+            if ($purchase) {
+                $valid = true;
+                $message = "";
+
+                foreach ($purchase->purchaseProduct as $purchase_product) {
+                    Log::debug('$purchase');
+                    Log::debug($purchase_product->product->C_quantity());
+                    Log::debug('iin between');
+
+                    Log::debug($purchase_product->quantity);
+                    if ($purchase_product->product->C_quantity() < $purchase_product->quantity) {
+                        $valid = false;
+                        $message = "Cant delete purchase, because some " . $purchase_product->product->name . " has being sold already .";
+                    } else {
+                        $purchase_product->delete();
+                    }
+                }
+                if ($valid) {
+                    Log::debug('disadkadkaldk');
+                    Log::debug($purchase);
+                    $purchase->delete();
+
+                    session()->flash('success', "Purchase deleted");
+                    DB::commit();
+                } else {
+                    session()->flash('error', $message);
+                }
+            }
+        } catch (\Exception $e) {
+            DB::rollback();
+            session()->flash("error", "Something went wrong");
+        }
+
+        return redirect()->to(route('user.shop.transfers.index'));
+    }
+
+    public function destroyS(Request $request, $slug)
+    {
+        $sale = Sales::whereSlug($slug)->first();
+        try {
+            \DB::beginTransaction();
+            if ($sale) {
+                $valid = true;
+                $message = "";
+
+                foreach ($sale->salesProduct as $product) {
+                    $product->delete();
+                }
+                if ($valid) {
+                    $sale->delete();
+
+                    session()->flash('success', "Sales deleted");
+                    \DB::commit();
+                } else {
+                    session()->flash('error', $message);
+                }
+            }
+        } catch (Exception $e) {
+            \DB::rollback();
+            session()->flash("error", "Something went wrong");
+        }
+        return redirect()->to(route('user.shop.transfers.index'));
+    }
+
+
 }

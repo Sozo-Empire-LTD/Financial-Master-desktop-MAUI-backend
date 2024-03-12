@@ -155,7 +155,7 @@ class IncomeController extends Controller
                     $dData = $request->input('cart');
 
                     Log::alert($dData);
-
+                    
                     if (count($dData) == 0) {
                         return redirect()->back()->with('error', "Add at list one expense to cart");
                     }
@@ -203,67 +203,7 @@ class IncomeController extends Controller
         }
     }
 
-    // public function store(Request $request)
-    // {
-    //     set_time_limit(0);
-    //     DB::beginTransaction();
-
-    //     // for storing expenses via import
-    //     try {
-    //         if (!$request->action) {
-    //             try {
-    //                 $dData = $request->input('cart');
-
-    //                 Log::alert($dData);
-
-    //                 if (count($dData) == 0) {
-    //                     return redirect()->back()->with('error', "Add at least one expense to cart");
-    //                 }
-
-    //                 foreach ($dData as $item) {
-    //                     // Store each cart item as a separate Expense record
-    //                     $income = new Asset();
-    //                     $income->amount = CurrencyConverter::invert($item['amount']);
-    //                     $income->title = $item['title'];
-    //                     $income->description = $item['comment'];
-    //                     $date = new DateTime();
-    //                     $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
-    //                     $income->category = $item['category_id'];
-    //                     $income->slug = str_replace("/", "", $slug);
-    //                     $income->logged_by = Auth::user()->id;
-    //                     $income->business_id = get_b();
-    //                     if (\request('date')) {
-    //                         $income->created_at = $item['date'];
-    //                     }
-    //                     $income->save();
-
-    //                     // Store a corresponding Transaction record
-    //                     $transaction = new Transactions();
-    //                     $transaction->amount = CurrencyConverter::invert($item['amount']);
-    //                     $transaction->business_id = get_b();
-    //                     $transaction->logged_by = Auth::user()->id;
-    //                     $transaction->type_id = 4; // Assuming 3 represents expense type
-    //                     $transaction->slug = $income->slug; // Make sure Expense model has a slug property
-    //                     $transaction->save();
-    //                 }
-
-    //                 DB::commit();
-
-    //                 // Return a response indicating success or failure
-    //                 return redirect()->to(route('user.income.index'))
-    //                     ->with('success', 'New Incomes saved successfully');
-    //             } catch (Exception $e) {
-    //                 DB::rollback();
-    //                 echo ($e);
-    //             }
-    //         } else{
-
-    //         }
-    //     } catch (Exception $e) {
-    //         DB::rollback();
-    //         return redirect()->back()->withInput()->with('error', $e->getMessage());
-    //     }
-    // }
+   
 
     public function show(Request $request, $slug)
     {

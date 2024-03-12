@@ -166,7 +166,7 @@
                                             {{ App\Helpers\CurrencyConverter::convert($sale->total()) }}
                                         </td>
                                         <td>
-                                            @if (Auth::user()->hasPermissions(get_b(), 'delete_transactions'))
+                                            @if (Auth::user()->hasPermissions(get_b(), 'delete_transactions'&& \Auth::user()->isAdmin()))
                                                 <button data-toggle="modal" data-target="#modals{{ $sale->id }}"
                                                     class="btn btn-outline-light action-icon text-red">
                                                     <span>@lang('general.Delete')</span> <i class="mdi mdi-trash-can"></i>
@@ -186,12 +186,17 @@
                                                             <p>@lang('general.Are you sure about this ?')</p>
                                                         </div>
                                                         <div class="modal-footer">
-                                                            {!! Form::open(['method' => 'DELETE', 'route' => ['user.shop.sales.show', $sale->slug]]) !!}
-                                                            <div class="form-group">
-                                                                {!! Form::submit('Delete', ['class' => 'button btn-primary btn-md']) !!}
-                                                            </div>
+                                                            @if (array_key_exists('seller_id', $salee))
+                                                                {!! Form::open(['method' => 'DELETE', 'route' => ['user.shop.transfers.destroyP', $sale->slug]]) !!}
+                                                            @else
+                                                                {!! Form::open(['method' => 'DELETE', 'route' => ['user.shop.transfers.destroyS', $sale->slug]]) !!}
+                                                            @endif
+                                                                <div class="form-group">
+                                                                    {!! Form::submit('Delete', ['class' => 'button btn-primary btn-md']) !!}
+                                                                </div>
                                                             {!! Form::close() !!}
                                                         </div>
+
                                                     </div>
                                                 </div>
                                             </div>

@@ -125,7 +125,7 @@
                                             {{ App\Helpers\CurrencyConverter::convert($defect->total()) }}
                                         </td>
                                         <td>
-                                            @if (Auth::user()->hasPermissions(get_b(), 'delete_transactions'))
+                                            @if (Auth::user()->hasPermissions(get_b(), 'delete_defects' && \Auth::user()->isAdmin()))
                                                 <button data-toggle="modal" data-target="#modals{{ $defect->id }}"
                                                     class="btn btn-outline-light action-icon text-red">
                                                     <span>@lang('general.Delete')</span> <i

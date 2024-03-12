@@ -87,9 +87,11 @@
                                         @endif
                                         <td>{{ count($promotion->products) }}</td>
                                         <td>
+                                        @if (\Auth::user()->hasPermissions(get_b(), 'delete_promotion' && \Auth::user()->isAdmin()))
                                             <button data-toggle="modal" data-target="#modals{{ $promotion->id }}"
                                                 class="btn btn-outline-light action-icon text-red">
                                                 <span>@lang('general.Delete')</span> <i class="mdi mdi-trash-can"></i></button>
+                                         @endif
                                             <div class="modal fade" id="modals{{ $promotion->id }}" role="dialog">
                                                 <div class="modal-dialog">
 
