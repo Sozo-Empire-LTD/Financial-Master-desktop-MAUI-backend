@@ -9,19 +9,19 @@
         <div class="col-xl-12 order-xl-2 order-1x">
             <div class="card-box">
                 <h4 class="header-title mb-0">Recent Expenses</h4>
-               
+
 
                 <div class="filter">
                         <div class="row">
                             <div class="col-md-3 col-sm-12 mb-1 mt-1">
                                 <div class="d-flex">
-                                    <button class="btn btn-outline-danger btn-sm btn-rounded waves-effect mr-2"
+                                    <button class="btn btn-outline-danger btn-sm btn-rounded waves-effect mr-2 third"
                                         title="Filter results" type="button" data-toggle="collapse"
                                         data-target="#collapseFilter" aria-expanded="false" aria-controls="collapseFilter">
                                         <i class="mdi mdi-filter"></i>
                                     </button>
-                                    <div class="dropdown">
-                                        <button class="btn btn-outline-danger px-2 btn-sm" id="resultCount"
+                                    <div class="dropdown second">
+                                        <button class="btn btn-outline-danger px-2 btn-sm second" id="resultCount"
                                             data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                             {{ $search['limit'] ?: 20 }} <i class=" ml-2 fa fa-angle-down"></i></button>
                                         <div class="dropdown-menu w-25" aria-labelledby="resultCount">
@@ -41,25 +41,25 @@
                                 <div class=" align-items-center">
                                     <small>@lang('general.page') {{ $expenses->currentPage() }} of {{ $expenses->total() }}
                                         @lang('general.result')</small>
-                                    
+
                                         <a type="button" href="{{ route('user.expenses.create') }}"
-                                        class="btn btn-danger waves-effect waves-light m-1"><i
+                                        class="btn btn-danger waves-effect waves-light m-1 first"><i
                                             class="mdi mdi-plus-circle mr-1"></i>
                                         Record Expense</a>
                                     <a href="#import" data-animation="fadein" data-plugin="custommodal"
-                                        data-overlaycolor="#38414a" class="btn btn-success waves-effect m-1 waves-light"
+                                        data-overlaycolor="#38414a" class="btn btn-success waves-effect m-1 waves-light forth"
                                         title="Import products">
                                         <i class="mdi mdi-import mr-1"></i> @lang('general.Import')
                                     </a>
-                                    
+
                                     <a href="{{ route('user.shop.export_expenses') }}"
-                                        class="btn btn-primary waves-effect m-1 waves-light" title="Export Expenses">
+                                        class="btn btn-primary waves-effect m-1 waves-light firth" title="Export Expenses">
                                         <i class="mdi mdi-export mr-1"></i> @lang('general.Export')
                                     </a>
-                                     
+
                                     <button type="button" onclick="print()"title="Print expenses"
                                         class="btn btn-light btn-md m-1 last">@lang('general.Print')</button>
-                                   
+
                                 </div>
                             </div>
                         </div>
@@ -67,10 +67,10 @@
                             <form action="{{ route('user.expenses.index') }}">
                                 <input type="hidden" name="limit" value="{{ $search['limit'] }}">
                                 <div class="row mt-3">
-                                    
+
 
                                     <div class="form-group m-1 ">
-                                       
+
                                         <select class="selectpicker form-control show-tick border border-4 rounded"
                                             data-style="btn-white text-dark" data-live-search="true"
                                             data-live-search-placeholder="Search" name="category" id="example-select">
@@ -102,7 +102,7 @@
                                 </div>
 
                                 <div class=" align-items-center mb-2 ">
-                                   
+
                                 </div>
                                 </div>
                             </form>
@@ -311,23 +311,32 @@ document.addEventListener('DOMContentLoaded', function() {
         {
             element: document.querySelector('.second'),
             title: '@lang("onboarding.Select expense range")',
-            intro:'@lang("Set expense range for filtering")'
+            intro:'@lang("onboarding.Set expense range for filtering")'
         },
         {
             element: document.querySelector('.third'),
             title: '@lang("onboarding.Filter expense")',
             intro:'@lang("onboarding.You can view your expense for a choosen date range")'
         },
-        
         {
             element: document.querySelector('.last'),
             title: '@lang("onboarding.Print expense")',
             intro:'@lang("onboarding.You can print this expense page by clicking on this button")'
         },
+        {
+            element: document.querySelector('.forth'),
+            title: '@lang("onboarding.Import new epense")',
+            intro:'@lang("onboarding.You can import new expense here")'
+        },
+        {
+            element: document.querySelector('.firth'),
+            title: '@lang("onboarding.Export Expense")',
+            intro:'@lang("onboarding.You can export expense records here")'
+        },
          {
                 intro: '<div class="custom-step"><h3>@lang("onboarding.Do not show again")</h3><p>@lang("onboarding.Would you like to skip the tour in the future?")</p><div><button class="introjs-button do-not-show">@lang("onboarding.Yes")</button><button class="introjs-button">@lang("onboarding.No")</button></div></div>',
         }
-    
+
     ],
     exitOnOverlayClick: false,
     showCloseButton: false ,
@@ -353,12 +362,12 @@ document.addEventListener('DOMContentLoaded', function() {
 				fetch(url, {
 					method: "POST",
 					headers: {
-						
-						'X-CSRF-TOKEN': csrfToken, 
+
+						'X-CSRF-TOKEN': csrfToken,
 					},
 					body: JSON.stringify(endOnboarding),
 				});
-               
+
             });
         intro.start();
     })
