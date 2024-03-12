@@ -220,7 +220,7 @@ class ExpensesController extends Controller
 
     public function create()
     {
-        $data['title'] = "Create expense";
+        $data['title'] = "Create Expense";
         return view('vendor.expenses.create')->with($data);
     }
 

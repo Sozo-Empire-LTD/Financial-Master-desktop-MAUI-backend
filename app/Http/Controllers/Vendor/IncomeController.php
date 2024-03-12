@@ -81,130 +81,6 @@ class IncomeController extends Controller
         return view('vendor.income.index')->with($data);
     }
 
-    // public function store(Request $request)
-    // {
-    //     set_time_limit(0);
-    //     DB::beginTransaction();
-
-    //     // for storing expenses via import
-    //     try {
-    //         if ($request->action) {
-    //             $file = $request->file('file');
-
-    //             // File Details
-    //             $extension = $file->getClientOriginalExtension();
-    //             $filename = "Incomes." . $extension;
-
-    //             // Valid File Extensions;
-    //             $valid_extension = array("csv", "xls", "xlsx");
-
-    //             if (in_array(strtolower($extension), $valid_extension)) {
-    //                 $collection = Excel::toArray(new IncomeImport(), $file);
-
-    //                 $filePath = storage_path('app/files/' . $filename);
-    //                 $file->move(storage_path('app/files'), $filename);
-
-    //                 foreach ($collection[0] as $income) {
-    //                     $businessId = get_b();
-    //                     $categoryName = $income['category'];
-    //                     $categoryType = 'income';
-
-    //                     // Retrieve the category based on both name and type
-    //                     $category = Category::where('business_id', $businessId)
-    //                         ->where('name', $categoryName)
-    //                         ->where('type', $categoryType)
-    //                         ->first();
-
-    //                     $catId = $category ? $category->id : null;
-
-    //                     if ($catId === null) {
-    //                         // If category doesn't exist, create a new one
-    //                         $date = new DateTime();
-    //                         $slug = Hash::make($categoryName . $date->format('Y-m-d H:i:s'));
-
-    //                         $newCategory = Category::create([
-    //                             'name' => $categoryName,
-    //                             'category_id' => null, // You may set the parent category ID if applicable
-    //                             'business_id' => $businessId,
-    //                             'description' => 'Description for the new category', // You may customize this
-    //                             'slug' => str_replace("/", "", $slug),
-    //                             'type' => $categoryType,
-    //                             'logged_by' => Auth::user()->id,
-    //                         ]);
-
-    //                         $catId = $newCategory->id; // Assign the ID of the new category
-    //                     }
-
-    //                     $date = new DateTime();
-    //                     $slug = Hash::make($income['title'] . $date->format('Y-m-d H:i:s'));
-    //                     $income['income_category'] = $catId;
-    //                     $income['slug'] = str_replace("/", "", $slug);
-    //                     $income['business_id'] = $businessId;
-    //                     $income['logged_by'] = Auth::user()->id;
-
-    //                     Income::create($income);
-    //                 }
-
-    //                 DB::commit();
-
-    //                 return redirect()->to(route('user.income.index'))->with('success', "Incomes imported successfully");
-    //             } else {
-    //                 Session::flash('error', 'Invalid File Extension.');
-    //             }
-    //         } else {
-    //             //For Storing income using mulltiple input from cart
-    //             try {
-    //                 $dData = $request->input('cart');
-
-    //                 Log::alert($dData);
-                    
-    //                 if (count($dData) == 0) {
-    //                     return redirect()->back()->with('error', "Add at least one expense to cart");
-    //                 }
-
-    //                 foreach ($dData as $item) {
-    //                     // Store each cart item as a separate Expense record
-    //                     $income = new Income();
-    //                     $income->amount = CurrencyConverter::invert($item['amount']);
-    //                     $income->title = $item['title'];
-    //                     $income->comment = $item['comment'];
-    //                     $date = new DateTime();
-    //                     $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
-    //                     $income->income_category = $item['category_id'];
-    //                     $income->slug = str_replace("/", "", $slug);
-    //                     $income->logged_by = Auth::user()->id;
-    //                     $income->business_id = get_b();
-    //                     if (\request('date')) {
-    //                         $income->created_at = $item['date'];
-    //                     }
-    //                     $income->save();
-
-    //                     // Store a corresponding Transaction record
-    //                     $transaction = new Transactions();
-    //                     $transaction->amount = CurrencyConverter::invert($item['amount']);
-    //                     $transaction->business_id = get_b();
-    //                     $transaction->logged_by = Auth::user()->id;
-    //                     $transaction->type_id = 4; // Assuming 3 represents expense type
-    //                     $transaction->slug = $income->slug; // Make sure Expense model has a slug property
-    //                     $transaction->save();
-    //                 }
-
-    //                 DB::commit();
-
-    //                 // Return a response indicating success or failure
-    //                 return redirect()->to(route('user.income.index'))
-    //                     ->with('success', 'New Incomes saved successfully');
-    //             } catch (Exception $e) {
-    //                 DB::rollback();
-    //                 echo ($e);
-    //             }
-    //         }
-    //     } catch (Exception $e) {
-    //         DB::rollback();
-    //         return redirect()->back()->withInput()->with('error', $e->getMessage());
-    //     }
-    // }
-
     public function store(Request $request)
     {
         set_time_limit(0);
@@ -212,25 +88,89 @@ class IncomeController extends Controller
 
         // for storing expenses via import
         try {
-            if (!$request->action) {
+            if ($request->action) {
+                $file = $request->file('file');
+
+                // File Details
+                $extension = $file->getClientOriginalExtension();
+                $filename = "Incomes." . $extension;
+
+                // Valid File Extensions;
+                $valid_extension = array("csv", "xls", "xlsx");
+
+                if (in_array(strtolower($extension), $valid_extension)) {
+                    $collection = Excel::toArray(new IncomeImport(), $file);
+
+                    $filePath = storage_path('app/files/' . $filename);
+                    $file->move(storage_path('app/files'), $filename);
+
+                    foreach ($collection[0] as $income) {
+                        $businessId = get_b();
+                        $categoryName = $income['category'];
+                        $categoryType = 'income';
+
+                        // Retrieve the category based on both name and type
+                        $category = Category::where('business_id', $businessId)
+                            ->where('name', $categoryName)
+                            ->where('type', $categoryType)
+                            ->first();
+
+                        $catId = $category ? $category->id : null;
+
+                        if ($catId === null) {
+                            // If category doesn't exist, create a new one
+                            $date = new DateTime();
+                            $slug = Hash::make($categoryName . $date->format('Y-m-d H:i:s'));
+
+                            $newCategory = Category::create([
+                                'name' => $categoryName,
+                                'category_id' => null, // You may set the parent category ID if applicable
+                                'business_id' => $businessId,
+                                'description' => 'Description for the new category', // You may customize this
+                                'slug' => str_replace("/", "", $slug),
+                                'type' => $categoryType,
+                                'logged_by' => Auth::user()->id,
+                            ]);
+
+                            $catId = $newCategory->id; // Assign the ID of the new category
+                        }
+
+                        $date = new DateTime();
+                        $slug = Hash::make($income['title'] . $date->format('Y-m-d H:i:s'));
+                        $income['income_category'] = $catId;
+                        $income['slug'] = str_replace("/", "", $slug);
+                        $income['business_id'] = $businessId;
+                        $income['logged_by'] = Auth::user()->id;
+
+                        Income::create($income);
+                    }
+
+                    DB::commit();
+
+                    return redirect()->to(route('user.income.index'))->with('success', "Incomes imported successfully");
+                } else {
+                    Session::flash('error', 'Invalid File Extension.');
+                }
+            } else {
+                //For Storing income using mulltiple input from cart
                 try {
                     $dData = $request->input('cart');
 
                     Log::alert($dData);
-                    
+
                     if (count($dData) == 0) {
                         return redirect()->back()->with('error', "Add at least one expense to cart");
                     }
 
                     foreach ($dData as $item) {
                         // Store each cart item as a separate Expense record
-                        $income = new Asset();
+                        $income = new Income();
                         $income->amount = CurrencyConverter::invert($item['amount']);
                         $income->title = $item['title'];
-                        $income->description = $item['comment'];
+                        $income->comment = $item['comment'];
                         $date = new DateTime();
                         $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
-                        $income->category = $item['category_id'];
+                        $income->income_category = $item['category_id'];
                         $income->slug = str_replace("/", "", $slug);
                         $income->logged_by = Auth::user()->id;
                         $income->business_id = get_b();
@@ -258,14 +198,74 @@ class IncomeController extends Controller
                     DB::rollback();
                     echo ($e);
                 }
-            } else{
-
             }
         } catch (Exception $e) {
             DB::rollback();
             return redirect()->back()->withInput()->with('error', $e->getMessage());
         }
     }
+
+    // public function store(Request $request)
+    // {
+    //     set_time_limit(0);
+    //     DB::beginTransaction();
+
+    //     // for storing expenses via import
+    //     try {
+    //         if (!$request->action) {
+    //             try {
+    //                 $dData = $request->input('cart');
+
+    //                 Log::alert($dData);
+
+    //                 if (count($dData) == 0) {
+    //                     return redirect()->back()->with('error', "Add at least one expense to cart");
+    //                 }
+
+    //                 foreach ($dData as $item) {
+    //                     // Store each cart item as a separate Expense record
+    //                     $income = new Asset();
+    //                     $income->amount = CurrencyConverter::invert($item['amount']);
+    //                     $income->title = $item['title'];
+    //                     $income->description = $item['comment'];
+    //                     $date = new DateTime();
+    //                     $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
+    //                     $income->category = $item['category_id'];
+    //                     $income->slug = str_replace("/", "", $slug);
+    //                     $income->logged_by = Auth::user()->id;
+    //                     $income->business_id = get_b();
+    //                     if (\request('date')) {
+    //                         $income->created_at = $item['date'];
+    //                     }
+    //                     $income->save();
+
+    //                     // Store a corresponding Transaction record
+    //                     $transaction = new Transactions();
+    //                     $transaction->amount = CurrencyConverter::invert($item['amount']);
+    //                     $transaction->business_id = get_b();
+    //                     $transaction->logged_by = Auth::user()->id;
+    //                     $transaction->type_id = 4; // Assuming 3 represents expense type
+    //                     $transaction->slug = $income->slug; // Make sure Expense model has a slug property
+    //                     $transaction->save();
+    //                 }
+
+    //                 DB::commit();
+
+    //                 // Return a response indicating success or failure
+    //                 return redirect()->to(route('user.income.index'))
+    //                     ->with('success', 'New Incomes saved successfully');
+    //             } catch (Exception $e) {
+    //                 DB::rollback();
+    //                 echo ($e);
+    //             }
+    //         } else{
+
+    //         }
+    //     } catch (Exception $e) {
+    //         DB::rollback();
+    //         return redirect()->back()->withInput()->with('error', $e->getMessage());
+    //     }
+    // }
 
     public function show(Request $request, $slug)
     {
@@ -279,7 +279,7 @@ class IncomeController extends Controller
 
     public function create()
     {
-        $data['title'] = "Create withdraw";
+        $data['title'] = "Create Income";
         return view('vendor.income.create')->with($data);
     }
 

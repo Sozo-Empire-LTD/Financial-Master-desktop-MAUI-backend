@@ -1,7 +1,7 @@
 @extends('layout.vendor')
 
 @section('section')
-    <x-bread stitle="Categories" route="user.expenses.index" :title="$title" />
+    <x-bread stitle="Expense" route="user.expenses.index" :title="$title" />
 
     <form onkeydown="return event.key != 'Enter';" method="put" action="#">
         <div class="row">
