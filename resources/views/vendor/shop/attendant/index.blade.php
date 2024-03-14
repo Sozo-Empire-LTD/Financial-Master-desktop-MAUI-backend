@@ -292,7 +292,7 @@
                         </table>
                     </div>
                     <div class="container mt-3">
-                        <div class="d-flex justify-content-center w-100">
+                        <div class="d-flex align-items-start justify-content-center w-100 h-100">
                             {{ $sales->withPath(url()->full())->links('', ['*'], '', 10) }}
                         </div>
                     </div>

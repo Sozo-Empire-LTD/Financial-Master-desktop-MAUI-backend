@@ -30,7 +30,6 @@ class ReportController extends Controller
      * @return \Illuminate\View\View|mixed
      */
 
-
      public function expenses(Request $request)
      {
         $search = [
@@ -40,7 +39,6 @@ class ReportController extends Controller
             'to' => Carbon::now(),
             'from' => Carbon::now()->startOfWeek()->subWeek()
         ];
-
         $data['business'] = [get_b()];
 
         if (!empty($request->business)) {
@@ -95,7 +93,6 @@ class ReportController extends Controller
      * @param \Illuminate\Http\Request $request
      * @return \Illuminate\View\View|mixed
      */
-
      public function income(Request $request)
      {
          $search = [
@@ -153,7 +150,6 @@ class ReportController extends Controller
      
          return view('vendor.report.income_report')->with($data);
      }
-     
 
 
     /**
