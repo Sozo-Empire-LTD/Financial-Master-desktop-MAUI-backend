@@ -13,9 +13,9 @@
     $currencyCode = $businessId ? App\Business::find(get_b())->business_currency : 'XAF';
 @endphp
 
-                        @switch($currencyCode)
-                            @case('XAF')
-                                <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
+                            @switch($currencyCode)
+                                @case('XAF')
+                                    <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
                                 @break
 
                                 @case('NGN')
@@ -57,9 +57,9 @@
     $currencyCode = $businessId ? App\Business::find(get_b())->business_currency : 'XAF';
 @endphp
 
-                        @switch($currencyCode)
-                            @case('XAF')
-                                <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
+                            @switch($currencyCode)
+                                @case('XAF')
+                                    <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
                                 @break
 
                                 @case('NGN')
@@ -100,9 +100,9 @@
     $currencyCode = $businessId ? App\Business::find(get_b())->business_currency : 'XAF';
 @endphp
 
-                        @switch($currencyCode)
-                            @case('XAF')
-                                <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
+                            @switch($currencyCode)
+                                @case('XAF')
+                                    <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
                                 @break
 
                                 @case('NGN')

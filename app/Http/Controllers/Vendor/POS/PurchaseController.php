@@ -166,6 +166,15 @@ class PurchaseController extends Controller
             $purchase->amount = $total;
             $purchase->save();
 
+            foreach ($data as $dc){
+               
+                $product = Product::where('id', $dc->id)->first();
+                if ($product){
+                    $product->update(['price' => $dc->sale_price]);
+                }
+            }
+
+
 
             $transaction = [];
             $transaction['amount'] = $total;
@@ -175,6 +184,7 @@ class PurchaseController extends Controller
             $transaction['slug'] = $purchase->slug;
             Transactions::create($transaction);
             DB::commit();
+
             return redirect()->to(route('user.shop.purchase.index'))->with('success', "Purchase saved successfully");
         } catch (\Exception $e) {
             DB::rollback();

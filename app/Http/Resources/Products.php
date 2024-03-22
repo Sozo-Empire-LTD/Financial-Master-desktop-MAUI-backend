@@ -9,9 +9,12 @@ class Products extends JsonResource
 {
     public function toArray($request)
     {
+        // Call and check for last purchase price and pass it
         $lastPurchase = $this->purchase->first();
         $lastPurchasePrice = $lastPurchase ? $lastPurchase->price : $this->price;
-        // $lastPurchaseQuantity = $lastPurchase ? $lastPurchase->quantity : $this->price;
+
+        // Pass the sales price to the purchase table
+        $salesPrice = $this->price;
 
         return [
             'id' => $this->id,
@@ -20,6 +23,7 @@ class Products extends JsonResource
             'quantity' => $this->C_quantity(),
             // $lastPurchaseQuantity,
             'price' => CurrencyConverter::convert($lastPurchasePrice),
+            'sale_price' => CurrencyConverter::convert($salesPrice),
             'promotions' => $this->promotions,
         ];
     }

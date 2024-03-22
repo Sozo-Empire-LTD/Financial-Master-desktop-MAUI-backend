@@ -69,8 +69,8 @@ class InventoryCategoriesSeeder extends Seeder
             ['name' => 'Inventory Costs', 'slug' => 'inventory_costs', 'description' => 'Inventory Costs', 'type' => 'expense'],
             ['name' => 'Packaging Expenses', 'slug' => 'packaging_expenses', 'description' => 'Packaging Expenses', 'type' => 'expense'],
             ['name' => 'Other Expenses', 'slug' => 'other_expenses', 'description' => 'Other Expenses', 'type' => 'expense'],
-        
-        
+
+
         ];
 
         // Loop through the categories and insert them into the database

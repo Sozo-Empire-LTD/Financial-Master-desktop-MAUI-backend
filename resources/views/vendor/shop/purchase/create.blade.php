@@ -44,15 +44,16 @@
                                 <thead>
                                     <tr>
                                         <th>@lang('general.Name')</th>
-                                        <th>@lang('general.Price')</th>
+                                        <th>@lang('general.Purchase Price')</th>
+                                        <th>@lang('general.Sale Price')</th>
                                         <th>@lang('general.Quantity')</th>
                                         <th></th>
                                     </tr>
                                 </thead>
                                 <tbody id="product_body">
-                                    {{-- <script>
+                                    <script>
                                         console.log('#product_body');
-                                    </script> --}}
+                                    </script>
                                 </tbody>
                             </table>
                         </div>
@@ -75,8 +76,9 @@
                                     <tr class="trs">
                                         <th class="first-col">@lang('general.Name')</th>
                                         <th class="second-col">@lang('general.Price')</th>
+                                        <th class="third-col">@lang('general.Sale Price')</th>
                                         <th>@lang('general.Quantity')</th>
-                                        <th>@lang('general.Total') ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
+                                        <th>@lang('general.Total') ({{ App\Helpers\CurrencyConverter::getCurrencyCode() }})</th>
                                         <th>@lang('general.Expires On')</th>
                                         <th style="width: 125px;">@lang('general.Action')</th>
 
@@ -98,9 +100,9 @@
                 <div class="text-center mb-3">
                     <a href="{{ route('user.shop.purchase.index') }}" type="button"
                         class="btn w-sm btn-light waves-effect">@lang('general.Cancel')</a>
-                        <button id="deleteAll" type="button" class="btn w-sm btn-danger waves-effect waves-light">
-                            @lang('general.Clear All')
-                        </button>
+                    <button id="deleteAll" type="button" class="btn w-sm btn-danger waves-effect waves-light">
+                        @lang('general.Clear All')
+                    </button>
                     <button id="submit" type="submit"
                         class="btn w-sm btn-success waves-effect waves-light">@lang('general.Save')</button>
                 </div>
@@ -126,12 +128,13 @@
         sessionStorage.setItem('items', JSON.stringify(cart));
         refresh();
 
-        function addToCart(id, name, price, image, description, slug, max) {
+        function addToCart(id, name, price, sale_price, image, description, slug, max) {
             if (!hasItemOnCart(id)) {
                 var cart = {};
                 cart.id = id;
                 cart.name = name;
                 cart.price = price;
+                cart.sale_price = sale_price;
                 cart.image = image;
                 cart.slug = slug;
                 cart.quantity = 1;
@@ -146,6 +149,7 @@
 
             }
         }
+        console.log(cart);
 
         function deleteAllItems() {
             sessionStorage.setItem('purchase', JSON.stringify([]));
@@ -216,6 +220,17 @@
             refresh();
         }
 
+        function upDateSalePrice(item, input) {
+            let items = JSON.parse(sessionStorage.getItem('purchase'));
+            const index = items.findIndex(x => x.id == item);
+            if (input == 0) {} else {
+                if (index !== undefined) {
+                    items[index].sale_price = input;
+                }
+            }
+            sessionStorage.setItem('purchase', JSON.stringify(items));
+            refresh();
+        }
 
         function removeItem(id) {
             let purchase = JSON.parse(sessionStorage.getItem('purchase'));
@@ -238,7 +253,15 @@
                     "<td class='first-col'>" + item.name.replace(/ /g, "&nbsp;") + "</td>" +
                     "<td><input  type='number'  step='.01' min=0 value='" + item.price + "' onchange=upDatePrice('" + item
                     .id + "',this.value) class='form-control second-col'></td>" +
-                    "<td><input  type='number' min=1 value='" + item.quantity + "' onchange=upDateQuantity('" + item.id +
+                    @if (\Auth::user()->hasPermissions(get_b(), 'update_sales'))
+                        "<td class='third-col'><input type='number' step='.01' min=0 value='" + item.sale_price +
+                            "' onchange=upDateSalePrice('" + item.id + "',this.value) class='form-control'></td>" +
+                    @else
+                        "<td class='third-col'><input type='number' disabled='disabled' step='.01' min=0 value='" + item
+                            .sale_price +
+                            "' onchange=upDateSalePrice('" + item.id + "',this.value) class='form-control'></td>" +
+                    @endif
+                "<td><input  type='number' min=1 value='" + item.quantity + "' onchange=upDateQuantity('" + item.id +
                     "',this.value) class='form-control'></td>" +
                     "<td><input  type='number'  step='.01' min=1 value='" + item.quantity * item.price +
                     "' onchange=upDateQuantityPrice('" + item.id + "',this.value) class='form-control'></td>" +
@@ -285,15 +308,17 @@
             for (let i = 0; i < items.length; i++) {
                 item = items[i];
 
+                // Display products that have same names as that being searched
                 if (!hasItemOnCart(item.id)) {
                     html += '<tr>' +
                         '<td><img class="rounded-circle mr-3" src="' + item.image + '" height="32" />' + item.name +
                         '</td>' +
                         '<td>' + item.price + '</td>' +
+                        '<td>' + item.sale_price + '</td>' +
                         '<td>' + item.quantity + '</td>' +
                         '<td>' +
                         '<span onclick=addToCart("' + item.id + '","' + item.name.replace(/ /g, "&nbsp;") + '","' + item
-                        .price + '","","","","' + item.quantity +
+                        .price + '","' + item.sale_price + '","","","","' + item.quantity +
                         '") class="btn btn-sm btn-primary rounded-circle">+</span>' +
                         '</td>' +
                         '</tr>'
@@ -343,7 +368,7 @@
                         let html = "";
                         items = response.data;
                         // console.log(response.data);
-                        if(response.query == searchString){
+                        if (response.query == searchString) {
                             sessionStorage.setItem('items', JSON.stringify(items));
                             refresh();
                         }
@@ -354,6 +379,29 @@
                 });
             }
         }
+
+        $(document).on('click', '#submit', function() {
+            // Retrieve the form data
+            let formData = {
+                '_token': $('input[name="_token"]').val(),
+                'cart': cart.sale_price
+            };
+
+            $.ajax({
+                type: "POST",
+                url: "#",
+                dataType: 'JSON',
+                data: formData,
+                success: function(response) {
+                    // Handle the response from the controller
+                    console.log(response);
+                },
+                error: function(e) {
+                    console.log(e);
+                }
+            });
+
+        });
 
         function searchQr(name) {
             if (name != '') {
@@ -372,6 +420,7 @@
                         sessionStorage.setItem('items', JSON.stringify(items));
                         refresh();
                         addToCart(response.data[0].id, response.data[0].name, response.data[0].price, response
+                            .data[0].sale_price, response
                             .data[0].image, '', '', response.data[0].quantity)
                         document.getElementById('qrcode').value = ''
                     },

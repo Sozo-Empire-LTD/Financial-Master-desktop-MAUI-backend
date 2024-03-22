@@ -228,7 +228,7 @@ class BusinessController extends Controller
     public function softDelete($request)
     {
         $item = Business::find($request);
-       
+
         if (!$item) {
             session()->flash('error', "Cannot delete this product because it doesn't exist or has some saved transactions.");
         } else {

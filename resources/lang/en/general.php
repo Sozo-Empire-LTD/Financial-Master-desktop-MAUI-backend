@@ -29,6 +29,8 @@ return [
     "Main" => "Main",
     "Edit" => "Edit",
     "Price" => "Price",
+    "Sales Price" => "Sales Price",
+    "Purchase Price" => "Purchase Price",
     "Category" => "Category",
     "SN" => "SN",
     "Grand Total" => "Grand Total",
@@ -111,6 +113,8 @@ return [
     "Sales Status" => "Sales Status",
     "Sales Id" => "Sales Id",
     "All Sales from " => "All Sales from ",
+    "Sale Price" => "Sale Price",
+
 
     //Others
     "Recorded Date" => "Recorded Date",
@@ -150,6 +154,7 @@ return [
 
     //Purchase
     "All Purchases from " => "All Purchases from ",
+    "Purchase Price" => "Purchase Price",
 
 
     // Transaction

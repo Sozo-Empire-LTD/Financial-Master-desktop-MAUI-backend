@@ -320,6 +320,7 @@ document.addEventListener('DOMContentLoaded', function() {
             title: '@lang("onboarding.Filter expense")',
             intro:'@lang("onboarding.You can view your expense for a choosen date range")'
         },
+
         {
             element: document.querySelector('.last'),
             title: '@lang("onboarding.Print expense")',
@@ -369,8 +370,8 @@ document.addEventListener('DOMContentLoaded', function() {
 					},
 					body: JSON.stringify(endOnboarding),
 				});
+             });
 
-            });
         intro.start();
     })
     </script>

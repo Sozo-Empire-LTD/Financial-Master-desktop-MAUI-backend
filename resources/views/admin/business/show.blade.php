@@ -21,7 +21,7 @@
                                 <button class="btn btn-md btn-danger border-radius-fix mt-2">@lang('general.Suspend')</button>
                             @endif
                         </form>
-                        
+
                         <button data-toggle="modal" data-target="#modalsTemp{{ $org->id }}"
                                     class="btn btn-danger waves-effect waves-light border-radius-fix mt-2 text-white"> <i
                                         class="mdi mdi-delete"></i> @lang('general.Soft delete')</button>
@@ -46,7 +46,7 @@
                             <select name="stock_borrow" id="stock_borrow" onchange="submitStockBorrowForm()">
                                 <option value="NO" {{ isset($businessallow) && $businessallow->stock_borrow === 'NO' ? 'selected' : '' }}>NO</option>
                                 <option value="YES" {{ isset($businessallow) && $businessallow->stock_borrow === 'YES' ? 'selected' : '' }}>YES</option>
-                                
+
                             </select>
 
                         </form>
@@ -68,7 +68,7 @@
                             <select name="allow_companies_debts" id="allow_debts" onchange="submitAllowCompaniesDebtsForm()">
                                 <option value="NO" {{ isset($businessallow) && $businessallow->allow_companies_debts === 'NO' ? 'selected' : '' }}>NO</option>
                                 <option value="YES" {{ isset($businessallow) && $businessallow->allow_companies_debts === 'YES' ? 'selected' : '' }}>YES</option>
-                                
+
                             </select>
 
                         </form>
@@ -80,11 +80,11 @@
                             <select name="accounting" id="allow_debts" onchange="submitAccountingForm()">
                                 <option value="NO" {{ isset($businessallow) && $businessallow->accounting === 'NO' ? 'selected' : '' }}>NO</option>
                                 <option value="YES" {{ isset($businessallow) && $businessallow->accounting === 'YES' ? 'selected' : '' }}>YES</option>
-                                
+
                             </select>
 
                         </form>
-                     
+
                     </div>
                 </div>
 

@@ -65,6 +65,7 @@ return [
     "Export new income" => "Export Recorded income ",
     "You can export income records here" => "You can export income records here, Please click the button to export income records",
 
+
     //  assets
     "Welcome to the assets page" => "Welcome to the assets page",
     "Record new assets" => "Record new assets",

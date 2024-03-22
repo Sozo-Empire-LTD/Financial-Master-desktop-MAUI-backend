@@ -9,14 +9,14 @@ class AddSlugColumnToAssetsTable extends Migration
     public function up()
     {
         Schema::table('assets', function (Blueprint $table) {
-            $table->string('slug')->after('id'); 
+            $table->string('slug')->after('id');
         });
     }
 
     public function down()
     {
         Schema::table('assets', function (Blueprint $table) {
-            $table->dropColumn('slug'); 
+            $table->dropColumn('slug');
         });
     }
 }

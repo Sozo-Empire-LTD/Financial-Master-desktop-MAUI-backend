@@ -11,7 +11,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('business/splitsale/{status}', 'Admin\BusinessController@updateSplitSale')->name('business.splitsale.update');
         Route::post('business/stockborrow/{status}', 'Admin\BusinessController@updateStockBorrow')->name('business.stockborrow.update');
         Route::post('business/companies_debts/{status}', 'Admin\BusinessController@updateCompaniesDebtsAllow')->name('business.allowcomdebts.update');
-      
+
         Route::post('business/accounting/{status}', 'Admin\BusinessController@updateAccounting')->name('business.accounting.update');
 
         Route::get('business/{status}', 'Admin\BusinessController@status')->name('business.status');

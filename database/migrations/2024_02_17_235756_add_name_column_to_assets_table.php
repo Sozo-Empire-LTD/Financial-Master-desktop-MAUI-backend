@@ -9,14 +9,14 @@ class AddNameColumnToAssetsTable extends Migration
     public function up()
     {
         Schema::table('assets', function (Blueprint $table) {
-            $table->string('title')->before('category'); 
+            $table->string('title')->before('category');
         });
     }
 
     public function down()
     {
         Schema::table('assets', function (Blueprint $table) {
-            $table->dropColumn('title'); 
+            $table->dropColumn('title');
         });
     }
 }

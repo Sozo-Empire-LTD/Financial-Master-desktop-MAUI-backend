@@ -1,0 +1,32 @@
+#!/bin/sh
+
+files=$(git diff --cached --name-only --diff-filter=ACM -- '*.php');
+
+echo "----------------------------Testing Migrations----------------------------"
+php artisan migrate
+
+echo "----------------------------Testing Seeders----------------------------"
+php artisan db:seed
+
+echo "----------------------------Running CodeSniffer Test----------------------------"
+vendor/bin/phpcs --standard=PSR12 --runtime-set autoFixer.enabled 0 app $files
+vendor/bin/phpcbf --standard=PSR12 $files app 
+vendor/bin/phpcs --standard=ruleset.xml --extensions=php --tab-width=4 -sp app tests $files
+vendor/bin/phpcbf --standard=ruleset.xml --extensions=php --tab-width=4 -sp app tests $files
+
+echo "----------------------------Running Psalm Test----------------------------"
+vendor/bin/psalm --no-reflection-cache --no-cache --show-info=true --debug-by-line
+vendor/bin/psalm --alter --issues=MissingReturnType,UnusedVariable,UnusedClass
+
+echo "----------------------------Running Unit Test----------------------------"
+vendor/bin/phpunit
+
+echo "----------------------------Running PHPStan Test-----------------------------"
+vendor/bin/phpstan analyse --no-progress --no-interaction -c baseline.neon --memory-limit=1G --generate-baseline
+
+# echo "----------------------------Running Pint Formatting-----------------------------"
+# vendor/bin/pint $files -q
+
+git add $files
+
+
