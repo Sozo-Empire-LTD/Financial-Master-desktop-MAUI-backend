@@ -89,7 +89,8 @@
 
 
                                 <div class="col-md-2 mt-3 ml-md-3 mt-md-3">
-                                    <select class="selectpicker border rounded show-tick" data-live-search="true"
+                                    <select class="selectpicker border rounded show-tick" data-live-search="true" data-size="auto"
+                                        data-max-options="5" data-size="s" data-live-search-style="contains"
                                         data-width="fit" data-style="btn-white" class="custom-select m-3" name="location"
                                         id="status-select">
                                         <option value=""
@@ -106,8 +107,9 @@
                                 </div>
 
                                 <div class="col-md-2 mt-3 mt-md-3">
-                                    <select name="category" class="selectpicker border rounded show-tick"
-                                        data-live-search="true" data-width="fit" data-style="btn-white">
+                                    <select name="category" class="selectpicker border rounded show-tick" data-size="auto" data-actions-box="true"
+                                        data-live-search="true" data-width="fit" data-style="btn-white"
+                                        data-live-search-style="contains">
                                         <option {{ !isset($search['category']) ? 'selected' : '' }} value="">
                                             @lang('general.Select Category')</option>
                                         @foreach ($categories as $category)
