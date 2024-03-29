@@ -85,7 +85,7 @@ class ReportController extends Controller
         return view('vendor.report.expense_report')->with($data);
      }
 
-     
+
 
 
     /**
@@ -102,21 +102,21 @@ class ReportController extends Controller
              'to' => Carbon::now(),
              'from' => Carbon::now()->startOfWeek()->subWeek()
          ];
-     
+
          $data['business'] = [get_b()];
-     
+
          if (!empty($request->business)) {
              $data['business'] = $request->business;
          }
-     
+
          $incomes = Income::query();
-     
+
          // Filter by category if specified and not 'All Categories'
          if ($request->has('category') && $request->get('category') !== 'All Categories') {
              $search['category'] = $request->get('category');
              $incomes->where('income_category', $search['category']);
          }
-     
+
          // Filter by search query 'q'
          if ($request->has('q')) {
              $search['q'] = $request->get('q');
@@ -125,8 +125,8 @@ class ReportController extends Controller
                        ->orWhere('comment', 'like', '%' . $search['q'] . '%');
              });
          }
-     
-      
+
+
         if ($request->has('from') && $request->get('from')) {
             $search['from'] = $request->get('from');
             // Adjusted the date comparison by using 'greater than or equal to' operator and start of day for the 'from' date
@@ -140,14 +140,14 @@ class ReportController extends Controller
             $incomes->whereDate('created_at', '<=', Carbon::parse($search['to'])->endOfDay());
         }
 
-     
+
          // Apply pagination and retrieve the filtered incomes
          $data['search'] = $search;
          $data['title'] = "All Income from " . Carbon::make($search['from'])->format('d M, Y') . " to "
              . Carbon::make($search['to'])->format('d M, Y');
          $data['value1'] = $this->net_sales2(Carbon::now());
          $data['incomes'] = $incomes->paginate($search['limit']);
-     
+
          return view('vendor.report.income_report')->with($data);
      }
 

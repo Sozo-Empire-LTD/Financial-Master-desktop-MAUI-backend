@@ -203,7 +203,7 @@
                     </div>
 
                 </div> <!-- end card body-->
-            {{ $expenses->links('vendor.pagination.default') }}
+                {{ $expenses->links('vendor.pagination.default') }}
             </div> <!-- end card -->
 
 
@@ -222,7 +222,21 @@
                                         class="form-control" name="q">
                                 </div>
                             </div>
-
+                            <div class="form-group m-2 ">
+                                <label for="example-select">Select Shop</label>
+                                <select class="selectpicker form-control show-tick border border-4 rounded" multiple
+                                    data-style="btn-white text-dark" data-live-search="true" data-width="73%"
+                                    data-live-search-placeholder="Search" name="business[]" value="[4,1]" id="business">
+                                    @php
+                                        $business_ids = $business;
+                                    @endphp
+                                    @foreach (\Auth::user()->business()->get() as $business)
+                                        @if ($business->business_type == 2)
+                                            <option value="{{ $business->id }}">{{ $business->name }}</option>
+                                        @endif
+                                    @endforeach
+                                </select>
+                            </div>
                             <div class="form-group m-2 ">
                                 <label for="example-select">Select Category</label>
                                 <select class="selectpicker form-control show-tick border border-4 rounded"
@@ -236,7 +250,7 @@
                                 </select>
                             </div>
 
-                           
+
                             <div class="form-row">
                                 <div class="form-group col-md-12">
 

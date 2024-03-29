@@ -138,7 +138,7 @@
                                         <div class="col-md-3">
                                             <div class="form-group">
                                                 <select class="selectpicker show-tick border border-4 m-2 rounded"
-                                                    data-style="btn-white text-dark" data-live-search="true"
+                                                    data-style="btn-white text-dark" data-live-search="true" multiple
                                                     date-width='100px' data-live-search-placeholder="Search"
                                                     name="business[]" value="[4,1]" id="business">
                                                     @php

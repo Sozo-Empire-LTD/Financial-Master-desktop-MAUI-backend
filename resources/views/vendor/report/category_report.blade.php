@@ -66,7 +66,7 @@
                         <div class="col-lg-12">
                             <div class="form-group">
                                 <label for="example-select">Select Businesses</label>
-                                <select class="selectpicker form-control show-tick border border-4 rounded"
+                                <select class="selectpicker form-control show-tick border border-4 rounded" multiple
                                     data-style="btn-white text-dark" data-live-search="true" data-width="73%"
                                     data-live-search-placeholder="Search" name="business[]" value="[4,1]" id="business" class="mr-0 ml-5">
                                     @php

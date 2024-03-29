@@ -13,9 +13,11 @@
                                     <input type="date" name="date" value="{{ $date }}" id="basic-datepicker"
                                         class="form-control" placeholder="yyyy-mm-dd">
                                 </div>
-                                <div class="input-group mx-sm-3 mb-2">
-                                    <select class="custom-select" name="business[]" value="[4,1]" id="business"
-                                        class="form-control">
+                                <div class="input-group mx-sm-2 mb-2">
+                                    <select class="selectpicker show-tick border border-4 rounded"
+                                        data-style="btn-white text-dark" data-live-search="true" data-witdth="50px"
+                                        data-live-search-placeholder="Search" name="business[]" value="[4,1]"
+                                        id="business" class="form-control">
                                         @php
                                             $business_ids = $business;
                                         @endphp
@@ -35,7 +37,7 @@
                                 <a href="{{ route('user.shop.export_product') }}" title="Export valuation report"
                                     class="btn btn-danger waves-effect waves-light mb-2 mr-2"><i
                                         class="mdi mdi-printer mr-1"></i> @lang('general.Export')</a>
-                                <button type="button" onclick="print()"title="Print valuation report" 
+                                <button type="button" onclick="print()"title="Print valuation report"
                                     class="btn btn-light waves-effect mb-2">@lang('general.Print')</button>
                             </div>
                         </div>
@@ -147,8 +149,10 @@
                                     <td><b>{{ $totalQuantitySoled }}</td>
                                     <td><b>{{ $totalQuantityPurchased }}</td>
                                     <td><b>{{ $totalQuantityDefected }}</td>
-                                    <td><b>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($totalvaluation )}}</td>
-                                    <td><b>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($totalSellingvaluation) }}</td>
+                                    <td><b>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                                            {{ App\Helpers\CurrencyConverter::convert($totalvaluation) }}</td>
+                                    <td><b>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                                            {{ App\Helpers\CurrencyConverter::convert($totalSellingvaluation) }}</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -174,7 +178,8 @@
         function print() {
             var printContents = $('#layout').html();
             var thisYear = new Date().getFullYear();
-            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear + ' Sozo Empire Ltd. All Rights Reserved.</div>';
+            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear +
+                ' Sozo Empire Ltd. All Rights Reserved.</div>';
 
             w = window.open();
             w.document.write('<html><head>');

@@ -212,6 +212,22 @@
                             </div>
 
                             <div class="form-group m-2 ">
+                                <label for="example-select">Select Shop</label>
+                                <select class="selectpicker form-control show-tick border border-4 rounded" multiple
+                                    data-style="btn-white text-dark" data-live-search="true"
+                                    data-live-search-placeholder="Search" name="category" id="example-select">
+                                   @php
+                                        $business_ids = $business;
+                                    @endphp
+                                    @foreach (\Auth::user()->business()->get() as $business)
+                                        @if ($business->business_type == 2)
+                                            <option value="{{ $business->id }}">{{ $business->name }}</option>
+                                        @endif
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div class="form-group m-2 ">
                                 <label for="example-select">Select Category</label>
                                 <select class="selectpicker form-control show-tick border border-4 rounded"
                                     data-style="btn-white text-dark" data-live-search="true"
@@ -223,7 +239,7 @@
                                     @endforeach
                                 </select>
                             </div>
-                           
+
                             <div class="form-row justify-content-start">
                                 <div class="form-group col-md-12">
                                     <div class="input-group">

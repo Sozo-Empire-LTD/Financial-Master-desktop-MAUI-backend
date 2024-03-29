@@ -19,9 +19,10 @@
                                 <input type="date" name="end" value="{{ $end }}" id="basic-datepicker"
                                     class="form-control m-1" placeholder="yyyy-mm-dd">
                                 <div class="m-1">
-                                    <select class="custom-select" name="sort" id="status-select">
-                                        <option value="">Sort By</option>
-                                        <option {{ $sort == 'name' ? 'selected' : '' }} value="name">@lang('general.Name')
+                                    <select class="form-control selectpicker show-tick border border-4 rounded" multiple
+                                        data-style="btn-white text-dark" data-width="100%" class="mr-0 ml-5" name="sort"
+                                        id="status-select">
+                                        <option selected {{ $sort == 'name' ? 'selected' : '' }} value="name">@lang('general.Name')
                                         </option>
                                         <option {{ $sort == 'quantity' ? 'selected' : '' }} value="quantity">
                                             @lang('vendor/range_stock.Quantity Available')
@@ -36,7 +37,8 @@
 
                                 <div class="m-1">
                                     <select name="business[]" value="[4,1]" id="business"
-                                        class="form-control custom-select">
+                                        class="form-control form-control selectpicker show-tick border border-4 rounded"
+                                        multiple data-style="btn-white text-dark" data-width="100%" class="mr-0 ml-5">
                                         @php
                                             $business_ids = $business;
                                         @endphp
@@ -54,11 +56,11 @@
                         </div>
                         <div class="col-lg-4">
                             <div class="text-lg-right m-1">
-                                <a href="{{ route('user.shop.export_product') }}" title="Export date range reports" 
+                                <a href="{{ route('user.shop.export_product') }}" title="Export date range reports"
                                     class="btn btn-danger waves-effect waves-light mb-2 mr-2"><i
                                         class="mdi mdi-printer mr-1"></i>
                                     @lang('general.Export')</a>
-                                <button type="button" onclick="print()" title="Print date range reports" 
+                                <button type="button" onclick="print()" title="Print date range reports"
                                     class="btn btn-light waves-effect mb-2">@lang('general.Print')</button>
                             </div>
                         </div>
@@ -73,13 +75,13 @@
                                     <th>@lang('general.Product Name')</th>
                                     <th>@lang('general.Average Cost')</th>
                                     <th>@lang('general.Quantity Available')</th>
-                                    <th>@lang("general.Transfer In")</th>
+                                    <th>@lang('general.Transfer In')</th>
                                     <th>@lang('general.Sold')</th>
                                     <th>@lang('general.Purchased')</th>
                                     <th>@lang('general.Defect')</th>
-                                    <th>@lang("general.Transfer Out")</th>
-                                    <th>@lang('general.Profit') ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
-                                    <th>@lang('general.Loss') ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
+                                    <th>@lang('general.Transfer Out')</th>
+                                    <th>@lang('general.Profit') ({{ App\Helpers\CurrencyConverter::getCurrencyCode() }})</th>
+                                    <th>@lang('general.Loss') ({{ App\Helpers\CurrencyConverter::getCurrencyCode() }})</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -149,18 +151,31 @@
                                             <td>{{ App\Helpers\CurrencyConverter::convert($product->price) }}</td>
                                             <td>{{ $totalPQuantity }}</td>
 
-                                            <td><b>{{ $transfer_in->quantity }}</b> <div>{{ round(App\Helpers\CurrencyConverter::convert($transfer_in->price), 2) }}</div></td>
+                                            <td><b>{{ $transfer_in->quantity }}</b>
+                                                <div>
+                                                    {{ round(App\Helpers\CurrencyConverter::convert($transfer_in->price), 2) }}
+                                                </div>
+                                            </td>
 
                                             <td><b>{{ $sales->quantity }}</b>
-                                                <div> {{ round(App\Helpers\CurrencyConverter::convert($sales->price), 2) }}</div>
+                                                <div> {{ round(App\Helpers\CurrencyConverter::convert($sales->price), 2) }}
+                                                </div>
                                             </td>
                                             <td><b>{{ $purchase->quantity }}</b>
-                                                <div> {{ round(App\Helpers\CurrencyConverter::convert($purchase->price), 2) }}</div>
+                                                <div>
+                                                    {{ round(App\Helpers\CurrencyConverter::convert($purchase->price), 2) }}
+                                                </div>
                                             </td>
                                             <td><b>{{ $defect->quantity }}</b>
-                                                <div> {{ round(App\Helpers\CurrencyConverter::convert($defect->price), 2) }}</div>
+                                                <div>
+                                                    {{ round(App\Helpers\CurrencyConverter::convert($defect->price), 2) }}
+                                                </div>
                                             </td>
-                                            <td><b>{{ $transfer_out->quantity }}</b> <div>{{ round(App\Helpers\CurrencyConverter::convert($transfer_out->price), 2) }}</div></td>
+                                            <td><b>{{ $transfer_out->quantity }}</b>
+                                                <div>
+                                                    {{ round(App\Helpers\CurrencyConverter::convert($transfer_out->price), 2) }}
+                                                </div>
+                                            </td>
                                             <td>{{ round(App\Helpers\CurrencyConverter::convert($profit), 2) }}</td>
                                             <td>{{ round(App\Helpers\CurrencyConverter::convert($loss), 2) }}</td>
                                         </tr>
@@ -186,20 +201,26 @@
                                 <tr>
                                     <td colspan="3"><b>@lang('general.Total')</b></td>
                                     <td><b>{{ $totalQuantity }}</b></td>
-                                    
-                                    <td><b>{{$totalTransferInQ}}</b> <div> {{App\Helpers\CurrencyConverter::convert(round($totalTransferInP), 2)}}</div></td>
-                                    
+
+                                    <td><b>{{ $totalTransferInQ }}</b>
+                                        <div> {{ App\Helpers\CurrencyConverter::convert(round($totalTransferInP), 2) }}
+                                        </div>
+                                    </td>
+
                                     <td><b>{{ $totalQuantitySoled }}</b>
                                         <div> {{ round(App\Helpers\CurrencyConverter::convert($totalSales), 2) }}</div>
                                     </td>
-                                    
+
                                     <td><b>{{ $totalQuantityPurchased }}</b>
                                         <div> {{ round(App\Helpers\CurrencyConverter::convert($totalPurchases), 2) }}</div>
                                     </td>
                                     <td><b>{{ $totalQuantityDefected }}</b>
                                         <div> {{ round(App\Helpers\CurrencyConverter::convert($totalDefects), 2) }}</div>
                                     </td>
-                                    <td><b>{{$totalTransferOutQ}}</b> <div> {{round(App\Helpers\CurrencyConverter::convert($totalTransferOutP), 2)}}</div></td>
+                                    <td><b>{{ $totalTransferOutQ }}</b>
+                                        <div> {{ round(App\Helpers\CurrencyConverter::convert($totalTransferOutP), 2) }}
+                                        </div>
+                                    </td>
                                     <td><b>{{ round(App\Helpers\CurrencyConverter::convert($totalProfit), 2) }}</b></td>
                                     <td> <b>{{ round(App\Helpers\CurrencyConverter::convert($totalLoss), 2) }}</b></td>
                                 </tr>
@@ -223,7 +244,8 @@
         function print() {
             var printContents = $('#layout').html();
             var thisYear = new Date().getFullYear();
-            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear + ' Sozo Empire Ltd. All Rights Reserved.</div>';
+            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear +
+                ' Sozo Empire Ltd. All Rights Reserved.</div>';
 
             w = window.open();
             w.document.write('<html><head>');

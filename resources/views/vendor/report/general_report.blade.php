@@ -9,7 +9,7 @@
                         <div class="col-lg-9">
                             <form action="" class="d-flex justify-content-start flex-sm-nowrap m-2 ">
                                 <div class="form-group mx-sm-4 mb-2">
-                                    <select class="selectpicker show-tick border border-4 m-2 rounded"
+                                    <select class="selectpicker show-tick border border-4 m-2 rounded" multiple
                                         data-style="btn-white text-dark" data-live-search="true" date-width='100px'
                                         data-live-search-placeholder="Search" name="business[]" value="[4,1]"
                                         id="business">
@@ -19,6 +19,8 @@
                                         @foreach (\Auth::user()->business()->get() as $business)
                                             @if ($business->business_type == 2)
                                                 <option value="{{ $business->id }}">{{ $business->name }}</option>
+                                            {{-- @elseif ($business->business_type == 2)
+                                                <option value="{{ $business->id }}">{{ $business->name }}</option> --}}
                                             @endif
                                         @endforeach
                                     </select>
@@ -45,7 +47,8 @@
                                     <tr>
                                         <th>SN</th>
                                         <th>@lang('general.Name')</th>
-                                        <th align="right">Amount ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
+                                        <th align="right">Amount ({{ App\Helpers\CurrencyConverter::getCurrencyCode() }})
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -76,13 +79,16 @@
                                             <tr>
                                                 <td>{{ $k + 1 }}</td>
                                                 <td>@lang('general.Total') {{ $result->name }}</td>
-                                                <td class="pull-right"><b>{{ App\Helpers\CurrencyConverter::convert($result->amount($business_a)) }}</b></td>
+                                                <td class="pull-right">
+                                                    <b>{{ App\Helpers\CurrencyConverter::convert($result->amount($business_a)) }}</b>
+                                                </td>
                                             </tr>
                                         @endif
                                     @endforeach
                                     <tr>
                                         <td colspan="2">@lang('general.Total')</td>
-                                        <td class="pull-right"><b>{{ App\Helpers\CurrencyConverter::convert($total) }}</b></td>
+                                        <td class="pull-right"><b>{{ App\Helpers\CurrencyConverter::convert($total) }}</b>
+                                        </td>
                                     </tr>
                                 </tbody>
                             </table>
