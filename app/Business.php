@@ -31,6 +31,15 @@ class Business extends Model
         'previous_currency'
     ];
 
+    protected $dates = [
+        'created_at', // Add 'created_at' to the $dates array
+        // Other date attributes...
+    ];
+    protected $casts = [
+        'created_at' => 'datetime',
+    ];
+    
+
     public function isMine()
     {
         return ($this->logged_by == \Auth::user()->id);

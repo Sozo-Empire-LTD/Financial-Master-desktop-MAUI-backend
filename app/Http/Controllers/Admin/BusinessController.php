@@ -191,14 +191,48 @@ class BusinessController extends Controller
         return view('admin.business.index')->with($data);
     }
 
+    
+    public function deleted(Request $request)
+    {
+        $search = $this->search;
+        $businesses = Business::onlyTrashed(); // Retrieve only soft deleted records
+    
+        if ($request->get('q')) {
+            $search['q'] = $request->get('q');
+            $businesses = $businesses->where('name', 'like', '%' . $search['q'] . '%');
+        }
+    
+        if ($request->get('limit')) {
+            $search['limit'] = $request->get('limit');
+        }
+    
+        $businesses = $businesses->paginate($search['limit']);
+        $data['title'] = "Deleted Businesses";
+        $data['businesses'] = $businesses;
+        $data['search'] = $search;
+    
+        return view('admin.business.index')->with($data);
+    }
+    
+    
+
     public function status(Request $request, $slug)
     {
-        $findb = \App\Business::whereSlug($slug)->first();
-        $data['org'] = $findb;
-        $data['businessallow'] = \App\BusinessAllow::where('business_id', $findb->id)->first();
-        $data['title'] = $data['org']->name;
-        return view('admin.business.show')->with($data);
+        // Retrieve the business including soft deleted records
+        $findb = \App\Business::withTrashed()->whereSlug($slug)->first();
+    
+       
+        if ($findb) {
+            // Load related data
+            $data['org'] = $findb;
+            $data['businessallow'] = \App\BusinessAllow::where('business_id', $findb->id)->first();
+            $data['title'] = $data['org']->name;
+            return view('admin.business.show')->with($data);
+        } else {
+           
+        }
     }
+    
 
     public function update(Request $request, $slug)
     {
@@ -238,5 +272,23 @@ class BusinessController extends Controller
 
         return redirect()->route('admin.business.all');
     }
+
+    public function softRestore($id)
+    {
+        // Find the soft-deleted record by its ID
+        $item = Business::withTrashed()->find($id);
+    
+        // Check if the record exists (including soft deleted)
+        if (!$item) {
+            session()->flash('error', "Cannot restore this record because it doesn't exist or has some saved transactions.");
+        } else {
+            // Restore the soft-deleted record
+            $item->restore();
+            session()->flash('success', "Record restored successfully.");
+        }
+    
+        return redirect()->route('admin.business.all');
+    }
+    
 
 }

@@ -6,6 +6,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('dashboard', ['as' => 'dashboard', 'uses' => 'Admin\DashboardController@index']);
 
         Route::get('business/pending', 'Admin\BusinessController@pending')->name('business.pending');
+        Route::get('business/deleted', 'Admin\BusinessController@deleted')->name('business.deleted');
         Route::post('business/{status}', 'Admin\BusinessController@update')->name('business.status.update');
         Route::post('business/rate/{status}', 'Admin\BusinessController@updateRateChange')->name('business.rate.update');
         Route::post('business/splitsale/{status}', 'Admin\BusinessController@updateSplitSale')->name('business.splitsale.update');
@@ -181,6 +182,7 @@ Route::post('email/resend', 'Auth\VerificationController@resend')->name('verific
 // soft delete for products
 Route::post('pos/products/softDelete/{product_id}', 'Vendor\POS\ProductController@softDelete')->name('products.softDelete');
 Route::post('pos/softDelete/{org_id}', 'Admin\BusinessController@softDelete')->name('shops.softDelete');
+Route::post('pos/softRestore/{org_id}', 'Admin\BusinessController@softRestore')->name('shops.softRestore');
 
 Route::get('/image/{filename}', 'ImageController@renderImage')->name('image.render');
 Route::get('/document/{filename}', 'DocumentController@renderDocument')->name('document.render');
@@ -191,8 +193,9 @@ Route::group(['middleware' => 'auth'], function () {
 });
 Route::get('/set_current/{slug}', function ($slug) {
     Session::put('current_business', $slug);
-    return redirect(route('user.dashboard'));
+    return redirect(\Auth::user()->isAdmin() ? route('admin.dashboard') : route('user.dashboard'));
 })->name('set_current');
+
 Route::get('/language/{locale}', function ($locale) {
     if (!in_array($locale, ['en', 'es', 'fr'])) {
         abort(400);

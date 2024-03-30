@@ -221,6 +221,7 @@
                                 <ul class="nav-second-level" aria-expanded="false">
                                     <li> <a href="{{route('admin.business.all')}}">Business</a></li>
                                     <li> <a href="{{route('admin.business.pending')}}">Pending Business</a></li>
+                                    <li> <a href="{{route('admin.business.deleted')}}">Deleted Business</a></li>
                                 </ul>
                             </li>
                             <li>
