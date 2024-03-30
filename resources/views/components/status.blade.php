@@ -6,6 +6,10 @@
     <span class="badge bg-soft-danger text-danger">Suspended</span>
 @endif
 
+@if($status == 'deleted')
+    <span class="badge bg-soft-danger text-danger">deleted</span>
+@endif
+
 @if($status == 'awaiting approval')
     <span class="badge badge-success px-3">Awaiting Approval</span>
 @endif

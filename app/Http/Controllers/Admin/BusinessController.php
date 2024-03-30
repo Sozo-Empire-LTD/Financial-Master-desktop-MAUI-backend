@@ -266,29 +266,36 @@ class BusinessController extends Controller
         if (!$item) {
             session()->flash('error', "Cannot delete this product because it doesn't exist or has some saved transactions.");
         } else {
-            $item->delete();
+            $item->delete(); // Soft delete the record
+            $item->status = 'deleted'; // Set status to 'deleted'
+            $item->save(); // Save the changes
             session()->flash('success', "Product deleted successfully.");
         }
 
         return redirect()->route('admin.business.all');
     }
 
+
     public function softRestore($id)
     {
         // Find the soft-deleted record by its ID
         $item = Business::withTrashed()->find($id);
-    
+
         // Check if the record exists (including soft deleted)
         if (!$item) {
             session()->flash('error', "Cannot restore this record because it doesn't exist or has some saved transactions.");
         } else {
             // Restore the soft-deleted record
             $item->restore();
+
+            // Change the status to 'pending'
+            $item->status = 'pending';
+            $item->save();
+
             session()->flash('success', "Record restored successfully.");
         }
-    
+
         return redirect()->route('admin.business.all');
     }
     
-
 }

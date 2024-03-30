@@ -3,7 +3,7 @@
 return [
     'USER_STATUS' => ['active', 'suspended', 'unconfirmed'],
     'TRANSACTION_TYPE' => ['Sales', 'Purchase', 'Expense', 'Income', 'Defect', 'TransferOut', 'TransferIn'],
-    'STATUS' => ['active', 'suspended', 'pending'],
+    'STATUS' => ['active', 'suspended', 'pending', 'deleted'],
     'TYPES' => ['NORMAL', 'TRANSFER'],
     'SALES_STATUS' => ['Paid', 'Awaiting Approval', 'Payment failed', 'Cash On Delivery', 'Fulfilled', 'Unfulfilled', 'Denied'],
     'EXPENSES_STATUS' => ['spent', 'cancelled', 'pending', 'suspended'],

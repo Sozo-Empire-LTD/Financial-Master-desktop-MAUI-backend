@@ -16,6 +16,8 @@
                             @if ($org->status == 'pending' || $org->status == 'suspended')
                                 <input type="hidden" name="action" value="activate">
                                 <button class="btn btn-md btn-success border-radius-fix mt-2">@lang('general.Activate')</button>
+                            @elseif($org->status == 'deleted')
+
                             @else
                                 <input type="hidden" name="action" value="suspend">
                                 <button class="btn btn-md btn-danger border-radius-fix mt-2">@lang('general.Suspend')</button>
