@@ -226,31 +226,31 @@
                             <td>
                                 {{ $k + 1 }}
                             </td>
-                            <td>{{ $income->category->name }}</td>$expense->category->name
+                            <td>{{ $income->category->name }}</td>
                             <td>{{ $income->title }}</td>
                             @php
                                 $total += $income->amount;
                             @endphp
-                            <td>{{ App\Helpers\CurrencyConverter::convert($income->amount) }}</td>
+                           
                             <td>
                                 {{ $income->created_at->format('d/m/Y') }}
                             </td>
                             <td>
                                 {{ $income->updated_at->format('d/m/Y') }}
                             </td>
+                            <td>{{ App\Helpers\CurrencyConverter::convert($income->amount) }}</td>
 
                         </tr>
                     @endforeach
                     <tr>
                         <th></th>
-                        <th></th>
-                        <th></th>
                         <th>@lang('general.Total')</th>
                         <th></th>
-
-
-                        <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ $total }}</th>
-                        <th style="width: 125px;"></th>
+                        <th></th>
+                        <th style="float: right;">{{App\Helpers\CurrencyConverter::getCurrencyCode()}}</th>
+                        
+                        <th> {{ App\Helpers\CurrencyConverter::convert($total) }}</th>
+                        
                     </tr>
                 </tbody>
             </table>
@@ -400,7 +400,7 @@
             w.document.write('</head><body>');
             w.document.write('<div class="clearfix">' +
                 '                    <div class="float-left">' +
-                '                        <img src="{{ url('public/image/logo-clr.png') }}" alt="" height="35">' +
+                
                 '                    </div>' +
                 '                    <div class="float-right">' +
                 '                        <h4 class="m-0 d-print-none">Income Invoice</h4>' +

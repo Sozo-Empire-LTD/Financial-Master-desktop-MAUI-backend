@@ -232,13 +232,14 @@
                             @php
                                 $total += $expense->amount;
                             @endphp
-                            <td>{{ App\Helpers\CurrencyConverter::convert($expense->amount )}}</td>
+                           
                             <td>
                                 {{ $expense->created_at->format('d/m/Y') }}
                             </td>
                             <td>
                                 {{ $expense->updated_at->format('d/m/Y') }}
                             </td>
+                            <td>{{ App\Helpers\CurrencyConverter::convert($expense->amount )}}</td>
 
                         </tr>
                     @endforeach
@@ -248,8 +249,8 @@
                         <th>@lang('general.Total')</th>
                         <th></th>
                         <th></th>
-                        <th></th>
-                        <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($total )}}</th>
+                        <th style="float: right;">{{App\Helpers\CurrencyConverter::getCurrencyCode()}} </th>
+                        <th >{{ App\Helpers\CurrencyConverter::convert($total )}}</th>
                         <th style="width: 125px;"></th>
                     </tr>
                 </tbody>
@@ -404,7 +405,7 @@ document.addEventListener('DOMContentLoaded', function() {
             w.document.write('</head><body>');
             w.document.write('<div class="clearfix">' +
                 '                    <div class="float-left">' +
-                '                        <img src="{{ url('public/image/logo-clr.png') }}" alt="" height="35">' +
+              
                 '                    </div>' +
                 '                    <div class="float-right">' +
                 '                        <h4 class="m-0 d-print-none">Expense Invoice</h4>' +
