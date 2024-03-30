@@ -153,12 +153,16 @@
                                 @php
                                     $total = 0;
                                     $grandTotal = 0;
+                                    $a = 0;
                                 @endphp
                                 @foreach ($sales as $k => $sale)
                                     @if ($sale->status === $status)
+                                    @php
+                                        $a = $a + 1;
+                                    @endphp
                                         <tr>
                                             <td>
-                                                {{ $k + 1 }}
+                                                {{ $a }}
                                             </td>
                                             <td>
                                                 <a href="{{ route('user.shop.attendant.show', $sale->slug) }}"
@@ -319,25 +323,27 @@
                         $total = 0;
                     @endphp
                     @foreach ($sales as $k => $sale)
-                        <tr>
+                        @if ($sale->status === $status)
+                            <tr>
 
-                            <td>{{ $sale->client_name }} </td>
-                            <td>
-                                @foreach ($sale->salesProduct as $product)
-                                    {{ $product->product->name }} ,
-                                @endforeach
-                            </td>
+                                <td>{{ $sale->client_name }} </td>
+                                <td>
+                                    @foreach ($sale->salesProduct as $product)
+                                        {{ $product->product->name }} ,
+                                    @endforeach
+                                </td>
 
-                            <td>
-                                {{ $sale->updated_at->format('d/m/Y') }}
-                            </td>
-                            <td>
-                                @php
-                                    $total += $sale->total();
-                                @endphp
-                                {{ App\Helpers\CurrencyConverter::convert($sale->total()) }}
-                            </td>
-                        </tr>
+                                <td>
+                                    {{ $sale->updated_at->format('d/m/Y') }}
+                                </td>
+                                <td>
+                                    @php
+                                        $total += $sale->total();
+                                    @endphp
+                                    {{ App\Helpers\CurrencyConverter::convert($sale->total()) }}
+                                </td>
+                            </tr>
+                       @endif
                     @endforeach
                     <tr>
 
