@@ -13,10 +13,10 @@ class UpdateLiabilityCategory extends Migration
      */
     public function up()
     {
-        Schema::table('liabilities', function (Blueprint $table) {
-            $table->renameColumn('category', 'inventory_category');
-            $table->integer('inventory_category');
-        });
+        // Schema::table('liabilities', function (Blueprint $table) {
+        //     $table->renameColumn('category', 'inventory_category');
+        //     $table->integer('inventory_category');
+        // });
     }
 
     /**

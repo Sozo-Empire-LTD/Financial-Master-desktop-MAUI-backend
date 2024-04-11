@@ -14,7 +14,7 @@ class AddDeletedAtToBusinessTable extends Migration
     public function up()
     {
         Schema::table('business', function (Blueprint $table) {
-            $table->timestamp('deleted_at')->nullable()->after('invoice_frequency');
+            $table->timestamp('deleted_at')->nullable();
         });
     }
 

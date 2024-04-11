@@ -24,10 +24,10 @@ class UpdateAssetsTable extends Migration
             $table->integer('category')->change();
 
             // Change description column type
-            $table->text('description')->change();
+            // $table->text('description')->change();
 
             // Change business_id column type
-            $table->integer('business_id')->change();
+            // $table->integer('business_id')->change();
 
             // Change logged_by column type
             $table->integer('logged_by')->change();
