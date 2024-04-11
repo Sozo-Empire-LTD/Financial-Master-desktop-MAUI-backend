@@ -1,7 +1,7 @@
 @extends('layout.vendor')
 
 @section('section')
-    <x-bread stitle="Categories" route="user.liabilities.index" :title="$title" />
+    <x-bread stitle="Categories" route="liabilities.index" :title="$title" />
 
     <form onkeydown="return event.key != 'Enter';" method="put" action="#">
         <div class="row">
@@ -95,7 +95,7 @@
         <div class="row">
             <div class="col-12">
                 <div class="text-center mb-3">`
-                    <a href="{{ route('user.liabilities.index') }}" type="button"
+                    <a href="{{ route('liabilities.index') }}" type="button"
                         class="btn w-sm btn-light waves-effect">@lang('general.Cancel')</a>
                     <button id="deleteAll" type="button" class="btn w-sm btn-danger waves-effect waves-light">
                         @lang('general.Clear All')
@@ -221,11 +221,11 @@
 
                 $.ajax({
                     type: "POST",
-                    url: "{{ route('user.liabilitiez.store') }}",
+                    url: "{{ route('liabilities.store') }}",
                     dataType: 'JSON',
                     data: formData,
                     success: function(response) {
-                        window.location.href = "{{ route('user.liabilities.index') }}";
+                        window.location.href = "{{ route('liabilities.index') }}";
                     },
                     error: function(e) {
                         console.log(e);

@@ -3,7 +3,7 @@
     <link href="{{ url('/assets') }}/libs/custombox/custombox.min.css" rel="stylesheet">
 @endsection
 @section('section')
-    <x-bread stitle="Purchases" route="user.liabilities.index" :title="$title" />
+    <x-bread stitle="Purchases" route="liabilities.index" :title="$title" />
 
     <div id="layout" class="row">
         <div class="col-12">
@@ -22,7 +22,7 @@
                             <p><b>Shop Name: {{ $liabilities->business->name }}</b></p>
                             <p><b>Shop Address: {{ $liabilities->business->address }}</b></p>
                             <p><b>Shop Phone: {{ $liabilities->business->phone }}</b></p>
-                       
+
                         </div>
 
                     </div><!-- end col -->
@@ -152,7 +152,7 @@
                         </div>
                     </div> <!-- end row-->
                 </form>
-              
+
             </div> <!-- end card-box-->
         </div>
     </div>

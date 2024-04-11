@@ -26,7 +26,7 @@ use App\Helpers\CurrencyConverter;
 
 class AssetsController extends Controller
 {
-   
+
     public function index(Request $request)
     {
         $search = [
@@ -36,7 +36,7 @@ class AssetsController extends Controller
             'to' => Carbon::now(),
             'from' => Carbon::now()->subWeek()
         ];
-        
+
         $assets = Business::find(get_b())->assets();
 
         if ($request->get('category')) {
@@ -64,7 +64,7 @@ class AssetsController extends Controller
             $search['limit'] = $request->get('limit');
         }
 
- 
+
         $onboard = DB::table('onboarding')->where('business_id', get_b())->where('type', 'assets')->first();
         if ($onboard != []) {
             $data['onboardStatus'] = $onboard->dontShow;
@@ -90,7 +90,7 @@ class AssetsController extends Controller
                     $dData = $request->input('cart');
 
                     Log::alert($dData);
-                    
+
                     if (count($dData) == 0) {
                         return redirect()->back()->with('error', "Add at least one expense to cart");
                     }
@@ -125,7 +125,7 @@ class AssetsController extends Controller
                     DB::commit();
 
                     // Return a response indicating success or failure
-                    return response()->json(['redirect_url' => route('user.shop_assets.index'), 'message' => 'New Assets saved successfully']);
+                    return response()->json(['redirect_url' => route('user.assets.index'), 'message' => 'New Assets saved successfully']);
                 } catch (Exception $e) {
                     DB::rollback();
                     echo ($e);
@@ -146,8 +146,8 @@ class AssetsController extends Controller
         return view('vendor.shop.assets.create')->with($data);
     }
 
-  
-    
+
+
     public function show(Request $request, $slug)
     {
         $data['assets'] = Asset::whereSlug($slug)->first();

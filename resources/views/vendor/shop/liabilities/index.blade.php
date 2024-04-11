@@ -3,7 +3,7 @@
     <link href="{{ url('/liabilities') }}/libs/custombox/custombox.min.css" rel="stylesheet">
 @endsection
 @section('section')
-    <x-bread stitle="Liabilities" route="user.liabilities.index" :title="$title" />
+    <x-bread stitle="Liabilities" route="liabilities.index" :title="$title" />
 
     <div class="row">
         <div class="col-xl-12 order-xl-2 order-1x">
@@ -24,13 +24,13 @@
                                             {{ $search['limit'] ?: 20 }} <i class=" ml-2 fa fa-angle-down"></i></button>
                                         <div class="dropdown-menu w-25" aria-labelledby="resultCount">
                                             <a class="dropdown-item"
-                                                href="{{ route('user.liabilities.index', ['q' => $search['q'], 'limit' => 10]) }}">10</a>
+                                                href="{{ route('liabilities.index', ['q' => $search['q'], 'limit' => 10]) }}">10</a>
                                             <a class="dropdown-item"
-                                                href="{{ route('user.liabilities.index', ['q' => $search['q'], 'limit' => 20]) }}">20</a>
+                                                href="{{ route('liabilities.index', ['q' => $search['q'], 'limit' => 20]) }}">20</a>
                                             <a class="dropdown-item"
-                                                href="{{ route('user.liabilities.index', ['q' => $search['q'], 'limit' => 50]) }}">50</a>
+                                                href="{{ route('liabilities.index', ['q' => $search['q'], 'limit' => 50]) }}">50</a>
                                             <a class="dropdown-item"
-                                                href="{{ route('user.liabilities.index', ['q' => $search['q'], 'limit' => 100]) }}">100</a>
+                                                href="{{ route('liabilities.index', ['q' => $search['q'], 'limit' => 100]) }}">100</a>
                                         </div>
 
                                     </div>
@@ -63,7 +63,7 @@
                             </div>
                         </div>
                         <div class="collapse {{ $search['q'] ? 'show' : '' }}" id="collapseFilter">
-                            <form action="{{ route('user.liabilities.index') }}">
+                            <form action="{{ route('liabilities.index') }}">
                                 <input type="hidden" name="limit" value="{{ $search['limit'] }}">
                                 <div class="row mt-3">
 
@@ -244,7 +244,6 @@
                         <th></th>
                         <th>@lang('general.Total')</th>
                         <th></th>
-
 
                         <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ $total }}</th>
                         <th style="width: 125px;"></th>

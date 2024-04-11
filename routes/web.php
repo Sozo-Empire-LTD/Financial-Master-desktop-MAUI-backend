@@ -1,53 +1,96 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\BusinessController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\API\SearchController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\RolesController;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Vendor\AssetsController;
+use App\Http\Controllers\Vendor\LiabilitiesController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\VerifyAccountController;
+use App\Http\Controllers\Auth\ProfileController;
+use App\Http\Controllers\Vendor\POS\CashierController;
+use App\Http\Controllers\Vendor\POS\AttendantController;
+use App\Http\Controllers\Vendor\IncomeController;
+use App\Http\Controllers\Vendor\POS\SalesController;
+use App\Http\Controllers\Vendor\ExpensesController;
+use App\Http\Controllers\Vendor\POS\CategoriesController;
+use App\Http\Controllers\Vendor\POS\PurchaseController;
+use App\Http\Controllers\Vendor\POS\DefectController;
+use App\Http\Controllers\Vendor\POS\PurchaseOrderController;
+use App\Http\Controllers\Vendor\POS\PromotionController;
+
+/*======================= ADMIN DASHBOARD AND FUNCTIONS ===================*/
+
 Route::prefix('admin')->name('admin.')->group(function () {
 
     Route::group(['middleware' => 'admin'], function () {
         Route::get('dashboard', ['as' => 'dashboard', 'uses' => 'Admin\DashboardController@index']);
 
-        Route::get('business/pending', 'Admin\BusinessController@pending')->name('business.pending');
-        Route::get('business/deleted', 'Admin\BusinessController@deleted')->name('business.deleted');
-        Route::post('business/{status}', 'Admin\BusinessController@update')->name('business.status.update');
-        Route::post('business/rate/{status}', 'Admin\BusinessController@updateRateChange')->name('business.rate.update');
-        Route::post('business/splitsale/{status}', 'Admin\BusinessController@updateSplitSale')->name('business.splitsale.update');
-        Route::post('business/stockborrow/{status}', 'Admin\BusinessController@updateStockBorrow')->name('business.stockborrow.update');
-        Route::post('business/companies_debts/{status}', 'Admin\BusinessController@updateCompaniesDebtsAllow')->name('business.allowcomdebts.update');
+        Route::group(['prefix' => 'business', 'as' => 'business.'], function () {
 
-        Route::post('business/accounting/{status}', 'Admin\BusinessController@updateAccounting')->name('business.accounting.update');
+            Route::get('/pending', [BusinessController::class, 'pending'])->name('pending');
+            Route::get('/deleted', [BusinessController::class, 'deleted'])->name('deleted');
+            Route::post('/{status}', [BusinessController::class, 'update'])->name('status.update');
+            Route::post('rate/{status}', [BusinessController::class, 'updateRateChange'])->name('rate.update');
+            Route::post('splitsale/{status}', [BusinessController::class, 'pdateSplitSale'])->name('splitsale.update');
+            Route::post('stockborrow/{status}', [BusinessController::class, 'updateStockBorrow'])->name('stockborrow.update');
+            Route::post('companies_debts/{status}', [BusinessController::class, 'updateCompaniesDebtsAllow'])->name('allowcomdebts.update');
+            Route::post('accounting/{status}', [BusinessController::class, 'updateAccounting'])->name('accounting.update');
+            Route::get('{status}', [BusinessController::class, 'status'])->name('status');
+            Route::get('', [BusinessController::class, 'index'])->name('all');
+            Route::post('update/shop_member/', [BusinessController::class, 'update_business_members'])->name('update_member');
+            Route::post('update/shop_products/', [BusinessController::class, 'update_business_products'])->name('update_products');
+        });
 
-        Route::get('business/{status}', 'Admin\BusinessController@status')->name('business.status');
-        Route::get('business', 'Admin\BusinessController@index')->name('business.all');
-        Route::post('business/update/shop_member/', 'Admin\BusinessController@update_business_members')->name('business.update_member');
+        Route::resource('account', AdminController::class);
 
-        Route::post('business/update/shop_products/', 'Admin\BusinessController@update_business_products')->name('business.update_products');
-        Route::resource('account', 'Admin\AdminController');
-        Route::post('users/{id}', 'Admin\UserController@update')->name('users.status.update');
-        Route::get('users/{id}', 'Admin\UserController@status')->name('users.status');
-        Route::get('users', 'Admin\UserController@index')->name('users.all');
+        /* ================== USEER CONTROL FROM ADMIN PANEL=================== */
+        Route::group(['prefix' => '/users', 'as' => 'users.'], function () {
+
+            Route::post('/{id}', [UserController::class, 'update'])->name('status.update');
+            Route::get('/{id}', [UserController::class, 'status'])->name('status');
+            Route::get('', [UserController::class, 'index'])->name('all');
+        });
     });
 });
 
+/* ==================== USER ROUTES AND LISTENING ==================== */
 Route::name('user.')->group(function () {
-    Route::post('login', 'Auth\LoginController@login')->name('login.submit');
-    Route::get('login', 'Auth\LoginController@showLoginForm')->name('login');
+
+    //LOGIN
+    Route::post('login', [LoginController::class, 'login'])->name('login.submit');
+    Route::get('login', [LoginController::class, 'showLoginForm'])->name('login');
+    Route::get('logout', [LoginController::class, 'logout'])->name('logout');
+
+    // RESGISTRATION
     Route::get('select-organisation', ['middleware' => 'doNotCacheResponse', 'uses' => 'Auth\LoginController@select'])->name('select');
-    Route::post('register', 'Auth\RegisterController@register')->name('register.submit');
-    Route::get('register', 'Auth\RegisterController@registerForm')->name('register');
-    Route::get('logout', 'Auth\LoginController@logout')->name('logout');
+    Route::post('register', [RegisterController::class, 'register'])->name('register.submit');
+    Route::get('register', [RegisterController::class, 'registerForm'])->name('register');
 
-    Route::get('/forgot-password', 'Auth\ForgotPasswordController@showLinkRequestForm')->name('password.request');
-    Route::post('/forgot-password', 'Auth\ForgotPasswordController@sendResetLinkEmail')->name('password.request');
+    // FORGOT PASSWORD AND RESET PASSWORD
+    Route::get('/forgot-password', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
+    Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.request');
 
-    Route::post('/reset-password', 'Auth\ProfileController@resetPwd')->name('profile.password.reset');
-    Route::get('/reset-password/{token}', 'Auth\ResetPasswordController@showResetForm')->name('password.reset');
-    Route::post('/reset-password/{token}', 'Auth\ResetPasswordController@reset')->name('password.reset');
-    Route::get('/verify-account/{token}', 'VerifyAccountController@verify')->name('verify.account');
+    // RESET PASSWORD AND VERIFY
+    Route::post('/reset-password', [ProfileController::class, 'resetPwd'])->name('profile.password.reset');
+    Route::get('/reset-password/{token}', [ResetPasswordController::class, 'showResetForm'])->name('password.reset');
+    Route::post('/reset-password/{token}', [ResetPasswordController::class, 'reset'])->name('password.reset');
+    Route::get('/verify-account/{token}', [VerifyAccountController::class, 'verify'])->name('verify.account');
 
     // restore products
     Route::post('pos/products/restore/{product_id}', 'Vendor\POS\ProductController@restore')->name('products.restore');
     Route::get('pos/products/restore', 'Vendor\POS\ProductController@restoreProduct');
 
-    Route::group(['middleware' => ['auth:user' /**, 'verified'**/]], function () {
+    Route::group(['middleware' => [
+        'auth:user'
+        /**, 'verified'**/
+    ]], function () {
         Route::get('dashboard', ['as' => 'dashboard', 'uses' => 'Vendor\DashboardController@index']);
 
         Route::resource('org', 'Vendor\OrganisationController');
@@ -57,19 +100,19 @@ Route::name('user.')->group(function () {
                 Route::resource('products', 'Vendor\POS\ProductController');
                 Route::post('products/{slug}/addSub', 'Vendor\POS\ProductController@addSub')->name('products.addSub');
                 Route::get('products/{slug}/addSub', 'Vendor\POS\ProductController@show')->name('products.addSub');
-                Route::resource('categories', 'Vendor\POS\CategoriesController');
-                Route::resource('sales', 'Vendor\POS\SalesController');
-                Route::resource('attendant', 'Vendor\POS\AttendantController');
-                Route::resource('cashier', 'Vendor\POS\CashierController');
-                Route::resource('income', 'Vendor\IncomeController');
-                Route::resource('expenses', 'Vendor\ExpensesController');
-                Route::resource('liabilities', 'Vendor\LiabilitiesController');
-                Route::resource('shop_assets', 'Vendor\AssetsController');
+                Route::resource('categories', CategoriesController::class);
+                Route::resource('sales', SalesController::class);
+                Route::resource('attendant', AttendantController::class);
+                Route::resource('cashier', CashierController::class);
+                Route::resource('income', IncomeController::class);
+                Route::resource('expenses', ExpensesController::class);
+                Route::resource('liabilities', LiabilitiesController::class);
+                Route::resource('shop/assets', AssetsController::class);
 
-                Route::resource('defects', 'Vendor\POS\DefectController');
-                Route::resource('purchase', 'Vendor\POS\PurchaseController');
-                Route::resource('promotions', 'Vendor\POS\PromotionController');
-                Route::resource('purchase_order', 'Vendor\POS\PurchaseOrderController');
+                Route::resource('defects', DefectController::class);
+                Route::resource('purchase', PurchaseController::class);
+                Route::resource('promotions', PromotionController::class);
+                Route::resource('purchase_order', PurchaseOrderController::class);
                 Route::resource('companies', 'CompanyController');
                 Route::resource('customers', 'CustomerController');
                 Route::resource('debts', 'DebtController');
@@ -97,12 +140,12 @@ Route::name('user.')->group(function () {
                 Route::post('stock/vendor/promotion_update/{promotion_id}', 'Vendor\POS\PromotionController@promotionProductAssign');
                 Route::get('stock/vendor/promotion_update/{promotion_id}', 'Vendor\POS\PromotionController@promotionProductsShow');
 
-               
+
                 Route::get('stock', 'Vendor\POS\StockController@stock')->name('stock');
                 Route::get('balance_sheet', 'Vendor\POS\AccountingController@balanceSheet')->name('balance_sheet_report');
                 Route::get('profit_loss', 'Vendor\POS\AccountingController@PLStatement')->name('p_l_statement');
 
-               
+
 
                 Route::get('stock/vendor/purchase_order', 'Vendor\POS\StockController@purchaseOrder')->name('purchase_order');
                 Route::get('stock/vendor/purchase_order/create', 'Vendor\POS\StockController@createPurchaseOrder')->name('purchase_order_create');
@@ -119,7 +162,7 @@ Route::name('user.')->group(function () {
                 Route::get('income', 'Vendor\IncomeController@index')->name('vendor.income.index');
                 Route::get('shop_assets', 'Vendor\AssetsController@index')->name('vendor.shop_assets.index');
                 Route::get('liabilities', 'Vendor\LiabilitiesController@index')->name('vendor.liabilities.index');
-               
+
 
                 Route::get('export_expenses', 'Vendor\ExportController@expensestitle')->name('export_expenses');
                 Route::post('export_expenses', 'Vendor\ExportController@exportexp')->name('export_expenses');
@@ -160,12 +203,14 @@ Route::name('user.')->group(function () {
             Route::post('users/edit_role/{slug}', 'Vendor\UserController@rolesStore')->name('roles.assign.post');
             Route::get('users/{slug}', 'Vendor\UserController@view')->name('view');
             Route::post('users/{slug}', 'Vendor\UserController@update')->name('view');
+
             // onboarding
             Route::post('/income-onboarding', 'Vendor\IncomeController@onboarding')->name('income.onboarding');
             Route::post('/expense-onboarding', 'Vendor\ExpensesController@onboarding')->name('expenses.onboarding');
             Route::post('/purchase-onboarding', 'Vendor\POS\PurchaseController@onboarding')->name('purchase.onboarding');
             Route::post('/sale-onboarding', 'Vendor\POS\SalesController@onboarding')->name('sale.onboarding');
         });
+
         Route::get('users/invitation/{slug}', 'Vendor\UserController@showInv')->name('inv.show');
         Route::post('users/invitation/{slug}', 'Vendor\UserController@confirmInv')->name('invitation.confirm');
         Route::get('/notifications/show', 'NotificationController@markAsRead')->name('notification.show');
@@ -192,7 +237,7 @@ Route::group(['middleware' => 'auth'], function () {
     Route::post('profile', ['as' => 'profile', 'uses' => 'Auth\ProfileController@update']);
 });
 Route::get('/set_current/{slug}', function ($slug) {
-    Session::put('current_business', $slug);
+    \Session::put('current_business', $slug);
     return redirect(\Auth::user()->isAdmin() ? route('admin.dashboard') : route('user.dashboard'));
 })->name('set_current');
 
@@ -207,30 +252,42 @@ Route::get('/language/{locale}', function ($locale) {
 
 Route::get('', ['as' => 'home', 'uses' => 'WelcomeController@index']);
 
+Route::controller(SearchController::class)->prefix('search')->group(function () {
+
+    Route::get('search/product', 'products')->name('search.product');
+    Route::get('search/saleproduct', 'salesProducts')->name('search.saleproduct');
+    Route::get('search/customers', 'customers')->name('search.customers');
+    Route::get('top/product', 'topProducts')->name('top.product');
+    Route::get('search/product_q', 'productsQ')->name('search.productQ');
+    Route::get('search/product_promotion', 'productsPromo')->name('search.product_promotion');
+});
+
 // API
-Route::get('search/product', 'API\SearchController@products')->name('search.product');
-Route::get('search/saleproduct', 'API\SearchController@salesProducts')->name('search.saleproduct');
-Route::get('search/customers', 'API\SearchController@customers')->name('search.customers');
-Route::get('top/product', 'API\SearchController@topProducts')->name('top.product');
-Route::get('search/product_q', 'API\SearchController@productsQ')->name('search.productQ');
-Route::get('search/product_promotion', 'API\SearchController@productsPromo')->name('search.product_promotion');
 Route::get('products/profits_month', 'TransactionController@oneMonth');
 Route::get('products/profits_week', 'TransactionController@oneWeek');
 Route::get('products/profits_day', 'App\Http\Controllers\TransactionController@oneDay');
+
 // Cashier Order manipulation
 Route::get('/accept_order/{id}', 'Vendor\POS\CashierController@accept_order');
 Route::get('/deny_order/{id}', 'Vendor\POS\CashierController@deny_order');
 
 // split sales
-Route::group(['prefix' => 'user', 'as' => 'user.'], function () {
-    // ... other routes ...
+Route::controller(RolesController::class)->prefix('split_roles')->group(function () {
 
-    Route::post('roles/split-sales', 'RolesController@splitSales')->name('roles.splitSales');
+    Route::post('/split-sales', 'splitSales')->name('user.roles.splitSales');
 });
-Route::get('shop_assets', 'Vendor\AssetsController@index')->name('user.shop_assets.index');
-Route::post('shop_assets_store', 'Vendor\AssetsController@store')->name('user.shop_assetz.store');
-Route::get('liabilities', 'Vendor\LiabilitiesController@index')->name('user.liabilities.index');
-Route::post('shop_liabilities_store', 'Vendor\LiabilitiesController@store')->name('user.liabilitiez.store');
+
+Route::controller(AssetsController::class)->prefix('assets')->group(function () {
+
+    Route::get('/', 'index')->name('user.assets.index');
+    Route::post('/store', 'store')->name('user.assets.store');
+});
+
+Route::controller(LiabilitiesController::class)->prefix('liabilities')->group(function () {
+
+    Route::get('/', 'index')->name('liabilities.index');
+    Route::post('/store', 'store')->name('liabilities.store');
+});
 
 
 
