@@ -179,6 +179,7 @@ return [
         Illuminate\View\ViewServiceProvider::class,
         SimpleSoftwareIO\QrCode\QrCodeServiceProvider::class,
         Maatwebsite\Excel\ExcelServiceProvider::class,
+        HepplerDotNet\FlashToastr\FlashServiceProvider::class,
 
 
         /*
@@ -251,7 +252,7 @@ return [
         'Excel' => Maatwebsite\Excel\Facades\Excel::class,
         'Form' => Collective\Html\FormFacade::class,
         'Html' => Collective\Html\HtmlFacade::class,
-        'LaravelPwa' => \Ladumor\LaravelPwa\LaravelPwa::class,
+        'Flash' => HepplerDotNet\FlashToastr\Flash::class,
 
 
     ],

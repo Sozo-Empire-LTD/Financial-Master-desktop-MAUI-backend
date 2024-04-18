@@ -1,6 +1,6 @@
 @extends('layout.vendor')
 @section('section')
-    <x-bread stitle="Roles" route="user.roles" :title="$title" />
+    <x-bread stitle="Roles" route="user.roles.index" :title="$title" />
     <div class="row">
         <div class="col-lg-12">
             <div class="card-box">
@@ -24,7 +24,7 @@
                                         <i class="mdi mdi-account-group mr-1"></i>Split Sales
                                     </button>
                                     @endif
-                                   
+
                                 </form>
 
                                 {{-- @endif --}}
@@ -64,7 +64,7 @@
 
 
 
-      
+
 
 
 

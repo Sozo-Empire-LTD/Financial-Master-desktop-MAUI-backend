@@ -180,7 +180,7 @@ class ProductController extends Controller
             if (in_array(strtolower($extension), $valid_extension)) {
                 $collection = Excel::toArray(new ProductImport(), $file);
 
-                $filePath = storage_path('app/files/' . $filename);
+                // $filePath = storage_path('app/files/' . $filename);
                 $file->move(storage_path('app/files'), $filename);
 
                 if ((count($collection) + $current_product) >= $business_max) {

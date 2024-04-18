@@ -690,7 +690,7 @@ if (get_b() == null && $user->business()->count() > 0) {
                                                 </a>
                                             </li>
                                             <li>
-                                                <a href="{{ route('user.roles') }}">
+                                                <a href="{{ route('user.roles.index') }}">
                                                     <i class="fe-airplay"></i>
                                                     <span>@lang('general.Roles')</span>
                                                 </a>

@@ -1,6 +1,6 @@
 @extends('layout.vendor')
 @section('section')
-    <x-bread stitle="Roles" route="user.roles" title="Create Role"/>
+    <x-bread stitle="Roles" route="user.roles.index" title="Create Role"/>
 
     <form class="row" method="post" action="{{route('user.roles.save')}}">
         @csrf
@@ -15,7 +15,7 @@
                     </div>
                 </div>
 
-               
+
                 @if (\App\Business::find(get_b())->isShop())
                     @foreach(\App\Permission::all() as $perm)
                         <div class="custom-control custom-checkbox col-sm-2 col-md-3">
@@ -36,7 +36,7 @@
                             </div>
                         @endforeach
                     @endif
-                
+
             </div>
         </div>
 

@@ -1,6 +1,6 @@
 @extends('layout.vendor')
 @section('section')
-    <x-bread stitle="Roles" route="user.roles" title="Edit Role"/>
+    <x-bread stitle="Roles" route="user.roles.index" title="Edit Role"/>
 
     <form action="{{route('user.roles.update', $role->slug)}}" method="post" class="row">
         @csrf
@@ -14,7 +14,7 @@
                             <label class="custom-control-label font-weight-bold" for="select-all">Check all</label>
                         </div>
                     </div>
-                   
+
                     @if (\App\Business::find(get_b())->isShop())
                     @foreach(\App\Permission::all() as $perm)
                         <div class="custom-control custom-checkbox col-sm-2 col-md-3">
