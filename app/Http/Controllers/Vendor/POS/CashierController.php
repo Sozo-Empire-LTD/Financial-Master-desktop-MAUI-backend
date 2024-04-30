@@ -8,6 +8,7 @@ use App\Product;
 use App\Sales;
 use App\SalesProduct;
 use Carbon\Carbon;
+use Illuminate\Database\Console\Migrations\RefreshCommand;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
 

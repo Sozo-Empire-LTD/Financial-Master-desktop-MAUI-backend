@@ -16,6 +16,7 @@ return [
 
     //General
     "Delete" => "Delete",
+    "Refresh" => "Refresh Page",
     "Users" => "Users",
     "Roles" => "Roles",
     "Rates" => "Rates",

@@ -37,13 +37,18 @@
                                     <small>@lang('general.page') {{ $sales->currentPage() }} of {{ $sales->total() }}
                                         @lang('general.result')</small>
                                     <a href="{{ route('user.shop.sales.purchaseTable') }}"
-                                        class="btn btn-info waves-effect waves-light mb-2 mx-2"><i
-                                            class="mdi mdi-table mr-1"></i> @lang('general.Sales Table')</a>
-                                    <!-- <a href="{{ route('user.shop.sales.create') }}"
-                                                        class="btn btn-danger waves-effect waves-light mb-2 mx-2"><i
-                                                            class="mdi mdi-basket mr-1 "></i> @lang('general.Add')</a> -->
-                                    <button type="button" onclick="print()"
-                                        class="btn btn-light waves-effect mr-1 mb-2">@lang('general.Print')</button>
+                                        class="btn btn-info waves-effect waves-light mb-2 mx-2">
+                                        <i class="mdi mdi-table mr-1"></i>
+                                        @lang('general.Sales Table')
+                                    </a>
+                                    <button type="button" onclick="print()" class="btn btn-light waves-effect mr-1 mb-2">
+                                        @lang('general.Print')
+                                    </button>
+                                    <a href="{{ url('/pos/cashier') }}">
+                                        <button class="btn btn-secondary btn-md mr-1 mb-2 waves-effect"
+                                            type="button">@lang('general.Refresh')</button>
+                                    </a>
+
                                 </div>
                             </div>
                         </div>
@@ -82,7 +87,8 @@
                                 <tr>
                                     <th>SN</th>
                                     <th>@lang('general.Client Name')</th>
-                                    <th data-toggle="tooltip" title="Total Products Quantity In Order" >@lang('general.Total Items')</th>
+                                    <th data-toggle="tooltip" title="Total Products Quantity In Order">@lang('general.Total Items')
+                                    </th>
                                     <th>@lang('general.Actual Date')</th>
                                     <th>@lang('general.Inserted Date')</th>
                                     <th>@lang('general.Status')</th>
@@ -97,11 +103,10 @@
                                     $a = 0;
                                 @endphp
                                 @foreach ($sales as $k => $sale)
-                                                
                                     @if ($sale->status === 'Awaiting Approval')
-                                    @php
-                                                $a = $a + 1;
-                                                @endphp
+                                        @php
+                                            $a = $a + 1;
+                                        @endphp
                                         <tr>
                                             <td>
                                                 {{ $a }}
@@ -141,9 +146,9 @@
                                             </td>
                                             <td>
                                                 <!-- <button data-toggle="modal" data-target="#modals{{ $sale->id }}"
-                                                                class="btn btn-outline-light action-icon text-red">
-                                                                <span>@lang('general.Delete')</span> <i class="mdi mdi-trash-can"></i>
-                                                            </button> -->
+                                                                                                            class="btn btn-outline-light action-icon text-red">
+                                                                                                            <span>@lang('general.Delete')</span> <i class="mdi mdi-trash-can"></i>
+                                                                                                        </button> -->
                                                 <div class="modal fade" id="modals{{ $sale->id }}" role="dialog">
                                                     <div class="modal-dialog">
 
@@ -169,7 +174,7 @@
                                                 </div>
                                                 <div style="display: flex; justify-content: space-between;">
                                                     <!-- <a href="{{ url('accept_order', $sale->id) }}" class="btn btn-success approve-btn" style="width: 100px;">@lang('general.Approve')</a>
-                                                                <a href="{{ url('deny_order', $sale->id) }}" class="btn btn-danger" style="width: 100px;">@lang('general.Deny')</a> -->
+                                                                                                            <a href="{{ url('deny_order', $sale->id) }}" class="btn btn-danger" style="width: 100px;">@lang('general.Deny')</a> -->
                                                     <a href="{{ route('user.shop.cashier.show', $sale->slug) }}"
                                                         class="btn btn-outline-light action-icon">
                                                         <span>@lang('general.View')</span> <i
@@ -194,7 +199,8 @@
                                     <th></th>
                                     <th></th>
                                     <th></th>
-                                    <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($total)}}</th>
+                                    <th>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                                        {{ App\Helpers\CurrencyConverter::convert($total) }}</th>
                                     <th style="width: 125px;"></th>
                                 </tr>
 
@@ -205,7 +211,8 @@
                                         <th></th>
                                         <th></th>
                                         <th></th>
-                                        <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($grandTotal) }}</th>
+                                        <th>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                                            {{ App\Helpers\CurrencyConverter::convert($grandTotal) }}</th>
                                         <th style="width: 125px;"></th>
                                     </tr>
                                 @endif
@@ -273,7 +280,8 @@
                         <th></th>
                         {{--                <th></th> --}}
                         {{--                                <th>Payment Status</th> --}}
-                        <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($total) }}</th>
+                        <th>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                            {{ App\Helpers\CurrencyConverter::convert($total) }}</th>
                         {{--                <th style="width: 125px;"></th> --}}
                     </tr>
                 </tbody>
