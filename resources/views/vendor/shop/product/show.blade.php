@@ -90,7 +90,8 @@
                             {{-- <h4 class="mb-2">@lang('general.Category') : <span class="text-muted mr-2"></span>
                                 <b>{{ $item->category_id }}</b>
                             </h4> --}}
-                            <h4 class="mb-2">@lang('general.Price') : <span class="text-muted mr-2"></span>{{App\Helpers\CurrencyConverter::getCurrencyCode()}}
+                            <h4 class="mb-2">@lang('general.Price') : <span
+                                    class="text-muted mr-2"></span>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
                                 <b>{{ App\Helpers\CurrencyConverter::convert($item->price) }}</b>
                             </h4>
                             <h4 class="mb-2">@lang('general.Quantity') : <span class="text-muted mr-2"></span>
@@ -101,6 +102,9 @@
                                 <b>{{ $item->category->name }}</b>
                             </h4>
 
+                            <h4 class="mb-2">@lang('general.Location') : <span class="text-muted mr-2"></span>
+                                <b>{{ $item->location }}</b>
+                            </h4>
 
                             @if ($item->signal != null)
                                 <h4 class="mb-2">@lang('general.Signal Date') : <span class="text-muted mr-2"></span>
@@ -179,7 +183,8 @@
                                             {{--                                            <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}}{{$type->item->C_quantity()}}</td> --}}
                                             <td>
                                                 <div class="progress-w-percent mb-0">
-                                                    <span class="progress-value">{{ App\Helpers\CurrencyConverter::convert($type->price) }}</span>
+                                                    <span
+                                                        class="progress-value">{{ App\Helpers\CurrencyConverter::convert($type->price) }}</span>
                                                 </div>
                                             </td>
                                         </tr>
@@ -293,13 +298,16 @@
                                             {{ \Carbon\Carbon::createFromTimestamp($transaction->created_at)->format('H:i') }}
                                         </b>
                                     </td>
-                                    <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}}  {{ App\Helpers\CurrencyConverter::convert($transaction->price )}}</td>
+                                    <td>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                                        {{ App\Helpers\CurrencyConverter::convert($transaction->price) }}</td>
                                     <td>
                                         <div class="progress-w-percent mb-0">
                                             <span class="progress-value">{{ $transaction->quantity }}</span>
                                         </div>
                                     </td>
-                                    <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($transaction->price * $transaction->quantity )}}</td>
+                                    <td>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                                        {{ App\Helpers\CurrencyConverter::convert($transaction->price * $transaction->quantity) }}
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -364,7 +372,8 @@
                                             <span class="badge badge-danger px-3">@lang('general.Defect')</span>
                                         @endif
                                     </td>
-                                    <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($transaction->price )}}</td>
+                                    <td>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                                        {{ App\Helpers\CurrencyConverter::convert($transaction->price) }}</td>
                                     <td>
                                         <div class="progress-w-percent mb-0">
                                             <span class="progress-value">{{ $transaction->quantity }}</span>
@@ -441,7 +450,8 @@
                             <div class="form-group">
                                 <label for="field-4" class="control-label">@lang('general.Price')</label>
                                 <input type="text" name="price" class="form-control"
-                                value="{{ old('price') ? App\Helpers\CurrencyConverter::convert(old('price')) : App\Helpers\CurrencyConverter::convert($item->price) }}" id="field-4" placeholder="Price">
+                                    value="{{ old('price') ? App\Helpers\CurrencyConverter::convert(old('price')) : App\Helpers\CurrencyConverter::convert($item->price) }}"
+                                    id="field-4" placeholder="Price">
                                 @error('price')
                                     <span class="invalid-feedback">{{ $message }}</span>
                                 @enderror
