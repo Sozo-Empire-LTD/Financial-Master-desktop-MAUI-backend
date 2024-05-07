@@ -153,7 +153,7 @@
 
             </ul>
             <div class="logo-box">
-                <a href="href="{{ \Auth::user()->isAdmin()?route('admin.dashboard'):route('user.dashboard')}}" class="logo text-center">
+                <a href="{{ \Auth::user()->isAdmin()?route('admin.dashboard'):route('user.dashboard')}}" class="logo text-center">
                     <span class="logo-lg">
                         <img src="{{ url('/') }}/image/logo-light.png" alt="" height="18">
                         <!-- <span class="logo-lg-text-light">UBold</span> -->
