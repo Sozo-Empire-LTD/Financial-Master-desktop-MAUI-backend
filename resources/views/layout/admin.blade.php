@@ -248,8 +248,6 @@
                 <div class="container-fluid">
                     @yield('section')
                 </div>
-
-
             </div>
             <footer class="footer">
                 <div class="container-fluid">

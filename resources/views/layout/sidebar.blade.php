@@ -1,0 +1,395 @@
+<div class="left-side-menu justify-content-center" style="position: fixed">
+    <div class="slimScrollDiv-menu">
+        <div id="sidebar-menu">
+            <ul class="metismenu mt-3" id="side-menu">
+                <li class="mm-active" id="sidebar-menu">
+                    <a href="#" aria-expanded="true">
+                        <i class="fa fa-home"></i>
+                        <span>@lang('general.Main')</span>
+                    </a>
+                    <ul>
+                        <li>
+                            <a
+                                href="{{ \Auth::user()->isAdmin() ? route('admin.dashboard') : route('user.dashboard') }}">
+                                <i class="fe-airplay"></i>
+                                <span> Dashboards </span>
+                            </a>
+                        </li>
+                        @if (get_b() != null && \App\Business::find(get_b()) != null)
+                            @if (\App\Business::find(get_b())->isShop())
+
+                                <li>
+                                    <a href="{{ route('user.shop.products.index') }}">
+                                        <i class="fas fa-shopping-cart"></i>
+                                        <span>@lang('general.Products')</span>
+                                    </a>
+                                </li>
+                                @if (Auth::user()->hasPermissions(get_b(), 'see_split'))
+                                    @if (Auth::user()->hasPermissions(get_b(), 'see_cashier'))
+                                        <li>
+                                            <a href="{{ route('user.shop.cashier.index') }}">
+                                                <i class="fas fa-money-bill"></i>
+                                                <span>@lang('general.Cashier')</span>
+                                            </a>
+                                        </li>
+                                    @endif
+                                    @if (Auth::user()->hasPermissions(get_b(), 'see_attendant'))
+                                        <li>
+                                            <a href="{{ route('user.shop.attendant.index') }}">
+                                                <i class="fas fa-bell"></i>
+                                                <span>@lang('general.Attendant')</span>
+                                            </a>
+                                        </li>
+                                    @endif
+                                @else
+                                    <li>
+                                        <a href="{{ route('user.shop.sales.index') }}">
+                                            <i class="fas fa-cart-plus"></i>
+                                            <span>@lang('general.Sales')</span>
+                                        </a>
+                                    </li>
+
+                                @endif
+                                <li>
+                                    <a href="{{ route('user.shop.purchase.index') }}">
+                                        <i class="far fa-credit-card "></i>
+                                        <span>@lang('general.Purchases')</span>
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a href="{{ route('user.shop.transfers.index') }}">
+                                        <i class=" mdi mdi-share "></i>
+                                        <span>@lang('general.Transfers')</span>
+                                    </a>
+                                </li>
+                                @if (Auth::user()->hasPermissions(get_b(), 'see_purchaseorder'))
+                                    <li>
+                                        <a href="{{ route('user.shop.purchase_order.index') }}">
+                                            <i class=" fa fa-list "></i>
+                                            <span>@lang('general.Purchase Order')</span>
+                                        </a>
+                                    </li>
+                                @endif
+
+                                <li>
+                                    <a href="{{ route('user.shop.promotions.index') }}">
+                                        <i class=" fa fa-gift "></i>
+                                        <span>@lang('general.Promotions')</span>
+                                    </a>
+                                </li>
+                                @if (\Auth::user()->hasPermissions(get_b(), 'see_defects'))
+                                    <li>
+                                        <a href="{{ route('user.shop.defects.index') }}">
+                                            <i class=" fa fa-trash "></i>
+                                            <span>@lang('general.Defects')</span>
+                                        </a>
+                                    </li>
+                                @endif
+                            @endif
+                        @endif
+
+                    </ul>
+                </li>
+                <li class="mm-active" id="sidebar-menu">
+                    @if (get_b() != null && \App\Business::find(get_b()) != null)
+
+                        @if (\Auth::user()->hasPermissions(get_b(), 'see_expenses', 'see_income'))
+                            <a href="#" aria-expanded="false">
+                                <i class="fas fa-money-bill"></i>
+                                <span>@lang('general.Income & Expenses')</span>
+                            </a>
+                            <ul>
+                                @if (\Auth::user()->hasPermissions(get_b(), 'see_income'))
+                                    <li>
+                                        <a href="{{ route('user.income.index') }}">
+                                            <i class="fe-briefcase"></i>
+                                            <span>@lang('general.Income')</span>
+                                        </a>
+                                    </li>
+                                @endif
+
+                                @if (\Auth::user()->hasPermissions(get_b(), 'see_expenses'))
+                                    <li>
+                                        <a href="{{ route('user.expenses.index') }}">
+                                            <i class="fe-corner-up-right"></i>
+                                            <span>@lang('general.Expenses')</span>
+                                        </a>
+                                    </li>
+                                @endif
+                            </ul>
+
+                        @endif
+                    @endif
+
+                </li>
+                <li class="mm-active" id="sidebar-menu">
+                    @if (get_b() != null && \Auth::user()->hasPermissions(get_b(), 'see_categories') && \App\Business::find(get_b()) != null)
+                        <a href="#" aria-expanded="false">
+                            <i class="fas fa-shapes"></i>
+                            <span>@lang('general.Categories')</span>
+                        </a>
+                        <ul>
+                            @if (\App\Business::find(get_b())->isShop())
+                                <li>
+                                    <a href="{{ route('user.shop.categories.index') }}">
+                                        <i class="fas fa-shopping-cart "></i>
+                                        <span>@lang('general.Product Categories')</span>
+                                    </a>
+                            @endif
+
+                            <li>
+                                <a href="{{ route('user.shop.categories.index') }}?type=income">
+                                    <i class="fe-airplay"></i>
+                                    <span> @lang('general.Income Categories')</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ route('user.shop.categories.index') }}?type=expense">
+                                    <i class="fe-airplay"></i>
+                                    <span> @lang('general.Expense Categories') </span>
+                                </a>
+                            </li>
+                        </ul>
+                    @endif
+
+                </li>
+                <li class="mm-active" id="sidebar-menu">
+                    @if (get_b() != null && \Auth::user()->hasPermissions(get_b(), 'see_reports') && \App\Business::find(get_b()) != null)
+                        <a href="#" aria-expanded="false">
+                            <i class="fas fa-book"></i>
+                            <span>@lang('general.Reports')</span>
+                        </a>
+                        <ul>
+                            @if (\App\Business::find(get_b())->isShop())
+                                <li>
+                                    <a href="{{ route('user.shop.stock') }}">
+                                        <i class="fas fa-receipt "></i>
+                                        <span>@lang('general.Daily Profit Report')</span>
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a href="{{ route('user.shop.stock_range') }}">
+                                        <i class="fas fa-receipt "></i>
+                                        <span>@lang('general.Date Range Report')</span>
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a href="{{ route('user.valuation_report') }}">
+                                        <i class="fas fa-receipt "></i>
+                                        <span>@lang('general.Valuation Report')</span>
+                                    </a>
+                                </li>
+                            @endif
+                            <li>
+                                <a href="{{ route('user.income_report') }}">
+                                    <i class="fe-briefcase"></i>
+                                    <span> @lang('general.Income Report')</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ route('user.expense_report') }}">
+                                    <i class="fe-corner-up-right"></i>
+                                    <span> @lang('general.Expense Report') </span>
+                                </a>
+                            </li>
+                            @if (\App\Business::find(get_b())->isShop())
+                                <li>
+                                    <a href="{{ route('user.sales_report') }}">
+                                        <i class="fe-shopping-cart"></i>
+                                        <span> @lang('general.Sales Report')</span>
+                                    </a>
+                                </li>
+                            @endif
+                            @if (\App\Business::find(get_b())->isShop())
+                                <li>
+                                    <a href="{{ route('user.daily_sales_report') }}">
+                                        <i class="fe-shopping-cart"></i>
+                                        <span> @lang('general.Daily Sales Report')</span>
+                                    </a>
+                                </li>
+                            @endif
+                            @if (\App\Business::find(get_b())->isShop())
+                                <li>
+                                    <a href="{{ route('user.transfers_report') }}">
+                                        <i class=" mdi mdi-share "></i>
+                                        <span> @lang('general.Transfers Report')</span>
+                                    </a>
+                                </li>
+                            @endif
+                            <li>
+                                <a href="{{ route('user.category_report') }}">
+                                    <i class="fe-shopping-cart"></i>
+                                    <span> @lang('general.Category Report')</span>
+                                </a>
+                            </li>
+                            @if (\App\Business::find(get_b())->isShop())
+                                <li>
+                                    <a href="{{ route('user.purchase_report') }}">
+                                        <i class="fe-shopping-bag"></i>
+                                        <span> @lang('general.Purchase Report')</span>
+                                    </a>
+                                </li>
+                            @endif
+                            <li>
+                                <a href="{{ route('user.general_report') }}">
+                                    <i class="mdi mdi-monitor-dashboard"></i>
+                                    <span> @lang('general.General Report') </span>
+                                </a>
+                            </li>
+                        </ul>
+                    @endif
+
+                </li>
+
+                <li class="mm-active" id="sidebar-menu">
+                    @php
+                        $allowb = \App\BusinessAllow::where('business_id', $business->id)->first();
+                    @endphp
+
+                    @if (get_b() != null && \App\Business::find(get_b()) != null)
+                        @if (\App\Business::find(get_b())->isShop() && $allowb && $allowb->accounting === 'YES')
+
+                            <a href="#" aria-expanded="false">
+                                <i class="fe-briefcase"></i>
+                                <span>@lang('general.Inventory')</span>
+                            </a>
+                            <ul>
+                                @if (\App\Business::find(get_b())->isShop())
+                                    <li>
+                                        <a href="{{ route('user.shop_assets.index') }}">
+                                            <i class="fas fa-receipt "></i>
+                                            <span>@lang('general.Assets')</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a href="{{ route('liabilities.index') }}">
+                                            <i class="fas fa-receipt "></i>
+                                            <span>@lang('general.Liabilities')</span>
+                                        </a>
+                                    </li>
+                                @endif
+
+
+                            </ul>
+                        @endif
+                    @endif
+
+                </li>
+
+
+                <li class="mm-active" id="sidebar-menu">
+                    @php
+                        $allowb = \App\BusinessAllow::where('business_id', $business->id)->first();
+                    @endphp
+
+                    @if (get_b() != null && \App\Business::find(get_b()) != null)
+                        @if (\App\Business::find(get_b())->isShop() && $allowb && $allowb->accounting === 'YES')
+                            <a href="#" aria-expanded="false">
+                                <i class="fe-briefcase"></i>
+                                <span>@lang('general.Accounting')</span>
+                            </a>
+                            <ul>
+                                @if (\App\Business::find(get_b())->isShop())
+                                    <li>
+                                        <a href="{{ route('user.shop.balance_sheet_report') }}">
+                                            <i class="fas fa-receipt "></i>
+                                            <span>@lang('general.Balance Sheet Report')</span>
+                                        </a>
+                                    </li>
+
+                                    <li>
+                                        <a href="{{ route('user.shop.p_l_statement') }}">
+                                            <i class="fas fa-receipt "></i>
+                                            <span>@lang('general.Profit|Loss Statement')</span>
+                                        </a>
+                                    </li>
+                                @endif
+
+
+
+                            </ul>
+
+                        @endif
+                    @endif
+
+                </li>
+                <li class="mm-active" id="sidebar-menu">
+                    @php
+                        $allowb = \App\BusinessAllow::where('business_id', $business->id)->first();
+                    @endphp
+
+                    @if (get_b() != null && \App\Business::find(get_b()) != null)
+                        @if (\App\Business::find(get_b())->isShop() && $allowb && $allowb->allow_companies_debts === 'YES')
+                            <a href="#" aria-expanded="true">
+                                <i class="fas fa-store"></i>
+                                <span>@lang('general.Debts & Companies')</span>
+                            </a>
+                            <ul>
+
+                                <li>
+                                    <a href="{{ route('user.shop.debts.index') }}">
+                                        <i class="fe-airplay"></i>
+                                        <span> @lang('general.Debts') </span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ route('user.shop.companies.index') }}">
+                                        <i class="fas fa-shopping-cart"></i>
+                                        <span> @lang('general.Companies') </span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ route('user.shop.customers.index') }}">
+                                        <i class="fas fa-shopping-cart"></i>
+                                        <span> @lang('general.Customers') </span>
+                                    </a>
+                                </li>
+                            </ul>
+                        @endif
+                    @endif
+                </li>
+                <li class="mm-active" id="sidebar-menu">
+                    @if (\Auth::user()->hasRole(get_b(), 'admin'))
+                        @if (get_b() != null && \App\Business::find(get_b()) != null)
+                            <a href="#" aria-expanded="false" aria>
+                                <i class="fas fa-lock"></i>
+                                <span>@lang('general.Users, Roles & Permission')</span>
+                            </a>
+                            <ul>
+                                <li>
+                                    <a href="{{ route('user.users.index') }}">
+                                        <i class="fe-users"></i>
+                                        <span>@lang('general.Users')</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="{{ route('user.roles.index') }}">
+                                        <i class="fe-airplay"></i>
+                                        <span>@lang('general.Roles')</span>
+                                    </a>
+                                </li>
+                                @php
+                                    $allowb = \App\BusinessAllow::where('business_id', $business->id)->first();
+                                @endphp
+
+                                @if ($allowb && $allowb->rate_change === 'YES')
+                                    <li>
+                                        <a href="{{ route('user.permissions.rates') }}">
+                                            <i class="fe-airplay"></i>
+                                            <span>@lang('general.Rates')</span>
+                                        </a>
+                                    </li>
+                                @endif
+
+                            </ul>
+                        @endif
+                    @endif
+                </li>
+            </ul>
+        </div>
+        <div class="clearfix"></div>
+    </div>
+</div>

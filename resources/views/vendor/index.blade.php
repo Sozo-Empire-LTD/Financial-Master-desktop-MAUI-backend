@@ -7,11 +7,11 @@
             <div class="widget-rounded-circle card-box">
                 <div class="row">
                     <div class="col-6">
-                    <div class="avatar-lg rounded-circle bg-soft-primary border">
-                    @php
-    $businessId = get_b();
-    $currencyCode = $businessId ? App\Business::find(get_b())->business_currency : 'XAF';
-@endphp
+                        <div class="avatar-lg rounded-circle bg-soft-primary border">
+                            @php
+                                $businessId = get_b();
+                                $currencyCode = $businessId ? App\Business::find(get_b())->business_currency : 'XAF';
+                            @endphp
 
                             @switch($currencyCode)
                                 @case('XAF')
@@ -52,10 +52,10 @@
                     <div class="col-6">
                         <div class="avatar-lg rounded-circle bg-soft-success border">
 
-                        @php
-    $businessId = get_b();
-    $currencyCode = $businessId ? App\Business::find(get_b())->business_currency : 'XAF';
-@endphp
+                            @php
+                                $businessId = get_b();
+                                $currencyCode = $businessId ? App\Business::find(get_b())->business_currency : 'XAF';
+                            @endphp
 
                             @switch($currencyCode)
                                 @case('XAF')
@@ -95,10 +95,10 @@
                     <div class="col-6">
                         <div class="avatar-lg rounded-circle bg-soft-info border">
 
-                        @php
-    $businessId = get_b();
-    $currencyCode = $businessId ? App\Business::find(get_b())->business_currency : 'XAF';
-@endphp
+                            @php
+                                $businessId = get_b();
+                                $currencyCode = $businessId ? App\Business::find(get_b())->business_currency : 'XAF';
+                            @endphp
 
                             @switch($currencyCode)
                                 @case('XAF')
@@ -138,31 +138,31 @@
                     <div class="col-6">
                         <div class="avatar-lg rounded-circle bg-soft-warning border">
 
-                        @php
-    $businessId = get_b();
-    $currencyCode = $businessId ? App\Business::find(get_b())->business_currency : 'XAF';
-@endphp
+                            @php
+                                $businessId = get_b();
+                                $currencyCode = $businessId ? App\Business::find(get_b())->business_currency : 'XAF';
+                            @endphp
 
-@switch($currencyCode)
-    @case('XAF')
-        <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
-        @break
+                            @switch($currencyCode)
+                                @case('XAF')
+                                    <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
+                                @break
 
-    @case('NGN')
-        <i class="fe-dollar-signa font-22 avatar-title text-primary"></i>
-        @break
+                                @case('NGN')
+                                    <i class="fe-dollar-signa font-22 avatar-title text-primary"></i>
+                                @break
 
-    @case('USD')
-        <i class="fe-dollar-signb font-22 avatar-title text-primary"></i>
-        @break
+                                @case('USD')
+                                    <i class="fe-dollar-signb font-22 avatar-title text-primary"></i>
+                                @break
 
-    @case('EUR')
-        <i class="fe-dollar-signc font-22 avatar-title text-primary"></i>
-        @break
+                                @case('EUR')
+                                    <i class="fe-dollar-signc font-22 avatar-title text-primary"></i>
+                                @break
 
-    @default
-        <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
-@endswitch
+                                @default
+                                    <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
+                            @endswitch
 
                         </div>
                     </div>
@@ -266,6 +266,7 @@
     </div>
     <!-- end row-->
 @endsection
+
 @section('script')
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.5.0/Chart.min.js"></script>
     <script>
