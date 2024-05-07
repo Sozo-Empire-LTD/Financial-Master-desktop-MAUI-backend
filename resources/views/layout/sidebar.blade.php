@@ -246,6 +246,7 @@
 
                 <li class="mm-active" id="sidebar-menu">
                     @php
+                        $business = \App\Business::find(get_b());
                         $allowb = \App\BusinessAllow::where('business_id', $business->id)->first();
                     @endphp
 
