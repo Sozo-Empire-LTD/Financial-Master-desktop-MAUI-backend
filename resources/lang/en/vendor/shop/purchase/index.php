@@ -31,5 +31,6 @@ return [
     "Please enter Company Description" => "Please enter Company Description",
     "Promotion Description" => "Promotion Description",
     "Promotion Name" => "Promotion Name",
-
+    "Import Income" => "Import Incomes from file",
+    "Import Expense" => "Import Expenses from file",
 ];

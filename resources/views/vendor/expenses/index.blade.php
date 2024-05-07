@@ -12,103 +12,104 @@
 
 
                 <div class="filter">
-                        <div class="row">
-                            <div class="col-md-3 col-sm-12 mb-1 mt-1">
-                                <div class="d-flex">
-                                    <button class="btn btn-outline-danger btn-sm btn-rounded waves-effect mr-2 third"
-                                        title="Filter results" type="button" data-toggle="collapse"
-                                        data-target="#collapseFilter" aria-expanded="false" aria-controls="collapseFilter">
-                                        <i class="mdi mdi-filter"></i>
-                                    </button>
-                                    <div class="dropdown second">
-                                        <button class="btn btn-outline-danger px-2 btn-sm second" id="resultCount"
-                                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                            {{ $search['limit'] ?: 20 }} <i class=" ml-2 fa fa-angle-down"></i></button>
-                                        <div class="dropdown-menu w-25" aria-labelledby="resultCount">
-                                            <a class="dropdown-item"
-                                                href="{{ route('user.expenses.index', ['q' => $search['q'], 'limit' => 10]) }}">10</a>
-                                            <a class="dropdown-item"
-                                                href="{{ route('user.expenses.index', ['q' => $search['q'], 'limit' => 20]) }}">20</a>
-                                            <a class="dropdown-item"
-                                                href="{{ route('user.expenses.index', ['q' => $search['q'], 'limit' => 50]) }}">50</a>
-                                            <a class="dropdown-item"
-                                                href="{{ route('user.expenses.index', ['q' => $search['q'], 'limit' => 100]) }}">100</a>
-                                        </div>
+                    <div class="row">
+                        <div class="col-md-3 col-sm-12 mb-1 mt-1">
+                            <div class="d-flex">
+                                <button class="btn btn-outline-danger btn-sm btn-rounded waves-effect mr-2 third"
+                                    title="Filter results" type="button" data-toggle="collapse"
+                                    data-target="#collapseFilter" aria-expanded="false" aria-controls="collapseFilter">
+                                    <i class="mdi mdi-filter"></i>
+                                </button>
+                                <div class="dropdown second">
+                                    <button class="btn btn-outline-danger px-2 btn-sm second" id="resultCount"
+                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        {{ $search['limit'] ?: 20 }} <i class=" ml-2 fa fa-angle-down"></i></button>
+                                    <div class="dropdown-menu w-25" aria-labelledby="resultCount">
+                                        <a class="dropdown-item"
+                                            href="{{ route('user.expenses.index', ['q' => $search['q'], 'limit' => 10]) }}">10</a>
+                                        <a class="dropdown-item"
+                                            href="{{ route('user.expenses.index', ['q' => $search['q'], 'limit' => 20]) }}">20</a>
+                                        <a class="dropdown-item"
+                                            href="{{ route('user.expenses.index', ['q' => $search['q'], 'limit' => 50]) }}">50</a>
+                                        <a class="dropdown-item"
+                                            href="{{ route('user.expenses.index', ['q' => $search['q'], 'limit' => 100]) }}">100</a>
                                     </div>
-                                </div>
-                            </div>
-                            <div class="col-md-9 col-sm-12  mb-1">
-                                <div class=" align-items-center">
-                                    <small>@lang('general.page') {{ $expenses->currentPage() }} of {{ $expenses->total() }}
-                                        @lang('general.result')</small>
-
-                                        <a type="button" href="{{ route('user.expenses.create') }}"
-                                        class="btn btn-danger waves-effect waves-light m-1 first"><i
-                                            class="mdi mdi-plus-circle mr-1"></i>
-                                        Record Expense</a>
-                                    <a href="#import" data-animation="fadein" data-plugin="custommodal"
-                                        data-overlaycolor="#38414a" class="btn btn-success waves-effect m-1 waves-light forth"
-                                        title="Import products">
-                                        <i class="mdi mdi-import mr-1"></i> @lang('general.Import')
-                                    </a>
-
-                                    <a href="{{ route('user.shop.export_expenses') }}"
-                                        class="btn btn-primary waves-effect m-1 waves-light firth" title="Export Expenses">
-                                        <i class="mdi mdi-export mr-1"></i> @lang('general.Export')
-                                    </a>
-
-                                    <button type="button" onclick="print()"title="Print expenses"
-                                        class="btn btn-light btn-md m-1 last">@lang('general.Print')</button>
-
                                 </div>
                             </div>
                         </div>
-                        <div class="collapse {{ $search['q'] ? 'show' : '' }}" id="collapseFilter">
-                            <form action="{{ route('user.expenses.index') }}">
-                                <input type="hidden" name="limit" value="{{ $search['limit'] }}">
-                                <div class="row mt-3">
+                        <div class="col-md-9 col-sm-12  mb-1">
+                            <div class=" align-items-center">
+                                <small>@lang('general.page') {{ $expenses->currentPage() }} of {{ $expenses->total() }}
+                                    @lang('general.result')</small>
+
+                                <a type="button" href="{{ route('user.expenses.create') }}"
+                                    class="btn btn-danger waves-effect waves-light m-1 first"><i
+                                        class="mdi mdi-plus-circle mr-1"></i>
+                                    Record Expense</a>
+                                <a href="#import" data-animation="fadein" data-plugin="custommodal"
+                                    data-overlaycolor="#38414a" class="btn btn-success waves-effect m-1 waves-light forth"
+                                    title="Import products">
+                                    <i class="mdi mdi-import mr-1"></i> @lang('general.Import')
+                                </a>
+
+                                <a href="{{ route('user.shop.export_expenses') }}"
+                                    class="btn btn-primary waves-effect m-1 waves-light firth" title="Export Expenses">
+                                    <i class="mdi mdi-export mr-1"></i> @lang('general.Export')
+                                </a>
+
+                                <button type="button" onclick="print()"title="Print expenses"
+                                    class="btn btn-light btn-md m-1 last">@lang('general.Print')</button>
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="collapse {{ $search['q'] ? 'show' : '' }}" id="collapseFilter">
+                        <form action="{{ route('user.expenses.index') }}">
+                            <input type="hidden" name="limit" value="{{ $search['limit'] }}">
+                            <div class="row mt-3">
 
 
-                                    <div class="form-group m-1 ">
+                                <div class="form-group m-1 ">
 
-                                        <select class="selectpicker form-control show-tick border border-4 rounded"
-                                            data-style="btn-white text-dark" data-live-search="true"
-                                            data-live-search-placeholder="Search" name="category" id="example-select">
-                                            <option selected>All Categories</option>
-                                            @foreach (\App\Business::find(get_b())->x_categories as $expenseCat)
-                                                <option {{ $search['category'] == $expenseCat->id ? 'selected' : '' }}
-                                                    value="{{ $expenseCat->id }}">{{ $expenseCat->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <input type="text" name="q" value="{{ $search['q'] }}"
-                                            class="form-control m-1 w-100" placeholder="@lang('general.Type here to search')...">
-                                    </div>
+                                    <select class="selectpicker form-control show-tick border border-4 rounded"
+                                        data-style="btn-white text-dark" data-live-search="true"
+                                        data-live-search-placeholder="Search" name="category" id="example-select">
+                                        <option selected>All Categories</option>
+                                        @foreach (\App\Business::find(get_b())->x_categories as $expenseCat)
+                                            <option {{ $search['category'] == $expenseCat->id ? 'selected' : '' }}
+                                                value="{{ $expenseCat->id }}">{{ $expenseCat->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="text" name="q" value="{{ $search['q'] }}"
+                                        class="form-control m-1 w-100" placeholder="@lang('general.Type here to search')...">
+                                </div>
 
-                                    <div class="col-md-5">
-                                        <div class="form-group mx-sm-3 mb-2">
-                                            <div class="input-group" data-date="01/01/2014" data-date-format="dd/mm/yyyy">
-                                                <input type="date" placeholder="From..." value="{{ $search['from'] }}"
-                                                    class="form-control m-1" name="from">
-                                                <span class="input-group-addon m-1 d-flex align-items-center">To</span>
-                                                <input type="date" placeholder="To..." value="{{ $search['to'] }}"
-                                                    class="form-control m-1" name="to">
-                                            </div>
+                                <div class="col-md-5">
+                                    <div class="form-group mx-sm-3 mb-2">
+                                        <div class="input-group" data-date="01/01/2014" data-date-format="dd/mm/yyyy">
+                                            <input type="date" placeholder="From..." value="{{ $search['from'] }}"
+                                                class="form-control m-1" name="from">
+                                            <span class="input-group-addon m-1 d-flex align-items-center">To</span>
+                                            <input type="date" placeholder="To..." value="{{ $search['to'] }}"
+                                                class="form-control m-1" name="to">
                                         </div>
                                     </div>
-                                    <div class="col-md-2 text-right d-flex align-items-start mb-4 mt-md-0">
-                                <button class="btn btn-danger btn-md m-1 third" type="submit">@lang('general.Filter')</button>
+                                </div>
+                                <div class="col-md-2 text-right d-flex align-items-start mb-4 mt-md-0">
+                                    <button class="btn btn-danger btn-md m-1 third"
+                                        type="submit">@lang('general.Filter')</button>
                                 </div>
 
                                 <div class=" align-items-center mb-2 ">
 
                                 </div>
-                                </div>
-                            </form>
-                        </div>
-
+                            </div>
+                        </form>
                     </div>
+
+                </div>
                 <div id="layout" class="table-responsive">
                     <table class="table table-centered mb-0">
                         <thead class="thead-dark">
@@ -137,7 +138,7 @@
                                     @php
                                         $total += $expense->amount;
                                     @endphp
-                                    <td>{{ App\Helpers\CurrencyConverter::convert($expense->amount )}}</td>
+                                    <td>{{ App\Helpers\CurrencyConverter::convert($expense->amount) }}</td>
                                     <td>
                                         {{ $expense->created_at->format('d/m/Y') }}
                                     </td>
@@ -145,12 +146,12 @@
                                         {{ $expense->updated_at->format('d/m/Y') }}
                                     </td>
                                     <td>
-                                    @if (\Auth::user()->hasPermissions(get_b(), 'delete_expenses' && \Auth::user()->isAdmin()))
-                                        <button data-toggle="modal" data-target="#modals{{ $expense->id }}"
-                                            class="btn btn-outline-light action-icon text-red">
-                                            <span>@lang('general.Delete')</span> <i class="mdi mdi-trash-can"></i>
-                                        </button>
-                                    @endif
+                                        @if (\Auth::user()->hasPermissions(get_b(), 'delete_expenses' && \Auth::user()->isAdmin()))
+                                            <button data-toggle="modal" data-target="#modals{{ $expense->id }}"
+                                                class="btn btn-outline-light action-icon text-red">
+                                                <span>@lang('general.Delete')</span> <i class="mdi mdi-trash-can"></i>
+                                            </button>
+                                        @endif
                                         <div class="modal fade" id="modals{{ $expense->id }}" role="dialog">
                                             <div class="modal-dialog">
 
@@ -193,7 +194,8 @@
                                 <th></th>
                                 <th></th>
                                 {{--                                <th>Payment Status</th> --}}
-                                <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($total) }}</th>
+                                <th>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                                    {{ App\Helpers\CurrencyConverter::convert($total) }}</th>
                                 <th style="width: 125px;"></th>
                             </tr>
                         </tbody>
@@ -232,14 +234,14 @@
                             @php
                                 $total += $expense->amount;
                             @endphp
-                           
+
                             <td>
                                 {{ $expense->created_at->format('d/m/Y') }}
                             </td>
                             <td>
                                 {{ $expense->updated_at->format('d/m/Y') }}
                             </td>
-                            <td>{{ App\Helpers\CurrencyConverter::convert($expense->amount )}}</td>
+                            <td>{{ App\Helpers\CurrencyConverter::convert($expense->amount) }}</td>
 
                         </tr>
                     @endforeach
@@ -249,8 +251,8 @@
                         <th>@lang('general.Total')</th>
                         <th></th>
                         <th></th>
-                        <th style="float: right;">{{App\Helpers\CurrencyConverter::getCurrencyCode()}} </th>
-                        <th >{{ App\Helpers\CurrencyConverter::convert($total )}}</th>
+                        <th style="float: right;">{{ App\Helpers\CurrencyConverter::getCurrencyCode() }} </th>
+                        <th>{{ App\Helpers\CurrencyConverter::convert($total) }}</th>
                         <th style="width: 125px;"></th>
                     </tr>
                 </tbody>
@@ -262,7 +264,7 @@
             <button type="button" class="close" onclick="Custombox.modal.close();">
                 <span>&times;</span><span class="sr-only">@lang('general.Close')</span>
             </button>
-            <h4 class="custom-modal-title">@lang('vendor/shop/purchase/index.Import products from file')</h4>
+            <h4 class="custom-modal-title">@lang('vendor/shop/purchase/index.Import Expense')</h4>
             <div class="custom-modal-text text-left">
                 <form method="post" action="" enctype="multipart/form-data">
                     @csrf
@@ -295,88 +297,87 @@
         </div> <!-- end col-->
     </div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/intro.js/7.2.0/intro.min.js" ></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/intro.js/7.2.0/intro.min.js"></script>
 
-@if($onboardStatus==0)
+    @if ($onboardStatus == 0)
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                var intro = introJs().setOptions({
+                    steps: [{
+                            title: '@lang('onboarding.Welcome to the expenses page')',
+                            intro: '@lang('onboarding.Follow the steps provided to know how to better handle this page')'
+                        },
+                        {
+                            element: document.querySelector('.first'),
+                            title: '@lang('onboarding.Record new expense')',
+                            intro: '@lang('onboarding.You can create new expense here, click the button to create a new expense')'
+                        },
+                        {
+                            element: document.querySelector('.second'),
+                            title: '@lang('onboarding.Select expense range')',
+                            intro: '@lang('onboarding.Set expense range for filtering')'
+                        },
+                        {
+                            element: document.querySelector('.third'),
+                            title: '@lang('onboarding.Filter expense')',
+                            intro: '@lang('onboarding.You can view your expense for a choosen date range')'
+                        },
 
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    var intro = introJs().setOptions({
-        steps:[{
-            title: '@lang("onboarding.Welcome to the expenses page")',
-            intro: '@lang("onboarding.Follow the steps provided to know how to better handle this page")'
-        },
-        {
-            element: document.querySelector('.first'),
-            title: '@lang("onboarding.Record new expense")',
-            intro:'@lang("onboarding.You can create new expense here, click the button to create a new expense")'
-        },
-        {
-            element: document.querySelector('.second'),
-            title: '@lang("onboarding.Select expense range")',
-            intro:'@lang("onboarding.Set expense range for filtering")'
-        },
-        {
-            element: document.querySelector('.third'),
-            title: '@lang("onboarding.Filter expense")',
-            intro:'@lang("onboarding.You can view your expense for a choosen date range")'
-        },
+                        {
+                            element: document.querySelector('.last'),
+                            title: '@lang('onboarding.Print expense')',
+                            intro: '@lang('onboarding.You can print this expense page by clicking on this button')'
+                        },
+                        {
+                            element: document.querySelector('.forth'),
+                            title: '@lang('onboarding.Import new epense')',
+                            intro: '@lang('onboarding.You can import new expense here')'
+                        },
+                        {
+                            element: document.querySelector('.firth'),
+                            title: '@lang('onboarding.Export Expense')',
+                            intro: '@lang('onboarding.You can export expense records here')'
+                        },
+                        {
+                            intro: '<div class="custom-step"><h3>@lang('onboarding.Do not show again')</h3><p>@lang('onboarding.Would you like to skip the tour in the future?')</p><div><button class="introjs-button do-not-show">@lang('onboarding.Yes')</button><button class="introjs-button">@lang('onboarding.No')</button></div></div>',
+                        }
 
-        {
-            element: document.querySelector('.last'),
-            title: '@lang("onboarding.Print expense")',
-            intro:'@lang("onboarding.You can print this expense page by clicking on this button")'
-        },
-        {
-            element: document.querySelector('.forth'),
-            title: '@lang("onboarding.Import new epense")',
-            intro:'@lang("onboarding.You can import new expense here")'
-        },
-        {
-            element: document.querySelector('.firth'),
-            title: '@lang("onboarding.Export Expense")',
-            intro:'@lang("onboarding.You can export expense records here")'
-        },
-         {
-                intro: '<div class="custom-step"><h3>@lang("onboarding.Do not show again")</h3><p>@lang("onboarding.Would you like to skip the tour in the future?")</p><div><button class="introjs-button do-not-show">@lang("onboarding.Yes")</button><button class="introjs-button">@lang("onboarding.No")</button></div></div>',
-        }
+                    ],
+                    exitOnOverlayClick: false,
+                    showCloseButton: false,
+                    showProgress: true,
+                    showSkipButton: true,
+                })
+                var dontShow = false
+                document.addEventListener('click', function(event) {
+                    if (event.target.classList.contains('do-not-show')) {
+                        // perform action
+                        dontShow = true;
+                    }
+                });
+                const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+                intro.oncomplete(function() {
+                    console.log(dontShow)
+                    dntShow = dontShow
+                    const endOnboarding = {
+                        dontShow: dntShow,
+                        type: 'expense'
+                    }
+                    const url = './expense-onboarding';
+                    fetch(url, {
+                        method: "POST",
+                        headers: {
 
-    ],
-    exitOnOverlayClick: false,
-    showCloseButton: false ,
-    showProgress: true,
-    showSkipButton: true,
-    })
-        var dontShow=false
-        document.addEventListener('click', function(event) {
-            if (event.target.classList.contains('do-not-show')) {
-                // perform action
-                dontShow=true;
-            }
-            });
-            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-            intro.oncomplete(function() {
-                console.log(dontShow)
-                dntShow=dontShow
-                const endOnboarding = {
-                    dontShow:dntShow,
-                    type:'expense'
-                }
-                const url='./expense-onboarding';
-				fetch(url, {
-					method: "POST",
-					headers: {
+                            'X-CSRF-TOKEN': csrfToken,
+                        },
+                        body: JSON.stringify(endOnboarding),
+                    });
+                });
 
-						'X-CSRF-TOKEN': csrfToken,
-					},
-					body: JSON.stringify(endOnboarding),
-				});
-             });
-
-        intro.start();
-    })
-    </script>
-@endif
+                intro.start();
+            })
+        </script>
+    @endif
 @endsection
 
 @section('script')
@@ -405,7 +406,7 @@ document.addEventListener('DOMContentLoaded', function() {
             w.document.write('</head><body>');
             w.document.write('<div class="clearfix">' +
                 '                    <div class="float-left">' +
-              
+
                 '                    </div>' +
                 '                    <div class="float-right">' +
                 '                        <h4 class="m-0 d-print-none">Expense Invoice</h4>' +
