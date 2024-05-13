@@ -2,7 +2,10 @@
     "name": "laravel/laravel",
     "type": "project",
     "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "keywords": [
+        "laravel",
+        "framework"
+    ],
     "license": "MIT",
     "require": {
         "php": "^8.1",
@@ -39,7 +42,7 @@
         "vimeo/psalm": "*"
     },
     "autoload": {
-"files": [
+        "files": [
             "app/Helpers/helpers.php"
         ],
         "psr-4": {
@@ -70,7 +73,9 @@
     },
     "extra": {
         "laravel": {
-            "dont-discover": ["laravel/dusk"]
+            "dont-discover": [
+                "laravel/dusk"
+            ]
         }
     },
     "config": {
