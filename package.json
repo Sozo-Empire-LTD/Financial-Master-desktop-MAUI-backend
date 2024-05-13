@@ -25,6 +25,7 @@
         "sass-loader": "^8.0.0"
     },
     "dependencies": {
-        "@nativephp/electron-plugin": "^0.3.1"
+        "@nativephp/electron-plugin": "^0.3.1",
+        "intro.js": "^7.2.0"
     }
 }
