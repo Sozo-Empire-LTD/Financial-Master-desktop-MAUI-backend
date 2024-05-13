@@ -29,7 +29,8 @@
 
                         <div class="form-group col-md-6">
                             <label for="amount" class="col-form-label">@lang('general.Amount')</label>
-                            <input type="number" step='0.01' name="amount" class="form-control" id="amount" placeholder="">
+                            <input type="number" step='0.01' name="amount" class="form-control" id="amount"
+                                placeholder="">
                         </div>
                         <div class="form-group col-md-6">
                             <label for="date" class="col-form-label">@lang('general.Date')</label>
@@ -73,7 +74,7 @@
                                         <th class="first-col">@lang('general.SN')</th>
                                         <th class="second-col">@lang('general.Category')</th>
                                         <th>@lang('general.Title')</th>
-                                        <th>@lang('general.Amount') ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
+                                        <th>@lang('general.Amount') ({{ App\Helpers\CurrencyConverter::getCurrencyCode() }})</th>
                                         <th>@lang('general.Date')</th>
                                         <th>@lang('general.Note')</th>
                                         <th style="width: 125px;">@lang('general.Action')</th>
