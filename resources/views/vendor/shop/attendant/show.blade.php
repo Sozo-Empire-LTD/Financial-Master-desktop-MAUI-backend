@@ -80,8 +80,12 @@
                                                     <b>{{ $product->product->name }}</b>
                                                 </td>
                                                 <td>{{ $product->quantity }}</td>
-                                                <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($product->price) }}</td>
-                                                <td class="text-right">{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($product->price * $product->quantity) }}</td>
+                                                <td>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                                                    {{ App\Helpers\CurrencyConverter::convert($product->price) }}</td>
+                                                <td class="text-right">
+                                                    {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                                                    {{ App\Helpers\CurrencyConverter::convert($product->price * $product->quantity) }}
+                                                </td>
                                             </tr>
                                         @endif
                                     @endforeach
@@ -95,7 +99,8 @@
                 <div class="row">
                     <div class="col-sm-12">
                         <div class="float-right">
-                            <h3>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($sales->total()) }}</h3>
+                            <h3>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                                {{ App\Helpers\CurrencyConverter::convert($sales->total()) }}</h3>
                         </div>
                         <div class="clearfix"></div>
                     </div> <!-- end col -->
@@ -123,29 +128,30 @@
     <!-- end row -->
     @if ($sales)
         <div class="d-none">
-            <div id="print" class="table-responsive print-content">
+            <div id="print" class="table-responsive print-content d-flex align-self-center">
                 <div style="font-size: 70px; font-weight: bold; font-family: monospace; ">
                     ============================
                 </div>
-                <table style="font-size: 70px; font-family: monospace; " class="table table-bordered table-centered mb-0">
-                    <thead class="thead-light">
+                <table style="font-size: 70px; font-family: monospace; "
+                    class="table table-bordered table-centered mb-0 table-sm table-striped">
+                    <thead class="thead-light table-group-divider">
                         <tr>
-                            <th>@lang('general.Product')</th>
-                            <th>#</th>
-                            <th>@lang('general.Price')</th>
-                            <th>@lang('general.Total')</th>
+                            <th scope="col">@lang('general.Product')</th>
+                            <th scope="col">@lang('general.Qty')</th>
+                            <th scope="col">@lang('general.Price')</th>
+                            <th scope="col">@lang('general.Total')</th>
                         </tr>
                         <tr>
-                            <th colspan="4"> ----------------------------</th>
+                            <th scope="row" colspan="4"> ----------------------------</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody class="table-group-divider">
                         @php
                             $total = 0;
                         @endphp
                         @foreach ($sales->salesProduct as $k => $item)
                             <tr>
-                                <td>{{ $item->name }}</td>
+                                <td scope='row'>{{ $item->product->name }}</td>
                                 <td style="font-size: 70px; font-family: monospace; ">
                                     {{ $item->quantity }} </td>
                                 <td style="font-size: 70px; font-family: monospace; ">
@@ -160,12 +166,15 @@
                             </tr>
                         @endforeach
                         <tr>
-                            <td colspan="4">----------------------------</td>
+                            <td scope="row" colspan="4">----------------------------</td>
                         </tr>
                         <tr>
                             <th>@lang('general.Total')</th>
                             <th></th>
-                            <th style="font-size: 70px; font-family: monospace; " colspan="2">{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($total )}}
+                            <th></th>
+                            <th style="font-size: 70px; font-family: monospace; " colspan="2">
+                                {{ App\Helpers\CurrencyConverter::convert($total) }}
+                                {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
                             </th>
                         </tr>
                         <tr>
@@ -177,7 +186,10 @@
                                 <th>@lang('general.Amount Payed')</th>
                                 <th></th>
                                 <th></th>
-                                <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($sales->debt->paid) }}</th>
+                                <th>
+                                    {{ App\Helpers\CurrencyConverter::convert($sales->debt->paid) }}
+                                    {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                                </th>
                             </tr>
                         @endif
                         @if ($sales->debt != null && $sales->debt->company != null)
@@ -192,12 +204,15 @@
                                 <th>@lang('general.Debt')</th>
                                 <th></th>
                                 <th></th>
-                                <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} -{{ App\Helpers\CurrencyConverter::convert($total - $sales->debt->paid) }}</th>
+                                <th>
+                                    {{ App\Helpers\CurrencyConverter::convert($total - $sales->debt->paid) }} -
+                                    {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                                </th>
                             </tr>
                         @endif
                     </tbody>
                 </table>
-                
+
             </div>
         </div>
     @endif
@@ -211,8 +226,8 @@
             // var printContents = $('#layout').html();
             var printContents = $('#print').html();
             var thisYear = new Date().getFullYear();
-            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear + ' Sozo Empire Ltd. All Rights Reserved.</div>';
-
+            var copyrightText = '<div style="font-size: 50px;" class="text-center">&copy; ' + thisYear +
+                ' Sozo Empire Ltd. All Rights Reserved.</div>';
 
             w = window.open();
             w.document.write('<html><head>');
