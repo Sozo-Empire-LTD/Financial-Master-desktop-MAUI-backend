@@ -24,7 +24,6 @@
     <link href="../../introjs.css" rel="stylesheet">
     <link href="../../themes/introjs-nazanin.css" rel="stylesheet">
     @yield('style')
-
 </head>
 <?php
 $user = \Auth::user();

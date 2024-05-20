@@ -21,6 +21,7 @@ return [
     "Roles" => "Roles",
     "Rates" => "Rates",
     "Reports" => "Reports",
+    'Qty'=>'Qty',
     "Accounting" => "Accounting",
     "Assets" => "Assets",
     "Liabilities" => "Liabilities",
