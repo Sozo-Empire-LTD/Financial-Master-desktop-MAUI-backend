@@ -70,8 +70,8 @@ return [
         ],
         'admin' => [
             'driver' => 'eloquent',
-            'model' => \App\User::class,
-        ]
+            'model' => App\User::class,
+        ],
     ],
 
     /*

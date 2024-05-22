@@ -2,18 +2,18 @@
 
 namespace App\Imports;
 
+use App\Helpers\CurrencyConverter;
 use App\Income;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
-use App\Helpers\CurrencyConverter;
 
 class IncomeImport implements ToModel, WithHeadingRow
 {
     /**
-    * @param array $row
-    *
-    * @return \Illuminate\Database\Eloquent\Model|null
-    */
+     * @param array $row
+     *
+     * @return \Illuminate\Database\Eloquent\Model|null
+     */
     public function model(array $row)
     {
         return new Income([

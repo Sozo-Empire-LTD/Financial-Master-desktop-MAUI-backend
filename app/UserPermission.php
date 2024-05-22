@@ -6,5 +6,5 @@ use Illuminate\Database\Eloquent\Model;
 
 class UserPermission extends Model
 {
-    public $table = "users_permissions";
+    public $table = 'users_permissions';
 }

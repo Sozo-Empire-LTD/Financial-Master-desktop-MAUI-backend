@@ -10,8 +10,9 @@ class ProfileController extends Controller
 {
     public function index()
     {
-        $data['title'] = "My Account";
+        $data['title'] = 'My Account';
         $data['user'] = \Auth::user();
+
         return view('profile.index')->with($data);
     }
 
@@ -38,6 +39,7 @@ class ProfileController extends Controller
         $user->save();
 
         $request->session()->flash('success', 'Profile updated successfully');
+
         return redirect(route('profile'));
     }
 
@@ -52,6 +54,7 @@ class ProfileController extends Controller
         } else {
             auth()->user()->password = Hash::make($request->new_pwd);
             auth()->user()->save();
+
             return redirect()->back()->with('success', 'Password reset successful');
         }
     }

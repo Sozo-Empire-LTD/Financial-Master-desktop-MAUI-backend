@@ -18,6 +18,6 @@ class ItemSoldAlready extends Exception
 
     public function render($request, Exception $exception)
     {
-        logThis("A SQL error occurred. Details: " . $exception->getMessage());
+        logThis('A SQL error occurred. Details: ' . $exception->getMessage());
     }
 }

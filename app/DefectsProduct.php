@@ -7,12 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class DefectsProduct extends Model
 {
-    public $table = "defects_products";
+    public $table = 'defects_products';
 
     protected $fillable = [
-        'defect_id','product_id','quantity','amount'
+        'defect_id', 'product_id', 'quantity', 'amount',
     ];
-
 
     public function product()
     {

@@ -95,7 +95,6 @@ return [
 
     'fallback_locale' => 'en',
 
-
     /*
     |--------------------------------------------------------------------------
     | Available locales
@@ -181,7 +180,6 @@ return [
         Maatwebsite\Excel\ExcelServiceProvider::class,
         HepplerDotNet\FlashToastr\FlashServiceProvider::class,
 
-
         /*
          * Package Service Providers...
          */
@@ -253,7 +251,6 @@ return [
         'Form' => Collective\Html\FormFacade::class,
         'Html' => Collective\Html\HtmlFacade::class,
         'Flash' => HepplerDotNet\FlashToastr\Flash::class,
-
 
     ],
 

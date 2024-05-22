@@ -1,47 +1,47 @@
 <?php
 
-use App\Debt;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\BusinessController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\API\SearchController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
-use App\Http\Controllers\RolesController;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Vendor\AssetsController;
-use App\Http\Controllers\Vendor\LiabilitiesController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResetPasswordController;
-use App\Http\Controllers\VerifyAccountController;
-use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\Auth\VerificationController;
-use App\Http\Controllers\DocumentController;
-use App\Http\Controllers\ImageController;
-use App\Http\Controllers\Vendor\POS\CashierController;
-use App\Http\Controllers\Vendor\POS\AttendantController;
-use App\Http\Controllers\Vendor\IncomeController;
-use App\Http\Controllers\Vendor\POS\SalesController;
-use App\Http\Controllers\Vendor\ExpensesController;
-use App\Http\Controllers\Vendor\POS\CategoriesController;
-use App\Http\Controllers\Vendor\POS\PurchaseController;
-use App\Http\Controllers\Vendor\POS\DefectController;
-use App\Http\Controllers\Vendor\POS\PurchaseOrderController;
-use App\Http\Controllers\Vendor\POS\PromotionController;
-use App\Http\Controllers\TransactionController;
-use App\Http\Controllers\Vendor\DashboardController;
-use App\Http\Controllers\Vendor\POS\ProductController;
-use App\Http\Controllers\Vendor\POS\TransferController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DebtController;
+use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\ImageController;
+use App\Http\Controllers\RolesController;
+use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\Vendor\AssetsController;
+use App\Http\Controllers\Vendor\DashboardController;
+use App\Http\Controllers\Vendor\ExpensesController;
 use App\Http\Controllers\Vendor\ExportController;
+use App\Http\Controllers\Vendor\IncomeController;
+use App\Http\Controllers\Vendor\LiabilitiesController;
 use App\Http\Controllers\Vendor\OrganisationController;
 use App\Http\Controllers\Vendor\POS\AccountingController;
+use App\Http\Controllers\Vendor\POS\AttendantController;
+use App\Http\Controllers\Vendor\POS\CashierController;
+use App\Http\Controllers\Vendor\POS\CategoriesController;
+use App\Http\Controllers\Vendor\POS\DefectController;
+use App\Http\Controllers\Vendor\POS\ProductController;
+use App\Http\Controllers\Vendor\POS\PromotionController;
+use App\Http\Controllers\Vendor\POS\PurchaseController;
+use App\Http\Controllers\Vendor\POS\PurchaseOrderController;
+use App\Http\Controllers\Vendor\POS\SalesController;
 use App\Http\Controllers\Vendor\POS\StockController;
+use App\Http\Controllers\Vendor\POS\TransferController;
 use App\Http\Controllers\Vendor\ReportController;
 use App\Http\Controllers\Vendor\UserController as VendorUserController;
-
+use App\Http\Controllers\VerifyAccountController;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Session;
 
 /*======================= ADMIN DASHBOARD AND FUNCTIONS ===================*/
 
@@ -108,7 +108,7 @@ Route::name('user.')->group(function () {
     });
 
     Route::group(['middleware' => [
-        'auth:user'
+        'auth:user',
         /**, 'verified'**/
     ]], function () {
         Route::get('dashboard', ['as' => 'dashboard', 'uses' => 'Vendor\DashboardController@index']);
@@ -227,7 +227,7 @@ Route::name('user.')->group(function () {
             Route::resource('shop_assets', AssetsController::class);
 
             /*==================== ENDPOINTS FOR REPORTS ROUTES ====================*/
-            Route::controller(ReportController::class)->prefix('report')->group( function () {
+            Route::controller(ReportController::class)->prefix('report')->group(function () {
 
                 Route::get('expenses', 'expenses')->name('expense_report');
                 Route::get('income', 'income')->name('income_report');
@@ -243,7 +243,7 @@ Route::name('user.')->group(function () {
             Route::get('role/users', [VendorUserController::class, 'roleindex'])->name('users.roleindex');
 
             //==================== GROUP USER ENDPOINT ROUTES ====================
-            Route::controller(VendorUserController::class)->prefix('users')->group( function(){
+            Route::controller(VendorUserController::class)->prefix('users')->group(function () {
 
                 Route::get('', 'index')->name('users.index');
                 Route::post('', 'add')->name('inv.store');
@@ -293,8 +293,9 @@ Route::group(['middleware' => 'auth'], function () {
 });
 
 Route::get('/set_current/{slug}', function ($slug) {
-    \Session::put('current_business', $slug);
-    return redirect(\Auth::user()->isAdmin() ? route('admin.dashboard') : route('user.dashboard'));
+    Session::put('current_business', $slug);
+
+    return redirect(Auth::user()->isAdmin() ? route('admin.dashboard') : route('user.dashboard'));
 })->name('set_current');
 
 Route::get('/language/{locale}', function ($locale) {
@@ -303,6 +304,7 @@ Route::get('/language/{locale}', function ($locale) {
     }
     app()->setLocale($locale);
     session()->put('locale', $locale);
+
     return redirect()->back();
 });
 
@@ -323,7 +325,6 @@ Route::controller(TransactionController::class)->prefix('products/')->group(func
     Route::get('profits_week', 'oneWeek');
     Route::get('profits_day', 'oneDay');
 });
-
 
 // Cashier Order manipulation
 Route::get('/accept_order/{id}', [CashierController::class, 'accept_order']);
@@ -353,4 +354,3 @@ Route::get('/convert', 'ConversionController@convert');
 
 // Errors
 Route::get('/denied', [UserController::class, 'custom403ErrorPage'])->name('custom_403_error');
-

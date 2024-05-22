@@ -2,12 +2,12 @@
 
 namespace App\Jobs;
 
+use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Carbon\Carbon;
 
 class SuspendUnverifiedUser implements ShouldQueue
 {
@@ -40,7 +40,7 @@ class SuspendUnverifiedUser implements ShouldQueue
             $diff = $today->diffInDays($specificDate);
             if ($diff >= 3) {
                 $user = \DB::table('users')->where('id', $user->id)->first();
-                $user->status = "suspended";
+                $user->status = 'suspended';
                 \DB::table('users')->where('id', $user->id)->update(['status' => $user->status]);
             }
         }

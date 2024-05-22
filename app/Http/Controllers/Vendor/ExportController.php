@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Vendor;
 
 use App\Business;
+use App\Helpers\CurrencyConverter;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Helpers\CurrencyConverter;
 
 class ExportController extends Controller
 {
@@ -62,7 +62,7 @@ class ExportController extends Controller
                     $filteredProductsQuery = $filteredProductsQuery->orderBy('products.price', 'asc');
                     break;
 
-                // Add more cases as needed for different sorting options
+                    // Add more cases as needed for different sorting options
 
                 default:
                     // Default sorting if 'all' or an unsupported option is selected
@@ -88,26 +88,27 @@ class ExportController extends Controller
             $search['limit'] = $limit;
         }
 
-
         $filteredProducts = $filteredProductsQuery->get();
 
-
-
         $data['products'] = $filteredProducts->paginate($search['limit']);
-        $data['title'] = "Export Product";
+        $data['title'] = 'Export Product';
+
         return view('vendor.shop.product.export')->with($data);
     }
 
     public function incometitle(Request $request)
     {
         $data['incomes'] = Business::find(get_b())->incomes;
-        $data['title'] = "Export Income";
+        $data['title'] = 'Export Income';
+
         return view('vendor.income.export')->with($data);
     }
+
     public function expensestitle(Request $request)
     {
         $data['expenses'] = Business::find(get_b())->expenses;
-        $data['title'] = "Export Expenses";
+        $data['title'] = 'Export Expenses';
+
         return view('vendor.expenses.export')->with($data);
     }
 
@@ -117,7 +118,8 @@ class ExportController extends Controller
         $business = Business::find(get_b());
         $filename = $business->name . '-Products' . '.csv';
         if (!$request->product) {
-            session()->flash("error", "No Product Selected to Export");
+            session()->flash('error', 'No Product Selected to Export');
+
             return redirect()->back();
         }
 
@@ -125,7 +127,7 @@ class ExportController extends Controller
         $file_pointer = fopen('php://memory', 'w');
         $curr = CurrencyConverter::getCurrencyCode();
         // set column header
-        $column_header = array(
+        $column_header = [
             '#',
             'Name',
             "Price {$curr}",
@@ -140,8 +142,8 @@ class ExportController extends Controller
             'signal',
             'expires_on',
             'cost_price',
-        );
-        $delimiter = ",";
+        ];
+        $delimiter = ',';
 
         fputcsv($file_pointer, $column_header, $delimiter);
 
@@ -154,15 +156,15 @@ class ExportController extends Controller
                 ->where('id', $product->category_id)
                 ->first();
             $catz = $cat->name;
-            $lineData = array(
+            $lineData = [
                 $counter,
                 $product->name,
                 CurrencyConverter::convert($product->price),
                 $catz,
                 $request->quantity ? $product->C_quantity() : 0,
-                $product->description ? $product->description : " ",
+                $product->description ? $product->description : ' ',
                 $product->image,
-            );
+            ];
             fputcsv($file_pointer, $lineData, $delimiter);
             $counter++;
         }
@@ -183,7 +185,8 @@ class ExportController extends Controller
         $business = Business::find(get_b());
         $filename = $business->name . '-Income' . '.csv';
         if (!$request->income) {
-            session()->flash("error", "No Income Selected to Export");
+            session()->flash('error', 'No Income Selected to Export');
+
             return redirect()->back();
         }
 
@@ -191,7 +194,7 @@ class ExportController extends Controller
         $file_pointer = fopen('php://memory', 'w');
 
         // set column header
-        $column_header = array(
+        $column_header = [
             '#',
             'Category',
             'Title',
@@ -201,8 +204,8 @@ class ExportController extends Controller
             'Actual Date',
             'Inserted Date',
 
-        );
-        $delimiter = ",";
+        ];
+        $delimiter = ',';
 
         fputcsv($file_pointer, $column_header, $delimiter);
 
@@ -210,11 +213,10 @@ class ExportController extends Controller
         $counter = 1;
         $total = 0;
 
-
         foreach ($incomes as $income) {
             $conamount = str_replace(',', '', CurrencyConverter::convert($income->amount));
             // dd($conamount);
-            $lineData = array(
+            $lineData = [
                 $counter,
                 $income->category->name,
                 $income->title,
@@ -223,7 +225,7 @@ class ExportController extends Controller
                 $income->comment,
                 $income->created_at->format('d/m/Y'),
                 $income->updated_at->format('d/m/Y'),
-            );
+            ];
 
             fputcsv($file_pointer, $lineData, $delimiter);
             $total += $conamount;
@@ -247,7 +249,8 @@ class ExportController extends Controller
         $business = Business::find(get_b());
         $filename = $business->name . '-Expenses' . '.csv';
         if (!$request->expenses) {
-            session()->flash("error", "No Expense Selected to Export");
+            session()->flash('error', 'No Expense Selected to Export');
+
             return redirect()->back();
         }
 
@@ -255,7 +258,7 @@ class ExportController extends Controller
         $file_pointer = fopen('php://memory', 'w');
 
         // set column header
-        $column_header = array(
+        $column_header = [
             '#',
             'Category',
             'Title',
@@ -264,8 +267,8 @@ class ExportController extends Controller
             'Comment',
             'Actual Date',
             'Inserted Date',
-        );
-        $delimiter = ",";
+        ];
+        $delimiter = ',';
 
         fputcsv($file_pointer, $column_header, $delimiter);
 
@@ -275,7 +278,7 @@ class ExportController extends Controller
 
         foreach ($expenses as $expense) {
             $conamount = str_replace(',', '', CurrencyConverter::convert($expense->amount));
-            $lineData = array(
+            $lineData = [
                 $counter,
                 $expense->category->name,
                 $expense->title,
@@ -284,7 +287,7 @@ class ExportController extends Controller
                 $expense->comment,
                 $expense->created_at->format('d/m/Y'),
                 $expense->updated_at->format('d/m/Y'),
-            );
+            ];
             fputcsv($file_pointer, $lineData, $delimiter);
             $total += $conamount;
             $counter++;

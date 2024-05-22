@@ -12,13 +12,14 @@ class InventoryCategory extends Model
         'description',
         'slug',
         'type',
-        'logged_by'
+        'logged_by',
     ];
 
     public function business()
     {
         return $this->belongsTo('App\Business', 'business_id');
     }
+
     public function creator()
     {
         return $this->belongsTo(User::class, 'logged_by');

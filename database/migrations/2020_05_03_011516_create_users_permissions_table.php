@@ -11,18 +11,18 @@ class CreateUsersPermissionsTable extends Migration
      *
      * @return void
      */
-   public function up()
-       {
-           Schema::create('users_permissions', function (Blueprint $table) {
-               $table->id();
-               $table->unsignedInteger('user_id');
-               $table->unsignedInteger('permission_id');
-               $table->unsignedInteger('business_id');
-           });
-       }
+    public function up()
+    {
+        Schema::create('users_permissions', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedInteger('user_id');
+            $table->unsignedInteger('permission_id');
+            $table->unsignedInteger('business_id');
+        });
+    }
 
-       public function down()
-       {
-           Schema::dropIfExists('users_permissions');
-       }
+    public function down()
+    {
+        Schema::dropIfExists('users_permissions');
+    }
 }

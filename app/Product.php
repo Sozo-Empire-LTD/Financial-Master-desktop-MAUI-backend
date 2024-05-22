@@ -2,13 +2,11 @@
 
 namespace App;
 
-use App\PurchaseProduct;
-use App\SalesProduct;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Product extends Model
 {
@@ -37,21 +35,18 @@ class Product extends Model
             ->withPivot([
                 'price',
                 'quantity',
-                'created_at'
+                'created_at',
             ]);
     }
 
     /**
-     * Summary of category
+     * Summary of category.
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
-
     public function promotions()
     {
         return $this->belongsToMany(Promotion::class);
     }
-
-
 
     public function sales()
     {
@@ -64,12 +59,12 @@ class Product extends Model
     public function C_quantity()
     {
 
-        return ($this->purchases() - $this->sales() - $this->defects());
+        return $this->purchases() - $this->sales() - $this->defects();
     }
 
     public function I_quantity()
     {
-        return ($this->purchaseQuantities() - $this->salesQuantities() - $this->defectQuantities());
+        return $this->purchaseQuantities() - $this->salesQuantities() - $this->defectQuantities();
     }
 
     public function totalQuantitySold()
@@ -83,12 +78,15 @@ class Product extends Model
         $current_date = Carbon::make($date);
         if ($current_date->gt(Carbon::yesterday())) {
             Log::debug('today');
-            return ($this->purchasesDated() - $this->salesDated() - $this->defectsDated());
+
+            return $this->purchasesDated() - $this->salesDated() - $this->defectsDated();
         } else {
             Log::debug('other day ');
-            return ($this->lesPurchaseDate($date) - $this->lesSaleDate($date) - $this->lesDefectDate($date));
+
+            return $this->lesPurchaseDate($date) - $this->lesSaleDate($date) - $this->lesDefectDate($date);
         }
     }
+
     public function C_quantityDatedSpecific($date)
     {
         Log::debug('kings');
@@ -98,7 +96,7 @@ class Product extends Model
 
         //        Log::debug(date("Y-m-d h:i:sa", $date));
 
-        return ($this->lesPurchaseDateSpecific($date) - $this->lesSaleDateSpecific($date) - $this->lesDefectDateSpecific($date));
+        return $this->lesPurchaseDateSpecific($date) - $this->lesSaleDateSpecific($date) - $this->lesDefectDateSpecific($date);
         //        $current_date = Carbon::make($date);
         //        if($current_date->gt(Carbon::yesterday())){
         //            Log::debug('today');
@@ -110,13 +108,13 @@ class Product extends Model
         //        }
     }
 
-
-
     public function lesSaleDate($date)
     {
         $sales = DB::table('sales_product')->where('product_id', $this->id)->whereDate('created_at', '<=', $date)->pluck('quantity')->sum();
+
         return $sales == null ? 0 : $sales;
     }
+
     public function lesSaleDateSpecific($date)
     {
 
@@ -128,17 +126,21 @@ class Product extends Model
             }
         }
         $sum_sales = collect($final_sales)->pluck('quantity')->sum();
+
         return $sum_sales == null ? 0 : $sum_sales;
 
         Log::debug($sales);
+
         return $sales == null ? 0 : $sales;
     }
 
     public function lesPurchaseDate($date)
     {
         $sales = DB::table('purchase_product')->where('product_id', $this->id)->whereDate('created_at', '<=', $date)->pluck('quantity')->sum();
+
         return $sales == null ? 0 : $sales;
     }
+
     public function lesPurchaseDateSpecific($date)
     {
         // Log::debug(PurchaseProduct::where('product_id', $this->id)->where('created_at', '>=', $date)->get());
@@ -150,10 +152,11 @@ class Product extends Model
             }
         }
         $final_purchase = collect($purchases)->pluck('quantity')->sum();
+
         return $final_purchase == null ? 0 : $final_purchase;
 
-
         $sales = PurchaseProduct::where('product_id', $this->id)->where('created_at', '<=', $date)->pluck('quantity')->sum();
+
         // Log::debug($sale);
         // Log::debug('purchase before' . date("Y-m-d h:i:sa", 1649846054));
         return $sales == null ? 0 : $sales;
@@ -162,8 +165,10 @@ class Product extends Model
     public function lesDefectDate($date)
     {
         $sales = DB::table('defects_products')->where('product_id', $this->id)->whereDate('created_at', '<=', $date)->pluck('quantity')->sum();
+
         return $sales == null ? 0 : $sales;
     }
+
     public function lesDefectDateSpecific($date)
     {
         //$sales = DefectsProduct::where('product_id', $this->id)->where('created_at', '<=', $date)->pluck('quantity')->sum();
@@ -175,12 +180,12 @@ class Product extends Model
             }
         }
         $sum_sales = collect($final_sales)->pluck('quantity')->sum();
+
         return $sum_sales == null ? 0 : $sum_sales;
         Log::debug($sales);
+
         return $sales == null ? 0 : $sales;
     }
-
-
 
     //Range
 
@@ -188,7 +193,8 @@ class Product extends Model
     {
         $start = Carbon::make($date1);
         $stop = Carbon::make($date2);
-        return ($this->purchaseRance($start, $stop) - $this->salesRance($start, $stop) - $this->defectRange($start, $stop));
+
+        return $this->purchaseRance($start, $stop) - $this->salesRance($start, $stop) - $this->defectRange($start, $stop);
     }
 
     public function purchaseRance($start, $stop)
@@ -198,6 +204,7 @@ class Product extends Model
             ->pluck('quantity')->sum();
 
         Log::debug($sales);
+
         return $sales == null ? 0 : $sales;
     }
 
@@ -207,6 +214,7 @@ class Product extends Model
             ->whereDate('created_at', '<=', $stop)
             ->pluck('quantity')->sum();
         Log::debug($sales);
+
         return $sales == null ? 0 : $sales;
     }
 
@@ -215,6 +223,7 @@ class Product extends Model
         $sales = DB::table('defects_products')->where('product_id', $this->id)
             ->whereDate('created_at', '<=', $stop)
             ->pluck('quantity')->sum();
+
         return $sales == null ? 0 : $sales;
     }
 
@@ -223,20 +232,25 @@ class Product extends Model
         $current_date = Carbon::make($date);
         if ($current_date->gt(Carbon::yesterday())) {
             Log::debug('today');
+
             return $this->total_sales_range(Carbon::today(), Carbon::today());
         } else {
             Log::debug('other day ');
+
             return $this->total_sales_range($date, $date);
         }
     }
+
     public function t_morning_sales($date)
     {
         $current_date = Carbon::make($date);
         if ($current_date->gt(Carbon::yesterday())) {
             Log::debug('today');
+
             return $this->total_morning_sales_range(Carbon::today(), Carbon::today());
         } else {
             Log::debug('other day ');
+
             return $this->total_morning_sales_range($date, $date);
         }
     }
@@ -246,31 +260,39 @@ class Product extends Model
         $current_date = Carbon::make($date);
         if ($current_date->gt(Carbon::yesterday())) {
             Log::debug('today');
+
             return $this->total_noon_sales_range(Carbon::today(), Carbon::today());
         } else {
             Log::debug('other day ');
+
             return $this->total_noon_sales_range($date, $date);
         }
     }
+
     public function t_night_sales($date)
     {
         $current_date = Carbon::make($date);
         if ($current_date->gt(Carbon::yesterday())) {
             Log::debug('today');
+
             return $this->total_night_sales_range(Carbon::today(), Carbon::today());
         } else {
             Log::debug('other day ');
+
             return $this->total_night_sales_range($date, $date);
         }
     }
+
     public function t_purchase($date)
     {
         $current_date = Carbon::make($date);
         if ($current_date->gt(Carbon::yesterday())) {
             Log::debug('today');
+
             return $this->total_purchases_range(Carbon::today(), Carbon::today());
         } else {
             Log::debug('other day ');
+
             return $this->total_purchases_range($date, $date);
         }
     }
@@ -280,9 +302,11 @@ class Product extends Model
         $current_date = Carbon::make($date);
         if ($current_date->gt(Carbon::yesterday())) {
             Log::debug('today');
+
             return $this->total_defects_range(Carbon::today(), Carbon::today());
         } else {
             Log::debug('other day ');
+
             return $this->total_defects_range($date, $date);
         }
     }
@@ -290,12 +314,14 @@ class Product extends Model
     public function salesDated()
     {
         $sales = DB::table('sales_product')->where('product_id', $this->id)->pluck('quantity')->sum();
+
         return $sales == null ? 0 : $sales;
     }
 
     public function purchasesDated()
     {
         $sales = DB::table('purchase_product')->where('product_id', $this->id)->pluck('quantity')->sum();
+
         return $sales == null ? 0 : $sales;
     }
 
@@ -303,10 +329,9 @@ class Product extends Model
     {
 
         $sales = DB::table('defects_products')->where('product_id', $this->id)->pluck('quantity')->sum();
+
         return $sales == null ? 0 : $sales;
     }
-
-
 
     // public function sales()
     // {
@@ -331,13 +356,15 @@ class Product extends Model
 
     public function purchases()
     {
-        $sale = DB::select("SELECT sum(quantity) as total FROM purchase_product where product_id = " . $this->id)[0];
+        $sale = DB::select('SELECT sum(quantity) as total FROM purchase_product where product_id = ' . $this->id)[0];
+
         return $sale->total == null ? 0 : $sale->total;
     }
 
     public function defects()
     {
-        $sale = DB::select("SELECT sum(quantity) as total FROM defects_products where product_id = " . $this->id)[0];
+        $sale = DB::select('SELECT sum(quantity) as total FROM defects_products where product_id = ' . $this->id)[0];
+
         return $sale->total == null ? 0 : $sale->total;
     }
 
@@ -373,7 +400,7 @@ class Product extends Model
 
     public function total_defects($date)
     {
-        $sale = DB::select("SELECT sum(quantity*amount) as price, sum(quantity) as quantity FROM defects_products where product_id = " . $this->id . " && Date(created_at) = '" . $date . "'")[0];
+        $sale = DB::select('SELECT sum(quantity*amount) as price, sum(quantity) as quantity FROM defects_products where product_id = ' . $this->id . " && Date(created_at) = '" . $date . "'")[0];
         $sale->price = $sale->price == null ? 0 : $sale->price;
         $sale->quantity = $sale->quantity == null ? 0 : $sale->quantity;
 
@@ -382,7 +409,7 @@ class Product extends Model
 
     public function total_defects_valuation($date)
     {
-        $sale = DB::select("SELECT sum(quantity*amount) as price, sum(quantity) as quantity FROM defects_products where product_id = " . $this->id . " && Date(created_at) <= '" . $date . "'")[0];
+        $sale = DB::select('SELECT sum(quantity*amount) as price, sum(quantity) as quantity FROM defects_products where product_id = ' . $this->id . " && Date(created_at) <= '" . $date . "'")[0];
         $sale->price = $sale->price == null ? 0 : $sale->price;
         $sale->quantity = $sale->quantity == null ? 0 : $sale->quantity;
 
@@ -391,7 +418,7 @@ class Product extends Model
 
     public function total_defects_range($start, $end)
     {
-        $sale = DB::select("SELECT sum(quantity*amount) as price, sum(quantity) as quantity FROM defects_products where product_id = " . $this->id . " && Date(created_at) >= '" . $start . "' " . " && Date(created_at) <= '" . $end . "'")[0];
+        $sale = DB::select('SELECT sum(quantity*amount) as price, sum(quantity) as quantity FROM defects_products where product_id = ' . $this->id . " && Date(created_at) >= '" . $start . "' " . " && Date(created_at) <= '" . $end . "'")[0];
         $sale->price = $sale->price == null ? 0 : $sale->price;
         $sale->quantity = $sale->quantity == null ? 0 : $sale->quantity;
 
@@ -400,7 +427,7 @@ class Product extends Model
 
     public function total_sales_range($start, $end)
     {
-        $sale = DB::select("SELECT sum(quantity*price) as price, sum(quantity) as quantity FROM sales_product where product_id = " . $this->id . " && Date(created_at) >= '" . $start . "' " . " && Date(created_at) <= '" . $end . "'")[0];
+        $sale = DB::select('SELECT sum(quantity*price) as price, sum(quantity) as quantity FROM sales_product where product_id = ' . $this->id . " && Date(created_at) >= '" . $start . "' " . " && Date(created_at) <= '" . $end . "'")[0];
         $sale->price = $sale->price == null ? 0 : $sale->price;
         $sale->quantity = $sale->quantity == null ? 0 : $sale->quantity;
 
@@ -409,9 +436,9 @@ class Product extends Model
 
     public function total_morning_sales_range($start, $end)
     {
-        $sale = DB::select("SELECT sum(quantity*price) as price, sum(quantity) as quantity
+        $sale = DB::select('SELECT sum(quantity*price) as price, sum(quantity) as quantity
                 FROM sales_product
-                WHERE product_id = " . $this->id . "
+                WHERE product_id = ' . $this->id . "
                 AND Date(created_at) >= '" . $start . "'
                 AND Date(created_at) <= '" . $end . "'
                 AND Hour(created_at) >= 7
@@ -428,9 +455,9 @@ class Product extends Model
 
     public function total_noon_sales_range($start, $end)
     {
-        $sale = DB::select("SELECT SUM(quantity*price) AS price, SUM(quantity) AS quantity
+        $sale = DB::select('SELECT SUM(quantity*price) AS price, SUM(quantity) AS quantity
                 FROM sales_product
-                WHERE product_id = " . $this->id . "
+                WHERE product_id = ' . $this->id . "
                 AND DATE(created_at) >= '" . $start . "'
                 AND DATE(created_at) <= '" . $end . "'
                 AND HOUR(created_at) >= 14
@@ -447,9 +474,9 @@ class Product extends Model
 
     public function total_night_sales_range($start, $end)
     {
-        $sale = DB::select("SELECT sum(quantity*price) as price, sum(quantity) as quantity
+        $sale = DB::select('SELECT sum(quantity*price) as price, sum(quantity) as quantity
                 FROM sales_product
-                WHERE product_id = " . $this->id . "
+                WHERE product_id = ' . $this->id . "
                 AND Date(created_at) >= '" . $start . "'
                 AND Date(created_at) <= '" . $end . "'
                 AND Hour(created_at) >= 21
@@ -466,7 +493,7 @@ class Product extends Model
 
     public function total_sales_rangeWT($start, $end)
     {
-        $sale = DB::select("SELECT sum(quantity*price) as price, sum(quantity) as quantity FROM sales_product where product_id = " . $this->id . " && Date(created_at) >= '" . $start . "' " . " && Date(created_at) <= '" . $end . "'")[0];
+        $sale = DB::select('SELECT sum(quantity*price) as price, sum(quantity) as quantity FROM sales_product where product_id = ' . $this->id . " && Date(created_at) >= '" . $start . "' " . " && Date(created_at) <= '" . $end . "'")[0];
         $sale->price = $sale->price == null ? 0 : $sale->price;
         $sale->quantity = $sale->quantity == null ? 0 : $sale->quantity;
 
@@ -475,7 +502,7 @@ class Product extends Model
 
     public function total_purchases_range($start, $end)
     {
-        $sale = DB::select("SELECT sum(quantity*price) as price, sum(quantity) as quantity FROM purchase_product where product_id = " . $this->id . " && Date(created_at) >= '" . $start . "' " . " && Date(created_at) <= '" . $end . "'")[0];
+        $sale = DB::select('SELECT sum(quantity*price) as price, sum(quantity) as quantity FROM purchase_product where product_id = ' . $this->id . " && Date(created_at) >= '" . $start . "' " . " && Date(created_at) <= '" . $end . "'")[0];
         $sale->price = $sale->price == null ? 0 : $sale->price;
         $sale->quantity = $sale->quantity == null ? 0 : $sale->quantity;
 
@@ -484,34 +511,34 @@ class Product extends Model
 
     public function total_purchases($date)
     {
-        $sale = DB::select("SELECT sum(quantity*price) as price, sum(quantity) as quantity FROM purchase_product where product_id = " . $this->id . " && Date(created_at) = '" . $date . "'")[0];
+        $sale = DB::select('SELECT sum(quantity*price) as price, sum(quantity) as quantity FROM purchase_product where product_id = ' . $this->id . " && Date(created_at) = '" . $date . "'")[0];
         $sale->price = $sale->price == null ? 0 : $sale->price;
         $sale->quantity = $sale->quantity == null ? 0 : $sale->quantity;
+
         return $sale;
     }
 
     public function total_purchases_valuation($date)
     {
-        $sale = DB::select("SELECT sum(quantity*price) as price, sum(quantity) as quantity FROM purchase_product where product_id = " . $this->id . " && Date(created_at) <= '" . $date . "'")[0];
+        $sale = DB::select('SELECT sum(quantity*price) as price, sum(quantity) as quantity FROM purchase_product where product_id = ' . $this->id . " && Date(created_at) <= '" . $date . "'")[0];
         $sale->price = $sale->price == null ? 0 : $sale->price;
         $sale->quantity = $sale->quantity == null ? 0 : $sale->quantity;
+
         return $sale;
     }
 
     public function total_sales($date)
     {
-        $sale = DB::select("SELECT sum(quantity*price) as price, sum(quantity) as quantity FROM sales_product where product_id = " . $this->id . " && Date(created_at) = '" . $date . "'")[0];
+        $sale = DB::select('SELECT sum(quantity*price) as price, sum(quantity) as quantity FROM sales_product where product_id = ' . $this->id . " && Date(created_at) = '" . $date . "'")[0];
         $sale->price = $sale->price == null ? 0 : $sale->price;
         $sale->quantity = $sale->quantity == null ? 0 : $sale->quantity;
 
         return $sale;
     }
 
-
-
     public function total_sales_valuation($date)
     {
-        $sale = DB::select("SELECT sum(quantity*price) as price, sum(quantity) as quantity FROM sales_product where product_id = " . $this->id . " && Date(created_at) <= '" . $date . "'")[0];
+        $sale = DB::select('SELECT sum(quantity*price) as price, sum(quantity) as quantity FROM sales_product where product_id = ' . $this->id . " && Date(created_at) <= '" . $date . "'")[0];
         $sale->price = $sale->price == null ? 0 : $sale->price;
         $sale->quantity = $sale->quantity == null ? 0 : $sale->quantity;
 
@@ -521,12 +548,14 @@ class Product extends Model
     public function cp()
     {
         $p = $this->purchase()->orderBy('created_at', 'DESC')->first();
+
         return $p ? $p->price : 0;
     }
 
     public function sp()
     {
         $p = $this->sale()->orderBy('created_at', 'DESC')->first();
+
         return $p ? $p->price : $this->price;
     }
 }

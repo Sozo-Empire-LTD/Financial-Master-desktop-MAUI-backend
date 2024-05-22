@@ -15,4 +15,3 @@ class AddDeletedToStatusColumnInBusinessTable extends Migration
         DB::statement("ALTER TABLE business MODIFY COLUMN status ENUM('active', 'suspended', 'pending') DEFAULT 'pending'");
     }
 }
-

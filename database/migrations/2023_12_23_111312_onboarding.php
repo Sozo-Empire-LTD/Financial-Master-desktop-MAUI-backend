@@ -13,7 +13,7 @@ class Onboarding extends Migration
      */
     public function up()
     {
-        
+
         Schema::create('onboarding', function (Blueprint $table) {
             $table->id();
             $table->integer('business_id');

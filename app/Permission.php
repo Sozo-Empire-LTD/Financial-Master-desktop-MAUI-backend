@@ -6,7 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Permission extends Model
 {
-    public $table = "permission";
+    public $table = 'permission';
+
     public function roles($buisness)
     {
 

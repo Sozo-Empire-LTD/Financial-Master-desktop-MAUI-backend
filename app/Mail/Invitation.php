@@ -12,6 +12,7 @@ class Invitation extends Mailable
     use SerializesModels;
 
     private $data;
+
     /**
      * Create a new message instance.
      *
@@ -31,7 +32,7 @@ class Invitation extends Mailable
     {
         return $this->markdown('email.invitation')->with(
             $this->data
-        )->subject("Invitation from FM")
+        )->subject('Invitation from FM')
             ->to($this->data['email']);
     }
 }

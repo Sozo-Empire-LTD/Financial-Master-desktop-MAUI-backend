@@ -26,9 +26,8 @@ class PromotionController extends Controller
             'q' => null,
             'limit' => 20,
             'to' => date('d/m/Y'),
-            'from' => Carbon::now()->subWeek()->format('d/m/Y')
+            'from' => Carbon::now()->subWeek()->format('d/m/Y'),
         ];
-
 
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
@@ -37,16 +36,18 @@ class PromotionController extends Controller
         } else {
             $promotions = Promotion::with(['products'])->where('business_id', get_b())->paginate(10);
         }
-////        return $promotions->paginate(10);
-//        $title ="All Promotions from ".Carbon::createFromFormat('d/m/Y', $search['from'])->format('d, M Y')." to "
-//            .Carbon::createFromFormat('d/m/Y', $search['to'])->format('d, M Y');
-        $title = "All Promotions";
+        ////        return $promotions->paginate(10);
+        //        $title ="All Promotions from ".Carbon::createFromFormat('d/m/Y', $search['from'])->format('d, M Y')." to "
+        //            .Carbon::createFromFormat('d/m/Y', $search['to'])->format('d, M Y');
+        $title = 'All Promotions';
+
         return view('vendor.shop.promotions.index', compact(['promotions', 'title', 'search']));
     }
 
     public function create()
     {
-        $data['title'] = "Create new Promotion";
+        $data['title'] = 'Create new Promotion';
+
         return view('vendor.shop.promotions.create')->with($data);
     }
 
@@ -54,6 +55,7 @@ class PromotionController extends Controller
     {
         if (empty($request->percentage) && empty($request->amount)) {
             Session::flash('error', 'Either Percentage or Amount must be filled.');
+
             return back();
         }
 
@@ -65,11 +67,10 @@ class PromotionController extends Controller
         $promotion->end_date = $request->end_date;
         $promotion->save();
 
-        session()->flash('success', "Promotion Created ");
+        session()->flash('success', 'Promotion Created ');
 
         return redirect()->to(route('user.shop.promotions.index'));
     }
-
 
     public function shows($promotion_id)
     {
@@ -80,15 +81,17 @@ class PromotionController extends Controller
     {
         $promotion = $this->shows($id);
         $data['promotion'] = $promotion;
-        $data['title'] = "Promotion Details";
+        $data['title'] = 'Promotion Details';
+
         return view('vendor.shop.promotions.show')->with($data);
     }
 
     public function edit($promotion_id)
     {
         $promotion = $this->shows($promotion_id);
-        $data['title'] = "Edit " . $promotion->name;
+        $data['title'] = 'Edit ' . $promotion->name;
         $data['promotion'] = $promotion;
+
         return view('vendor.shop.promotions.edit')->with($data);
     }
 
@@ -98,11 +101,13 @@ class PromotionController extends Controller
         $promotion = $this->shows($promotion_id);
         if (empty($request->percentage) && empty($request->amount)) {
             Session::flash('error', 'Either Percentage or Amount must be filled.');
+
             return back();
         }
         $promotion->fill($request->all());
         $promotion->save();
-        session()->flash('success', "Promotion Updated ");
+        session()->flash('success', 'Promotion Updated ');
+
         return redirect()->back();
     }
 
@@ -110,6 +115,7 @@ class PromotionController extends Controller
     {
         $promotion = $this->shows($promotion_id);
         $promotion->delete();
+
         // Delete all those on the other table
         return redirect()->back();
     }
@@ -117,7 +123,7 @@ class PromotionController extends Controller
     public function promotionProductDelete($product_id, $promotion_id)
     {
         DB::table('product_promotion')->where('product_id', $product_id)->where('promotion_id', $promotion_id)->delete();
-        session()->flash('success', "Product Removed From Promotion ");
+        session()->flash('success', 'Product Removed From Promotion ');
 
         return redirect()->back();
     }
@@ -125,8 +131,9 @@ class PromotionController extends Controller
     public function promotionProductsShow($promotion_id)
     {
         $promotion = $this->shows($promotion_id);
-        $data['title'] = "Assign Products" . $promotion->name;
+        $data['title'] = 'Assign Products' . $promotion->name;
         $data['promotion'] = $promotion;
+
         return view('vendor.shop.promotions.product_promotion')->with($data);
     }
 
@@ -139,13 +146,14 @@ class PromotionController extends Controller
             if ($product->promotions && count($product->promotions) == 0) {
                 DB::table('product_promotion')->insert([
                     'product_id' => $product->id,
-                    'promotion_id' => $request->promotion_id
+                    'promotion_id' => $request->promotion_id,
                 ]);
             }
         }
         $promotion = $this->shows($request->promotion_id);
         $data['promotion'] = $promotion;
-        $data['title'] = "Promotion Details";
+        $data['title'] = 'Promotion Details';
+
         return view('vendor.shop.promotions.show')->with($data);
     }
 }

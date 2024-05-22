@@ -2,24 +2,20 @@
 
 namespace App\Http\Controllers\Vendor;
 
-use App\Liability;
+use App\Business;
+use App\Helpers\CurrencyConverter;
 use App\Http\Controllers\Controller;
 use App\Income;
-use App\Category;
-use App\Imports\IncomeImport;
-use Maatwebsite\Excel\Facades\Excel;
-use DateTime;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Auth;
-use App\Business;
-use Exception;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Session;
+use App\Liability;
 use App\Transactions;
 use Carbon\Carbon;
+use DateTime;
+use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
-use App\Helpers\CurrencyConverter;
 
 class LiabilitiesController extends Controller
 {
@@ -30,7 +26,7 @@ class LiabilitiesController extends Controller
             'limit' => 20,
             'category' => 0,
             'to' => Carbon::now(),
-            'from' => Carbon::now()->subWeek()
+            'from' => Carbon::now()->subWeek(),
         ];
         $liabilities = Business::find(get_b())->liabilities();
 
@@ -42,7 +38,6 @@ class LiabilitiesController extends Controller
             $search['from'] = $request->get('from');
             $liabilities = $liabilities->where('created_at', '>=', Carbon::make($search['from']));
         }
-
 
         if ($request->get('to')) {
             $search['to'] = $request->get('to');
@@ -70,7 +65,8 @@ class LiabilitiesController extends Controller
         $data['search'] = $search;
         $data['liabilities'] = $liabilities->orderBy('id', 'DESC')->paginate($search['limit']);
         //
-        $data['title'] = "Liabilities";
+        $data['title'] = 'Liabilities';
+
         return view('vendor.shop.liabilities.index')->with($data);
     }
 
@@ -86,9 +82,9 @@ class LiabilitiesController extends Controller
                     $dData = $request->input('cart');
 
                     Log::alert($dData);
-                    
+
                     if (count($dData) == 0) {
-                        return redirect()->back()->with('error', "Add at least one expense to cart");
+                        return redirect()->back()->with('error', 'Add at least one expense to cart');
                     }
 
                     foreach ($dData as $item) {
@@ -100,7 +96,7 @@ class LiabilitiesController extends Controller
                         $date = new DateTime();
                         $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
                         $liability->category = $item['category_id'];
-                        $liability->slug = str_replace("/", "", $slug);
+                        $liability->slug = str_replace('/', '', $slug);
                         $liability->logged_by = Auth::user()->id;
                         $liability->business_id = get_b();
                         if (\request('date')) {
@@ -124,18 +120,17 @@ class LiabilitiesController extends Controller
                     return response()->json(['redirect_url' => route('user.liabilities.index'), 'message' => 'New Liabilities saved successfully']);
                 } catch (Exception $e) {
                     DB::rollback();
-                    echo ($e);
+                    echo $e;
                 }
-            } else{
+            } else {
 
             }
         } catch (Exception $e) {
             DB::rollback();
+
             return redirect()->back()->withInput()->with('error', $e->getMessage());
         }
     }
-
-
 
     public function show(Request $request, $slug)
     {
@@ -143,12 +138,10 @@ class LiabilitiesController extends Controller
         if (!$data['liabilities']) {
             abort(404);
         }
-        $data['title'] = "Liability Details";
+        $data['title'] = 'Liability Details';
+
         return view('vendor.shop.liabilities.show')->with($data);
     }
-
-
-
 
     public function update(Request $request, $slug)
     {
@@ -158,7 +151,7 @@ class LiabilitiesController extends Controller
                 'amount' => 'required',
                 'title' => 'required',
                 'date' => 'nullable',
-                'category' => 'required'
+                'category' => 'required',
             ]);
 
             $liabilities->amount = CurrencyConverter::invert($request->amount);
@@ -167,20 +160,18 @@ class LiabilitiesController extends Controller
             $liabilities->title = $request->title;
 
             $liabilities->save();
-            $request->session()->flash('success', "Liabilities updated successfully");
+            $request->session()->flash('success', 'Liabilities updated successfully');
         } else {
-            $request->session()->flash('error', "Not permitted to perform this action");
+            $request->session()->flash('error', 'Not permitted to perform this action');
         }
+
         return redirect()->to(route('user.shop.liabilities.show', $liabilities->slug));
     }
 
-
-
-
     public function create()
     {
-        $data['title'] = "Create Liability";
+        $data['title'] = 'Create Liability';
+
         return view('vendor.shop.liabilities.create')->with($data);
     }
-
 }

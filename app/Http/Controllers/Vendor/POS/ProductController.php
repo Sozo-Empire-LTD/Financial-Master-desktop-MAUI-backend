@@ -2,27 +2,27 @@
 
 namespace App\Http\Controllers\Vendor\POS;
 
-use Illuminate\Validation\Rule;
 use App\Business;
+use App\Category;
+use App\Helpers\CurrencyConverter;
 use App\Http\Controllers\Controller;
 use App\Imports\ProductImport;
 use App\Notifications\ProductExpired;
 use App\Notifications\ProductFinish;
 use App\Product;
-use App\Category;
 use App\Purchase;
 use App\PurchaseProduct;
 use App\User;
-use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
 use DateTime;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Facades\Excel;
-use App\Helpers\CurrencyConverter;
 
 class ProductController extends Controller
 {
@@ -36,12 +36,12 @@ class ProductController extends Controller
     protected $search = [
         'q' => null,
         'limit' => 20,
-        'sort' => 'All'
+        'sort' => 'All',
     ];
 
     /**
-     * Summary of index
-     * @param \Illuminate\Http\Request $request
+     * Summary of index.
+     * @param Request $request
      * @return \Illuminate\View\View|mixed
      */
     public function index(Request $request)
@@ -86,7 +86,7 @@ class ProductController extends Controller
                         });
                         break;
 
-                    // Add more cases as needed for different sorting options
+                        // Add more cases as needed for different sorting options
 
                     default:
                         // Default sorting if 'all' or an unsupported option is selected
@@ -142,7 +142,7 @@ class ProductController extends Controller
             }
         }
 
-        $data['title'] = "Products";
+        $data['title'] = 'Products';
         $data['products'] = $filteredProductsQuery->paginate($search['limit']);
         $data['locations'] = Product::where('shop_id', get_b())->pluck('location')->unique();
         $data['search'] = $search;
@@ -151,15 +151,11 @@ class ProductController extends Controller
         return view('vendor.shop.product.index')->with($data);
     }
 
-
-
     /**
-     * Summary of store
-     * @param \Illuminate\Http\Request $request
+     * Summary of store.
+     * @param Request $request
      * @return \Illuminate\Http\RedirectResponse|mixed
      */
-
-
     public function store(Request $request)
     {
         set_time_limit(0);
@@ -172,10 +168,10 @@ class ProductController extends Controller
 
             // File Details
             $extension = $file->getClientOriginalExtension();
-            $filename = "Products." . $extension;
+            $filename = 'Products.' . $extension;
 
             // Valid File Extensions;
-            $valid_extension = array("csv", "xls", "xlsx");
+            $valid_extension = ['csv', 'xls', 'xlsx'];
 
             if (in_array(strtolower($extension), $valid_extension)) {
                 $collection = Excel::toArray(new ProductImport(), $file);
@@ -185,6 +181,7 @@ class ProductController extends Controller
 
                 if ((count($collection) + $current_product) >= $business_max) {
                     $request->session()->flash('error', __('code.Max Product Exceeded'));
+
                     return redirect()->back()->withInput();
                 }
                 foreach ($collection[0] as $product) {
@@ -221,7 +218,7 @@ class ProductController extends Controller
                         'category_id' => getCategory($product['category_id']),
                         'shop_id' => get_b(),
                         'description' => $product['description'],
-                        'slug' => str_replace("/", "", $slug),
+                        'slug' => str_replace('/', '', $slug),
                         'logged_by' => Auth::user()->id,
                         'image' => $product['image'],
                         'code' => $product['code'],
@@ -230,21 +227,21 @@ class ProductController extends Controller
                         'max' => $productMax,
                         'location' => $product['location'],
                         // code, min, signal, max, location and category_id
-                        'created_at' => $request->date . " 00:00:00"
+                        'created_at' => $request->date . ' 00:00:00',
                     ]);
 
                     if ($product['quantity'] > 0) {
                         $purchase = new Purchase();
-                        $purchase->slug = str_replace("/", "", Hash::make($request->name . $date->format('Y-m-d H:i:s')));
+                        $purchase->slug = str_replace('/', '', Hash::make($request->name . $date->format('Y-m-d H:i:s')));
                         $purchase->shop_id = get_b();
                         $purchase->seller_id = Auth::user()->id;
                         $purchase->amount = $price * $product['quantity'];
                         if ($request->name) {
-                            $purchase->supplier = "Import Products from Template";
+                            $purchase->supplier = 'Import Products from Template';
                         }
 
                         if ($request->date) {
-                            $purchase->created_at = $request->date . " 00:00:00";
+                            $purchase->created_at = $request->date . ' 00:00:00';
                         }
                         $purchase->save();
 
@@ -254,7 +251,7 @@ class ProductController extends Controller
                             'expires_on' => $product['expires_on'],
                             'quantity' => $product['quantity'],
                             'price' => $price,
-                            'created_at' => $request->date . " 00:00:00"
+                            'created_at' => $request->date . ' 00:00:00',
                         ]);
                     }
                 }
@@ -267,12 +264,14 @@ class ProductController extends Controller
         } else {
             if (($current_product) >= $business_max) {
                 $request->session()->flash('error', __('code.Max Product Exceeded'));
+
                 return redirect()->back()->withInput();
             }
             if ($request->code) {
                 $product = Product::where('code', $request->code)->where('shop_id', get_b())->first();
                 if (!empty($product)) {
                     $request->session()->flash('error', "Bar Code Belongs to {$product->name}");
+
                     return redirect()->back()->withInput();
                 }
             }
@@ -285,7 +284,7 @@ class ProductController extends Controller
                             return $query->where('shop_id', get_b())
                                 ->whereNull('deleted_at');
                         })
-                        ->ignore($request->id)
+                        ->ignore($request->id),
                 ],
                 'price' => 'required',
                 'category' => 'required',
@@ -297,7 +296,7 @@ class ProductController extends Controller
             $date = new DateTime();
             $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
             $input = $request->all();
-            $input['slug'] = str_replace("/", "", $slug);
+            $input['slug'] = str_replace('/', '', $slug);
             $input['logged_by'] = Auth::user()->id;
             $input['shop_id'] = get_b();
             $input['category_id'] = $request->category;
@@ -315,22 +314,22 @@ class ProductController extends Controller
 
             $product = Product::create($input);
             DB::commit();
-            return redirect()->to(route('user.shop.products.index'))->with('success', "Product created successfully");
+
+            return redirect()->to(route('user.shop.products.index'))->with('success', 'Product created successfully');
         }
     }
-
 
     public function edit(Request $request, $slug)
     {
         $data['item'] = Product::whereSlug($slug)->first();
-        $data['title'] = "Edit " . $data['item']->name;
+        $data['title'] = 'Edit ' . $data['item']->name;
+
         return view('vendor.shop.product.edit')->with($data);
     }
 
-
     /**
-     * Summary of Show function
-     * @param \Illuminate\Http\Request $request
+     * Summary of Show function.
+     * @param Request $request
      * @param mixed $slug
      * @return \Illuminate\View\View|mixed
      */
@@ -348,7 +347,6 @@ class ProductController extends Controller
         $data['item'] = $product;
         $data['title'] = $data['item']->name;
 
-
         if ($request->type === 'sales') {
             $transactions = $product->sale();
         } elseif ($request->type === 'purchases') {
@@ -362,7 +360,6 @@ class ProductController extends Controller
         if ($request->type) {
             $search['type'] = $request->type;
         }
-
 
         if ($request->get('from')) {
             $search['from'] = $request->get('from');
@@ -378,12 +375,10 @@ class ProductController extends Controller
             ->where('created_at', '<=', Carbon::make($search['to'])->addDay());
 
         $data['search'] = $search;
-        $data['sub_title'] = $search['type'] . " " . "history for " . $product->name . " from   " . Carbon::make($search['from'])->format('d M, Y') . "   to   "
+        $data['sub_title'] = $search['type'] . ' ' . 'history for ' . $product->name . ' from   ' . Carbon::make($search['from'])->format('d M, Y') . '   to   '
             . Carbon::make($search['to'])->format('d M, Y');
 
         $data['transactions'] = $transactions->orderBy('created_at')->paginate($search['limit']);
-
-
 
         /** Movements Start */
         // Retrieve the movements data
@@ -399,7 +394,7 @@ class ProductController extends Controller
 
         // Re-index the movements collection
         $data['movements'] = $filtered_movements->values();
-        /** Movements End */
+        /* Movements End */
 
         Log::debug($movement_collection);
 
@@ -407,12 +402,13 @@ class ProductController extends Controller
     }
 
     /**
-     * Summary of create
+     * Summary of create.
      * @return \Illuminate\View\View|mixed
      */
     public function create()
     {
-        $data['title'] = "Create Product";
+        $data['title'] = 'Create Product';
+
         return view('vendor.shop.product.create')->with($data);
     }
 
@@ -422,7 +418,7 @@ class ProductController extends Controller
         $this->validate($request, [
             'name' => 'required',
             'description' => 'nullable',
-            'category' => 'required'
+            'category' => 'required',
         ]);
 
         $item = Product::whereSlug($slug)->first();
@@ -430,6 +426,7 @@ class ProductController extends Controller
             $product = Product::where('code', $request->code)->where('shop_id', get_b())->first();
             if (!empty($product) && $product->id != $item->id) {
                 $request->session()->flash('error', "Bar Code Belongs to {$product->name}");
+
                 return redirect()->back()->withInput();
             }
         }
@@ -450,18 +447,20 @@ class ProductController extends Controller
             $item->image = $image;
         }
         $item->save();
-        return redirect()->to(route('user.shop.products.show', $slug))->with('success', "Product Updated Successfully !");
+
+        return redirect()->to(route('user.shop.products.show', $slug))->with('success', 'Product Updated Successfully !');
     }
 
     public function destroy(Request $request, $slug)
     {
         $item = Product::whereSlug($slug)->first();
         if ($item->purchase->count() > 0 || $item->sale->count() > 0 || $item->type->count() > 0) {
-            $request->session()->flash('error', "Can not delete this product, it has some saved transactions");
+            $request->session()->flash('error', 'Can not delete this product, it has some saved transactions');
         } else {
             $item->forceDelete();
-            $request->session()->flash('success', "Product deleted successfully");
+            $request->session()->flash('success', 'Product deleted successfully');
         }
+
         return redirect()->back();
     }
 
@@ -469,18 +468,21 @@ class ProductController extends Controller
     {
         $item = Product::find($request);
         if ($item->purchase->count() > 0 || $item->sale->count() > 0 || $item->type->count() > 0) {
-            session()->flash('error', "Can not delete this product, it has some saved transactions");
+            session()->flash('error', 'Can not delete this product, it has some saved transactions');
         } else {
             $item->delete();
-            session()->flash('success', "Product deleted successfully");
+            session()->flash('success', 'Product deleted successfully');
         }
+
         return redirect()->back();
     }
+
     public function restoreProduct()
     {
         $trashedProducts = Product::onlyTrashed()->get();
-        $data['title'] = "Restore Products";
+        $data['title'] = 'Restore Products';
         $data['products'] = $trashedProducts;
+
         return view('vendor.shop.product.restore')->with($data);
     }
 
@@ -489,7 +491,8 @@ class ProductController extends Controller
         $allTrashedProducts = Product::onlyTrashed()->get();
         $product = $allTrashedProducts->where('id', $productId)->first();
         $product->restore();
-        session()->flash('success', "Product restored successfully");
+        session()->flash('success', 'Product restored successfully');
+
         return redirect()->back();
     }
 
@@ -505,7 +508,6 @@ class ProductController extends Controller
             'image' => 'required|image|mimes:jpeg,png,jpg,gif,jpg|max:1024',
         ]);
 
-
         $date = new DateTime();
         $input = $request->all();
         if ($request->file('image') != null) {
@@ -513,7 +515,8 @@ class ProductController extends Controller
             $input['image'] = $image;
         }
         $product = \App\ProductType::create($input);
-        return redirect()->back()->with('success', "Sub Product added Successfully !");
+
+        return redirect()->back()->with('success', 'Sub Product added Successfully !');
     }
 
     public function expiredProducts()

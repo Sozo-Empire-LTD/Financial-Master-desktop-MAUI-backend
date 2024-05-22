@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Vendor\POS;
 
 use App\Business;
+use App\Helpers\CurrencyConverter;
 use App\Http\Controllers\Controller;
 use App\Notifications\ProductExpired;
 use App\Product;
@@ -19,7 +20,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
-use App\Helpers\CurrencyConverter;
 
 class PurchaseController extends Controller
 {
@@ -37,7 +37,7 @@ class PurchaseController extends Controller
             'q' => null,
             'limit' => 20,
             'to' => Carbon::now(),
-            'from' => Carbon::now()->subWeek()
+            'from' => Carbon::now()->subWeek(),
         ];
 
         $purchases = Business::find(get_b())->purchases();
@@ -49,7 +49,6 @@ class PurchaseController extends Controller
         ->select('users.*')
         ->distinct()
         ->get();
-    
 
         if ($request->filled('q')) {
             $search['q'] = $request->input('q');
@@ -98,7 +97,7 @@ class PurchaseController extends Controller
 
         $data['agents'] = $salesAgents;
         $data['search'] = $search;
-        $data['title'] = ucwords(__('general.All Purchases from ')) . Carbon::parse($search['from'])->format('d M, Y') . " to "
+        $data['title'] = ucwords(__('general.All Purchases from ')) . Carbon::parse($search['from'])->format('d M, Y') . ' to '
             . Carbon::parse($search['to'])->format('d M, Y');
 
         $data['purchases'] = $purchases;
@@ -110,13 +109,9 @@ class PurchaseController extends Controller
         return view('vendor.shop.purchase.index', $data);
     }
 
-
-
-
-   
     public function store(Request $request)
     {
-        /** If You Edit please edit PurchaseOrder Purchase Thank */
+        /* If You Edit please edit PurchaseOrder Purchase Thank */
         $this->validate($request, [
             'date' => 'nullable',
             'name' => 'nullable',
@@ -124,14 +119,14 @@ class PurchaseController extends Controller
         ]);
 
         if (count(json_decode($request->data)) == 0) {
-            return redirect()->back()->with('error', "Add at list one product to cart");
+            return redirect()->back()->with('error', 'Add at list one product to cart');
         }
         try {
             DB::beginTransaction();
             $date = new DateTime();
             $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
             $purchase = new Purchase();
-            $purchase->slug = str_replace("/", "", $slug);
+            $purchase->slug = str_replace('/', '', $slug);
             $purchase->shop_id = get_b();
             $purchase->seller_id = Auth::user()->id;
             $purchase->amount = 0;
@@ -140,11 +135,11 @@ class PurchaseController extends Controller
             }
 
             if ($request->date) {
-                $purchase->created_at = $request->date . " 00:00:00";
+                $purchase->created_at = $request->date . ' 00:00:00';
             }
 
             if ($request->date) {
-                $purchase->updated_at = $request->date . " 00:00:00";
+                $purchase->updated_at = $request->date . ' 00:00:00';
             }
             $purchase->save();
 
@@ -166,15 +161,13 @@ class PurchaseController extends Controller
             $purchase->amount = $total;
             $purchase->save();
 
-            foreach ($data as $dc){
-               
+            foreach ($data as $dc) {
+
                 $product = Product::where('id', $dc->id)->first();
-                if ($product){
+                if ($product) {
                     $product->update(['price' => $dc->sale_price]);
                 }
             }
-
-
 
             $transaction = [];
             $transaction['amount'] = $total;
@@ -185,10 +178,10 @@ class PurchaseController extends Controller
             Transactions::create($transaction);
             DB::commit();
 
-            return redirect()->to(route('user.shop.purchase.index'))->with('success', "Purchase saved successfully");
+            return redirect()->to(route('user.shop.purchase.index'))->with('success', 'Purchase saved successfully');
         } catch (\Exception $e) {
             DB::rollback();
-            echo ($e);
+            echo $e;
         }
     }
 
@@ -196,24 +189,28 @@ class PurchaseController extends Controller
     {
         $purchase = Purchase::whereSlug($slug)->first();
         $data['purchase'] = $purchase;
-        $data['title'] = "Edit " . $purchase->name;
+        $data['title'] = 'Edit ' . $purchase->name;
         if ((Auth::user()->hasPermissions(get_b(), 'update_purchases') && $purchase->created_at->isToday()) || Business::find(get_b())->isMine()) {
             return view('vendor.shop.purchase.edit')->with($data);
         }
-        session()->flash("error", "Not allowed to perform this action");
+        session()->flash('error', 'Not allowed to perform this action');
+
         return view('vendor.shop.purchase.show')->with($data);
     }
+
     public function show(Request $request, $slug)
     {
         $purchase = Purchase::whereSlug($slug)->first();
         $data['purchase'] = $purchase;
-        $data['title'] = "Purchases Details";
+        $data['title'] = 'Purchases Details';
+
         return view('vendor.shop.purchase.show')->with($data);
     }
 
     public function create()
     {
-        $data['title'] = "Create new purchases";
+        $data['title'] = 'Create new purchases';
+
         return view('vendor.shop.purchase.create')->with($data);
     }
 
@@ -228,7 +225,7 @@ class PurchaseController extends Controller
             ]);
 
             if (count(json_decode($request->data)) == 0) {
-                return redirect()->back()->with('error', "Add at list one product to cart");
+                return redirect()->back()->with('error', 'Add at list one product to cart');
             }
 
             try {
@@ -244,7 +241,7 @@ class PurchaseController extends Controller
                 }
 
                 if ($request->date) {
-                    $purchase->created_at = $request->date . " 00:00:00";
+                    $purchase->created_at = $request->date . ' 00:00:00';
                 }
 
                 $total = 0;
@@ -256,7 +253,7 @@ class PurchaseController extends Controller
                     $pProduct->expires_on = $d->expires_on;
                     $pProduct->price = CurrencyConverter::invert($d->price);
                     if ($request->date) {
-                        $pProduct->created_at = $request->date . " 00:00:00";
+                        $pProduct->created_at = $request->date . ' 00:00:00';
                     }
                     $pProduct->save();
                     $total += $d->quantity * (CurrencyConverter::invert($d->price));
@@ -266,17 +263,17 @@ class PurchaseController extends Controller
                 $transaction->amount = $total;
                 $transaction->save();
 
-
                 $purchase->amount = $total;
                 $purchase->save();
                 \DB::commit();
             } catch (\Exception $e) {
                 \DB::rollback();
             }
-            $request->session()->flash('success', "Purchase updated successfully");
+            $request->session()->flash('success', 'Purchase updated successfully');
         } else {
-            $request->session()->flash('error', "Not permitted to perform this action");
+            $request->session()->flash('error', 'Not permitted to perform this action');
         }
+
         return redirect()->to(route('user.shop.purchase.show', $purchase->slug));
     }
 
@@ -287,7 +284,7 @@ class PurchaseController extends Controller
             DB::beginTransaction();
             if ($purchase) {
                 $valid = true;
-                $message = "";
+                $message = '';
 
                 foreach ($purchase->purchaseProduct as $purchase_product) {
                     Log::debug('$purchase');
@@ -297,7 +294,7 @@ class PurchaseController extends Controller
                     Log::debug($purchase_product->quantity);
                     if ($purchase_product->product->C_quantity() < $purchase_product->quantity) {
                         $valid = false;
-                        $message = "Cant delete purchase, because some " . $purchase_product->product->name . " has being sold already .";
+                        $message = 'Cant delete purchase, because some ' . $purchase_product->product->name . ' has being sold already .';
                     } else {
                         $purchase_product->delete();
                     }
@@ -307,7 +304,7 @@ class PurchaseController extends Controller
                     Log::debug($purchase);
                     $purchase->delete();
 
-                    session()->flash('success', "Purchase deleted");
+                    session()->flash('success', 'Purchase deleted');
                     DB::commit();
                 } else {
                     session()->flash('error', $message);
@@ -315,7 +312,7 @@ class PurchaseController extends Controller
             }
         } catch (\Exception $e) {
             DB::rollback();
-            session()->flash("error", "Something went wrong");
+            session()->flash('error', 'Something went wrong');
         }
 
         return redirect()->to(route('user.shop.purchase.index'));
@@ -324,17 +321,18 @@ class PurchaseController extends Controller
     public function purchaseOrder()
     {
         return redirect()->action('Vendor\POS\PurchaseOrderController@index');
+
         return redirect()->to(route('user.shop.purchase_order.store', ['name' => 'name']));
         Log::debug(get_b());
         $products = Product::where('shop_id', get_b())->get();
         if (count($products) == 0) {
-            session()->flash('error', "Please Add Products to this business");
+            session()->flash('error', 'Please Add Products to this business');
 
             return redirect()->to(route('user.shop.products.index'));
         }
         $purchase_order = PurchaseOrder::create([
             'user_id' => Auth::id(),
-            'business_id' => get_b()
+            'business_id' => get_b(),
         ]);
         $final = [];
         foreach ($products as $product) {
@@ -365,7 +363,6 @@ class PurchaseController extends Controller
             }
         }
         Session::put('purchase_order', $final);
-
 
         return redirect('/pos/stock/vendor/purchase_order');
     }
@@ -429,7 +426,8 @@ class PurchaseController extends Controller
 
         return $new_purchase_array;
     }
-        // purchase onboarding
+
+    // purchase onboarding
     public function onboarding(Request $request)
     {
         $business_id = get_b();

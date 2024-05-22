@@ -14,8 +14,9 @@ class CompanyController extends Controller
     protected $search = [
         'q' => null,
         'limit' => 20,
-        'sort' => 'quantity'
+        'sort' => 'quantity',
     ];
+
     public function index(Request $request)
     {
         $search = $this->search;
@@ -34,15 +35,17 @@ class CompanyController extends Controller
             }
         }
 
-        $data['title'] = "Companies";
+        $data['title'] = 'Companies';
         $data['companies'] = $companies->paginate($search['limit']);
         $data['search'] = $search;
+
         return view('vendor.shop.debt_company.index')->with($data);
     }
 
     public function create()
     {
-        $data['title'] = "Create Company";
+        $data['title'] = 'Create Company';
+
         return view('vendor.shop.debt_company.create')->with($data);
     }
 
@@ -56,6 +59,7 @@ class CompanyController extends Controller
             'description' => $request->description,
             'business_id' => get_b(),
         ]);
+
         return redirect()->to(route('user.shop.companies.index'));
     }
 
@@ -65,10 +69,9 @@ class CompanyController extends Controller
             'q' => null,
             'limit' => 20,
             'to' => Carbon::now(),
-            'from' => Carbon::now()->subWeek()
+            'from' => Carbon::now()->subWeek(),
         ];
         $debts = Debt::with(['customer', 'company'])->where('company_id', $company_id);
-
 
         if ($request->get('limit')) {
             $search['limit'] = $request->get('limit');
@@ -78,7 +81,6 @@ class CompanyController extends Controller
             $search['from'] = $request->get('from');
             $debts = $debts->where('updated_at', '>=', Carbon::make($search['from']));
         }
-
 
         if ($request->get('to')) {
             $search['to'] = $request->get('to');
@@ -91,6 +93,7 @@ class CompanyController extends Controller
         $data['customers'] = $customers;
         $data['debts'] = $debts->paginate($search['limit']);
         $data['search'] = $search;
+
         return view('vendor.shop.debt_company.show')->with($data);
     }
 
@@ -99,6 +102,7 @@ class CompanyController extends Controller
         $company = Company::findOrFail($company_id);
         $data['title'] = "Edit {$company->name} Company";
         $data['item'] = $company;
+
         return view('vendor.shop.debt_company.edit')->with($data);
     }
 
@@ -110,6 +114,7 @@ class CompanyController extends Controller
         $company = Company::findOrFail($company_id);
         $company->fill($request->all());
         $company->save();
+
         return redirect()->to(route('user.shop.companies.index'));
     }
 
@@ -119,6 +124,7 @@ class CompanyController extends Controller
 
         // Delete Customers
         $company->delete();
+
         return redirect()->to(route('user.shop.companies.index'));
     }
 }

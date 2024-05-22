@@ -13,7 +13,7 @@ class Sales extends Model
         'status',
         'amount',
         'client_name',
-        'type'
+        'type',
     ];
 
     public function products()
@@ -42,8 +42,10 @@ class Sales extends Model
         foreach ($this->salesProduct()->get() as $sale) {
             $total += $sale->price * $sale->quantity;
         }
+
         return $total;
     }
+
     public function user()
     {
         return $this->belongsTo(User::class, 'agent_id');

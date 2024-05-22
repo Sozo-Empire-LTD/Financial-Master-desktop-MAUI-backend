@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Illuminate\Support\Str;
-use Carbon\Carbon;
 use App\Mail\ResetEmail;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 class ForgotPasswordController extends Controller
 {
@@ -30,8 +30,9 @@ class ForgotPasswordController extends Controller
             $data['link'] = $link;
             Mail::to($email)->send(new ResetEmail($data));
         } catch (\Exception $e) {
-            echo ($e);
+            echo $e;
         }
+
         return true;
     }
 
@@ -47,7 +48,7 @@ class ForgotPasswordController extends Controller
         \DB::table('password_resets')->insert([
             'email' => $email,
             'token' => Str::random(64),
-            'created_at' => Carbon::now()
+            'created_at' => Carbon::now(),
         ]);
         $tokenData = \DB::table('password_resets')
             ->where('email', $email)->first();
@@ -58,8 +59,6 @@ class ForgotPasswordController extends Controller
             return redirect()->back()->with('error', 'Network error, Contact System administrator');
         }
     }
-
-
 
     public function showLinkRequestForm()
     {

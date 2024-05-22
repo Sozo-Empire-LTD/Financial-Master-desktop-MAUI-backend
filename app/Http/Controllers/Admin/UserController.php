@@ -10,7 +10,7 @@ class UserController extends Controller
 {
     protected $search = [
         'q' => null,
-        'limit' => 20
+        'limit' => 20,
     ];
 
     public function index(Request $request)
@@ -27,24 +27,27 @@ class UserController extends Controller
         if ($request->get('limit')) {
             $search['limit'] = $request->get('limit');
         }
-        $data['title'] = "Users";
+        $data['title'] = 'Users';
         $data['users'] = $users->where('root', '!=', 's_admin')->paginate($search['limit']);
         $data['search'] = $search;
+
         return view('admin.users.index')->with($data);
     }
 
     public function status($slug)
     {
-        $user = \App\User::whereSlug($slug)->first();
-        $data['title'] = "Users - " . $user->first_name;
+        $user = User::whereSlug($slug)->first();
+        $data['title'] = 'Users - ' . $user->first_name;
         $data['user'] = $user;
         $data['businesses'] = $user->business()->paginate(10);
+
         return view('admin.users.show')->with($data);
     }
 
     public function update()
     {
-        $data['title'] = "Organisation";
+        $data['title'] = 'Organisation';
+
         return view('admin.users.show')->with($data);
     }
 

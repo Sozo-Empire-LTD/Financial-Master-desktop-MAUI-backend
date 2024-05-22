@@ -46,7 +46,6 @@ class InventoryCategoriesSeeder extends Seeder
             ['name' => 'Rebates and Discounts Recovered', 'slug' => 'r_d_recovered', 'description' => 'Rebates and Discounts Recovered', 'type' => 'income'],
             ['name' => 'Other Income', 'slug' => 'other_income', 'description' => 'Other Income', 'type' => 'income'],
 
-
             ['name' => 'Cost of Goods Sold (COGS)', 'slug' => 'cogs', 'description' => 'Cost of Goods Sold (COGS)', 'type' => 'expense'],
             ['name' => 'Labor Costs', 'slug' => 'labor_costs', 'description' => 'Labor Costs', 'type' => 'expense'],
             ['name' => 'Rent or Lease Expenses', 'slug' => 'rent_or_lease', 'description' => 'Rent or Lease Expenses', 'type' => 'expense'],
@@ -71,7 +70,6 @@ class InventoryCategoriesSeeder extends Seeder
             ['name' => 'Inventory Costs', 'slug' => 'inventory_costs', 'description' => 'Inventory Costs', 'type' => 'expense'],
             ['name' => 'Packaging Expenses', 'slug' => 'packaging_expenses', 'description' => 'Packaging Expenses', 'type' => 'expense'],
             ['name' => 'Other Expenses', 'slug' => 'other_expenses', 'description' => 'Other Expenses', 'type' => 'expense'],
-
 
         ];
 

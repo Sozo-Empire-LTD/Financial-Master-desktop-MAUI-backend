@@ -10,7 +10,7 @@ class AdminController extends Controller
 {
     protected $search = [
         'q' => null,
-        'limit' => 20
+        'limit' => 20,
     ];
 
     public function index(Request $request)
@@ -27,24 +27,26 @@ class AdminController extends Controller
         if ($request->get('limit')) {
             $search['limit'] = $request->get('limit');
         }
-           $data['title'] = "Admin account";
-           $data['users'] = $users->where('root', 's_admin')->paginate($search['limit']);
-           $data['search'] = $search;
-           return view('admin.admins.index')->with($data);
+        $data['title'] = 'Admin account';
+        $data['users'] = $users->where('root', 's_admin')->paginate($search['limit']);
+        $data['search'] = $search;
+
+        return view('admin.admins.index')->with($data);
     }
 
     public function show($slug)
     {
-            $user = \App\User::whereSlug($slug)->first();
-            $data['title'] = "Users - " . $user->first_name;
-            $data['user'] = $user;
-            $data['businesses'] = $user->business()->paginate(10);
-            return view('admin.admins.show')->with($data);
+        $user = User::whereSlug($slug)->first();
+        $data['title'] = 'Users - ' . $user->first_name;
+        $data['user'] = $user;
+        $data['businesses'] = $user->business()->paginate(10);
+
+        return view('admin.admins.show')->with($data);
     }
 
     public function update(Request $request, $slug)
     {
-        $user = \App\User::whereSlug($slug)->first();
+        $user = User::whereSlug($slug)->first();
         if (!$user) {
             abort(404);
         }
@@ -59,6 +61,7 @@ class AdminController extends Controller
         } else {
             $request->session()->flash('error', 'Cant Perform this action to this user');
         }
+
         return redirect()->back();
     }
 
@@ -74,24 +77,26 @@ class AdminController extends Controller
         ]);
 
         $date = new \DateTime();
-        $user = new \App\User();
+        $user = new User();
         $user->first_name = $request->first_name;
         $user->last_name = $request->last_name;
         $user->phone = $request->phone;
         $user->email = $request->email;
-        $user->photo = "default.png";
+        $user->photo = 'default.png';
         $user->root = request('root', 's_admin');
         $user->logged_by = \Auth::user()->id;
-        $user->slug = str_replace("/", "", \Hash::make($request->name . $date->format('Y-m-d H:i:s')));
+        $user->slug = str_replace('/', '', \Hash::make($request->name . $date->format('Y-m-d H:i:s')));
         $user->password = \Hash::make($request->password);
         $user->save();
         $request->session()->flash('success', 'Admin Created Successfully');
+
         return redirect()->route('admin.account.index');
     }
 
     public function create(Request $request)
     {
-        $data['title'] = "Create admin account";
+        $data['title'] = 'Create admin account';
+
         return view('admin.admins.create')->with($data);
     }
 }

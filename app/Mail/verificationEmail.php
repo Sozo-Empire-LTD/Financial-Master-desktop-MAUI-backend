@@ -32,7 +32,7 @@ class verificationEmail extends Mailable
     {
         return $this->markdown('email.verificationemail')->with([
             'data' => $this->data,
-        ])->subject("Verify FM customer account")
+        ])->subject('Verify FM customer account')
             ->to($this->data['email']);
     }
 }

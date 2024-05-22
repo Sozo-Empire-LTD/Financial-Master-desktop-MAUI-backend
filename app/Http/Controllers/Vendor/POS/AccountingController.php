@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\Vendor\POS;
 
-use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
 use App\Business;
-use Illuminate\Support\Facades\DB;
 use App\Category;
 use App\Expenses;
+use App\Http\Controllers\Controller;
 use App\Product;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class AccountingController extends Controller
 {
@@ -31,12 +31,10 @@ class AccountingController extends Controller
         $data['sales'] = $business->sales()->where('status', 'paid')->get()->sum('amount');
         $data['expenses'] = Business::find(get_b())->expenses()->where('status', 'spent')->get()->sum('amount');
 
-
         // tax
         $taxExpId = DB::table('inventory_categories')->where('slug', 'taxes')->first()->id;
         $taxExp = Category::whereIn('category_id', [$taxExpId])->get();
         $data['tax'] = Expenses::whereIn('expenses_category', $taxExp->pluck('id')->toArray())->sum('amount');
-
 
         $prepaidId = DB::table('inventory_categories')->where('slug', 'prepaid')->value('id');
         $ppeId = DB::table('inventory_categories')->where('slug', 'pp$e')->value('id');
@@ -50,8 +48,6 @@ class AccountingController extends Controller
         $sDebtId = DB::table('inventory_categories')->where('slug', 's_debts')->value('id');
         $otherLId = DB::table('inventory_categories')->where('slug', 'other_liabilities')->value('id');
 
-
-
         $data['cash'] = $data['sales'] + $data['incomes'];
         $data['debts'] = Business::find(get_b())->debts()->where('status', 'PENDING')->get()->sum('amount');
         $data['prepaid'] = Business::find(get_b())->assets()->where('category', $prepaidId)->get()->sum('amount');
@@ -63,11 +59,10 @@ class AccountingController extends Controller
         $data['l_investment'] = Business::find(get_b())->assets()->where('category', $lInvestId)->get()->sum('amount');
 
         $data['other'] = Business::find(get_b())->assets()->where('category', $otherAId)->get()->sum('amount');
-        $data['t_asset_a'] = $data['cash'] + $data['prepaid'] + $data['s_investment'] + $data['debts'] + $data['s_investment'] ;
+        $data['t_asset_a'] = $data['cash'] + $data['prepaid'] + $data['s_investment'] + $data['debts'] + $data['s_investment'];
         $data['t_asset_b'] = $data['ppe'] + $data['l_investment'] + $data['v_assets'];
 
         $data['t_assets'] = $data['t_asset_a'] + $data['t_asset_b'];
-
 
         $data['s_debts'] = Business::find(get_b())->liabilities()->where('category', $sDebtId)->get()->sum('amount');
         $data['l_debts'] = Business::find(get_b())->liabilities()->where('category', $sDebtId)->get()->sum('amount');
@@ -75,18 +70,16 @@ class AccountingController extends Controller
 
         $data['others'] = Business::find(get_b())->liabilities()->where('category', $otherLId)->get()->sum('amount');
 
-//         $data['t_liab_a'] = $data['s_debts'] + $data['expenses'];
+        //         $data['t_liab_a'] = $data['s_debts'] + $data['expenses'];
         // add stock borrow later when calculated
-//         $data['t_liab_b'] = $data['l_debts'] + $data['tax'] + $data['others'];
-//         $data['t_liab'] = $data['t_liab_a'] + $data['t_liab_b'];
-
-
+        //         $data['t_liab_b'] = $data['l_debts'] + $data['tax'] + $data['others'];
+        //         $data['t_liab'] = $data['t_liab_a'] + $data['t_liab_b'];
 
         $products = Product::all();
 
         // Iterate over each product
-        $Inventory = 0 ;
-        $cogs = 0 ;
+        $Inventory = 0;
+        $cogs = 0;
         $grossp = 0;
         $stockborrow = 0;
 
@@ -126,20 +119,19 @@ class AccountingController extends Controller
                 }
             }
             foreach ($purchaseRecords as $purchaseRecord) {
-                $InventoryValue = $purchaseRecord->quantity * $purchaseRecord->price ;
-                $Inventory += $InventoryValue ;
+                $InventoryValue = $purchaseRecord->quantity * $purchaseRecord->price;
+                $Inventory += $InventoryValue;
             }
 
             // Calculate the profit for this product
             $profit = $product->price * $salesQty - $totalPurchasePrice;
-            $grossp += $profit ;
+            $grossp += $profit;
 
             if ($product->C_quantity() < 0) {
                 $neg = $product->C_quantity() * $product->price;
                 $stockborrow += $neg;
-            };
+            }
         }
-
 
         $data['Inventory'] = $Inventory + $data['incomes'] + $data['t_assets'];
 
@@ -151,10 +143,11 @@ class AccountingController extends Controller
         $data['EndingInventory'] = $EndingInventory;
         $data['grossp'] = $grossp;
 
-        $data['commonS'] = $Inventory ;
+        $data['commonS'] = $Inventory;
         $data['retainedE'] = $data['commonS'] - $data['expenses'] - $data['t_liab'];
         $data['tsEquity'] = $data['commonS'];
-        $data['title'] = "Balance Sheet Report";
+        $data['title'] = 'Balance Sheet Report';
+
         return view('vendor.shop.accounting.balance_sheet_report')->with($data);
     }
 
@@ -165,7 +158,7 @@ class AccountingController extends Controller
         $incomes = Business::find(get_b())->incomes()->get()->sum('amount');
         $data['purchases'] = Business::find(get_b())->purchases()->where('status', 'paid')->get()->sum('amount');
 
-     // COST OF SERVICE ID
+        // COST OF SERVICE ID
         // Retrieve the IDs of the inventory categories
         $laborCostId = DB::table('inventory_categories')->where('slug', 'labor_costs')->value('id');
         $swSubscriptionId = DB::table('inventory_categories')->where('slug', 'lsoftware_subs_licenses')->value('id');
@@ -179,8 +172,7 @@ class AccountingController extends Controller
 
         $expenseRecords = Expenses::whereIn('expenses_category', $categoryRecords->pluck('id'))->get()->sum('amount');
 
-
-    // OPERATING EXPENSES
+        // OPERATING EXPENSES
         // Retrieve the IDs of the inventory categories
         $rentOrLeaseId = DB::table('inventory_categories')->where('slug', 'rent_or_lease')->first()->id;
         $utilitiesId = DB::table('inventory_categories')->where('slug', 'utilities_expenses')->first()->id;
@@ -215,7 +207,6 @@ class AccountingController extends Controller
         $data['employeeB'] = Expenses::whereIn('expenses_category', $employeeBC->pluck('id')->toArray())->sum('amount');
         $data['marketingExp'] = Expenses::whereIn('expenses_category', $marketingExpC->pluck('id')->toArray())->sum('amount');
 
-
         // TAX EXPENSE
         $taxExpId = DB::table('inventory_categories')->where('slug', 'taxes')->first()->id;
         $taxExp = Category::whereIn('category_id', [$taxExpId])->get();
@@ -234,10 +225,10 @@ class AccountingController extends Controller
 
         $data['expenseRecords'] = $expenseRecords + $data['purchases'];
         $data['revenue'] = $sales + $incomes;
-        $data['title'] = "Profit Loss Statement";
+        $data['title'] = 'Profit Loss Statement';
+
         return view('vendor.shop.accounting.profit_loss_statement')->with($data);
     }
-
 
     /**
      * Show the form for creating a new resource.
@@ -252,7 +243,7 @@ class AccountingController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param \Illuminate\Http\Request $request
+     * @param Request $request
      * @return \Illuminate\Http\Response
      */
     public function store(Request $request)
@@ -285,7 +276,7 @@ class AccountingController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param \Illuminate\Http\Request $request
+     * @param Request $request
      * @param int $id
      * @return \Illuminate\Http\Response
      */

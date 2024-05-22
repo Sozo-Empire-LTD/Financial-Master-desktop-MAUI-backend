@@ -5,8 +5,8 @@
 namespace App\Helpers;
 
 use App\Business;
-use App\Currency;
 use App\BusinessRate;
+use App\Currency;
 
 class CurrencyConverter
 {
@@ -40,7 +40,7 @@ class CurrencyConverter
                         case 4:
                             $currencyName = 'EUR';
                             break;
-                        // Add more cases as needed
+                            // Add more cases as needed
                     }
 
                     return $currencyName === $toCurrency;
@@ -60,9 +60,11 @@ class CurrencyConverter
             if ($conversionRate) {
                 // Convert using the fetched rate
                 $convertedAmount = $amount * $conversionRate;
+
                 return round($convertedAmount, 2);
             } else {
                 logger()->warning('Default currency rate not found in the database.');
+
                 return round($amount, 2);
             }
         }
@@ -77,7 +79,6 @@ class CurrencyConverter
 
         return $business->business_currency;
     }
-
 
     public static function invert($amount)
     {
@@ -116,10 +117,12 @@ class CurrencyConverter
         if ($conversionRate) {
             // Convert using the fetched rate
             $convertedAmount = $amount / $conversionRate;
+
             return round($convertedAmount, 2);
         } else {
             // Log a warning if the target currency is not found in the database
             logger()->warning('Target currency not found in the database.');
+
             // You may want to return the original amount or handle this case differently
             return round($amount, 2);
         }
@@ -163,10 +166,12 @@ class CurrencyConverter
         if ($conversionRate) {
             // Convert using the fetched rate
             $convertedAmount = $amount / $conversionRate;
+
             return round($convertedAmount, 2);
         } else {
             // Log a warning if the source currency is not found in the database
             logger()->warning('Source currency not found in the database.');
+
             // You may want to return the original amount or handle this case differently
             return round($amount, 2);
         }

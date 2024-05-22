@@ -2,12 +2,12 @@
 
 namespace App\Jobs;
 
+use App\Mail\verificationEmail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use App\Mail\verificationEmail;
 use Illuminate\Support\Facades\Mail;
 
 class SendVerification implements ShouldQueue
@@ -38,7 +38,7 @@ class SendVerification implements ShouldQueue
         $unverifiedUsers = \DB::table('users')->where('status', '!=', 'active')->get();
         foreach ($unverifiedUsers as $user) {
             $tokenData = \DB::table('verify_user')->where('email', $user->email)->first();
-            $link = route('user.verify.account', [$tokenData->token,urlencode($user->email)]);
+            $link = route('user.verify.account', [$tokenData->token, urlencode($user->email)]);
             if ($tokenData) {
                 $data['link'] = $link;
                 $data['email'] = $user->email;

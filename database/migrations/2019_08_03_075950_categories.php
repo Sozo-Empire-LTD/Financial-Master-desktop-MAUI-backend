@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
 class Categories extends Migration
 {
@@ -22,7 +22,7 @@ class Categories extends Migration
             $table->string('slug')->unique();
             $table->text('description')->nullable();
             $table->integer('category_id')->nullable();
-            $table->enum('type', ['income','expense','product']);
+            $table->enum('type', ['income', 'expense', 'product']);
             $table->string('image_name')->nullable();
             $table->integer('logged_by');
             $table->timestamps();

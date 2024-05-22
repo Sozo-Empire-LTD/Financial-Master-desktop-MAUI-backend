@@ -19,7 +19,6 @@ class CreateLiabilitiesTable extends Migration
         });
     }
 
-
     public function down()
     {
         Schema::dropIfExists('liabilities');

@@ -6,5 +6,5 @@ use Illuminate\Database\Eloquent\Model;
 
 class SuperAdmin extends Model
 {
-    public $table = "super_admin";
+    public $table = 'super_admin';
 }

@@ -2,23 +2,23 @@
 
 namespace App\Http\Controllers\Vendor;
 
-use App\Http\Controllers\Controller;
-use App\Income;
-use App\Category;
-use App\Imports\IncomeImport;
-use Maatwebsite\Excel\Facades\Excel;
-use DateTime;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Auth;
 use App\Business;
-use Exception;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Session;
+use App\Category;
+use App\Helpers\CurrencyConverter;
+use App\Http\Controllers\Controller;
+use App\Imports\IncomeImport;
+use App\Income;
 use App\Transactions;
 use Carbon\Carbon;
+use DateTime;
+use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
-use App\Helpers\CurrencyConverter;
+use Illuminate\Support\Facades\Session;
+use Maatwebsite\Excel\Facades\Excel;
 
 class IncomeController extends Controller
 {
@@ -37,7 +37,7 @@ class IncomeController extends Controller
             'limit' => 20,
             'category' => 0,
             'to' => Carbon::now(),
-            'from' => Carbon::now()->subWeek()
+            'from' => Carbon::now()->subWeek(),
         ];
         $incomes = Business::find(get_b())->incomes();
 
@@ -49,7 +49,6 @@ class IncomeController extends Controller
             $search['from'] = $request->get('from');
             $incomes = $incomes->where('created_at', '>=', Carbon::make($search['from']));
         }
-
 
         if ($request->get('to')) {
             $search['to'] = $request->get('to');
@@ -74,8 +73,9 @@ class IncomeController extends Controller
             $data['onboardStatus'] = 0;
         }
         $data['search'] = $search;
-        $data['title'] = "All Income";
+        $data['title'] = 'All Income';
         $data['incomes'] = $incomes->orderBy('id', 'DESC')->paginate($search['limit']);
+
         return view('vendor.income.index')->with($data);
     }
 
@@ -91,10 +91,10 @@ class IncomeController extends Controller
 
                 // File Details
                 $extension = $file->getClientOriginalExtension();
-                $filename = "Incomes." . $extension;
+                $filename = 'Incomes.' . $extension;
 
                 // Valid File Extensions;
-                $valid_extension = array("csv", "xls", "xlsx");
+                $valid_extension = ['csv', 'xls', 'xlsx'];
 
                 if (in_array(strtolower($extension), $valid_extension)) {
                     $collection = Excel::toArray(new IncomeImport(), $file);
@@ -125,7 +125,7 @@ class IncomeController extends Controller
                                 'category_id' => null, // You may set the parent category ID if applicable
                                 'business_id' => $businessId,
                                 'description' => 'Description for the new category', // You may customize this
-                                'slug' => str_replace("/", "", $slug),
+                                'slug' => str_replace('/', '', $slug),
                                 'type' => $categoryType,
                                 'logged_by' => Auth::user()->id,
                             ]);
@@ -136,7 +136,7 @@ class IncomeController extends Controller
                         $date = new DateTime();
                         $slug = Hash::make($income['title'] . $date->format('Y-m-d H:i:s'));
                         $income['income_category'] = $catId;
-                        $income['slug'] = str_replace("/", "", $slug);
+                        $income['slug'] = str_replace('/', '', $slug);
                         $income['business_id'] = $businessId;
                         $income['logged_by'] = Auth::user()->id;
 
@@ -145,7 +145,7 @@ class IncomeController extends Controller
 
                     DB::commit();
 
-                    return redirect()->to(route('user.income.index'))->with('success', "Incomes imported successfully");
+                    return redirect()->to(route('user.income.index'))->with('success', 'Incomes imported successfully');
                 } else {
                     Session::flash('error', 'Invalid File Extension.');
                 }
@@ -155,9 +155,9 @@ class IncomeController extends Controller
                     $dData = $request->input('cart');
 
                     Log::alert($dData);
-                    
+
                     if (count($dData) == 0) {
-                        return redirect()->back()->with('error', "Add at list one expense to cart");
+                        return redirect()->back()->with('error', 'Add at list one expense to cart');
                     }
 
                     foreach ($dData as $item) {
@@ -169,7 +169,7 @@ class IncomeController extends Controller
                         $date = new DateTime();
                         $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
                         $income->income_category = $item['category_id'];
-                        $income->slug = str_replace("/", "", $slug);
+                        $income->slug = str_replace('/', '', $slug);
                         $income->logged_by = Auth::user()->id;
                         $income->business_id = get_b();
                         if (\request('date')) {
@@ -189,21 +189,19 @@ class IncomeController extends Controller
 
                     DB::commit();
 
-                   
                     return response()->json(['redirect_url' => route('user.income.index'), 'message' => 'New Incomes saved successfully']);
 
                 } catch (Exception $e) {
                     DB::rollback();
-                    echo ($e);
+                    echo $e;
                 }
             }
         } catch (Exception $e) {
             DB::rollback();
+
             return redirect()->back()->withInput()->with('error', $e->getMessage());
         }
     }
-
-   
 
     public function show(Request $request, $slug)
     {
@@ -211,20 +209,22 @@ class IncomeController extends Controller
         if (!$data['income']) {
             abort(404);
         }
-        $data['title'] = "Income Details";
+        $data['title'] = 'Income Details';
+
         return view('vendor.income.show')->with($data);
     }
 
     public function create()
     {
-        $data['title'] = "Create Income";
+        $data['title'] = 'Create Income';
+
         return view('vendor.income.create')->with($data);
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * @param \Illuminate\Http\Request $request
+     * @param Request $request
      * @param int $slug
      * @return \Illuminate\Http\Response
      */
@@ -236,7 +236,7 @@ class IncomeController extends Controller
                 'amount' => 'required',
                 'title' => 'required',
                 'date' => 'nullable',
-                'income_category' => 'required'
+                'income_category' => 'required',
             ]);
 
             $income->amount = CurrencyConverter::invert($request->amount);
@@ -245,17 +245,18 @@ class IncomeController extends Controller
             $income->title = $request->title;
 
             $income->save();
-            $request->session()->flash('success', "Income updated successfully");
+            $request->session()->flash('success', 'Income updated successfully');
         } else {
-            $request->session()->flash('error', "Not permitted to perform this action");
+            $request->session()->flash('error', 'Not permitted to perform this action');
         }
+
         return redirect()->to(route('user.income.show', $income->slug));
     }
 
     /**
      * Delete the specified resource in storage.
      *
-     * @param \Illuminate\Http\Request $request
+     * @param Request $request
      * @param int $slug
      * @return \Illuminate\Http\Response
      */
@@ -267,22 +268,24 @@ class IncomeController extends Controller
             DB::beginTransaction();
             if ($income) {
                 $valid = true;
-                $message = "";
+                $message = '';
 
                 if ($valid) {
                     $income->delete();
-                    session()->flash("success", "Income deleted");
+                    session()->flash('success', 'Income deleted');
                     DB::commit();
                 } else {
-                    session()->flash("error", "$message");
+                    session()->flash('error', "$message");
                 }
             }
         } catch (Exception $e) {
             DB::rollBack();
-            session()->flash("error", "Something went wrong");
+            session()->flash('error', 'Something went wrong');
         }
+
         return redirect()->to(route('user.income.index'));
     }
+
     // income onboarding
     public function onboarding(Request $request)
     {

@@ -2,22 +2,22 @@
 
 namespace App\Http\Controllers\Vendor;
 
+use App\Category;
 use App\Expenses;
+use App\Helpers\CurrencyConverter;
 use App\Http\Controllers\Controller;
+use App\Imports\ExpenseImport;
+use App\Transactions;
+use Carbon\Carbon;
+use DateTime;
 use Exception;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
-use App\Transactions;
-use Illuminate\Support\Facades\Session;
-use DateTime;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
-use App\Category;
-use App\Imports\ExpenseImport;
+use Illuminate\Support\Facades\Session;
 use Maatwebsite\Excel\Facades\Excel;
-use App\Helpers\CurrencyConverter;
 
 class ExpensesController extends Controller
 {
@@ -37,7 +37,7 @@ class ExpensesController extends Controller
             'limit' => 20,
             'category' => 0,
             'to' => Carbon::now(),
-            'from' => Carbon::now()->subWeek()
+            'from' => Carbon::now()->subWeek(),
         ];
         $expenses = \App\Business::find(get_b())->expenses();
 
@@ -76,8 +76,9 @@ class ExpensesController extends Controller
             $data['onboardStatus'] = 0;
         }
         $data['search'] = $search;
-        $data['title'] = "All Expenses";
+        $data['title'] = 'All Expenses';
         $data['expenses'] = $expenses->orderBy('id', 'DESC')->paginate($search['limit']);
+
         // $data['expenses'] = \App\Business::find(get_b())->expenses()->orderBy('id', 'DESC')->paginate(10);
         return view('vendor.expenses.index')->with($data);
     }
@@ -94,10 +95,10 @@ class ExpensesController extends Controller
 
                 // File Details
                 $extension = $file->getClientOriginalExtension();
-                $filename = "Expenses." . $extension;
+                $filename = 'Expenses.' . $extension;
 
                 // Valid File Extensions;
-                $valid_extension = array("csv", "xls", "xlsx");
+                $valid_extension = ['csv', 'xls', 'xlsx'];
 
                 if (in_array(strtolower($extension), $valid_extension)) {
                     $collection = Excel::toArray(new ExpenseImport(), $file);
@@ -128,7 +129,7 @@ class ExpensesController extends Controller
                                 'category_id' => null, // You may set the parent category ID if applicable
                                 'business_id' => $businessId,
                                 'description' => 'Description for the new category', // You may customize this
-                                'slug' => str_replace("/", "", $slug),
+                                'slug' => str_replace('/', '', $slug),
                                 'type' => $categoryType,
                                 'logged_by' => Auth::user()->id,
                             ]);
@@ -139,17 +140,16 @@ class ExpensesController extends Controller
                         $date = new DateTime();
                         $slug = Hash::make($expense['title'] . $date->format('Y-m-d H:i:s'));
                         $expense['expenses_category'] = $catId;
-                        $expense['slug'] = str_replace("/", "", $slug);
+                        $expense['slug'] = str_replace('/', '', $slug);
                         $expense['business_id'] = $businessId;
                         $expense['logged_by'] = Auth::user()->id;
-
 
                         Expenses::create($expense);
                     }
 
                     DB::commit();
 
-                    return redirect()->to(route('user.expenses.index'))->with('success', "Expenses imported successfully");
+                    return redirect()->to(route('user.expenses.index'))->with('success', 'Expenses imported successfully');
                 } else {
                     Session::flash('error', 'Invalid File Extension.');
                 }
@@ -161,7 +161,7 @@ class ExpensesController extends Controller
                     Log::alert($dData);
 
                     if (count($dData) == 0) {
-                        return redirect()->back()->with('error', "Add at list one expense to cart");
+                        return redirect()->back()->with('error', 'Add at list one expense to cart');
                     }
 
                     foreach ($dData as $item) {
@@ -173,7 +173,7 @@ class ExpensesController extends Controller
                         $date = new DateTime();
                         $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
                         $expense->expenses_category = $item['category_id'];
-                        $expense->slug = str_replace("/", "", $slug);
+                        $expense->slug = str_replace('/', '', $slug);
                         $expense->logged_by = Auth::user()->id;
                         $expense->business_id = get_b();
                         if (\request('date')) {
@@ -192,20 +192,20 @@ class ExpensesController extends Controller
                     }
 
                     DB::commit();
+
                     return response()->json(['redirect_url' => route('user.expenses.index'), 'message' => 'New Expenses saved successfully']);
                 } catch (Exception $e) {
                     DB::rollback();
-                    echo ($e);
+                    echo $e;
                 }
             }
         } catch (Exception $e) {
             DB::rollback();
+
             return redirect()->back()->withInput()->with('error', $e->getMessage());
             // echo ($e);
         }
     }
-
-
 
     public function show(Request $request, $slug)
     {
@@ -213,20 +213,22 @@ class ExpensesController extends Controller
         if (!$data['expense']) {
             abort(404);
         }
-        $data['title'] = "Expense Detail";
+        $data['title'] = 'Expense Detail';
+
         return view('vendor.expenses.show')->with($data);
     }
 
     public function create()
     {
-        $data['title'] = "Create Expense";
+        $data['title'] = 'Create Expense';
+
         return view('vendor.expenses.create')->with($data);
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * @param \Illuminate\Http\Request $request
+     * @param Request $request
      * @param int $slug
      * @return \Illuminate\Http\Response
      */
@@ -238,7 +240,7 @@ class ExpensesController extends Controller
                 'amount' => 'required',
                 'title' => 'required',
                 'date' => 'nullable',
-                'expenses_category' => 'required'
+                'expenses_category' => 'required',
             ]);
 
             $expense->amount = CurrencyConverter::invert($request->amount);
@@ -247,17 +249,18 @@ class ExpensesController extends Controller
             $expense->title = $request->title;
 
             $expense->save();
-            $request->session()->flash('success', "Expense updated successfully");
+            $request->session()->flash('success', 'Expense updated successfully');
         } else {
-            $request->session()->flash('error', "Not permitted to perform this action");
+            $request->session()->flash('error', 'Not permitted to perform this action');
         }
+
         return redirect()->to(route('user.expenses.show', $expense->slug));
     }
 
     /**
      * Delete the specified resource in storage.
      *
-     * @param \Illuminate\Http\Request $request
+     * @param Request $request
      * @param int $slug
      * @return \Illuminate\Http\Response
      */
@@ -268,22 +271,24 @@ class ExpensesController extends Controller
             DB::beginTransaction();
             if ($expense) {
                 $valid = true;
-                $message = "";
+                $message = '';
 
                 if ($valid) {
                     $expense->delete();
-                    session()->flash("success", "Expense deleted");
+                    session()->flash('success', 'Expense deleted');
                     DB::commit();
                 } else {
-                    session()->flash("error", "$message");
+                    session()->flash('error', "$message");
                 }
             }
         } catch (Exception $e) {
             DB::rollBack();
-            session()->flash("error", "Something went wrong");
+            session()->flash('error', 'Something went wrong');
         }
+
         return redirect()->to(route('user.expenses.index'));
     }
+
     // expense onboarding
     public function onboarding(Request $request)
     {

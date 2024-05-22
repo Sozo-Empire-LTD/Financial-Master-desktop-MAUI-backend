@@ -3,18 +3,19 @@
 namespace App\Http\Controllers\API;
 
 use App\Customer;
+use App\Http\Controllers\Controller;
 use App\Http\Resources\Customers;
 use App\Http\Resources\Products;
+use App\Http\Resources\Sales;
 use App\Product;
 use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
-use App\Http\Resources\Sales;
 
 class SearchController extends Controller
 {
     public function users()
     {
     }
+
     public function topProducts(Request $request)
     {
         $data = Product::with(['promotions'])
@@ -27,7 +28,6 @@ class SearchController extends Controller
             ->where('shop_id', get_b())
             ->take(5)->get();
 
-
         return response()->json([
             'success' => '200',
             'data' => Sales::collection($data),
@@ -36,8 +36,8 @@ class SearchController extends Controller
     }
 
     /**
-     * Summary of salesProducts
-     * @param \Illuminate\Http\Request $request
+     * Summary of salesProducts.
+     * @param Request $request
      * @return \Illuminate\Http\JsonResponse|mixed
      */
     public function salesProducts(Request $request)
@@ -48,7 +48,7 @@ class SearchController extends Controller
                 'promotions',
                 'purchase' => function ($query) {
                     $query->orderBy('created_at', 'desc');
-                }
+                },
             ])->where(function ($query) use ($param) {
                 $query->where('code', $param)
                     ->orWhere('name', $param)
@@ -60,7 +60,7 @@ class SearchController extends Controller
                     'promotions',
                     'purchase' => function ($query) {
                         $query->orderBy('created_at', 'desc');
-                    }
+                    },
                 ])->where('name', $param)
                     ->where('shop_id', get_b())
                     ->get();
@@ -70,7 +70,7 @@ class SearchController extends Controller
                 'promotions',
                 'purchase' => function ($query) {
                     $query->orderBy('created_at', 'desc');
-                }
+                },
             ])->where(function ($query) use ($param) {
                 $query->where('code', $param)
                     ->orWhere('name', 'like', '%' . $param . '%')
@@ -78,16 +78,17 @@ class SearchController extends Controller
             })->where('shop_id', get_b())
                 ->get();
         }
+
         return response()->json([
             'success' => '200',
             'data' => Sales::collection($data),
-            'query' => $param
+            'query' => $param,
         ]);
     }
 
     /**
-     * Summary of products
-     * @param \Illuminate\Http\Request $request
+     * Summary of products.
+     * @param Request $request
      * @return \Illuminate\Http\JsonResponse|mixed
      */
     public function products(Request $request)
@@ -98,7 +99,7 @@ class SearchController extends Controller
                 'promotions',
                 'purchase' => function ($query) {
                     $query->orderBy('created_at', 'desc');
-                }
+                },
             ])->where(function ($query) use ($param) {
                 $query->where('code', $param)
                     ->orWhere('name', $param)
@@ -110,17 +111,16 @@ class SearchController extends Controller
                     'promotions',
                     'purchase' => function ($query) {
                         $query->orderBy('created_at', 'desc');
-                    }
+                    },
                 ])->where('name', $param)
                     ->where('shop_id', get_b())->get();
             }
         } else {
             $data = Product::with([
                 'promotions',
-                'purchase'
-                => function ($query) {
+                'purchase' => function ($query) {
                     $query->orderBy('created_at', 'desc');
-                }
+                },
             ])->where(function ($query) use ($param) {
                 $query->where('code', $param)
                     ->orWhere('name', 'like', '%' . $param . '%')
@@ -131,7 +131,7 @@ class SearchController extends Controller
         return response()->json([
             'success' => '200',
             'data' => Products::collection($data),
-            'query' => $param
+            'query' => $param,
         ]);
     }
 
@@ -142,11 +142,13 @@ class SearchController extends Controller
         $data = Customer::with(['company'])->where('name', $param)
             ->where('business_id', get_b())
             ->get();
+
         return response()->json([
             'success' => '200',
-            'data' => Customers::collection($data)
+            'data' => Customers::collection($data),
         ]);
     }
+
     public function productsPromo(Request $request)
     {
         $param = $request->param;
@@ -163,7 +165,7 @@ class SearchController extends Controller
 
         return response()->json([
             'success' => '200',
-            'data' => Products::collection($final)
+            'data' => Products::collection($final),
         ]);
     }
 }

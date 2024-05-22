@@ -13,14 +13,13 @@ class Purchase extends Model
         'status',
         'amount',
         'supplier',
-        'type'
+        'type',
     ];
 
     public function products()
     {
         return $this->belongsToMany(Product::class, 'purchase_product', 'purchase_id', 'product_id');
     }
-
 
     public function purchaseProduct()
     {
@@ -33,12 +32,15 @@ class Purchase extends Model
         foreach ($this->purchaseProduct as $sale) {
             $total += $sale->price * $sale->quantity;
         }
+
         return $total;
     }
+
     public function user()
     {
         return $this->belongsTo('App\User', 'seller_id');
     }
+
     public function business()
     {
         return $this->belongsTo('App\Business', 'shop_id');

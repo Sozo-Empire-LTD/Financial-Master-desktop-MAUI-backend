@@ -6,7 +6,7 @@ class ImageController extends Controller
 {
     public function renderImage($filename)
     {
-      // im not 100% sure about the $path thingy, you need to fiddle with this one around.
+        // im not 100% sure about the $path thingy, you need to fiddle with this one around.
         $path = storage_path() . '/app/files/' . $filename;
 
         if (!\File::exists($path)) {
@@ -17,7 +17,7 @@ class ImageController extends Controller
         $type = \File::mimeType($path);
 
         $response = \Response::make($file, 200);
-        $response->header("Content-Type", $type);
+        $response->header('Content-Type', $type);
 
         return $response;
     }

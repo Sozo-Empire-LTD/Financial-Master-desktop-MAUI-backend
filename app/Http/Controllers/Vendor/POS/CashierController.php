@@ -8,7 +8,6 @@ use App\Product;
 use App\Sales;
 use App\SalesProduct;
 use Carbon\Carbon;
-use Illuminate\Database\Console\Migrations\RefreshCommand;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
 
@@ -28,7 +27,7 @@ class CashierController extends Controller
             'q' => null,
             'limit' => 20,
             'to' => Carbon::now(),
-            'from' => Carbon::now()->subWeek()
+            'from' => Carbon::now()->subWeek(),
         ];
         $sales = Business::find(get_b())->sales();
 
@@ -56,7 +55,6 @@ class CashierController extends Controller
             $sales = $sales->where('updated_at', '>=', Carbon::make($search['from']));
         }
 
-
         if ($request->get('to')) {
             $search['to'] = $request->get('to');
             $sales = $sales->where('updated_at', '<=', Carbon::make($search['to'])->addDay());
@@ -71,9 +69,10 @@ class CashierController extends Controller
             }
         }
         $data['search'] = $search;
-        $data['title'] = ucwords("All Sales from ") . Carbon::make($search['from'])->format('d M, Y')
-            . " to " . Carbon::make($search['to'])->format('d M, Y');
+        $data['title'] = ucwords('All Sales from ') . Carbon::make($search['from'])->format('d M, Y')
+            . ' to ' . Carbon::make($search['to'])->format('d M, Y');
         $data['sales'] = $sales->where('type', 'NORMAL')->orderBy('updated_at', 'DESC')->paginate($search['limit']);
+
         return view('vendor.shop.cashier.index')->with($data);
     }
 
@@ -81,7 +80,8 @@ class CashierController extends Controller
     {
         $sales = Sales::whereSlug($slug)->first();
         $data['sales'] = $sales;
-        $data['title'] = "Order Details";
+        $data['title'] = 'Order Details';
+
         return view('vendor.shop.cashier.show')->with($data);
     }
 
@@ -91,6 +91,7 @@ class CashierController extends Controller
         $data->status = 'Paid';
         $data->cashier_id = \Auth::user()->id;
         $data->save();
+
         return redirect()->back();
     }
 

@@ -14,10 +14,9 @@ class DebtController extends Controller
             'q' => null,
             'limit' => 20,
             'to' => Carbon::now(),
-            'from' => Carbon::now()->subWeek()
+            'from' => Carbon::now()->subWeek(),
         ];
         $debts = \App\Business::find(get_b())->debts(['customer', 'company']);
-
 
         if ($request->get('limit')) {
             $search['limit'] = $request->get('limit');
@@ -31,15 +30,15 @@ class DebtController extends Controller
             $debts = $debts->where('updated_at', '>=', Carbon::make($search['from']));
         }
 
-
         if ($request->get('to')) {
             $search['to'] = $request->get('to');
             $debts = $debts->where('updated_at', '<=', Carbon::make($search['to'])->addDay());
         }
 
-        $data['title'] = "Debts";
+        $data['title'] = 'Debts';
         $data['debts'] = $debts->paginate($search['limit']);
         $data['search'] = $search;
+
         return view('vendor.shop.debt_company.debts.index')->with($data);
     }
 
@@ -57,6 +56,7 @@ class DebtController extends Controller
         $debt = Debt::findOrFail($debt_id);
         $debt->status = 'PAID';
         $debt->save();
-        return redirect()->back()->with('success', "Debt Payment Successful");
+
+        return redirect()->back()->with('success', 'Debt Payment Successful');
     }
 }

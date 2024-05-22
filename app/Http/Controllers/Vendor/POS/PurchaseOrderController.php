@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Vendor\POS;
 
+use App\Helpers\CurrencyConverter;
 use App\Http\Controllers\Controller;
 use App\Product;
 use App\PurchaseOrder;
@@ -13,7 +14,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
-use App\Helpers\CurrencyConverter;
 
 class PurchaseOrderController extends Controller
 {
@@ -24,13 +24,13 @@ class PurchaseOrderController extends Controller
             'q' => null,
             'limit' => 20,
             'to' => Carbon::now(),
-            'from' => Carbon::now()->subWeek()
+            'from' => Carbon::now()->subWeek(),
         ];
         $purchaseOrders = \App\Business::find(get_b())->purchaseOrders()->with(['products', 'business']);
 
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
-//            $purchases  = $purchases->where('supplier', 'like', '%' . $search['q'] . '%')->orWhere('id', 'like', '%' . $search['q'] . '%');
+            //            $purchases  = $purchases->where('supplier', 'like', '%' . $search['q'] . '%')->orWhere('id', 'like', '%' . $search['q'] . '%');
 
             $purchaseOrders = $purchaseOrders->with(['products', 'business']);
         }
@@ -39,7 +39,6 @@ class PurchaseOrderController extends Controller
             $search['from'] = $request->get('from');
             $purchaseOrders = $purchaseOrders->where('updated_at', '>=', Carbon::make($search['from']));
         }
-
 
         if ($request->get('to')) {
             $search['to'] = $request->get('to');
@@ -55,10 +54,11 @@ class PurchaseOrderController extends Controller
             }
         }
         $data['search'] = $search;
-        $data['title'] = "All Purchase Orders from " . Carbon::make($search['from']) . " to "
+        $data['title'] = 'All Purchase Orders from ' . Carbon::make($search['from']) . ' to '
             . Carbon::make($search['to']);
         $data['purchase_orders'] = $purchaseOrders->orderBy('updated_at', 'DESC')->where('business_id', get_b())->paginate($search['limit']);
-//        return view('vendor.shop.purchase.index')->with($data);
+
+        //        return view('vendor.shop.purchase.index')->with($data);
         return view('vendor.shop.purchase_orders')->with($data);
     }
 
@@ -73,7 +73,7 @@ class PurchaseOrderController extends Controller
         $products = Product::where('shop_id', get_b())->get();
 
         if (count($products) == 0) {
-            session()->flash('error', "Please Add Products to this business");
+            session()->flash('error', 'Please Add Products to this business');
 
             return redirect()->to(route('user.shop.products.index'));
         }
@@ -120,7 +120,6 @@ class PurchaseOrderController extends Controller
         $purchase_order->save();
         Session::put('purchase_order', $final);
 
-
         return $this->show($purchase_order->id);
     }
 
@@ -130,7 +129,7 @@ class PurchaseOrderController extends Controller
         if ($purchase_order_id == 'session') {
             $products = Product::where('shop_id', get_b())->get();
             if (count($products) == 0) {
-                session()->flash('error', "Please Add Products to this business");
+                session()->flash('error', 'Please Add Products to this business');
 
                 return redirect()->to(route('user.shop.products.index'));
             }
@@ -151,7 +150,9 @@ class PurchaseOrderController extends Controller
             Session::put('purchase_order', $products);
             Session::put('purchase_order_id', $purchase_order->id);
         }
+
         return view('vendor.shop.purchase_order')->with($data);
+
         return redirect('/pos/stock/vendor/purchase_order');
     }
 
@@ -168,6 +169,7 @@ class PurchaseOrderController extends Controller
         }
         Session::put('purchase_order', $purchase_order->products);
         Session::put('purchase_order_id', $purchase_order->id);
+
         return view('vendor.shop.create_purchase_order')->with($data);
     }
 
@@ -191,6 +193,7 @@ class PurchaseOrderController extends Controller
         }
         $purchase_order->total = $total;
         $purchase_order->save();
+
         return $this->show($purchase_order_id);
     }
 
@@ -199,7 +202,7 @@ class PurchaseOrderController extends Controller
         $purchase_order = PurchaseOrder::findOrFail($purchase_order_id);
         DB::table('product_purchase_order')->where('purchase_order_id', $purchase_order_id)->delete();
         $purchase_order->delete();
-        session()->flash("success", "Purchase Order Deleted");
+        session()->flash('success', 'Purchase Order Deleted');
 
         return redirect()->route('user.shop.purchase_order.index');
     }
@@ -223,11 +226,13 @@ class PurchaseOrderController extends Controller
         $request = new Request([
             'name' => $name,
             'data' => json_encode($data),
-            'amount' => $total
+            'amount' => $total,
         ]);
         $purchase_order->status = 'PURCHASED';
         $purchase_order->save();
+
         return $this->storePurchase($request);
+
         return redirect()->route('user.shop.purchase.store', $request);
     }
 
@@ -240,7 +245,7 @@ class PurchaseOrderController extends Controller
         ]);
 
         if (count(json_decode($request->data)) == 0) {
-            return redirect()->back()->with('error', "Add at list one product to cart");
+            return redirect()->back()->with('error', 'Add at list one product to cart');
         }
         try {
             \DB::beginTransaction();
@@ -248,7 +253,7 @@ class PurchaseOrderController extends Controller
             $slug = \Hash::make($request->name . $date->format('Y-m-d H:i:s'));
 
             $purchase = new \App\Purchase();
-            $purchase->slug = str_replace("/", "", $slug);
+            $purchase->slug = str_replace('/', '', $slug);
             $purchase->shop_id = get_b();
             $purchase->seller_id = \Auth::user()->id;
             $purchase->amount = 0;
@@ -257,18 +262,18 @@ class PurchaseOrderController extends Controller
             }
 
             if ($request->date) {
-                $purchase->created_at = $request->date . " 00:00:00";
+                $purchase->created_at = $request->date . ' 00:00:00';
             }
 
             if ($request->date) {
-                $purchase->updated_at = $request->date . " 00:00:00";
+                $purchase->updated_at = $request->date . ' 00:00:00';
             }
             $purchase->save();
 
             $data = json_decode($request->data);
             $total = 0;
             foreach ($data as $d) {
-                $pProduct = new \App\PurchaseProduct();
+                $pProduct = new PurchaseProduct();
                 $pProduct->purchase_id = $purchase->id;
                 $pProduct->product_id = $d->id;
                 $pProduct->quantity = $d->quantity;
@@ -283,7 +288,6 @@ class PurchaseOrderController extends Controller
             $purchase->amount = $total;
             $purchase->save();
 
-
             $transaction = [];
             $transaction['amount'] = $total;
             $transaction['business_id'] = get_b();
@@ -292,10 +296,11 @@ class PurchaseOrderController extends Controller
             $transaction['slug'] = $purchase->slug;
             Transactions::create($transaction);
             \DB::commit();
-            return redirect()->to(route('user.shop.purchase.index'))->with('success', "Purchase saved successfully");
+
+            return redirect()->to(route('user.shop.purchase.index'))->with('success', 'Purchase saved successfully');
         } catch (\Exception $e) {
             \DB::rollback();
-            echo ($e);
+            echo $e;
         }
     }
 }

@@ -39,7 +39,7 @@ return [
         'Long term Investment',
         'Short term Investment',
         'Intangible Assets',
-        'Others'
+        'Others',
     ],
 
 ];

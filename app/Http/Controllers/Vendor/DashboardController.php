@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Vendor;
 
-use Illuminate\Http\Request;
+use App\Business;
+use App\Helpers\CurrencyConverter;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
-use App\Helpers\CurrencyConverter;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use App\Business;
 
 class DashboardController extends Controller
 {
@@ -15,7 +15,6 @@ class DashboardController extends Controller
     {
         $this->middleware('auth:user');
     }
-
 
     public function index()
     {
@@ -27,7 +26,7 @@ class DashboardController extends Controller
 
         $business = Business::find(get_b());
         $data['business'] = $business;
-        $data['title'] = "Dashboard";
+        $data['title'] = 'Dashboard';
 
         $data['value1'] = CurrencyConverter::convert($this->net_income(Carbon::now()->subDay()->format('d/m/Y')) + $this->net_sales2(Carbon::now()));
 
@@ -49,7 +48,6 @@ class DashboardController extends Controller
         return redirect()->route('user.dashboard');
     }
 
-
     private function setSelectedDay($selectedDay)
     {
         $business = Business::where('id', get_b())->first();
@@ -64,7 +62,7 @@ class DashboardController extends Controller
         }
     }
 
-    function net_income($date)
+    public function net_income($date)
     {
         $now = Carbon::now()->addDay()->format('d/m/Y');
         $business = Business::find(get_b());
@@ -83,12 +81,14 @@ class DashboardController extends Controller
 
             // Convert total to the business currency using CurrencyConverter
             $businessCurrency = $business->business_currency;
+
             return $total;
         } else {
             return 0;
         }
     }
-    function net_sales($date)
+
+    public function net_sales($date)
     {
         $now = Carbon::now()->format('d/m/Y');
         $business = Business::find(get_b());
@@ -97,12 +97,14 @@ class DashboardController extends Controller
                 where('updated_at', '>=', Carbon::createFromFormat('d/m/Y', $date))->
                 where('updated_at', '<=', Carbon::createFromFormat('d/m/Y', $now)->addDay()->format('Y-m-d'))
                 ->get();
+
             return $sales->first()->total;
         } else {
             return 0;
         }
     }
-    function net_sales3($date)
+
+    public function net_sales3($date)
     {
         $now = Carbon::now()->format('d/m/Y');
         $business = Business::find(get_b());
@@ -111,13 +113,14 @@ class DashboardController extends Controller
                 whereDate('created_at', '>=', Carbon::createFromFormat('d/m/Y', $date))->
                 whereDate('created_at', '<=', Carbon::createFromFormat('d/m/Y', $now)->addDay()->format('Y-m-d'))
                 ->get();
+
             return $sales->first()->total;
         } else {
             return 0;
         }
     }
 
-    function net_sales2($date)
+    public function net_sales2($date)
     {
         Log::debug($date);
         $business = Business::find(get_b());
@@ -125,6 +128,7 @@ class DashboardController extends Controller
             $sales = $business->sales()->selectRaw('COALESCE(sum(amount),0) total')->where('type', '=', 'NORMAL')->
                 whereDate('created_at', $date)
                 ->get();
+
             return $sales->first()->total;
         } else {
             return 0;

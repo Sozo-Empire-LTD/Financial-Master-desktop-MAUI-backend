@@ -3,20 +3,20 @@
 namespace App\Http\Controllers\Vendor;
 
 use App\Business;
+use App\BusinessRole;
 use App\Http\Controllers\Controller;
+use App\Mail\Invitation;
 use App\Permission;
 use App\Roles;
-use App\Transactions;
+use App\Transactions; // Assuming you have a BusinessRole model
 use App\User;
-use App\BusinessRole; // Assuming you have a BusinessRole model
-use App\Mail\Invitation;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Session;
 use DateTime;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Session;
 
 class UserController extends Controller
 {
@@ -29,12 +29,12 @@ class UserController extends Controller
 
     protected $search = [
         'q' => null,
-        'limit' => 20
+        'limit' => 20,
     ];
 
     public function index(Request $request)
     {
-        $data['title'] = "Users";
+        $data['title'] = 'Users';
         $search = $this->search;
         $users = new User();
 
@@ -57,14 +57,13 @@ class UserController extends Controller
         } else {
             $data['users'] = Business::find(get_b())->members()->paginate(10);
         }
+
         return view('vendor.members.index')->with($data);
     }
 
-
-
     public function roleindex()
     {
-        $data['title'] = "Users For the Role";
+        $data['title'] = 'Users For the Role';
 
         if (\request('role')) {
             // Fetch the role based on the slug
@@ -95,16 +94,13 @@ class UserController extends Controller
         return view('vendor.members.roleindex')->with($data);
     }
 
-
-
-
     public function add(Request $request)
     {
         $this->validate($request, [
             'name' => 'nullable',
             'email' => 'required|exists:users,email',
             'role' => 'required',
-            'message' => 'nullable'
+            'message' => 'nullable',
         ]);
         $business = Business::findOrFail(get_b());
 
@@ -112,11 +108,13 @@ class UserController extends Controller
         if ($business->members_limit == null) {
             if ($members >= 2) {
                 $request->session()->flash('error', 'Sorry Exceeded the amount of Members To Invite Contact Support');
+
                 return back();
             }
         } else {
             if ($members >= $business->members_limit) {
                 $request->session()->flash('error', 'Sorry Exceeded the amount of Members To Invite Contact Support');
+
                 return back();
             }
         }
@@ -128,23 +126,25 @@ class UserController extends Controller
         $invitation->role_id = $request->role;
         $invitation->business_id = get_b();
         $invitation->message = $request->message;
-        $invitation->slug = str_replace("/", "", Hash::make($request->message . $date->format('Y-m-d H:i:s')));
+        $invitation->slug = str_replace('/', '', Hash::make($request->message . $date->format('Y-m-d H:i:s')));
         $invitation->save();
 
-        $data['title'] = "Invitation Details";
+        $data['title'] = 'Invitation Details';
         $data['invitation'] = $invitation;
         if ($this->sendInvitation($request->email, $data)) {
             $request->session()->flash('success', 'Invitation sent successfully');
         } else {
             $request->session()->flash('error', 'Network Error');
         }
+
         return redirect()->back();
     }
 
     public function showInv(Request $request, $slug)
     {
-        $data['title'] = "Invitation Details";
+        $data['title'] = 'Invitation Details';
         $data['invitation'] = \App\Invitation::whereSlug($slug)->first();
+
         return view('vendor.invitation')->with($data);
     }
 
@@ -154,7 +154,7 @@ class UserController extends Controller
             'type' => 0,
             'limit' => 20,
             'to' => Carbon::now(),
-            'from' => Carbon::now()->subWeek()
+            'from' => Carbon::now()->subWeek(),
         ];
 
         $data['user'] = User::whereSlug($slug)->first();
@@ -193,6 +193,7 @@ class UserController extends Controller
 
         $data['title'] = User::whereSlug($slug)->first()->name;
         $data['transactions'] = $transactions->paginate($search['limit']);
+
         return view('vendor.members.show')->with($data);
     }
 
@@ -206,15 +207,16 @@ class UserController extends Controller
             $request->session()->flash('error', 'Cant Perform this action on business admin');
         } else {
             $action = $request->action;
-            if ($action == "activate") {
+            if ($action == 'activate') {
                 $user->activate(get_b());
                 $request->session()->flash('success', 'User Activated successfully');
             }
-            if ($action == "suspend") {
+            if ($action == 'suspend') {
                 $user->suspend(get_b());
                 $request->session()->flash('success', 'User Suspended Successfully');
             }
         }
+
         return redirect(route('user.view', $slug));
     }
 
@@ -230,32 +232,34 @@ class UserController extends Controller
                 \Auth::user()->confirm($invitation);
                 \DB::commit();
                 $request->session()->flash('success', 'Invitation confirmed successfully');
+
                 return redirect()->to(route('user.dashboard'));
             } catch (\Exception $e) {
                 \DB::rollback();
-                echo ($e);
+                echo $e;
             }
         } else {
             abort(404);
         }
     }
 
-    function sendInvitation($email, $data)
+    public function sendInvitation($email, $data)
     {
         try {
             $data['email'] = $email;
             Mail::to($email)->send(new Invitation($data));
         } catch (\Exception $e) {
-            echo ($e);
+            echo $e;
         }
+
         return true;
     }
-
 
     public function rolesView(Request $request, $slug)
     {
         $data['user'] = User::whereSlug($slug)->first();
-        $data['title'] = "Edit " . $data['user']->name . " ";
+        $data['title'] = 'Edit ' . $data['user']->name . ' ';
+
         return view('roles.assign')->with($data);
     }
 
@@ -281,7 +285,7 @@ class UserController extends Controller
                 \DB::table('business_users_role')->insert([
                     'role_id' => $role->id,
                     'user_id' => $user->id,
-                    'business_id' => get_b()
+                    'business_id' => get_b(),
                 ]);
                 \DB::commit();
                 $request->session()->flash('success', $request->role . ' Role saved successfully');
@@ -292,6 +296,7 @@ class UserController extends Controller
         } else {
             $request->session()->flash('error', 'Cannot Edit this Role');
         }
+
         return redirect()->back();
     }
 
@@ -301,7 +306,8 @@ class UserController extends Controller
         if ($business && $business->status == 'active' && $business->activeUser()->find(\Auth::user()->id)) {
             return redirect(route('user.dashboard'));
         }
-        $title = "Approve";
+        $title = 'Approve';
+
         return view('vendor.shop.activate', compact('title', 'business'));
     }
 }

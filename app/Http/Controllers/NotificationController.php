@@ -24,6 +24,7 @@ class NotificationController extends Controller
                 break;
             }
         }
+
         return 'OK';
     }
 

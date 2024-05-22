@@ -3,9 +3,9 @@
 namespace App\Imports;
 
 use App\Expenses;
+use App\Helpers\CurrencyConverter;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
-use App\Helpers\CurrencyConverter;
 
 class ExpenseImport implements ToModel, WithHeadingRow
 {

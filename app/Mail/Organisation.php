@@ -12,6 +12,7 @@ class Organisation extends Mailable
     use SerializesModels;
 
     private $data;
+
     /**
      * Create a new message instance.
      *
@@ -31,7 +32,7 @@ class Organisation extends Mailable
     {
         return $this->markdown('email.organisation')->with(
             $this->data
-        )->subject("New organisation Created")
+        )->subject('New organisation Created')
             ->to($this->data['email']);
     }
 }

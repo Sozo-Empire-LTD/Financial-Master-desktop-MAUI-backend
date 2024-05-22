@@ -1,7 +1,8 @@
 <?php
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
+
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
 class UpdateMinMaxColumnsInProductsTable extends Migration
 {
@@ -28,4 +29,3 @@ class UpdateMinMaxColumnsInProductsTable extends Migration
         // If needed, define the rollback logic
     }
 }
-

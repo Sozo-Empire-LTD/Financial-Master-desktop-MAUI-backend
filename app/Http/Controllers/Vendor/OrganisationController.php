@@ -3,17 +3,18 @@
 namespace App\Http\Controllers\Vendor;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Mail\POS;
 use App\Mail\Organisation;
+use App\Mail\POS;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 
 class OrganisationController extends Controller
 {
     public function index()
     {
-        $data['title'] = "org";
+        $data['title'] = 'org';
         $data['businesses'] = \App\Business::get();
+
         return view('vendor.org.index')->with($data);
     }
 
@@ -31,12 +32,12 @@ class OrganisationController extends Controller
             'tax_payers_no' => 'nullable',
             'registration_number' => 'nullable',
             'about' => 'nullable',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,jpg|max:1024'
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,jpg|max:1024',
         ]);
 
         try {
             \DB::beginTransaction();
-            $image = "";
+            $image = '';
             if ($request->file('image') != null) {
                 $image = explode('/', $request->image->store('files'))[1];
             }
@@ -45,68 +46,70 @@ class OrganisationController extends Controller
             $slug = \Hash::make($request->name . $date->format('Y-m-d H:i:s'));
 
             $input = $request->all();
-            $input['slug'] = str_replace("/", "", $slug);
+            $input['slug'] = str_replace('/', '', $slug);
             $input['logo'] = $image;
             $input['email'] = $request->email ? $request->email : \Auth::user()->email;
             $input['logged_by'] = \Auth::user()->id;
             $business = \App\Business::create($input);
 
             $role = \App\Roles::create([
-                'name' => "Admin",
+                'name' => 'Admin',
                 'logged_by' => \Auth::user()->id,
                 'slug' => 'admin',
-                'business_id' => $business->id
+                'business_id' => $business->id,
             ]);
 
             $b_user = \App\BusinessUser::create([
                 'user_id' => $business->logged_by,
                 'business_id' => $business->id,
-                'status' => "active",
+                'status' => 'active',
             ]);
 
             $b_role = \App\BusinessRole::create([
                 'user_id' => $business->logged_by,
                 'business_id' => $business->id,
-                'role_id' => $role->id
+                'role_id' => $role->id,
             ]);
 
             foreach (\App\Permission::all() as $permission) {
                 \DB::table('role_permission')->insert([
                     'role_id' => $role->id,
                     'permission_id' => $permission->id,
-                    'business_id' => $business->id
+                    'business_id' => $business->id,
                 ]);
             }
 
-
             \DB::commit();
             \Session::put('current_business', $business->slug);
-            $data['business'] = $business ;
+            $data['business'] = $business;
             if ($request->business_type == 1) {
-                           // new organisation mail
+                // new organisation mail
 
                 $data['email'] = $input['email'];
                 Mail::to($data['email'])->send(new Organisation($data));
 
-                return redirect()->to(route('user.org.index'))->with('success', "Organisation Created Successfully");
+                return redirect()->to(route('user.org.index'))->with('success', 'Organisation Created Successfully');
             } else {
-                   // new pos mail
+                // new pos mail
                 $data['email'] = $input['email'];
                 Mail::to($data['email'])->send(new POS($data));
-                return redirect()->to(route('user.org.index'))->with('success', "POS Created Successfully");
+
+                return redirect()->to(route('user.org.index'))->with('success', 'POS Created Successfully');
             }
         } catch (\Exception $e) {
             \DB::rollback();
-            echo ($e);
+            echo $e;
         }
     }
 
     public function edit(Request $request, $slug)
     {
         $data['org'] = \App\Business::whereSlug($slug)->first();
-        $data['title'] = "Edit " . $data['org']->name;
+        $data['title'] = 'Edit ' . $data['org']->name;
+
         return view('vendor.org.edit')->with($data);
     }
+
     public function show(Request $request, $slug)
     {
         $data['org'] = \App\Business::whereSlug($slug)->first();
@@ -120,14 +123,15 @@ class OrganisationController extends Controller
 
     public function create()
     {
-        $data['title'] = "Create new Organisation";
+        $data['title'] = 'Create new Organisation';
+
         return view('vendor.org.create')->with($data);
     }
 
     /**
      * Update the specified resource in storage.
      *
-     * @param \Illuminate\Http\Request $request
+     * @param Request $request
      * @param int $slug
      * @return \Illuminate\Http\Response
      */
@@ -145,7 +149,7 @@ class OrganisationController extends Controller
             'tax_payers_no' => 'required',
             'registration_number' => 'required',
             'about' => 'nullable',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,jpg|max:1024'
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,jpg|max:1024',
         ]);
 
         $business = \App\Business::whereSlug($slug)->first();
@@ -167,13 +171,14 @@ class OrganisationController extends Controller
 
         $business->save();
         \Session::put('current_business', $business->slug);
-        return redirect()->to(route('user.org.show', $slug))->with('success', "Update was done successfully!");
+
+        return redirect()->to(route('user.org.show', $slug))->with('success', 'Update was done successfully!');
     }
 
     /**
      * Delete the specified resource in storage.
      *
-     * @param \Illuminate\Http\Request $request
+     * @param Request $request
      * @param int $slug
      * @return \Illuminate\Http\Response
      */

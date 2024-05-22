@@ -13,7 +13,7 @@ class StockController extends Controller
 {
     public function stock(Request $request)
     {
-//        return $request;
+        //        return $request;
         Log::debug($request);
         $data['date'] = date('Y-m-d');
         $data['business'] = [get_b()];
@@ -21,7 +21,7 @@ class StockController extends Controller
             $data['date'] = $request->date;
         }
 
-        $data['title'] = "Daily profit report " . ($request->sort ? "sorted by " : '') . $request->sort;
+        $data['title'] = 'Daily profit report ' . ($request->sort ? 'sorted by ' : '') . $request->sort;
         if (!empty($request->business)) {
             $data['business'] = [];
 
@@ -30,7 +30,6 @@ class StockController extends Controller
             }
         }
         $products = Product::whereIn('shop_id', $data['business']);
-
 
         if ($request->sort == 'name') {
             $products = $products->orderBy('name', 'ASC')
@@ -75,7 +74,7 @@ class StockController extends Controller
 
         $data['sort'] = $request->sort;
         $data['products'] = $products;
-//        return $data['products'];
+        //        return $data['products'];
         $loss = 0;
         $sales = ['quantity' => 0, 'price' => 0];
         $purchase = ['quantity' => 0, 'price' => 0];
@@ -93,19 +92,18 @@ class StockController extends Controller
             $ids = $ids->unique()->all();
 
             foreach ($ids as $index => $id) {
-                $product = \App\Product::find($id);
+                $product = Product::find($id);
                 $salesW = $product->t_sales($data['date']);
                 $sales->quantity += $salesW->quantity;
                 $sales->price += $salesW->price;
-
 
                 $salesProductEntries = \App\SalesProduct::where('product_id', $id)->get();
                 $salesIds = $salesProductEntries->pluck('sales_id')->toArray();
                 foreach ($salesIds as $salemId) {
                     $sale = \App\Sales::find($salemId);
 
-                    if ($sale && $sale->type === "TRANSFER") {
-                        $transfer_out->quantity += $salesW->quantity ;
+                    if ($sale && $sale->type === 'TRANSFER') {
+                        $transfer_out->quantity += $salesW->quantity;
                         $transfer_out->price += $salesW->price;
                     }
                 }
@@ -119,9 +117,9 @@ class StockController extends Controller
                 foreach ($purchaseIds as $purchaseId) {
                     $purchasez = \App\Purchase::find($purchaseId);
 
-                    if ($purchasez && $purchasez->type === "TRANSFER") {
+                    if ($purchasez && $purchasez->type === 'TRANSFER') {
                         $transfer_in->quantity += $purchaseW->quantity;
-                        ;
+
                         $transfer_in->price += $purchaseW->price;
                     }
                 }
@@ -129,6 +127,7 @@ class StockController extends Controller
         }
         $data['transfer_in'] = $transfer_in;
         $data['transfer_out'] = $transfer_out;
+
         return view('vendor.shop.stock')->with($data);
     }
 
@@ -145,7 +144,7 @@ class StockController extends Controller
             $data['end'] = $request->end;
         }
 
-        $data['title'] = "Date Range Report " . ($request->sort ? "sorted by " : '') . $request->sort;
+        $data['title'] = 'Date Range Report ' . ($request->sort ? 'sorted by ' : '') . $request->sort;
         if (!empty($request->business)) {
             $data['business'] = [];
 
@@ -196,7 +195,6 @@ class StockController extends Controller
                 ->get();
         }
 
-
         $data['sort'] = $request->sort;
         $data['products'] = $products;
         $loss = 0;
@@ -216,19 +214,18 @@ class StockController extends Controller
             $ids = $ids->unique()->all();
 
             foreach ($ids as $index => $id) {
-                $product = \App\Product::find($id);
+                $product = Product::find($id);
                 $salesW = $product->total_sales_range($data['start'], $data['end']);
                 $sales->quantity += $salesW->quantity;
                 $sales->price += $salesW->price;
-
 
                 $salesProductEntries = \App\SalesProduct::where('product_id', $id)->get();
                 $salesIds = $salesProductEntries->pluck('sales_id')->toArray();
                 foreach ($salesIds as $salemId) {
                     $sale = \App\Sales::find($salemId);
 
-                    if ($sale && $sale->type === "TRANSFER") {
-                        $transfer_out->quantity += $salesW->quantity ;
+                    if ($sale && $sale->type === 'TRANSFER') {
+                        $transfer_out->quantity += $salesW->quantity;
                         $transfer_out->price += $salesW->price;
                     }
                 }
@@ -242,9 +239,9 @@ class StockController extends Controller
                 foreach ($purchaseIds as $purchaseId) {
                     $purchasez = \App\Purchase::find($purchaseId);
 
-                    if ($purchasez && $purchasez->type === "TRANSFER") {
+                    if ($purchasez && $purchasez->type === 'TRANSFER') {
                         $transfer_in->quantity += $purchaseW->quantity;
-                        ;
+
                         $transfer_in->price += $purchaseW->price;
                     }
                 }
@@ -252,6 +249,7 @@ class StockController extends Controller
         }
         $data['transfer_in'] = $transfer_in;
         $data['transfer_out'] = $transfer_out;
+
         return view('vendor.shop.range_stock')->with($data);
     }
 
@@ -260,7 +258,7 @@ class StockController extends Controller
         $data['title'] = 'Purchase Order';
         $products = Product::where('shop_id', get_b())->get();
         if (count($products) == 0) {
-            session()->flash('error', "Please Add Products to this business");
+            session()->flash('error', 'Please Add Products to this business');
 
             return redirect()->to(route('user.shop.products.index'));
         }
@@ -268,6 +266,7 @@ class StockController extends Controller
         if (empty($products)) {
             return redirect()->to('/pos/stocks/purchase/order');
         }
+
         return view('vendor.shop.purchase_order')->with($data);
     }
 
@@ -276,10 +275,11 @@ class StockController extends Controller
         $data['title'] = 'Add & Update Purchase Order';
         $products = Product::where('shop_id', get_b())->get();
         if (count($products) == 0) {
-            session()->flash('error', "Please Add Products to this business");
+            session()->flash('error', 'Please Add Products to this business');
 
             return redirect()->to(route('user.shop.products.index'));
         }
+
         return view('vendor.shop.create_purchase_order')->with($data);
     }
 
@@ -289,7 +289,9 @@ class StockController extends Controller
         Session::put('purchase_order', $value);
 
         Log::debug($value[0]->id);
+
         return $value;
+
         return $request->value;
     }
 
@@ -299,13 +301,13 @@ class StockController extends Controller
             'q' => null,
             'limit' => 20,
             'to' => Carbon::now(),
-            'from' => Carbon::now()->subWeek()
+            'from' => Carbon::now()->subWeek(),
         ];
         $purchaseOrders = \App\Business::find(get_b())->purchaseOrders();
 
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
-//            $purchases  = $purchases->where('supplier', 'like', '%' . $search['q'] . '%')->orWhere('id', 'like', '%' . $search['q'] . '%');
+            //            $purchases  = $purchases->where('supplier', 'like', '%' . $search['q'] . '%')->orWhere('id', 'like', '%' . $search['q'] . '%');
 
             $purchaseOrders = $purchaseOrders->with('products');
         }
@@ -314,7 +316,6 @@ class StockController extends Controller
             $search['from'] = $request->get('from');
             $purchaseOrders = $purchaseOrders->where('updated_at', '>=', Carbon::make($search['from']));
         }
-
 
         if ($request->get('to')) {
             $search['to'] = $request->get('to');
@@ -330,9 +331,10 @@ class StockController extends Controller
             }
         }
         $data['search'] = $search;
-        $data['title'] = "All Purchase Orders from " . Carbon::make($search['from']) . " to "
+        $data['title'] = 'All Purchase Orders from ' . Carbon::make($search['from']) . ' to '
             . Carbon::make($search['to']);
         $data['purchase_orders'] = $purchaseOrders->orderBy('updated_at', 'DESC')->where('business_id', get_b())->paginate($search['limit']);
+
         return view('vendor.shop.purchase_orders')->with($data);
     }
 }

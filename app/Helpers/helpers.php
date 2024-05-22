@@ -1,20 +1,20 @@
 <?php
 
+use App\BusinessAllow;
+use App\Product;
+use App\ProductPromotion;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
-use App\ProductPromotion;
-use App\Product;
-use App\BusinessAllow;
 
 if (!function_exists('get_b')) {
     function get_b()
     {
         $slug = Session::get('current_business');
-        if (\App\Business::whereSlug($slug)->first() == null) {
+        if (App\Business::whereSlug($slug)->first() == null) {
             return null;
         } else {
-            return \App\Business::whereSlug($slug)->first()->id;
+            return App\Business::whereSlug($slug)->first()->id;
         }
     }
 }
@@ -22,7 +22,7 @@ if (!function_exists('get_b')) {
 if (!function_exists('a_borrow')) {
     function a_borrow()
     {
-        return BusinessAllow::where("business_id", get_b())->value("stock_borrow") === "NO";
+        return BusinessAllow::where('business_id', get_b())->value('stock_borrow') === 'NO';
     }
 }
 
@@ -30,10 +30,10 @@ if (!function_exists('get_r')) {
     function get_r()
     {
         $slug = Session::get('current_role');
-        if (\App\Roles::whereSlug($slug)->first() == null) {
+        if (App\Roles::whereSlug($slug)->first() == null) {
             return null;
         } else {
-            return \App\Roles::whereSlug($slug)->first()->id;
+            return App\Roles::whereSlug($slug)->first()->id;
         }
     }
 }
@@ -41,12 +41,13 @@ if (!function_exists('get_r')) {
 if (!function_exists('net_income')) {
     function net_income($id)
     {
-        $business = \App\Business::find($id);
+        $business = App\Business::find($id);
         $incomes = $business->incomes;
         $total = 0;
         foreach ($incomes as $income) {
             $total += $income->amount;
         }
+
         return $total;
     }
 }
@@ -54,12 +55,13 @@ if (!function_exists('net_income')) {
 if (!function_exists('net_expense')) {
     function net_expense($id)
     {
-        $business = \App\Business::find($id);
+        $business = App\Business::find($id);
         $expenses = $business->expenses;
         $total = 0;
         foreach ($expenses as $expense) {
             $total += $expense->amount;
         }
+
         return $total;
     }
 }
@@ -67,7 +69,7 @@ if (!function_exists('net_expense')) {
 if (!function_exists('net_sales')) {
     function net_sales($id)
     {
-        $business = \App\Business::find($id);
+        $business = App\Business::find($id);
         $sales = $business->sales;
         $total = 0;
         foreach ($sales as $sale) {
@@ -75,6 +77,7 @@ if (!function_exists('net_sales')) {
                 $total += $s->quantity * $s->price;
             }
         }
+
         return $total;
     }
 }
@@ -83,37 +86,38 @@ if (!function_exists('sales')) {
     function sales($id, $from, $to, $business)
     {
         $all = [];
-        $sales = \App\SalesProduct::with(['sale'])->where('product_id', $id)
+        $sales = App\SalesProduct::with(['sale'])->where('product_id', $id)
             ->whereHas('sale', function ($query) {
                 $query->where('type', 'NORMAL');
             })
             ->whereDate('created_at', '>=', Carbon::createFromFormat('Y-m-d', $from))
             ->whereDate('created_at', '<=', Carbon::createFromFormat('Y-m-d', $to)->addDay()->format('Y-m-d'))
             ->get(
-                array(
+                [
                     DB::raw('sales_id as sales'),
                     DB::raw('SUM(quantity) as "quantity"'),
-                    DB::raw('SUM(quantity*price) as "total"')
-                )
+                    DB::raw('SUM(quantity*price) as "total"'),
+                ]
             );
 
         return $sales[0];
         //        $sales = collect($sales);
-//        foreach ($sales as $index => $sale){
-//            if($sale->sale->type == 'NORMAL'){
-//                return $sale;
-//            }
-//        }
-//        return ['quantity' => 0, 'total' => 0];
+        //        foreach ($sales as $index => $sale){
+        //            if($sale->sale->type == 'NORMAL'){
+        //                return $sale;
+        //            }
+        //        }
+        //        return ['quantity' => 0, 'total' => 0];
 
         $sales = $sales->selectRaw('COALESCE(sum(quantity),0) quantity, COALESCE(sum(quantity*price),0) total')
             ->get();
+
         //        foreach ($sales as $index => $sale){
-//            Log::debug('$sale');
-//            if($sale->sale->type != 'NORMAL'){
-//                $sales = $sales->forget($index);
-//            }
-//        }
+        //            Log::debug('$sale');
+        //            if($sale->sale->type != 'NORMAL'){
+        //                $sales = $sales->forget($index);
+        //            }
+        //        }
         return $sales->first();
     }
 }
@@ -124,7 +128,7 @@ if (!function_exists('purchase')) {
         if (count($business) > 1) {
         } else {
         }
-        $sales = \App\PurchaseProduct::with('purchase')->where('product_id', $id)
+        $sales = App\PurchaseProduct::with('purchase')->where('product_id', $id)
             ->whereHas('purchase', function ($query) {
                 $query->where('type', 'NORMAL');
             })
@@ -132,6 +136,7 @@ if (!function_exists('purchase')) {
             ->where('updated_at', '<=', Carbon::createFromFormat('Y-m-d', $to)->addDay()->format('Y-m-d'))
             ->selectRaw('COALESCE(sum(quantity),0) quantity, COALESCE(sum(quantity*price),0) total')
             ->get();
+
         return $sales->first();
     }
 }
@@ -139,7 +144,7 @@ if (!function_exists('purchase')) {
 if (!function_exists('net_purchases')) {
     function net_purchases($id)
     {
-        $business = \App\Business::find($id);
+        $business = App\Business::find($id);
         $purchases = $business->purchases;
         $total = 0;
         foreach ($purchases as $purchase) {
@@ -147,6 +152,7 @@ if (!function_exists('net_purchases')) {
                 $total += $s->quantity * $s->price;
             }
         }
+
         return $total;
     }
 }
@@ -154,22 +160,22 @@ if (!function_exists('net_purchases')) {
 if (!function_exists('getCategory')) {
     function getCategory($name)
     {
-        $business = \App\Business::find(get_b());
-        $category = \App\Category::where('business_id', get_b())->where('id', $name)->first();
+        $business = App\Business::find(get_b());
+        $category = App\Category::where('business_id', get_b())->where('id', $name)->first();
         if (empty($category)) {
-            $category = \App\Category::where('business_id', get_b())->where('name', $name)->first();
+            $category = App\Category::where('business_id', get_b())->where('name', $name)->first();
         }
-        $date = new \DateTime();
-        $slug = \Hash::make($name . $date->format('Y-m-d H:i:s'));
+        $date = new DateTime();
+        $slug = Hash::make($name . $date->format('Y-m-d H:i:s'));
 
         if (!$category) {
-            $category = \App\Category::create([
+            $category = App\Category::create([
                 'name' => $name,
                 'business_id' => get_b(),
                 'description' => '',
-                'slug' => str_replace("/", "", $slug),
+                'slug' => str_replace('/', '', $slug),
                 'type' => 'product',
-                'logged_by' => \Auth::user()->id
+                'logged_by' => Auth::user()->id,
             ]);
         }
 
@@ -241,6 +247,7 @@ if (!function_exists('getProfit')) {
                 }
             }
         }
+
         return $total_sales_price - $purchase_sum_price - $defects;
     }
     function getProfit2($date, $product)
@@ -305,6 +312,7 @@ if (!function_exists('getProfit')) {
                 }
             }
         }
+
         return $total_sales_price - $purchase_sum_price - $defects;
     }
 
@@ -346,6 +354,7 @@ if (!function_exists('getProfit')) {
                 }
             }
         }
+
         return $profit - $defects;
     }
 }
@@ -389,12 +398,13 @@ if (!function_exists('getRangeProfit')) {
                 }
             }
         }
+
         return $profit - $defects;
     }
     function getRangeProfit($start, $end, $product)
     {
         //        $now = Carbon::make($date);
-//        $yesterday = $now->subDay();
+        //        $yesterday = $now->subDay();
         $purchases = $product->purchase()->latest()->get();
         $sales = $product->sale()->whereDate('updated_at', '<=', $end)->whereDate('updated_at', '>=', $start)->get();
         $defects = $product->total_defects_range($start, $end)->price;
@@ -453,19 +463,20 @@ if (!function_exists('getRangeProfit')) {
                 }
             }
         }
+
         return $total_sales_price - $purchase_sum_price - $defects;
     }
 
 }
 
-
 function getLastEditedSalesMessage()
 {
-    $lastEditedSale = \App\Sales::whereDate('updated_at', '<=', Carbon::now())->first();
+    $lastEditedSale = App\Sales::whereDate('updated_at', '<=', Carbon::now())->first();
 
     foreach ($lastEditedSale as $saleEdit) {
         $editedBy = $saleEdit->user->last_name;
         $editedAt = $saleEdit->updated_at->format('Y-m-d H:i:s');
+
         return "Edited by <i>{$editedBy->last_name}</i> at <i>{$editedAt}</i>";
     }
 
@@ -474,10 +485,11 @@ function getLastEditedSalesMessage()
 
 function getLastEditedPurchasesMessage()
 {
-    $editedPurchases = \App\Purchase::whereDate('created_at', '>=', Carbon::now()->subMinutes(1))->get();
+    $editedPurchases = App\Purchase::whereDate('created_at', '>=', Carbon::now()->subMinutes(1))->get();
     foreach ($editedPurchases as $purchase) {
         $editedBy = $purchase->user->name;
         $editedAt = $purchase->updated_at->format('Y-m-d H:i:s');
+
         return "Edited by <i>{$editedBy}</i> at <i>{$editedAt}</i>";
     }
 

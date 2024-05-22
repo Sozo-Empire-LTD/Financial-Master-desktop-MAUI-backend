@@ -17,6 +17,7 @@ class ProductFinished extends Notification
     public $business;
     public $user;
     public $quantity;
+
     /**
      * Create a new notification instance.
      *
@@ -45,19 +46,20 @@ class ProductFinished extends Notification
      * Get the mail representation of the notification.
      *
      * @param mixed $notifiable
-     * @return \Illuminate\Notifications\Messages\MailMessage
+     * @return MailMessage
      */
     public function toMail($notifiable)
     {
         $url = env('APP_URL');
+
         return (new MailMessage())
             ->from('sozoempire@financialmaster.app', 'Financial Master')
             ->greeting('Hello!')
             ->line("{$this->product->name} from {$this->business->name} is left with {$this->quantity} Please Re-Purchase.")
             ->action('Dashboard', $url)
             ->line('Thank you for using Financial Master!');
-//            ->line('Regards,')
-//            ->line('Sozo Empire Ltd. All Rights Reserved');
+        //            ->line('Regards,')
+        //            ->line('Sozo Empire Ltd. All Rights Reserved');
     }
 
     /**
@@ -71,7 +73,7 @@ class ProductFinished extends Notification
         return [
             'notification_type' => 'finish',
             'message_content' => "{$this->product->name} from {$this->business->name} is left with {$this->quantity} Please Re-Purchase",
-            'link' => env('APP_URL') . "/pos/products/{$this->product->slug}"
+            'link' => env('APP_URL') . "/pos/products/{$this->product->slug}",
 
         ];
     }

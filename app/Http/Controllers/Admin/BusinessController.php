@@ -3,18 +3,18 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Business;
+use App\Currency;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Mail\Businesses;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
-use App\Currency;
 
 class BusinessController extends Controller
 {
     protected $search = [
         'q' => null,
-        'limit' => 20
+        'limit' => 20,
     ];
 
     public function index(Request $request)
@@ -31,9 +31,10 @@ class BusinessController extends Controller
             $search['limit'] = $request->get('limit');
         }
         $businesses = $businesses->paginate($search['limit']);
-        $data['title'] = "Organisation";
+        $data['title'] = 'Organisation';
         $data['businesses'] = $businesses;
         $data['search'] = $search;
+
         return view('admin.business.index')->with($data);
     }
 
@@ -48,6 +49,7 @@ class BusinessController extends Controller
 
         return redirect()->back()->with('success', 'Rate Change updated successfully!');
     }
+
     public function updateSplitSale(Request $request, $id)
     {
         $orgsid = $id;
@@ -84,8 +86,6 @@ class BusinessController extends Controller
         return redirect()->back()->with('success', 'Accounting updated successfully!');
     }
 
-
-
     public function updateCompaniesDebtsAllow(Request $request, $id)
     {
         $orgsid = $id;
@@ -97,7 +97,6 @@ class BusinessController extends Controller
 
         return redirect()->back()->with('success', 'Companies/Debts View updated successfully!');
     }
-
 
     public function updateRatez(Request $request)
     {
@@ -134,7 +133,6 @@ class BusinessController extends Controller
         }
     }
 
-
     public function updateCurrency(Request $request, $id)
     {
         $business = Business::findOrFail($id);
@@ -159,8 +157,10 @@ class BusinessController extends Controller
         $business->members_limit = $request->members;
         $business->save();
         $request->session()->flash('success', 'Business Members Updated');
+
         return back();
     }
+
     public function update_business_products(Request $request)
     {
 
@@ -168,6 +168,7 @@ class BusinessController extends Controller
         $business->max_product = $request->max_product;
         $business->save();
         $request->session()->flash('success', __('code.Max product Update'));
+
         return back();
     }
 
@@ -185,65 +186,62 @@ class BusinessController extends Controller
             $search['limit'] = $request->get('limit');
         }
         $businesses = $businesses->where('status', 'pending')->paginate($search['limit']);
-        $data['title'] = "Organisation";
+        $data['title'] = 'Organisation';
         $data['businesses'] = $businesses;
         $data['search'] = $search;
+
         return view('admin.business.index')->with($data);
     }
 
-    
     public function deleted(Request $request)
     {
         $search = $this->search;
         $businesses = Business::onlyTrashed(); // Retrieve only soft deleted records
-    
+
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
             $businesses = $businesses->where('name', 'like', '%' . $search['q'] . '%');
         }
-    
+
         if ($request->get('limit')) {
             $search['limit'] = $request->get('limit');
         }
-    
+
         $businesses = $businesses->paginate($search['limit']);
-        $data['title'] = "Deleted Businesses";
+        $data['title'] = 'Deleted Businesses';
         $data['businesses'] = $businesses;
         $data['search'] = $search;
-    
+
         return view('admin.business.index')->with($data);
     }
-    
-    
 
     public function status(Request $request, $slug)
     {
         // Retrieve the business including soft deleted records
-        $findb = \App\Business::withTrashed()->whereSlug($slug)->first();
-    
-       
+        $findb = Business::withTrashed()->whereSlug($slug)->first();
+
         if ($findb) {
             // Load related data
             $data['org'] = $findb;
             $data['businessallow'] = \App\BusinessAllow::where('business_id', $findb->id)->first();
             $data['title'] = $data['org']->name;
+
             return view('admin.business.show')->with($data);
         } else {
-           
+
         }
     }
-    
 
     public function update(Request $request, $slug)
     {
-        $business = \App\Business::whereSlug($slug)->first();
+        $business = Business::whereSlug($slug)->first();
 
         if ($business == null) {
             abort(404);
         }
         $action = $request->action;
         $data['business'] = $business;
-        if ($action == "activate") {
+        if ($action == 'activate') {
             $business->activate();
             $request->session()->flash('success', 'Business Activated successfully');
             // business activate
@@ -251,13 +249,13 @@ class BusinessController extends Controller
 
             Mail::to($data['email'])->send(new Businesses($data));
         }
-        if ($action == "suspend") {
+        if ($action == 'suspend') {
             $business->suspend();
             $request->session()->flash('success', 'Business Suspended Successfully');
         }
+
         return redirect()->back();
     }
-
 
     public function softDelete($request)
     {
@@ -269,12 +267,11 @@ class BusinessController extends Controller
             $item->delete(); // Soft delete the record
             $item->status = 'deleted'; // Set status to 'deleted'
             $item->save(); // Save the changes
-            session()->flash('success', "Product deleted successfully.");
+            session()->flash('success', 'Product deleted successfully.');
         }
 
         return redirect()->route('admin.business.all');
     }
-
 
     public function softRestore($id)
     {
@@ -292,10 +289,9 @@ class BusinessController extends Controller
             $item->status = 'pending';
             $item->save();
 
-            session()->flash('success', "Record restored successfully.");
+            session()->flash('success', 'Record restored successfully.');
         }
 
         return redirect()->route('admin.business.all');
     }
-    
 }

@@ -24,7 +24,6 @@ class Roles extends Model
         return $this->hasMany(RolePermission::class, 'role_id')->where('role_permission.business_id', $business);
     }
 
-
     public function users($business)
     {
         return $this->belongsToMany(User::class, 'business_users_role', 'role_id')->where('business_users_role.business_id', $business);

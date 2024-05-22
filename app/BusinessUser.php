@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class BusinessUser extends Model
 {
     protected $fillable = [
-        'user_id','business_id','logged_by','status'
+        'user_id', 'business_id', 'logged_by', 'status',
     ];
 
     public function role()

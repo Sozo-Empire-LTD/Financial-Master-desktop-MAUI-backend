@@ -11,14 +11,13 @@ class Transactions extends Model
         'business_id',
         'logged_by',
         'amount',
-        'type_id'
+        'type_id',
     ];
 
     public function user()
     {
         return $this->belongsTo(User::class, 'logged_by');
     }
-
 
     public function type()
     {

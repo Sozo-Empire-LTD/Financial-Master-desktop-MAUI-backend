@@ -13,7 +13,7 @@ class UpdateAssetsTable extends Migration
      */
     public function up()
     {
-      
+
         // Make column changes
         Schema::table('assets', function (Blueprint $table) {
             $table->dropForeign(['business_id']);

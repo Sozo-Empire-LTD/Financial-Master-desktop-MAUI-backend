@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Vendor\POS;
 use App\Business;
 use App\Customer;
 use App\Debt;
+use App\Helpers\CurrencyConverter;
 use App\Http\Controllers\Controller;
 use App\Product;
 use App\Purchase;
@@ -12,14 +13,13 @@ use App\Sales;
 use App\SalesProduct;
 use App\Transactions;
 use Carbon\Carbon;
+use DateTime;
 use Exception;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Session;
-use App\Helpers\CurrencyConverter;
-use DateTime;
 
 class AttendantController extends Controller
 {
@@ -37,7 +37,7 @@ class AttendantController extends Controller
             'q' => null,
             'limit' => 20,
             'to' => Carbon::now(),
-            'from' => Carbon::now()->subWeek()
+            'from' => Carbon::now()->subWeek(),
         ];
         $sales = Business::find(get_b())->sales();
         $salesAgents = Business::find(get_b())->sales()
@@ -111,12 +111,10 @@ class AttendantController extends Controller
                 });
         }
 
-
         if ($request->get('from')) {
             $search['from'] = $request->get('from');
             $sales = $sales->where('updated_at', '>=', Carbon::make($search['from']));
         }
-
 
         if ($request->get('to')) {
             $search['to'] = $request->get('to');
@@ -127,7 +125,6 @@ class AttendantController extends Controller
             $search['agent_name'] = $request->input('agent_name');
             $sales = $sales->where('agent_id', $search['agent_name']);
         }
-
 
         if ($request->get('limit')) {
             $search['limit'] = $request->get('limit');
@@ -140,16 +137,17 @@ class AttendantController extends Controller
 
         $data['agents'] = $salesAgents;
         $data['search'] = $search;
-        $data['title'] = ucwords(__("general.All Sales from ")) . Carbon::make($search['from'])->format('d M, Y')
-            . " to " . Carbon::make($search['to'])->format('d M, Y');
+        $data['title'] = ucwords(__('general.All Sales from ')) . Carbon::make($search['from'])->format('d M, Y')
+            . ' to ' . Carbon::make($search['to'])->format('d M, Y');
         $data['sales'] = $sales->where('type', 'NORMAL')->orderBy('updated_at', 'DESC')->paginate($search['limit']);
+
         return view('vendor.shop.attendant.index')->with($data);
     }
 
     public function store(Request $request)
     {
         if ($request->payed > $request->amount) {
-            return redirect()->back()->with('error', "Sorry Amount Payed cannot be more than Total amount");
+            return redirect()->back()->with('error', 'Sorry Amount Payed cannot be more than Total amount');
         }
         $this->validate($request, [
             'date' => 'nullable',
@@ -171,20 +169,20 @@ class AttendantController extends Controller
             $percentage = (int) $request->payed * 100 / $request->amount;
             $customer = Customer::create([
                 'name' => $request->name,
-                'business_id' => get_b()
+                'business_id' => get_b(),
             ]);
         }
         if (count(json_decode($request->data)) == 0) {
-            return redirect()->back()->with('error', "Add at list one product to cart");
+            return redirect()->back()->with('error', 'Add at list one product to cart');
         }
         try {
             DB::beginTransaction();
             $date = new DateTime();
             $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
             $sale = new Sales();
-            $sale->slug = str_replace("/", "", $slug);
+            $sale->slug = str_replace('/', '', $slug);
             $sale->shop_id = get_b();
-            $sale->status = "Awaiting Approval";
+            $sale->status = 'Awaiting Approval';
             $sale->agent_id = Auth::user()->id;
             $sale->amount = 0;
             if ($request->name) {
@@ -192,10 +190,10 @@ class AttendantController extends Controller
             }
 
             if ($request->date) {
-                $sale->created_at = $request->date . " 00:00:00";
+                $sale->created_at = $request->date . ' 00:00:00';
             }
             if ($request->date) {
-                $sale->updated_at = $request->date . " 00:00:00";
+                $sale->updated_at = $request->date . ' 00:00:00';
             }
 
             $sale->save();
@@ -211,7 +209,6 @@ class AttendantController extends Controller
                 if ($request->date) {
                     $pProduct->created_at = $request->date;
                 }
-
 
                 if (a_borrow() && ($d->quantity > Product::find($d->id)->C_quantity())) {
                     return redirect()->back()->with('error', 'Something Went wrong, refresh page and try again');
@@ -247,22 +244,24 @@ class AttendantController extends Controller
                     'paid' => $paid,
                     'customer_id' => $customer->id,
                     'business_id' => get_b(),
-                    'company_id' => $customer->company_id
+                    'company_id' => $customer->company_id,
                 ]);
             }
             DB::commit();
             $data['debt'] = $debt;
             $data['sale'] = Sales::with(['debt.customer', 'debt.company', 'salesProduct'])->findOrFail($sale->id);
             $data['sales_item'] = $sales_item;
-            $data['title'] = "Create new Sales";
+            $data['title'] = 'Create new Sales';
 
             //return $data;
             session()->flash('success', __('code.Sales saved successfully'));
+
             return view('vendor.shop.attendant.create')->with($data);
+
             return redirect()->to(route('user.shop.attendant.create')->with($data));
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollback();
-            echo ($e);
+            echo $e;
         }
     }
 
@@ -270,31 +269,36 @@ class AttendantController extends Controller
     {
         $sales = Sales::whereSlug($slug)->first();
         $data['sales'] = $sales;
-        $data['title'] = "Edit " . $sales->name;
+        $data['title'] = 'Edit ' . $sales->name;
         if ((\Auth::user()->hasPermissions(get_b(), 'update_attendant') && $sales->created_at->isToday()) || Business::find(get_b())->isMine()) {
             return view('vendor.shop.attendant.edit')->with($data);
         }
-        session()->flash("error", "Not allowed to perform this action");
-        $data['title'] = "Sales Details";
+        session()->flash('error', 'Not allowed to perform this action');
+        $data['title'] = 'Sales Details';
+
         return view('vendor.shop.attendant.show')->with($data);
     }
+
     public function show(Request $request, $slug)
     {
         $sales = Sales::whereSlug($slug)->first();
         $data['sales'] = $sales;
-        $data['title'] = "Sales Details";
+        $data['title'] = 'Sales Details';
+
         return view('vendor.shop.attendant.show')->with($data);
     }
 
     public function create()
     {
-        $data['title'] = "Create new Sales";
+        $data['title'] = 'Create new Sales';
         $data['debt'] = null;
         $data['sale'] = null;
         $data['sales_item'] = null;
+
         return view('vendor.shop.attendant.create')->with($data);
         // return view('vendor.shop.attendant.create')->with($data);
     }
+
     public function toggleStats(Request $request)
     {
         $currentStatus = session('status', 'Paid');
@@ -304,21 +308,20 @@ class AttendantController extends Controller
         return response()->json(['newStatus' => $newStatus]);
     }
 
-
     public function update(Request $request, $slug)
     {
         $sale = Sales::whereSlug($slug)->first();
-        
+
         if ((\Auth::user()->hasPermissions(get_b(), 'update_attendant') && $sale->created_at->isToday()) || Business::find(get_b())->isMine()) {
             $this->validate($request, [
                 'date' => 'nullable',
                 'name' => 'nullable',
                 'data' => 'required',
-                'amount' => 'required'
+                'amount' => 'required',
             ]);
 
             if (count(json_decode($request->data)) == 0) {
-                return redirect()->back()->with('error', "Add at list one product to cart");
+                return redirect()->back()->with('error', 'Add at list one product to cart');
             }
 
             try {
@@ -330,7 +333,7 @@ class AttendantController extends Controller
                 $data = json_decode($request->data);
 
                 if ($request->date) {
-                    $sale->created_at = $request->date . " 00:00:00";
+                    $sale->created_at = $request->date . ' 00:00:00';
                 }
 
                 foreach ($sale->salesProduct as $product) {
@@ -343,7 +346,7 @@ class AttendantController extends Controller
                     $pProduct->product_id = $d->id;
                     $pProduct->quantity = $d->quantity;
                     if ($request->date) {
-                        $pProduct->created_at = $request->date . " 00:00:00";
+                        $pProduct->created_at = $request->date . ' 00:00:00';
                     }
                     if ($d->quantity > Product::find($d->id)->C_quantity()) {
                         return redirect()->back()->with('error', 'Something Went wrong, refresh page and try again');
@@ -360,14 +363,15 @@ class AttendantController extends Controller
                 $sale->save();
 
                 \DB::commit();
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 \DB::rollback();
-                echo ($e);
+                echo $e;
             }
-            $request->session()->flash('success', "Sales updated successfully");
+            $request->session()->flash('success', 'Sales updated successfully');
         } else {
-            $request->session()->flash('error', "Not permitted to perform this action");
+            $request->session()->flash('error', 'Not permitted to perform this action');
         }
+
         return redirect()->to(route('user.shop.attendant.show', $sale->slug));
     }
 
@@ -378,7 +382,7 @@ class AttendantController extends Controller
             DB::beginTransaction();
             if ($sale) {
                 $valid = true;
-                $message = "";
+                $message = '';
 
                 foreach ($sale->salesProduct as $product) {
                     $product->delete();
@@ -386,7 +390,7 @@ class AttendantController extends Controller
                 if ($valid) {
                     $sale->delete();
 
-                    session()->flash('success', "Sales deleted");
+                    session()->flash('success', 'Sales deleted');
                     \DB::commit();
                 } else {
                     session()->flash('error', $message);
@@ -394,8 +398,9 @@ class AttendantController extends Controller
             }
         } catch (Exception $e) {
             DB::rollback();
-            session()->flash("error", "Something went wrong");
+            session()->flash('error', 'Something went wrong');
         }
+
         return redirect()->to(route('user.shop.attendant.index'));
     }
 
@@ -422,12 +427,12 @@ class AttendantController extends Controller
             ->groupBy('product_id')
             ->orderBy('quantity', 'ASC')
             ->get(
-                array(
+                [
                     DB::raw('product_id as id'),
                     DB::raw('SUM(quantity) as quantity'),
                     DB::raw('COUNT(*) as "number"'),
-                    DB::raw('SUM(price * quantity) as "amount"')
-                )
+                    DB::raw('SUM(price * quantity) as "amount"'),
+                ]
             );
         foreach ($finalSales as $sale) {
             $product = Product::findOrFail($sale->id);
@@ -435,12 +440,13 @@ class AttendantController extends Controller
             $sale->product = $product;
         }
 
-        $title = "Sales Table";
+        $title = 'Sales Table';
 
         return view('vendor.shop.attendant.sales_table', compact(['finalSales', 'start', 'end'], 'title'));
 
         return $sales_id;
     }
+
     public function topPurchase(Request $request)
     {
         $now = Carbon::now();
@@ -466,12 +472,12 @@ class AttendantController extends Controller
             ->groupBy('product_id')
             ->orderBy('number', 'DESC')
             ->get(
-                array(
+                [
                     DB::raw('product_id as id'),
                     DB::raw('SUM(quantity) as quantity'),
                     DB::raw('COUNT(*) as "number"'),
-                    DB::raw('SUM(price * quantity) as "amount"')
-                )
+                    DB::raw('SUM(price * quantity) as "amount"'),
+                ]
             );
 
         foreach ($finalSales as $sale) {
@@ -479,7 +485,7 @@ class AttendantController extends Controller
             $sale->left = $product->C_quantity();
             $sale->product = $product;
         }
-        $title = "Purchase Table";
+        $title = 'Purchase Table';
 
         return view('vendor.shop.purchase.purchase_table', compact(['finalSales', 'start', 'end'], 'title'));
 

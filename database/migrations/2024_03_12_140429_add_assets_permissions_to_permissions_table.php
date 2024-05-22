@@ -1,13 +1,11 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 
 class AddAssetsPermissionsToPermissionsTable extends Migration
 {
-   
-    public function up(){
+    public function up()
+    {
         // Insert data into the permission_group table
         $groupId = DB::table('permission_group')->insertGetId([
             'name' => 'Assets',

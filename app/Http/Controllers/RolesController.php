@@ -2,16 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use App\Roles;
-use App\Permission;
 use App\Business;
 use App\BusinessAllow;
-use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use App\RolePermission;
 use App\BusinessRate;
+use App\Permission;
+use App\RolePermission;
+use App\Roles;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class RolesController extends Controller
 {
@@ -22,10 +21,11 @@ class RolesController extends Controller
         $this->middleware('permission:update_roles', ['only' => ['update', 'edit']]);
         $this->middleware('permission:delete_roles', ['only' => ['delete']]);
     }
+
     public function permissions(Request $request, $slug = null)
     {
         try {
-            $data['title'] = "Permissions";
+            $data['title'] = 'Permissions';
 
             // Fetch the role based on the provided slug, or use null if not provided
             $role = $slug ? Business::find(get_b())->roles()->whereSlug($slug)->first() : null;
@@ -47,7 +47,7 @@ class RolesController extends Controller
         // Check if rate_change is set to 'YES'
         if ($businessAllow && $businessAllow->rate_change === 'YES') {
             // Your logic here
-            $data['title'] = "Edit Role";
+            $data['title'] = 'Edit Role';
             $businessId = get_b();
             $data['business'] = $business;
             $existingRates = BusinessRate::where('business_id', $businessId)
@@ -79,7 +79,6 @@ class RolesController extends Controller
             return redirect()->route('some.other.route')->with('error', 'Rate change not allowed');
         }
     }
-
 
     public function updateRates(Request $request)
     {
@@ -131,29 +130,28 @@ class RolesController extends Controller
         return redirect()->back()->with('success', 'Rates updated successfully');
     }
 
-
-
-
-
     public function roles()
     {
-        $data['title'] = "Roles";
+        $data['title'] = 'Roles';
         $data['roles'] = Business::find(get_b())->roles()->paginate(10);
+
         return view('roles.index')->with($data);
     }
 
     public function edit(Request $request, $slug)
     {
         $role = Business::find(get_b())->roles()->whereSlug($slug)->first();
-        $data['title'] = "Edit Role";
+        $data['title'] = 'Edit Role';
         $data['permissions'] = $role->permissions(get_b())->get();
         $data['role'] = $role;
+
         return view('roles.edit')->with($data);
     }
 
     public function create()
     {
-        $data['title'] = "New Role";
+        $data['title'] = 'New Role';
+
         return view('roles.create')->with($data);
     }
 
@@ -172,24 +170,26 @@ class RolesController extends Controller
                 $role->description = $request->content;
                 $role->logged_by = Auth::user()->id;
                 $role->business_id = get_b();
-                $role->slug = str_replace(" ", "_", strtolower($request->name));
+                $role->slug = str_replace(' ', '_', strtolower($request->name));
                 $role->save();
                 foreach ($request->permissions as $perm) {
                     DB::table('role_permission')->insert([
                         'role_id' => $role->id,
                         'permission_id' => $perm,
-                        'business_id' => get_b()
+                        'business_id' => get_b(),
                     ]);
                 }
                 DB::commit();
                 $request->session()->flash('success', $request->role . ' saved successfully');
+
                 return redirect(route('user.roles.index'));
             } catch (\Exception $e) {
                 DB::rollback();
-                echo ($e);
+                echo $e;
             }
         } else {
-            $request->session()->flash('error', "Not Permitted to perform this action");
+            $request->session()->flash('error', 'Not Permitted to perform this action');
+
             return redirect(route('user.roles'));
         }
     }
@@ -257,23 +257,24 @@ class RolesController extends Controller
                     RolePermission::create([
                         'role_id' => $role->id,
                         'permission_id' => $perm,
-                        'business_id' => get_b()
+                        'business_id' => get_b(),
                     ]);
                 }
 
                 DB::commit();
                 $request->session()->flash('success', $role->name . ' saved successfully');
+
                 return redirect(route('user.roles.index'));
             } catch (\Exception $e) {
                 DB::rollback();
-                echo ($e);
+                echo $e;
             }
         } else {
-            $request->session()->flash('error', "Not Permitted to perform this action");
+            $request->session()->flash('error', 'Not Permitted to perform this action');
+
             return redirect(route('user.roles.index'));
         }
     }
-
 
     public function splitSales(Request $request)
     {
@@ -300,7 +301,7 @@ class RolesController extends Controller
                         $role->description = $data['content'];
                         $role->logged_by = Auth::user()->id;
                         $role->business_id = get_b();
-                        $role->slug = str_replace(" ", "_", strtolower($data['name']));
+                        $role->slug = str_replace(' ', '_', strtolower($data['name']));
                         $role->save();
 
                         foreach ($data['permissions'] as $perm) {
@@ -314,14 +315,17 @@ class RolesController extends Controller
                         DB::commit();
                     } catch (\Exception $e) {
                         DB::rollback();
+
                         return response()->json(['error' => 'Role creation failed']);
                     }
                 }
             }
             $request->session()->flash('success', 'Roles saved successfully');
+
             return redirect(route('user.roles.index'));
         } else {
-            $request->session()->flash('error', "Not Permitted to perform this action");
+            $request->session()->flash('error', 'Not Permitted to perform this action');
+
             return redirect(route('user.roles.index'));
         }
     }

@@ -16,6 +16,7 @@ trait HasPermissionsTrait
             return $this;
         }
         $this->permissions($business)->saveMany($permissions);
+
         return $this;
     }
 
@@ -24,6 +25,7 @@ trait HasPermissionsTrait
 
         $permissions = $this->getAllPermissions($permissions);
         $this->permissions($business)->detach($permissions);
+
         return $this;
     }
 
@@ -31,6 +33,7 @@ trait HasPermissionsTrait
     {
 
         $this->permissions($business)->detach();
+
         return $this->givePermissionsTo($permissions);
     }
 
@@ -40,6 +43,7 @@ trait HasPermissionsTrait
         if ($permission == null) {
             return false;
         }
+
         return $this->hasPermissionThroughRole($business, $permission) || $this->hasPermission($business, $permission);
     }
 
@@ -50,11 +54,12 @@ trait HasPermissionsTrait
                 return true;
             }
         }
+
         return false;
     }
 
     /**
-     * Summary of hasPermissionOnRole
+     * Summary of hasPermissionOnRole.
      * @param mixed $business
      * @param mixed $slug
      * @return bool
@@ -66,6 +71,7 @@ trait HasPermissionsTrait
                 return true;
             }
         }
+
         return false;
     }
 
@@ -77,6 +83,7 @@ trait HasPermissionsTrait
                 return true;
             }
         }
+
         return false;
     }
 
@@ -88,6 +95,7 @@ trait HasPermissionsTrait
                 return true;
             }
         }
+
         return false;
     }
 
@@ -96,11 +104,13 @@ trait HasPermissionsTrait
 
         return $this->belongsToMany(Role::class, 'business_users_role', 'user_id', 'role_id')->where('business_users_role.business_id', $business)->get();
     }
+
     public function permissions($business)
     {
 
         return $this->belongsToMany(Permission::class, 'users_permissions', 'user_id', 'permission_id')->where('business_id', $business);
     }
+
     public function hasPermission($business, $permission)
     {
         return (bool) $this->permissions($business)->whereSlug('slug', $permission->slug)->count() || $this->hasPermissionThroughRole($business, $permission);
@@ -114,6 +124,7 @@ trait HasPermissionsTrait
                 return true;
             }
         }
+
         return false;
     }
 

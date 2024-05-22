@@ -3,30 +3,23 @@
 namespace App\Http\Controllers\Vendor;
 
 use App\Asset;
-use App\Http\Controllers\Controller;
-use App\Income;
-use App\Category;
-use App\Imports\IncomeImport;
-use Maatwebsite\Excel\Facades\Excel;
-use DateTime;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Auth;
 use App\Business;
-use Exception;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Session;
+use App\Helpers\CurrencyConverter;
+use App\Http\Controllers\Controller;
 use App\Transactions;
 use Carbon\Carbon;
+use DateTime;
+use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
-use App\Helpers\CurrencyConverter;
 
 // use
 
-
 class AssetsController extends Controller
 {
-
     public function index(Request $request)
     {
         $search = [
@@ -34,7 +27,7 @@ class AssetsController extends Controller
             'limit' => 20,
             'category' => 0,
             'to' => Carbon::now(),
-            'from' => Carbon::now()->subWeek()
+            'from' => Carbon::now()->subWeek(),
         ];
 
         $assets = Business::find(get_b())->assets();
@@ -64,7 +57,6 @@ class AssetsController extends Controller
             $search['limit'] = $request->get('limit');
         }
 
-
         $onboard = DB::table('onboarding')->where('business_id', get_b())->where('type', 'assets')->first();
         if ($onboard != []) {
             $data['onboardStatus'] = $onboard->dontShow;
@@ -74,7 +66,8 @@ class AssetsController extends Controller
         $data['search'] = $search;
         $data['assets'] = $assets->orderBy('id', 'DESC')->paginate($search['limit']);
 
-        $data['title'] = "Assets";
+        $data['title'] = 'Assets';
+
         return view('vendor.shop.assets.index')->with($data);
     }
 
@@ -92,7 +85,7 @@ class AssetsController extends Controller
                     Log::alert($dData);
 
                     if (count($dData) == 0) {
-                        return redirect()->back()->with('error', "Add at least one expense to cart");
+                        return redirect()->back()->with('error', 'Add at least one expense to cart');
                     }
 
                     foreach ($dData as $item) {
@@ -104,7 +97,7 @@ class AssetsController extends Controller
                         $date = new DateTime();
                         $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
                         $asset->category = $item['category_id'];
-                        $asset->slug = str_replace("/", "", $slug);
+                        $asset->slug = str_replace('/', '', $slug);
                         $asset->logged_by = Auth::user()->id;
                         $asset->business_id = get_b();
                         if (\request('date')) {
@@ -128,25 +121,24 @@ class AssetsController extends Controller
                     return response()->json(['redirect_url' => route('user.assets.index'), 'message' => 'New Assets saved successfully']);
                 } catch (Exception $e) {
                     DB::rollback();
-                    echo ($e);
+                    echo $e;
                 }
-            } else{
+            } else {
 
             }
         } catch (Exception $e) {
             DB::rollback();
+
             return redirect()->back()->withInput()->with('error', $e->getMessage());
         }
     }
 
-
     public function create()
     {
-        $data['title'] = "Create Asset";
+        $data['title'] = 'Create Asset';
+
         return view('vendor.shop.assets.create')->with($data);
     }
-
-
 
     public function show(Request $request, $slug)
     {
@@ -154,7 +146,8 @@ class AssetsController extends Controller
         if (!$data['assets']) {
             abort(404);
         }
-        $data['title'] = "Assets Details";
+        $data['title'] = 'Assets Details';
+
         return view('vendor.shop.assets.show')->with($data);
     }
 
@@ -166,7 +159,7 @@ class AssetsController extends Controller
                 'amount' => 'required',
                 'title' => 'required',
                 'date' => 'nullable',
-                'category' => 'required'
+                'category' => 'required',
             ]);
 
             $assets->amount = CurrencyConverter::invert($request->amount);
@@ -175,10 +168,11 @@ class AssetsController extends Controller
             $assets->title = $request->title;
 
             $assets->save();
-            $request->session()->flash('success', "Asset updated successfully");
+            $request->session()->flash('success', 'Asset updated successfully');
         } else {
-            $request->session()->flash('error', "Not permitted to perform this action");
+            $request->session()->flash('error', 'Not permitted to perform this action');
         }
+
         return redirect()->to(route('user.shop.assets.show', $assets->slug));
     }
 }

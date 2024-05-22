@@ -8,7 +8,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Business extends Model
 {
-    public $table = "business";
+    public $table = 'business';
+
     use SoftDeletes;
 
     protected $fillable = [
@@ -28,7 +29,7 @@ class Business extends Model
         'slug',
         'logged_by',
         'business_currency',
-        'previous_currency'
+        'previous_currency',
     ];
 
     protected $dates = [
@@ -38,19 +39,20 @@ class Business extends Model
     protected $casts = [
         'created_at' => 'datetime',
     ];
-    
 
     public function isMine()
     {
-        return ($this->logged_by == \Auth::user()->id);
+        return $this->logged_by == \Auth::user()->id;
     }
+
     public function isShop()
     {
-        return ($this->business_type == 2);
+        return $this->business_type == 2;
     }
+
     public static function getSelectedDay()
     {
-        $business = Business::where('id', get_b())->first();
+        $business = self::where('id', get_b())->first();
 
         if ($business) {
             $numericDay = $business->startWeek;
@@ -62,6 +64,7 @@ class Business extends Model
         // Default value if the business record is not found
         return 'MONDAY';
     }
+
     public static function selectedEndDay()
     {
         $selectedDay = static::getSelectedDay();
@@ -75,6 +78,7 @@ class Business extends Model
         // Return the day name of the end day
         return $endDay->format('l');
     }
+
     public static function getSelectedDayNumeric()
     {
         $selectedDay = static::getSelectedDay();
@@ -96,29 +100,31 @@ class Business extends Model
         return (($endDayNumeric + 6) % 7) + 1; // Add 1 to match Carbon's numeric representation
     }
 
-
-
     public function isOrg()
     {
-        return ($this->business_type == 1);
+        return $this->business_type == 1;
     }
 
     public function roles()
     {
         return $this->hasMany(Roles::class, 'business_id');
     }
+
     public function owner()
     {
         return $this->belongsTo(User::class, 'logged_by');
     }
+
     public function loggedBy()
     {
         return $this->belongsTo(User::class, 'logged_by');
     }
+
     public function type()
     {
         return $this->belongsTo(BusinessType::class, 'business_type');
     }
+
     public function members()
     {
         return $this->belongsToMany(User::class, 'business_users', 'business_id');
@@ -128,6 +134,7 @@ class Business extends Model
     {
         return $this->belongsToMany(User::class, 'business_users', 'business_id')->where('business_users.status', 'active');
     }
+
     //Cash Flow
     public function expenses()
     {
@@ -138,6 +145,7 @@ class Business extends Model
     {
         return $this->hasMany(Income::class, 'business_id');
     }
+
     public function inventory_categories()
     {
         // Since there's no direct relationship, return null or an empty collection
@@ -184,7 +192,6 @@ class Business extends Model
         return $this->hasMany(Category::class, 'business_id')->where('type', 'income');
     }
 
-
     public function x_categories()
     {
         return $this->hasMany(Category::class, 'business_id')->where('type', 'expense');
@@ -198,7 +205,6 @@ class Business extends Model
     // {
     //     return $this->hasMany(InventoryCategory::class, 'business_id')->where('type', 'liability');
     // }
-
 
     public function transactions()
     {

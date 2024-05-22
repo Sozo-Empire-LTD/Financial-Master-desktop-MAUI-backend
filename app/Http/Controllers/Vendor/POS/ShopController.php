@@ -18,6 +18,7 @@ class ShopController extends Controller
     public function index()
     {
         $data['stores'] = Stores::get();
+
         return view('vendor.shops.index')->with($data);
     }
 }

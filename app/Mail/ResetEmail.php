@@ -32,7 +32,7 @@ class ResetEmail extends Mailable
     {
         return $this->markdown('email.reset_email')->with([
             'data' => $this->data,
-        ])->subject("Password Reset Link from FM")
+        ])->subject('Password Reset Link from FM')
             ->to($this->data['email']);
     }
 }

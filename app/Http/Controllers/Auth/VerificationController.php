@@ -34,7 +34,6 @@ class VerificationController extends Controller
             : view('auth.verify');
     }
 
-
     /**
      * Create a new controller instance.
      *

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Defects extends Model
 {
     protected $fillable = [
-        'slug','shop_id','user_id','amount'
+        'slug', 'shop_id', 'user_id', 'amount',
     ];
 
     public function products()
@@ -26,9 +26,9 @@ class Defects extends Model
         foreach ($this->defectProduct()->get() as $defect) {
             $total += $defect->amount * $defect->quantity;
         }
+
         return $total;
     }
-
 
     public function user()
     {

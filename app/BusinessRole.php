@@ -6,10 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class BusinessRole extends Model
 {
-    public $table = "business_users_role";
+    public $table = 'business_users_role';
 
     protected $fillable = [
-        'user_id','business_id','role_id'
+        'user_id', 'business_id', 'role_id',
     ];
 
     public function role()

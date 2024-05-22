@@ -12,6 +12,7 @@ class Businesses extends Mailable
     use SerializesModels;
 
     private $data;
+
     /**
      * Create a new message instance.
      *
@@ -31,7 +32,7 @@ class Businesses extends Mailable
     {
         return $this->markdown('email.business')->with(
             $this->data
-        )->subject("Business approved")
+        )->subject('Business approved')
             ->to($this->data['email']);
     }
 }

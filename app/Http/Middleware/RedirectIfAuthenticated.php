@@ -11,7 +11,7 @@ class RedirectIfAuthenticated
      * Handle an incoming request.
      *
      * @param \Illuminate\Http\Request $request
-     * @param \Closure $next
+     * @param Closure $next
      * @param string|null $guard
      * @return mixed
      */
@@ -24,9 +24,11 @@ class RedirectIfAuthenticated
                 return redirect()->to(route('set_current', \Auth::user()->business()->first()->slug));
             } else {
                 \Session::put('current_business', null);
+
                 return redirect(route('user.dashboard'));
             }
         }
+
         return $next($request);
     }
 }

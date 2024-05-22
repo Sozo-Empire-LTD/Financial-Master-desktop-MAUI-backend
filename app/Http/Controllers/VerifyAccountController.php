@@ -10,12 +10,14 @@ class VerifyAccountController extends Controller
             ->where('token', $token)->first();
         if (!$tokenData) {
             session()->flash('error', 'Invalid Reset Link');
+
             return redirect(route('login'));
         }
         $user = \App\User::where('email', $tokenData->email)->first();
-        $user->status = "active";
+        $user->status = 'active';
         $user->save();
         \DB::table('verify_user')->where('token', $token)->delete();
+
         return redirect()->to(route('user.dashboard'))->with('success', 'Account verified successfully');
     }
 }

@@ -16,7 +16,7 @@ class TransactionController extends Controller
         $today_money = 0;
         $yesterday_money = 0;
         /**
-         * Transaction Types
+         * Transaction Types.
          */
         $today_money_collection = 0;
         $today_money_disbursement = 0;
@@ -26,7 +26,7 @@ class TransactionController extends Controller
         $yesterday_money_remittance = 0;
 
         /**
-         * Transaction Status
+         * Transaction Status.
          */
         $today_money_success = 0;
         $today_money_pending = 0;
@@ -43,10 +43,10 @@ class TransactionController extends Controller
             ->whereDay('created_at', $today)
             ->groupBy('date')
             ->orderBy('date', 'DESC')
-            ->get(array(
+            ->get([
                 DB::raw('hour(created_at) as date'),
                 DB::raw('COUNT(*) as "number"'),
-                DB::raw('SUM(amount) as "amount"')));
+                DB::raw('SUM(amount) as "amount"')]);
 
         $transactions_today_pending = DB::table('transactions')
             ->where('user_id', $user_id)
@@ -54,10 +54,10 @@ class TransactionController extends Controller
             ->whereDay('created_at', $today)
             ->groupBy('date')
             ->orderBy('date', 'DESC')
-            ->get(array(
+            ->get([
                 DB::raw('hour(created_at) as date'),
                 DB::raw('COUNT(*) as "number"'),
-                DB::raw('SUM(amount) as "amount"')));
+                DB::raw('SUM(amount) as "amount"')]);
 
         $transactions_today_failed = DB::table('transactions')
             ->where('user_id', $user_id)
@@ -65,12 +65,12 @@ class TransactionController extends Controller
             ->whereDay('created_at', $today)
             ->groupBy('date')
             ->orderBy('date', 'DESC')
-            ->get(array(
+            ->get([
                 DB::raw('hour(created_at) as date'),
                 DB::raw('COUNT(*) as "number"'),
-                DB::raw('SUM(amount) as "amount"')));
+                DB::raw('SUM(amount) as "amount"')]);
 
-        /**
+        /*
          * Foreach Today Transactions
          */
         foreach ($transactions_today as $transaction) {
@@ -93,7 +93,7 @@ class TransactionController extends Controller
             $today_money += $transaction->amount;
         }
 
-        /**
+        /*
          *
          * Foreach Yesterdays Transactions
          */
@@ -116,7 +116,7 @@ class TransactionController extends Controller
             $yesterday_money += $transaction->amount;
         }
 
-        /**
+        /*
          *
          * Check Money
          */
@@ -132,8 +132,7 @@ class TransactionController extends Controller
             $percentage_transactions = ($today_money - $yesterday_money) / $yesterday_money * 100;
         }
 
-
-        /**
+        /*
          *
          * Check Money Collection
          */
@@ -149,8 +148,7 @@ class TransactionController extends Controller
             $percentage_collection = ($today_money_collection - $yesterday_money_collection) / $yesterday_money_collection * 100;
         }
 
-
-        /**
+        /*
          *
          * Check money Disbursement
          */
@@ -166,8 +164,7 @@ class TransactionController extends Controller
             $percentage_disbursement = ($today_money_disbursement - $yesterday_money_disbursement) / $yesterday_money_disbursement * 100;
         }
 
-
-        /**
+        /*
          *
          * Check Money Remittance
          */
@@ -184,8 +181,7 @@ class TransactionController extends Controller
             $percentage_remittance = ($today_money_remittance - $yesterday_money_remittance) / $yesterday_money_disbursement * 100;
         }
 
-
-        /**
+        /*
          *
          * Check Money Success
          */
@@ -202,7 +198,7 @@ class TransactionController extends Controller
             $percentage_success = ($today_money_success - $yesterday_money_success) / $yesterday_money_success * 100;
         }
 
-        /**
+        /*
          *
          * Check Money Pending
          */
@@ -219,12 +215,10 @@ class TransactionController extends Controller
             $percentage_pending = ($today_money_pending - $yesterday_money_pending) / $yesterday_money_pending * 100;
         }
 
-
-        /**
+        /*
          *
          * Check Money Failure
          */
-
 
         if ($today_money_failed == 0) {
             if ($yesterday_money_failed == 0) {
@@ -237,7 +231,6 @@ class TransactionController extends Controller
         } else {
             $percentage_failed = ($today_money_failed - $yesterday_money_failed) / $yesterday_money_failed * 100;
         }
-
 
         return $this->successResponse([
             'now_collection' => $today_money_collection,
@@ -255,7 +248,7 @@ class TransactionController extends Controller
             'percentage_remittance' => $percentage_remittance,
             'percentage_success' => $percentage_success,
             'percentage_failure' => $percentage_failed,
-            'percentage_pending' => $percentage_pending
+            'percentage_pending' => $percentage_pending,
         ]);
     }
 
@@ -269,31 +262,31 @@ class TransactionController extends Controller
             ->whereDate('created_at', '>', $oneWeek)
             ->groupBy('date')
             ->orderBy('date', 'DESC')
-            ->get(array(
+            ->get([
                 DB::raw('date(created_at) as date'),
                 DB::raw('CONCAT(id) as id'),
                 DB::raw('COUNT(*) as "number"'),
-                DB::raw('SUM(amount) as "amount"')));
+                DB::raw('SUM(amount) as "amount"')]);
 
         $purchase = DB::table('purchases')
             ->where('shop_id', $business_id)
             ->whereDate('created_at', '>', $oneWeek)
             ->groupBy('date')
             ->orderBy('date', 'DESC')
-            ->get(array(
+            ->get([
                 DB::raw('date(created_at) as date'),
                 DB::raw('COUNT(*) as "number"'),
-                DB::raw('SUM(amount) as "amount"')));
+                DB::raw('SUM(amount) as "amount"')]);
         $sales_product = DB::table('sales')
             ->where('shop_id', $business_id)
             ->whereDate('created_at', '>', $oneWeek)
             ->groupBy('id')
             ->orderBy('date', 'DESC')
-            ->get(array(
+            ->get([
                 DB::raw('date(created_at) as date'),
                 DB::raw('id as id'),
                 DB::raw('COUNT(*) as "number"'),
-                DB::raw('SUM(amount) as "amount"')));
+                DB::raw('SUM(amount) as "amount"')]);
         $sales_id = $sales->pluck('id');
         $sales_dates = $sales->pluck('date');
 
@@ -304,7 +297,7 @@ class TransactionController extends Controller
 
         foreach ($sales_product->groupBy('date') as $collec) {
             $profit = 0;
-            $date = "";
+            $date = '';
             foreach ($collec as $item) {
                 $profit += $item->profit;
                 $date = $item->date;
@@ -312,13 +305,14 @@ class TransactionController extends Controller
             $new_collect = ['date' => $date, 'profit' => $profit];
             array_push($finaleSales, $new_collect);
         }
+
         return ['profits' => $finaleSales, 'sales' => $sales, 'purchases' => $purchase];
 
         return $sales_product->groupBy('date')->toArray();
 
-
-//        return $this->dailyProfits($today, $sales_id);
+        //        return $this->dailyProfits($today, $sales_id);
     }
+
     public function oneDay()
     {
         $today = Carbon::now();
@@ -328,31 +322,31 @@ class TransactionController extends Controller
             ->whereDate('created_at', $today)
             ->groupBy('date')
             ->orderBy('date', 'DESC')
-            ->get(array(
+            ->get([
                 DB::raw('hour(created_at) as date'),
                 DB::raw('CONCAT(id) as id'),
                 DB::raw('COUNT(*) as "number"'),
-                DB::raw('SUM(amount) as "amount"')));
+                DB::raw('SUM(amount) as "amount"')]);
 
         $purchase = DB::table('purchases')
             ->where('shop_id', $business_id)
             ->whereDate('created_at', $today)
             ->groupBy('date')
             ->orderBy('date', 'DESC')
-            ->get(array(
+            ->get([
                 DB::raw('hour(created_at) as date'),
                 DB::raw('COUNT(*) as "number"'),
-                DB::raw('SUM(amount) as "amount"')));
+                DB::raw('SUM(amount) as "amount"')]);
         $sales_product = DB::table('sales')
             ->where('shop_id', $business_id)
             ->whereDate('created_at', $today)
             ->groupBy('id')
             ->orderBy('date', 'DESC')
-            ->get(array(
+            ->get([
                 DB::raw('hour(created_at) as date'),
                 DB::raw('id as id'),
                 DB::raw('COUNT(*) as "number"'),
-                DB::raw('SUM(amount) as "amount"')));
+                DB::raw('SUM(amount) as "amount"')]);
 
         foreach ($sales_product as $sale) {
             $sale->profit = $this->dailyProfits($sale->date, $sale->id);
@@ -361,7 +355,7 @@ class TransactionController extends Controller
 
         foreach ($sales_product->groupBy('date') as $collec) {
             $profit = 0;
-            $date = "";
+            $date = '';
             foreach ($collec as $item) {
                 $profit += $item->profit;
                 $date = $item->date;
@@ -369,13 +363,14 @@ class TransactionController extends Controller
             $new_collect = ['date' => $date, 'profit' => $profit];
             array_push($finaleSales, $new_collect);
         }
+
         return ['profits' => $finaleSales, 'sales' => $sales, 'purchases' => $purchase];
 
         return $sales_product->groupBy('date')->toArray();
 
-
-//        return $this->dailyProfits($today, $sales_id);
+        //        return $this->dailyProfits($today, $sales_id);
     }
+
     public function oneMonth(Request $request)
     {
         $value = $request->param;
@@ -386,32 +381,32 @@ class TransactionController extends Controller
             ->whereDate('created_at', '>', $oneMonth)
             ->groupBy('date')
             ->orderBy('date', 'DESC')
-            ->get(array(
+            ->get([
                 DB::raw('day(created_at) as date'),
                 DB::raw('CONCAT(id) as id'),
                 DB::raw('COUNT(*) as "number"'),
-                DB::raw('SUM(amount) as "amount"')));
+                DB::raw('SUM(amount) as "amount"')]);
 
         $purchase = DB::table('purchases')
             ->where('shop_id', get_b())
             ->whereDate('created_at', '>', $oneMonth)
             ->groupBy('date')
             ->orderBy('date', 'DESC')
-            ->get(array(
+            ->get([
                 DB::raw('day(created_at) as date'),
                 DB::raw('COUNT(*) as "number"'),
-                DB::raw('SUM(amount) as "amount"')));
+                DB::raw('SUM(amount) as "amount"')]);
         $sales_product = DB::table('sales')
             ->where('shop_id', get_b())
             ->whereDate('created_at', '>', $oneMonth)
             ->groupBy('id')
             ->orderBy('date', 'DESC')
-            ->get(array(
+            ->get([
                 DB::raw('date(created_at) as date'),
                 DB::raw('day(created_at) as dates'),
                 DB::raw('id as id'),
                 DB::raw('COUNT(*) as "number"'),
-                DB::raw('SUM(amount) as "amount"')));
+                DB::raw('SUM(amount) as "amount"')]);
 
         foreach ($sales_product as $sale) {
             $sale->profit = $this->dailyProfits($sale->date, $sale->id);
@@ -420,7 +415,7 @@ class TransactionController extends Controller
 
         foreach ($sales_product->groupBy('date') as $collec) {
             $profit = 0;
-            $date = "";
+            $date = '';
             foreach ($collec as $item) {
                 $profit += $item->profit;
                 $date = $item->dates;
@@ -428,12 +423,12 @@ class TransactionController extends Controller
             $new_collect = ['date' => $date, 'profit' => $profit];
             array_push($finaleSales, $new_collect);
         }
+
         return ['profits' => $finaleSales, 'sales' => $sales, 'purchases' => $purchase];
 
         return $sales_product->groupBy('date')->toArray();
 
-
-//        return $this->dailyProfits($today, $sales_id);
+        //        return $this->dailyProfits($today, $sales_id);
     }
 
     public function dailyTransactions()
@@ -443,7 +438,7 @@ class TransactionController extends Controller
 
     public function dailyProfits($date, $sale_id)
     {
-//        $product = Product::where('name', 'Red Beans')->first();
+        //        $product = Product::where('name', 'Red Beans')->first();
         $product_ids = [];
         $salesDay = DB::table('sales_product')->where('sales_id', $sale_id)->whereDate('created_at', $date)->get();
         foreach ($salesDay as $index => $sale) {
@@ -456,11 +451,13 @@ class TransactionController extends Controller
             $product = Product::findOrFail($product_id);
             $total_profit += $this->getProfit($date, $product, $sale_id);
         }
+
         return $total_profit;
-        return ["profit" => $total_profit, "product_ids" => $product_ids];
+
+        return ['profit' => $total_profit, 'product_ids' => $product_ids];
     }
 
-    function getProfit($date, $product, $sales_id)
+    public function getProfit($date, $product, $sales_id)
     {
         $now = Carbon::make($date);
         $yesterday = $now->subDay();
@@ -506,7 +503,7 @@ class TransactionController extends Controller
                         $price = $total_sales_quantity * $purchase->price;
                         $purchase_sum_price += $price;
                     } else {
-                        $quantity = $total_sales_quantity + $purchase->quantity - $new_purchase_sum ;
+                        $quantity = $total_sales_quantity + $purchase->quantity - $new_purchase_sum;
                         $price = $quantity * $purchase->price;
                         $purchase_sum_price += $price;
                     }
@@ -522,6 +519,7 @@ class TransactionController extends Controller
                 }
             }
         }
+
         return $total_sales_price - $purchase_sum_price - $defects;
     }
 }

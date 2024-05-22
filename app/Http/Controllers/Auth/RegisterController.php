@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Mail\verificationEmail;
 use Auth;
 use Illuminate\Http\Request;
-use App\Mail\verificationEmail;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
@@ -15,7 +15,6 @@ class RegisterController extends Controller
     {
         return view('auth.register');
     }
-
 
     public function register(Request $request)
     {
@@ -34,13 +33,13 @@ class RegisterController extends Controller
         $user->last_name = $request->last_name;
         $user->phone = $request->phone;
         $user->email = $request->email;
-        $user->photo = "default.png";
+        $user->photo = 'default.png';
         $user->root = request('root', '');
-        $user->slug = str_replace("/", "", \Hash::make($request->name . $date->format('Y-m-d H:i:s')));
+        $user->slug = str_replace('/', '', \Hash::make($request->name . $date->format('Y-m-d H:i:s')));
         $user->password = \Hash::make($request->password);
         $user->save();
-        Auth::guard('user')->attempt(['email' => $request->email,'password' => $request->password], $request->remember);
-        $request->session()->flash('success', 'Welcome ' . \Auth::user()->first_name . '. Activate Your account from the activation link sent to you');
+        Auth::guard('user')->attempt(['email' => $request->email, 'password' => $request->password], $request->remember);
+        $request->session()->flash('success', 'Welcome ' . Auth::user()->first_name . '. Activate Your account from the activation link sent to you');
 
         return redirect()->to(route('user.dashboard'));
 
@@ -79,14 +78,15 @@ class RegisterController extends Controller
 
     private function sendVerificationEmail($email, $token)
     {
-        $link = route('user.verify.account', [$token,urlencode($email)]);
+        $link = route('user.verify.account', [$token, urlencode($email)]);
         try {
             $data['email'] = $email;
             $data['link'] = $link;
             Mail::to($email)->send(new verificationEmail($data));
         } catch (\Exception $e) {
-            echo ($e);
+            echo $e;
         }
+
         return true;
     }
 }

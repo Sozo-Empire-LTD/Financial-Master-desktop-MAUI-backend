@@ -2,9 +2,9 @@
 
 namespace App;
 
+use App\Permissions\HasPermissionsTrait;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use App\Permissions\HasPermissionsTrait;
 
 class User extends Authenticatable
 {
@@ -17,7 +17,7 @@ class User extends Authenticatable
      * @var array
      */
     protected $fillable = [
-        'first_name','last_name','email','password','phone'
+        'first_name', 'last_name', 'email', 'password', 'phone',
     ];
 
     protected $hidden = [
@@ -35,7 +35,7 @@ class User extends Authenticatable
 
     public function isAdmin()
     {
-        return (strcmp($this->root, 's_admin') == 0);
+        return strcmp($this->root, 's_admin') == 0;
     }
 
     public function business()
@@ -55,7 +55,7 @@ class User extends Authenticatable
 
     public function businessT($type)
     {
-          return $this->business->where('business_type', $type);
+        return $this->business->where('business_type', $type);
     }
 
     public function invitations()
@@ -65,7 +65,7 @@ class User extends Authenticatable
 
     public function confirm(Invitation $inv)
     {
-        $user = new \App\BusinessUser();
+        $user = new BusinessUser();
         $user->user_id = $this->id;
         $user->business_id = $inv->business_id;
         $user->logged_by = $inv->sender_id;
@@ -74,7 +74,7 @@ class User extends Authenticatable
         \DB::table('business_users_role')->insert([
           'user_id' => $this->id,
           'business_id' => $inv->business_id,
-          'role_id' => $inv->role_id
+          'role_id' => $inv->role_id,
         ]);
 
         $inv->delete();
@@ -89,7 +89,7 @@ class User extends Authenticatable
 
     public function fullname()
     {
-        return $this->first_name . " " . $this->last_name;
+        return $this->first_name . ' ' . $this->last_name;
     }
 
     public function activate($business)

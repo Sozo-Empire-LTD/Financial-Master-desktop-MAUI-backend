@@ -14,7 +14,7 @@ class PurchaseOrder extends Model
             'price',
             'quantity',
         ]);
-        ;
+
     }
 
     public function user()

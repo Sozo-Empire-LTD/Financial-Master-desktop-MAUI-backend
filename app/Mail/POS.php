@@ -12,6 +12,7 @@ class POS extends Mailable
     use SerializesModels;
 
     private $data;
+
     /**
      * Create a new message instance.
      *
@@ -31,7 +32,7 @@ class POS extends Mailable
     {
         return $this->markdown('email.pos')->with(
             $this->data
-        )->subject("New POS shop pending")
+        )->subject('New POS shop pending')
             ->to($this->data['email']);
     }
 }

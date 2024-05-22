@@ -27,7 +27,7 @@ class CreateUsersTable extends Migration
             $table->string('address')->nullable();
             $table->string('photo')->nullable();
             $table->string('logged_by')->nullable();
-            $table->string('root')->default("user");
+            $table->string('root')->default('user');
             $table->enum('status', config('constants.USER_STATUS'))->default('unconfirmed');
             $table->rememberToken();
             $table->timestamps();

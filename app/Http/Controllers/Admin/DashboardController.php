@@ -10,7 +10,7 @@ class DashboardController extends Controller
 {
     protected $search = [
         'q' => null,
-        'limit' => 20
+        'limit' => 20,
     ];
 
     public function index(Request $request)
@@ -31,11 +31,12 @@ class DashboardController extends Controller
             $search['limit'] = $request->get('limit');
         }
         $businesses = $businesses->paginate($search['limit']);
-        $data['title'] = "Organisation";
+        $data['title'] = 'Organisation';
 
         $data['businesses'] = $businesses;
         $data['search'] = $search;
-        $data['title'] = "Admin Dashboard";
+        $data['title'] = 'Admin Dashboard';
+
         return view('admin.index')->with($data);
     }
 }

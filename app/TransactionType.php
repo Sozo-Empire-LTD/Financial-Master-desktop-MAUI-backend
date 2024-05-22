@@ -26,6 +26,7 @@ class TransactionType extends Model
         foreach ($ps as $p) {
             $total += $p->amount;
         }
+
         return $total;
     }
 

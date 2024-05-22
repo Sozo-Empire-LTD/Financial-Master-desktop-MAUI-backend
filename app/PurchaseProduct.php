@@ -7,15 +7,14 @@ use Illuminate\Database\Eloquent\Model;
 
 class PurchaseProduct extends Model
 {
-    protected $table = "purchase_product";
+    protected $table = 'purchase_product';
     protected $fillable = [
         'purchase_id',
         'product_id',
         'quantity',
         'price',
-        'expires_on'
+        'expires_on',
     ];
-
 
     public function product()
     {

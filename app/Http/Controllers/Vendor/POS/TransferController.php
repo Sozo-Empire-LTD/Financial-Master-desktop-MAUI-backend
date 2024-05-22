@@ -6,8 +6,8 @@ use App\Business;
 use App\Category;
 use App\Http\Controllers\Controller;
 use App\Product;
-use App\Sales;
 use App\Purchase;
+use App\Sales;
 use App\SalesProduct;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -28,13 +28,14 @@ class TransferController extends Controller
         $this->middleware('permission:update_transfers', ['only' => ['update']]);
         $this->middleware('permission:delete_transfers', ['only' => ['delete']]);
     }
+
     public function index(Request $request)
     {
         $search = [
             'q' => null,
             'limit' => 20,
             'to' => date('Y-m-d'),
-            'from' => Carbon::now()->subWeek()->format('Y-m-d')
+            'from' => Carbon::now()->subWeek()->format('Y-m-d'),
         ];
         $sales = Business::find(get_b())->sales()->where('type', 'TRANSFER');
         $purchases = Business::find(get_b())->purchases()->where('type', 'TRANSFER');
@@ -46,18 +47,16 @@ class TransferController extends Controller
         ->select('users.*')
         ->distinct()
         ->get();
-    
+
         $psalesAgents = Business::find(get_b())->purchases()
             ->where('type', 'TRANSFER')
             ->join('users', 'purchases.seller_id', '=', 'users.id')
             ->select('users.*')
             ->distinct()
             ->get();
-        
+
         // Merge both sets of results into one variable
         $salesAgents = $SsalesAgents->merge($psalesAgents);
-
-
 
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
@@ -119,7 +118,7 @@ class TransferController extends Controller
                 });
         }
 
-        /**
+        /*
          * Pick start date function
          */
         if ($request->get('from')) {
@@ -128,7 +127,7 @@ class TransferController extends Controller
             $purchases = $purchases->where('updated_at', '>=', Carbon::createFromFormat('Y-m-d', $search['from'])->format('Y-m-d'));
         }
 
-        /**
+        /*
          * End date function
          */
         if ($request->get('to')) {
@@ -143,7 +142,6 @@ class TransferController extends Controller
             $purchases = $purchases->where('agent_id', $search['agent_name']);
         }
 
-
         if ($request->get('limit')) {
             $search['limit'] = $request->get('limit');
             Session::put('per_page', $request->limit);
@@ -155,7 +153,7 @@ class TransferController extends Controller
 
         $data['agents'] = $salesAgents;
         $data['search'] = $search;
-        $data['title'] = "All Transfers from " . Carbon::createFromFormat('Y-m-d', $search['from'])->format('d M, Y') . " to "
+        $data['title'] = 'All Transfers from ' . Carbon::createFromFormat('Y-m-d', $search['from'])->format('d M, Y') . ' to '
             . Carbon::createFromFormat('Y-m-d', $search['to'])->format('d M, Y');
         $sales = $sales->where('type', 'TRANSFER')->orderBy('updated_at', 'DESC')->get();
         $purchases = $purchases->where('type', 'TRANSFER')->orderBy('updated_at', 'DESC')->get();
@@ -185,6 +183,7 @@ class TransferController extends Controller
             // Current page
             ['path' => $request->url(), 'query' => $request->query()] // We need this so we can keep all old query parameters from the url
         );
+
         // Log::debug(json_decode($data['sales']));
         return view('vendor.shop.transfers.index')->with($data);
     }
@@ -193,12 +192,14 @@ class TransferController extends Controller
     {
         $page = $page ?: (Paginator::resolveCurrentPage() ?: 1);
         $items = $items instanceof Collection ? $items : Collection::make($items);
+
         return new LengthAwarePaginator($items->forPage($page, $perPage), $items->count(), $perPage, $page, $options);
     }
 
     public function create()
     {
-        $data['title'] = "Create new Transfer";
+        $data['title'] = 'Create new Transfer';
+
         return view('vendor.shop.transfers.create')->with($data);
     }
 
@@ -211,7 +212,7 @@ class TransferController extends Controller
         ]);
 
         if (count(json_decode($request->data)) == 0) {
-            return redirect()->back()->with('error', "Add at list one product to cart");
+            return redirect()->back()->with('error', 'Add at list one product to cart');
         }
 
         $new_data = [];
@@ -226,7 +227,7 @@ class TransferController extends Controller
                 $date = new \DateTime();
                 $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
                 $sale = new Sales();
-                $sale->slug = str_replace("/", "", $slug);
+                $sale->slug = str_replace('/', '', $slug);
                 $sale->shop_id = get_b();
                 $sale->agent_id = \Auth::user()->id;
                 $sale->amount = 0;
@@ -237,7 +238,7 @@ class TransferController extends Controller
                 }
 
                 if ($request->date) {
-                    $sale->created_at = $request->date . " 00:00:00";
+                    $sale->created_at = $request->date . ' 00:00:00';
                 }
 
                 $sale->save();
@@ -278,7 +279,7 @@ class TransferController extends Controller
                 'seller_id' => $business->id,
                 'supplier' => $business->name,
                 'shop_id' => $receiver->id,
-                'name' => $business->name
+                'name' => $business->name,
             ]);
 
             Log::debug($purchaseRequest);
@@ -298,21 +299,22 @@ class TransferController extends Controller
             \DB::commit();
         } catch (\Exception $e) {
             \DB::rollback();
-            echo ($e);
+            echo $e;
         }
 
         if (count($new_data) != 0) {
             $request->merge([
                 'data' => json_encode($new_data),
-                'name' => $receiver->id
+                'name' => $receiver->id,
             ]);
 
             Log::debug('loging new men');
             Log::debug($request);
+
             return $this->store($request);
         }
 
-        return redirect()->to(route('user.shop.transfers.index'))->with('success', "Sales saved successfully");
+        return redirect()->to(route('user.shop.transfers.index'))->with('success', 'Sales saved successfully');
     }
 
     public function getCostPrice($date, $product, $quantity)
@@ -366,6 +368,7 @@ class TransferController extends Controller
                 $purchase_new_sum_quantity = $new_purchase_sum;
             }
         }
+
         return $total_sales_price - $purchase_sum_price - $defects;
     }
 
@@ -378,7 +381,7 @@ class TransferController extends Controller
         ]);
 
         if (count(json_decode($request->data)) == 0) {
-            return redirect()->back()->with('error', "Add at least one product to the cart");
+            return redirect()->back()->with('error', 'Add at least one product to the cart');
         }
 
         try {
@@ -386,8 +389,8 @@ class TransferController extends Controller
             $date = new \DateTime();
             $slug = \Hash::make($request->name . $date->format('Y-m-d H:i:s'));
 
-            $purchase = new \App\Purchase();
-            $purchase->slug = str_replace("/", "", $slug);
+            $purchase = new Purchase();
+            $purchase->slug = str_replace('/', '', $slug);
             $purchase->shop_id = $request->shop_id;
             $purchase->seller_id = get_b();
             $purchase->amount = 0;
@@ -397,11 +400,11 @@ class TransferController extends Controller
             }
 
             if ($request->date) {
-                $purchase->created_at = $request->date . " 00:00:00";
+                $purchase->created_at = $request->date . ' 00:00:00';
             }
 
             if ($request->date) {
-                $purchase->updated_at = $request->date . " 00:00:00";
+                $purchase->updated_at = $request->date . ' 00:00:00';
             }
             $purchase->save();
 
@@ -418,7 +421,7 @@ class TransferController extends Controller
                             'name' => $old_category->name,
                             'business_id' => $request->shop_id,
                             'description' => $old_category->description,
-                            'type' => $old_category->type
+                            'type' => $old_category->type,
                         ]);
                         $category = $this->createCategory($categoryRequest);
                     }
@@ -432,7 +435,7 @@ class TransferController extends Controller
                         'min' => $old_product->min,
                         'code' => $old_product->code,
                         'signal' => $old_product->signal,
-                        'shop_id' => $request->shop_id
+                        'shop_id' => $request->shop_id,
                     ]);
                     $product = $this->createProduct($productRequest);
                 }
@@ -456,12 +459,14 @@ class TransferController extends Controller
             $transaction['slug'] = $purchase->slug;
             \App\Transactions::create($transaction);
             \DB::commit();
+
             return $purchase;
         } catch (\Exception $e) {
             \DB::rollback();
-            echo ($e);
+            echo $e;
         }
     }
+
     public function createProduct(Request $request)
     {
         Log::debug('createing product');
@@ -470,9 +475,9 @@ class TransferController extends Controller
             // File Details
 
             $extension = $file->getClientOriginalExtension();
-            $filename = "Products." . $extension;
+            $filename = 'Products.' . $extension;
             // Valid File Extensions;
-            $valid_extension = array("csv", "xls");
+            $valid_extension = ['csv', 'xls'];
             if (in_array(strtolower($extension), $valid_extension)) {
                 // File upload location
                 $location = public_path() . '/files/';
@@ -480,12 +485,12 @@ class TransferController extends Controller
                 $file->move($location, $filename);
                 $filepath = public_path('/files/' . $filename);
 
-                $file = fopen($filepath, "r");
+                $file = fopen($filepath, 'r');
 
-                $importData_arr = array();
+                $importData_arr = [];
                 $i = 0;
 
-                while (($filedata = fgetcsv($file, 1000, ",")) !== false) {
+                while (($filedata = fgetcsv($file, 1000, ',')) !== false) {
                     $num = count($filedata);
 
                     for ($c = 0; $c < $num; $c++) {
@@ -501,29 +506,29 @@ class TransferController extends Controller
                         if ($i > 0) {
                             $date = new \DateTime();
                             $slug = \Hash::make($request->name . $date->format('Y-m-d H:i:s'));
-                            $product = \App\Product::create([
+                            $product = Product::create([
                                 'name' => $importData[1],
                                 'price' => $importData[2],
                                 'category_id' => getCategory($importData[3]),
                                 'shop_id' => get_b(),
                                 'description' => $importData[5],
-                                'slug' => str_replace("/", "", $slug),
+                                'slug' => str_replace('/', '', $slug),
                                 'logged_by' => \Auth::user()->id,
-                                'image' => $importData[6]
+                                'image' => $importData[6],
                             ]);
 
                             if ($importData[4] > 0) {
-                                $purchase = new \App\Purchase();
-                                $purchase->slug = str_replace("/", "", \Hash::make($request->name . $date->format('Y-m-d H:i:s')));
+                                $purchase = new Purchase();
+                                $purchase->slug = str_replace('/', '', \Hash::make($request->name . $date->format('Y-m-d H:i:s')));
                                 $purchase->shop_id = get_b();
                                 $purchase->seller_id = \Auth::user()->id;
                                 $purchase->amount = 0;
                                 if ($request->name) {
-                                    $purchase->supplier = "Import Products from Template";
+                                    $purchase->supplier = 'Import Products from Template';
                                 }
 
                                 if ($request->date) {
-                                    $purchase->created_at = $request->date . " 00:00:00";
+                                    $purchase->created_at = $request->date . ' 00:00:00';
                                 }
                                 $purchase->save();
 
@@ -540,10 +545,11 @@ class TransferController extends Controller
 
                     \DB::commit();
                     Session::flash('success', 'Import process successful');
+
                     return redirect()->to(route('user.shop.products.index'));
                 } catch (\Exception $e) {
                     \DB::rollback();
-                    echo ($e);
+                    echo $e;
                 }
             } else {
                 Session::flash('error', 'Invalid File Extension.');
@@ -562,7 +568,7 @@ class TransferController extends Controller
             $date = new \DateTime();
             $slug = \Hash::make($request->name . $date->format('Y-m-d H:i:s'));
             $input = $request->all();
-            $input['slug'] = str_replace("/", "", $slug);
+            $input['slug'] = str_replace('/', '', $slug);
             $input['logged_by'] = \Auth::user()->id;
             $input['shop_id'] = $request->shop_id;
             $input['category_id'] = $request->category;
@@ -574,27 +580,29 @@ class TransferController extends Controller
                 $image = explode('/', $request->image->store('files'))[1];
                 $input['image'] = $image;
             }
-            return \App\Product::create($input);
+
+            return Product::create($input);
         }
     }
+
     public function createCategory(Request $request)
     {
         $this->validate($request, [
             'name' => 'required',
             'description' => 'nullable',
-            'type' => 'nullable'
+            'type' => 'nullable',
         ]);
 
         $date = new \DateTime();
         $slug = \Hash::make($request->name . $date->format('Y-m-d H:i:s'));
 
-        return \App\Category::create([
+        return Category::create([
             'name' => $request->name,
             'business_id' => $request->business_id,
             'description' => $request->description,
-            'slug' => str_replace("/", "", $slug),
+            'slug' => str_replace('/', '', $slug),
             'type' => \request('type') ? \request('type') : 'product',
-            'logged_by' => \Auth::user()->id
+            'logged_by' => \Auth::user()->id,
         ]);
     }
 
@@ -605,7 +613,7 @@ class TransferController extends Controller
             DB::beginTransaction();
             if ($purchase) {
                 $valid = true;
-                $message = "";
+                $message = '';
 
                 foreach ($purchase->purchaseProduct as $purchase_product) {
                     Log::debug('$purchase');
@@ -615,7 +623,7 @@ class TransferController extends Controller
                     Log::debug($purchase_product->quantity);
                     if ($purchase_product->product->C_quantity() < $purchase_product->quantity) {
                         $valid = false;
-                        $message = "Cant delete purchase, because some " . $purchase_product->product->name . " has being sold already .";
+                        $message = 'Cant delete purchase, because some ' . $purchase_product->product->name . ' has being sold already .';
                     } else {
                         $purchase_product->delete();
                     }
@@ -625,7 +633,7 @@ class TransferController extends Controller
                     Log::debug($purchase);
                     $purchase->delete();
 
-                    session()->flash('success', "Purchase deleted");
+                    session()->flash('success', 'Purchase deleted');
                     DB::commit();
                 } else {
                     session()->flash('error', $message);
@@ -633,7 +641,7 @@ class TransferController extends Controller
             }
         } catch (\Exception $e) {
             DB::rollback();
-            session()->flash("error", "Something went wrong");
+            session()->flash('error', 'Something went wrong');
         }
 
         return redirect()->to(route('user.shop.transfers.index'));
@@ -646,7 +654,7 @@ class TransferController extends Controller
             \DB::beginTransaction();
             if ($sale) {
                 $valid = true;
-                $message = "";
+                $message = '';
 
                 foreach ($sale->salesProduct as $product) {
                     $product->delete();
@@ -654,7 +662,7 @@ class TransferController extends Controller
                 if ($valid) {
                     $sale->delete();
 
-                    session()->flash('success', "Sales deleted");
+                    session()->flash('success', 'Sales deleted');
                     \DB::commit();
                 } else {
                     session()->flash('error', $message);
@@ -662,10 +670,9 @@ class TransferController extends Controller
             }
         } catch (Exception $e) {
             \DB::rollback();
-            session()->flash("error", "Something went wrong");
+            session()->flash('error', 'Something went wrong');
         }
+
         return redirect()->to(route('user.shop.transfers.index'));
     }
-
-
 }

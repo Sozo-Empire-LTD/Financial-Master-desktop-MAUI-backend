@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Category extends Model
 {
-    public $table = "categories";
+    public $table = 'categories';
 
     protected $fillable = [
         'name',
@@ -16,7 +16,7 @@ class Category extends Model
         'slug',
         'type',
         'logged_by',
-        'category_id'
+        'category_id',
     ];
 
     protected $with = ['parent'];
@@ -43,12 +43,12 @@ class Category extends Model
 
     public function parent()
     {
-        return $this->belongsTo(Category::class, 'category_id');
+        return $this->belongsTo(self::class, 'category_id');
     }
 
     public function children()
     {
-        return $this->hasMany(Category::class);
+        return $this->hasMany(self::class);
     }
 
     public function amount($type, $from, $to)
