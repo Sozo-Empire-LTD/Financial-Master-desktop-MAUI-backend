@@ -32,7 +32,7 @@ class Invitation extends Mailable
     {
         return $this->markdown('email.invitation')->with(
             $this->data
-        )->subject("You have an invitation from Financial Master")
+        )->subject('You have an invitation from Financial Master')
             ->to($this->data['email']);
     }
 }

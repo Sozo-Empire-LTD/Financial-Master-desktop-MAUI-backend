@@ -3,6 +3,7 @@
 namespace App\Console;
 
 use App\Business;
+use App\Jobs\SendVerification;
 use App\Notifications\ProductExpired;
 use App\Notifications\ProductFinished;
 use App\Product;
@@ -11,7 +12,6 @@ use Carbon\Carbon;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 use Illuminate\Support\Facades\DB;
-use App\Jobs\SendVerification;
 
 class Kernel extends ConsoleKernel
 {

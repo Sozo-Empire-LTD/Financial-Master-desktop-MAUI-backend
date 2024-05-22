@@ -4,11 +4,11 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Mail\verificationEmail;
+use App\Mail\Welcome;
 use Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
-use App\Mail\Welcome;
 
 class RegisterController extends Controller
 {
@@ -53,7 +53,7 @@ class RegisterController extends Controller
         $uniqueToken = $this->uniqueToken();
         \DB::table('verify_user')->insert([
             'email' => $email,
-            'token' => $uniqueToken
+            'token' => $uniqueToken,
         ]);
         $tokenData = \DB::table('verify_user')
             ->where('email', $email)->first();
