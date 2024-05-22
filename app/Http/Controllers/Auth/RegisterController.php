@@ -8,6 +8,7 @@ use Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use App\Mail\Welcome;
 
 class RegisterController extends Controller
 {
@@ -43,25 +44,25 @@ class RegisterController extends Controller
 
         return redirect()->to(route('user.dashboard'));
 
-        // // welcome email
-        // $data['email'] = $request->email;
-        // $email = $request->email;
-        // $data['user'] = Auth::user();
-        // // Mail::to($data['email'])->send(new Welcome($data));
+        // welcome email
+        $data['email'] = $request->email;
+        $email = $request->email;
+        $data['user'] = Auth::user();
+        Mail::to($data['email'])->send(new Welcome($data));
 
-        // $uniqueToken = $this->uniqueToken();
-        // \DB::table('verify_user')->insert([
-        //     'email' => $email,
-        //     'token' => $uniqueToken
-        // ]);
-        // $tokenData = \DB::table('verify_user')
-        //     ->where('email', $email)->first();
-        // // send confirmation url
-        // if ($this->sendVerificationEmail($email, $tokenData->token)) {
-        //     return redirect()->to(route('user.dashboard'))->with('success', 'Account verification sent ');
-        // } else {
-        //     return redirect()->to(route('user.dashboard'))->with('error', 'Network error, Contact System administrator');
-        // }
+        $uniqueToken = $this->uniqueToken();
+        \DB::table('verify_user')->insert([
+            'email' => $email,
+            'token' => $uniqueToken
+        ]);
+        $tokenData = \DB::table('verify_user')
+            ->where('email', $email)->first();
+        // send confirmation url
+        if ($this->sendVerificationEmail($email, $tokenData->token)) {
+            return redirect()->to(route('user.dashboard'))->with('success', 'Account verification sent ');
+        } else {
+            return redirect()->to(route('user.dashboard'))->with('error', 'Network error, Contact System administrator');
+        }
     }
 
     private function uniqueToken()

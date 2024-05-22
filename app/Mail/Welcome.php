@@ -32,7 +32,7 @@ class Welcome extends Mailable
     {
         return $this->markdown('email.welcome')->with(
             $this->data
-        )->subject('Welcome to FM💰')
+        )->subject("🎉🎉Welcome to Financail Master🎉🎉💰💰💰")
             ->to($this->data['email']);
     }
 }

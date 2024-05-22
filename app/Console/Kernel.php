@@ -11,6 +11,7 @@ use Carbon\Carbon;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 use Illuminate\Support\Facades\DB;
+use App\Jobs\SendVerification;
 
 class Kernel extends ConsoleKernel
 {
@@ -32,7 +33,7 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
 
-        // $schedule->job(new SendVerification())->daily();
+        $schedule->job(new SendVerification())->daily();
         // $schedule->job(new SuspendUnverifiedUser())->everyMinute();
 
         $schedule->call(function () {
@@ -103,7 +104,7 @@ class Kernel extends ConsoleKernel
                     }
                 }
             }
-        })->everyThirtyMinutes();
+        })->everyFourHours();
     }
 
     /**
