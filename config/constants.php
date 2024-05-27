@@ -42,4 +42,7 @@ return [
         'Others',
     ],
 
+    'FREQUENCY' => ['daily', 'weekly', 'monthly', 'quarterly', 'semiannually', 'annually'],
+
+
 ];

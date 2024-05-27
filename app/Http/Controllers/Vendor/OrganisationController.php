@@ -7,6 +7,15 @@ use App\Mail\Organisation;
 use App\Mail\POS;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use App\BusinessReport;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Session;
+use App\Business;
+use App\BusinessRole;
+use App\BusinessUser;
+use App\Permission;
+use App\Roles;
+use Illuminate\Support\Facades\Hash;
 
 class OrganisationController extends Controller
 {
@@ -36,51 +45,51 @@ class OrganisationController extends Controller
         ]);
 
         try {
-            \DB::beginTransaction();
+            DB::beginTransaction();
             $image = '';
             if ($request->file('image') != null) {
                 $image = explode('/', $request->image->store('files'))[1];
             }
 
             $date = new \DateTime();
-            $slug = \Hash::make($request->name . $date->format('Y-m-d H:i:s'));
+            $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
 
             $input = $request->all();
             $input['slug'] = str_replace('/', '', $slug);
             $input['logo'] = $image;
             $input['email'] = $request->email ? $request->email : \Auth::user()->email;
             $input['logged_by'] = \Auth::user()->id;
-            $business = \App\Business::create($input);
+            $business = Business::create($input);
 
-            $role = \App\Roles::create([
+            $role = Roles::create([
                 'name' => 'Admin',
                 'logged_by' => \Auth::user()->id,
                 'slug' => 'admin',
                 'business_id' => $business->id,
             ]);
 
-            $b_user = \App\BusinessUser::create([
+            $b_user = BusinessUser::create([
                 'user_id' => $business->logged_by,
                 'business_id' => $business->id,
                 'status' => 'active',
             ]);
 
-            $b_role = \App\BusinessRole::create([
+            $b_role = BusinessRole::create([
                 'user_id' => $business->logged_by,
                 'business_id' => $business->id,
                 'role_id' => $role->id,
             ]);
 
-            foreach (\App\Permission::all() as $permission) {
-                \DB::table('role_permission')->insert([
+            foreach (Permission::all() as $permission) {
+                DB::table('role_permission')->insert([
                     'role_id' => $role->id,
                     'permission_id' => $permission->id,
                     'business_id' => $business->id,
                 ]);
             }
 
-            \DB::commit();
-            \Session::put('current_business', $business->slug);
+            DB::commit();
+            Session::put('current_business', $business->slug);
             $data['business'] = $business;
             if ($request->business_type == 1) {
                 // new organisation mail
@@ -97,14 +106,14 @@ class OrganisationController extends Controller
                 return redirect()->to(route('user.org.index'))->with('success', 'POS Created Successfully');
             }
         } catch (\Exception $e) {
-            \DB::rollback();
+            DB::rollback();
             echo $e;
         }
     }
 
     public function edit(Request $request, $slug)
     {
-        $data['org'] = \App\Business::whereSlug($slug)->first();
+        $data['org'] = Business::whereSlug($slug)->where(BusinessReport::all())->first();
         $data['title'] = 'Edit ' . $data['org']->name;
 
         return view('vendor.org.edit')->with($data);
@@ -112,7 +121,7 @@ class OrganisationController extends Controller
 
     public function show(Request $request, $slug)
     {
-        $data['org'] = \App\Business::whereSlug($slug)->first();
+        $data['org'] = Business::whereSlug($slug)->first();
         $data['title'] = $data['org']->name;
         if (\Auth::user()->isAdmin()) {
             return view('admin.business.show')->with($data);
@@ -170,7 +179,7 @@ class OrganisationController extends Controller
         $business->about = $request->about;
 
         $business->save();
-        \Session::put('current_business', $business->slug);
+        Session::put('current_business', $business->slug);
 
         return redirect()->to(route('user.org.show', $slug))->with('success', 'Update was done successfully!');
     }

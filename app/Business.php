@@ -248,4 +248,8 @@ class Business extends Model
         $this->status = 'active';
         $this->save();
     }
+     public function reports()
+    {
+        return $this->hasMany(BusinessReport::class, 'business_id');
+    }
 }

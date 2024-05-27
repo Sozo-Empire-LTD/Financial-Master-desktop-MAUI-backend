@@ -15,6 +15,7 @@ use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DebtController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\ImageController;
+use App\Http\Controllers\ReportSettingsController;
 use App\Http\Controllers\RolesController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\Vendor\AssetsController;
@@ -354,3 +355,9 @@ Route::get('/convert', 'ConversionController@convert');
 
 // Errors
 Route::get('/denied', [UserController::class, 'custom403ErrorPage'])->name('custom_403_error');
+
+// Report setting
+Route::get('/report/preferences', [ReportSettingsController::class,'showPopupModal'])->name('report.preferences');
+Route::post('/report/preferences/save', [ReportSettingsController::class, 'savePreferences'])->name('report.preferences.save');
+
+Route::get('/generate-sales-pdf', [ReportSettingsController::class, 'salesGenerateReport'])->name('generate.sales.pdf');
