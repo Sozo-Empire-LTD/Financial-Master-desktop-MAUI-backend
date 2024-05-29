@@ -5,10 +5,13 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Mail\verificationEmail;
 use App\Mail\Welcome;
-use Auth;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Laravolt\Avatar\Avatar;
 
 class RegisterController extends Controller
 {
@@ -30,32 +33,37 @@ class RegisterController extends Controller
 
         $date = new \DateTime();
         $user = new \App\User();
+
+        $avatar = new Avatar();
+        $avatar->create($request->first_name)->getImageObject();
+
+        // Define the file path
+        $filename = 'avatar_' . $request->first_name . '.png';
+        $filePath = storage_path('/app/files/' . $filename);
+        $avatar->save($filePath);
+
         $user->first_name = $request->first_name;
         $user->last_name = $request->last_name;
         $user->phone = $request->phone;
         $user->email = $request->email;
-        $user->photo = 'default.png';
+        $user->photo = $filename;
         $user->root = request('root', '');
-        $user->slug = str_replace('/', '', \Hash::make($request->name . $date->format('Y-m-d H:i:s')));
-        $user->password = \Hash::make($request->password);
+        $user->slug = str_replace('/', '', Hash::make($request->name . $date->format('Y-m-d H:i:s')));
+        $user->password = Hash::make($request->password);
         $user->save();
         Auth::guard('user')->attempt(['email' => $request->email, 'password' => $request->password], $request->remember);
         $request->session()->flash('success', 'Welcome ' . Auth::user()->first_name . '. Activate Your account from the activation link sent to you');
 
         return redirect()->to(route('user.dashboard'));
 
-        // welcome email
-        $data['email'] = $request->email;
         $email = $request->email;
-        $data['user'] = Auth::user();
-        Mail::to($data['email'])->send(new Welcome($data));
 
         $uniqueToken = $this->uniqueToken();
-        \DB::table('verify_user')->insert([
+        DB::table('verify_user')->insert([
             'email' => $email,
             'token' => $uniqueToken,
         ]);
-        $tokenData = \DB::table('verify_user')
+        $tokenData = DB::table('verify_user')
             ->where('email', $email)->first();
         // send confirmation url
         if ($this->sendVerificationEmail($email, $tokenData->token)) {
@@ -65,10 +73,23 @@ class RegisterController extends Controller
         }
     }
 
+    // welcome email
+    public function sendWelcomeMail($email, $data)
+    {
+        try {
+            $data['email'] = $email;
+            Mail::to($email)->send(new Welcome($data));
+        } catch (\Exception $e) {
+            echo $e;
+        }
+
+        return true;
+    }
+
     private function uniqueToken()
     {
         $randomString = Str::random(64);
-        $tokenData = \DB::table('verify_user')
+        $tokenData = DB::table('verify_user')
             ->where('token', $randomString)->first();
         if (!$tokenData) {
             return $randomString;

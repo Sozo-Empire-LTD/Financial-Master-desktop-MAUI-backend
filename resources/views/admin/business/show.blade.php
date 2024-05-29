@@ -23,7 +23,7 @@
                                 <button class="btn btn-md btn-danger border-radius-fix mt-2">@lang('general.Suspend')</button>
                             @endif
                         </form>
-                        
+
                         @csrf
                             @if ($org->deleted_at == null )
 
@@ -40,7 +40,7 @@
 
                         <form id="rateChangeForm" action="{{ route('admin.business.rate.update', $org->id) }}" method="post">
                             @csrf
-                            @method('PATCH')
+                            @method('POST')
                             <label for="rate_change">Can Change Rate?</label>
                             <select name="rate_change" id="rate_change" onchange="submitRateChangeForm()">
                                 <option value="NO" {{ isset($businessallow) && $businessallow->rate_change === 'NO' ? 'selected' : '' }}>NO</option>

@@ -56,7 +56,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::get('/deleted', [BusinessController::class, 'deleted'])->name('deleted');
             Route::post('/{status}', [BusinessController::class, 'update'])->name('status.update');
             Route::post('rate/{status}', [BusinessController::class, 'updateRateChange'])->name('rate.update');
-            Route::post('splitsale/{status}', [BusinessController::class, 'pdateSplitSale'])->name('splitsale.update');
+            Route::post('splitsale/{status}', [BusinessController::class, 'updateSplitSale'])->name('splitsale.update');
             Route::post('stockborrow/{status}', [BusinessController::class, 'updateStockBorrow'])->name('stockborrow.update');
             Route::post('companies_debts/{status}', [BusinessController::class, 'updateCompaniesDebtsAllow'])->name('allowcomdebts.update');
             Route::post('accounting/{status}', [BusinessController::class, 'updateAccounting'])->name('accounting.update');

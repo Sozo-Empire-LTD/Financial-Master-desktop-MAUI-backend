@@ -2,7 +2,9 @@
 
 namespace Database\Seeders;
 
+use Faker\Factory;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class BuisnessUser extends Seeder
 {
@@ -12,7 +14,7 @@ class BuisnessUser extends Seeder
             return;
         }
 
-        $faker = Faker\Factory::create();
+        $faker = Factory::create();
         DB::table('business_users')->insert([
            'user_id' => 1,
            'business_id'=>1,

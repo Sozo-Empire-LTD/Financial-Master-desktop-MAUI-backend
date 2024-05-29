@@ -2,7 +2,9 @@
 
 namespace Database\Seeders;
 
+use Faker\Factory;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class TransactionTypeSeeder extends Seeder
 {
@@ -12,7 +14,7 @@ class TransactionTypeSeeder extends Seeder
             DB::statement('TRUNCATE transaction_types;');
         }
 
-        $faker = Faker\Factory::create();
+        $faker = Factory::create();
         foreach (config('constants.TRANSACTION_TYPE') as $type) {
             DB::table('transaction_types')->insert([
                 'name' => $type,

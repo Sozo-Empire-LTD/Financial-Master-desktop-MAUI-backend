@@ -13,9 +13,9 @@ class AddStatusColumnOnSalesTable extends Migration
      */
     public function up()
     {
-        Schema::table('sales', function (Blueprint $table) {
-            $table->enum('status', config('constants.SALES_STATUS'))->default('paid')->nullable();
-        });
+        // Schema::table('sales', function (Blueprint $table) {
+        //     $table->enum('status', config('constants.SALES_STATUS'))->default('paid')->nullable();
+        // });
     }
 
     /**

@@ -67,7 +67,8 @@
                                         <x-status :status="$user->b(get_b())->status" />
                                     </td>
                                     <td>
-                                        <a href="{{ route('user.view', $user->slug) }}" title="view user" class="btn btn-sm btn-success">
+                                        <a href="{{ route('user.view', $user->slug) }}" title="view user"
+                                            class="btn btn-sm btn-success">
                                             view</a>
                                     </td>
                             </tr>
@@ -113,7 +114,7 @@
                     </div>
                     <div class="form-group">
                         <label for="example-textarea">Message</label>
-                        <textarea class="form-control" name="message" rows="3">{{ old('message') }}</textarea>
+                        <textarea class="form-control" name="message" rows="3"> {{ old('message') ? old('message') : 'You are welcome' }} </textarea>
                     </div>
                     <div class="text-right">
                         <button type="button" class="btn btn-danger waves-effect waves-light m-l-10"

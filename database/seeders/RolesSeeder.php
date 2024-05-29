@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use Faker\Factory;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -14,7 +15,7 @@ class RolesSeeder extends Seeder
             return;
         }
 
-        $faker = Faker\Factory::create();
+        $faker = Factory::create();
         $date = new \DateTime();
         foreach (config('constants.ROLES') as $role) {
             DB::table('roles')->insert([

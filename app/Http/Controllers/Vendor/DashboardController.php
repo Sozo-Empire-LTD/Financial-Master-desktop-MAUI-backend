@@ -125,9 +125,8 @@ class DashboardController extends Controller
         Log::debug($date);
         $business = Business::find(get_b());
         if ($business) {
-            $sales = $business->sales()->selectRaw('COALESCE(sum(amount),0) total')->where('type', '=', 'NORMAL')->
-                whereDate('created_at', $date)
-                ->get();
+            $sales = $business->sales()->selectRaw('COALESCE(sum(amount),0) total')->where('type', '=', 'NORMAL')
+            ->whereDate('created_at', $date)->get();
 
             return $sales->first()->total;
         } else {

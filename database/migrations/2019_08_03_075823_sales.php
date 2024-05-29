@@ -23,6 +23,7 @@ class Sales extends Migration
             $table->string('client_name')->default('Default Client');
             $table->float('amount');
             $table->enum('status', config('constants.SALES_STATUS'))->default('paid')->nullable();
+            $table->timestamps();
         });
     }
 

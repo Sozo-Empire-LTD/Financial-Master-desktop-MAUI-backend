@@ -2,7 +2,10 @@
 
 namespace Database\Seeders;
 
+use Faker\Factory;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class AdminSeeder extends Seeder
 {
@@ -12,7 +15,7 @@ class AdminSeeder extends Seeder
             return;
         }
 
-        $faker = Faker\Factory::create();
+        $faker = Factory::create();
         $date = new \DateTime();
         DB::table('users')->insert([
            'first_name' => 'John',

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use Faker\Factory;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -14,7 +15,7 @@ class RolesPermissionSeeder extends Seeder
             return;
         }
 
-        $faker = Faker\Factory::create();
+        $faker = Factory::create();
         $date = new \DateTime();
         foreach (\App\Permission::all() as $permission) {
             DB::table('role_permission')->insert([

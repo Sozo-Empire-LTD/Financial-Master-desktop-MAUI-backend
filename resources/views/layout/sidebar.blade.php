@@ -247,7 +247,7 @@
                 <li class="mm-active" id="sidebar-menu">
                     @php
                         $business = \App\Business::find(get_b());
-                        $allowb = \App\BusinessAllow::where('business_id', $business->id)->first();
+                        $allowb = \App\BusinessAllow::where('business_id', get_b())->first();
                     @endphp
 
                     @if (get_b() != null && \App\Business::find(get_b()) != null)
@@ -283,7 +283,7 @@
 
                 <li class="mm-active" id="sidebar-menu">
                     @php
-                        $allowb = \App\BusinessAllow::where('business_id', $business->id)->first();
+                        $allowb = \App\BusinessAllow::where('business_id', get_b())->first();
                     @endphp
 
                     @if (get_b() != null && \App\Business::find(get_b()) != null)
@@ -319,7 +319,7 @@
                 </li>
                 <li class="mm-active" id="sidebar-menu">
                     @php
-                        $allowb = \App\BusinessAllow::where('business_id', $business->id)->first();
+                        $allowb = \App\BusinessAllow::where('business_id', get_b())->first();
                     @endphp
 
                     @if (get_b() != null && \App\Business::find(get_b()) != null)
@@ -373,7 +373,7 @@
                                     </a>
                                 </li>
                                 @php
-                                    $allowb = \App\BusinessAllow::where('business_id', $business->id)->first();
+                                    $allowb = \App\BusinessAllow::where('business_id', get_b())->first();
                                 @endphp
 
                                 @if ($allowb && $allowb->rate_change === 'YES')

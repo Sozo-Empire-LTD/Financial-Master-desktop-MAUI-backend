@@ -15,7 +15,7 @@ class Asset extends Model
 
     public function user()
     {
-        return $this->belongsTo('App\User', 'logged_by');
+        return $this->belongsTo(User::class, 'logged_by');
     }
 
     public function createdBy()

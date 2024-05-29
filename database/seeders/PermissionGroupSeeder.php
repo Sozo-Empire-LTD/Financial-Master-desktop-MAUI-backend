@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use Faker\Factory;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -13,7 +14,7 @@ class PermissionGroupSeeder extends Seeder
             return;
         }
 
-        $faker = Faker\Factory::create();
+        $faker = Factory::create();
         $date = new \DateTime();
         foreach (config('constants.PERMISSION_GROUPS') as $group) {
             DB::table('permission_group')->insert([

@@ -11,7 +11,7 @@ class UpdateIncomeExpensesTable extends Migration
      */
     public function up()
     {
-        DB::statement('ALTER TABLE expenses ADD title VARCHAR(200) ;');
+        // DB::statement('ALTER TABLE expenses ADD title VARCHAR(200) ;');
         DB::statement('ALTER TABLE income ADD title VARCHAR(200);');
         DB::statement('ALTER TABLE expenses MODIFY comment TEXT NULL;');
         DB::statement('ALTER TABLE income MODIFY comment TEXT NULL;');

@@ -2,7 +2,9 @@
 
 namespace Database\Seeders;
 
+use Faker\Factory;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class BuisnessTypeSeeder extends Seeder
 {
@@ -12,7 +14,7 @@ class BuisnessTypeSeeder extends Seeder
             return;
         }
 
-        $faker = Faker\Factory::create();
+        $faker = Factory::create();
         $date = new \DateTime();
         foreach (config('constants.BUSINESS_TYPE') as $type) {
             DB::table('business_types')->insert([

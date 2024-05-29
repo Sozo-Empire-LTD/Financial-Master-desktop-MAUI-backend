@@ -13,21 +13,21 @@ class UpdateLiabilitiesTable extends Migration
      */
     public function up()
     {
-        Schema::table('liabilities', function (Blueprint $table) {
-            // Drop the foreign key constraint
-            $table->dropForeign(['business_id']);
+        // Schema::table('liabilities', function (Blueprint $table) {
+        //     // Drop the foreign key constraint
+        //     $table->dropForeign(['business_id']);
 
-            // Make other column changes
-            $table->float('amount', 8, 2)->change();
-            $table->integer('category')->change();
-            $table->text('description')->change();
-            $table->integer('logged_by')->change();
-            $table->string('title', 200)->change();
+        //     // Make other column changes
+        //     $table->float('amount', 8, 2)->change();
+        //     $table->integer('category')->change();
+        //     $table->text('description')->change();
+        //     $table->integer('logged_by')->change();
+        //     $table->string('title', 200)->change();
 
-            // Delete the "inventory_category" column
-            $table->dropColumn('date_added');
-            $table->dropColumn('inventory_category');
-        });
+        //     // Delete the "inventory_category" column
+        //     $table->dropColumn('date_added');
+        //     $table->dropColumn('inventory_category');
+        // });
     }
 
     /**

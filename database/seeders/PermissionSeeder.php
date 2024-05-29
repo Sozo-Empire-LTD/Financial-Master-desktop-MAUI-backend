@@ -2,7 +2,9 @@
 
 namespace Database\Seeders;
 
+use Faker\Factory;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class PermissionSeeder extends Seeder
 {
@@ -13,7 +15,7 @@ class PermissionSeeder extends Seeder
             DB::statement('TRUNCATE permission;');
         }
 
-        $faker = Faker\Factory::create();
+        $faker = Factory::create();
         $date = new \DateTime();
         foreach (config('constants.PERMISSION_GROUPS') as $group) {
             if ($group['id'] >= 7) {

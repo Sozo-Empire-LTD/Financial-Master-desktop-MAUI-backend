@@ -5,6 +5,7 @@ namespace App;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Auth;
 
 class Business extends Model
 {
@@ -42,7 +43,7 @@ class Business extends Model
 
     public function isMine()
     {
-        return $this->logged_by == \Auth::user()->id;
+        return $this->logged_by == Auth::user()->id;
     }
 
     public function isShop()
