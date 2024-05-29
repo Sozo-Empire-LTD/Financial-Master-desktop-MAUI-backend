@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Jobs;
+
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\SerializesModels;
+use App\Business;
+use App\BusinessReport;
+
+class CheckBusinessReports implements ShouldQueue
+{
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+
+    /**
+     * Create a new job instance.
+     */
+    public function __construct()
+    {
+        //
+    }
+
+    /**
+     * Execute the job.
+     */
+    public function handle(): void
+    {
+        //
+        // Get all business records from the business table
+        $businessRecords = Business::all();
+
+        foreach ($businessRecords as $business) {
+            // Check if a corresponding report record exists for the business
+            $existingReport = BusinessReport::where('business_id', $business->id)->first();
+
+            if (!$existingReport) {
+                // If no corresponding report record exists, create a new one
+                $newReport = new BusinessReport();
+                $newReport->business_id = $business->id;
+                $newReport->interval = 'weekly';
+                $newReport->last_sent_at = null;
+                $newReport->save();
+            }
+        }
+    }
+}

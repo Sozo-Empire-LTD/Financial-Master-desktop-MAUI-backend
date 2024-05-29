@@ -179,6 +179,8 @@ return [
         SimpleSoftwareIO\QrCode\QrCodeServiceProvider::class,
         Maatwebsite\Excel\ExcelServiceProvider::class,
         HepplerDotNet\FlashToastr\FlashServiceProvider::class,
+        Barryvdh\DomPDF\ServiceProvider::class,
+
 
         /*
          * Package Service Providers...
@@ -252,6 +254,7 @@ return [
         'Html' => Collective\Html\HtmlFacade::class,
         'Flash' => HepplerDotNet\FlashToastr\Flash::class,
         'Avatar' => Laravolt\Avatar\Facade::class,
+        // 'PDF' => Barryvdh\DomPDF\Facade::class,
 
     ],
 
