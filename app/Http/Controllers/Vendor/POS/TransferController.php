@@ -9,7 +9,9 @@ use App\Product;
 use App\Purchase;
 use App\Sales;
 use App\SalesProduct;
+use App\Transactions;
 use Carbon\Carbon;
+use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
@@ -295,10 +297,10 @@ class TransferController extends Controller
             $transaction['logged_by'] = \Auth::user()->id;
             $transaction['type_id'] = 1;
             $transaction['slug'] = $sale->slug;
-            \App\Transactions::create($transaction);
-            \DB::commit();
-        } catch (\Exception $e) {
-            \DB::rollback();
+            Transactions::create($transaction);
+            DB::commit();
+        } catch (Exception $e) {
+            DB::rollback();
             echo $e;
         }
 
@@ -385,9 +387,9 @@ class TransferController extends Controller
         }
 
         try {
-            \DB::beginTransaction();
+            DB::beginTransaction();
             $date = new \DateTime();
-            $slug = \Hash::make($request->name . $date->format('Y-m-d H:i:s'));
+            $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
 
             $purchase = new Purchase();
             $purchase->slug = str_replace('/', '', $slug);
@@ -457,12 +459,12 @@ class TransferController extends Controller
             $transaction['logged_by'] = \Auth::user()->id;
             $transaction['type_id'] = 2;
             $transaction['slug'] = $purchase->slug;
-            \App\Transactions::create($transaction);
-            \DB::commit();
+            Transactions::create($transaction);
+            DB::commit();
 
             return $purchase;
-        } catch (\Exception $e) {
-            \DB::rollback();
+        } catch (Exception $e) {
+            DB::rollback();
             echo $e;
         }
     }
@@ -505,7 +507,7 @@ class TransferController extends Controller
                     foreach ($importData_arr as $importData) {
                         if ($i > 0) {
                             $date = new \DateTime();
-                            $slug = \Hash::make($request->name . $date->format('Y-m-d H:i:s'));
+                            $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
                             $product = Product::create([
                                 'name' => $importData[1],
                                 'price' => $importData[2],
@@ -519,7 +521,7 @@ class TransferController extends Controller
 
                             if ($importData[4] > 0) {
                                 $purchase = new Purchase();
-                                $purchase->slug = str_replace('/', '', \Hash::make($request->name . $date->format('Y-m-d H:i:s')));
+                                $purchase->slug = str_replace('/', '', Hash::make($request->name . $date->format('Y-m-d H:i:s')));
                                 $purchase->shop_id = get_b();
                                 $purchase->seller_id = \Auth::user()->id;
                                 $purchase->amount = 0;
@@ -543,12 +545,12 @@ class TransferController extends Controller
                         $i++;
                     }
 
-                    \DB::commit();
+                    DB::commit();
                     Session::flash('success', 'Import process successful');
 
                     return redirect()->to(route('user.shop.products.index'));
-                } catch (\Exception $e) {
-                    \DB::rollback();
+                } catch (Exception $e) {
+                    DB::rollback();
                     echo $e;
                 }
             } else {
@@ -566,7 +568,7 @@ class TransferController extends Controller
             ]);
 
             $date = new \DateTime();
-            $slug = \Hash::make($request->name . $date->format('Y-m-d H:i:s'));
+            $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
             $input = $request->all();
             $input['slug'] = str_replace('/', '', $slug);
             $input['logged_by'] = \Auth::user()->id;
@@ -594,7 +596,7 @@ class TransferController extends Controller
         ]);
 
         $date = new \DateTime();
-        $slug = \Hash::make($request->name . $date->format('Y-m-d H:i:s'));
+        $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
 
         return Category::create([
             'name' => $request->name,
@@ -639,7 +641,7 @@ class TransferController extends Controller
                     session()->flash('error', $message);
                 }
             }
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             DB::rollback();
             session()->flash('error', 'Something went wrong');
         }
@@ -651,7 +653,7 @@ class TransferController extends Controller
     {
         $sale = Sales::whereSlug($slug)->first();
         try {
-            \DB::beginTransaction();
+            DB::beginTransaction();
             if ($sale) {
                 $valid = true;
                 $message = '';
@@ -663,13 +665,13 @@ class TransferController extends Controller
                     $sale->delete();
 
                     session()->flash('success', 'Sales deleted');
-                    \DB::commit();
+                    DB::commit();
                 } else {
                     session()->flash('error', $message);
                 }
             }
         } catch (Exception $e) {
-            \DB::rollback();
+            DB::rollback();
             session()->flash('error', 'Something went wrong');
         }
 
