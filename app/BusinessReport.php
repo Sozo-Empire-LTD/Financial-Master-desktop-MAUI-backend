@@ -9,7 +9,7 @@ class BusinessReport extends Model
 {
     use HasFactory;
 
-     protected $table = 'business_reports';
+    protected $table = 'business_reports';
 
     protected $fillable = ['business_id', 'interval', 'last_sent_at', 'logged_by'];
 

@@ -1,10 +1,11 @@
 <?php
 
 namespace Database\Seeders;
-use Illuminate\Support\Facades\DB;
+
 use App\BusinessReport;
-use Illuminate\Database\Seeder;
 use Faker\Factory;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class ReportSettings extends Seeder
 {
@@ -23,7 +24,7 @@ class ReportSettings extends Seeder
             DB::table('business_report')->insert([
                 'name' => $interval,
                 'created_at' => $faker->date('Y-m-d h:i:s', 'now'),
-                'updated_at' => $faker->date('Y-m-d h:i:s', 'now')
+                'updated_at' => $faker->date('Y-m-d h:i:s', 'now'),
             ]);
         }
     }

@@ -22,6 +22,7 @@ class ProfileController extends Controller
             'first_name' => 'required',
             'last_name' => 'required',
             'phone' => 'required',
+            'email' => 'required',
             'address' => 'nullable',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,jpg|max:1024',
         ]);
@@ -30,6 +31,7 @@ class ProfileController extends Controller
         $user->first_name = $request->first_name;
         $user->last_name = $request->last_name;
         $user->phone = $request->phone;
+        $user->email = $request->email;
         $user->address = $request->address;
         if ($request->hasFile('image')) {
             $image = explode('/', $request->image->store('files'))[1];

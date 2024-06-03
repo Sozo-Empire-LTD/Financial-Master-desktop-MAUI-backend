@@ -2,16 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Business;
 use App\BusinessReport;
-use Illuminate\Support\Carbon;
 use App\Product;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class ReportSettingsController extends Controller
 {
     //
-     public function showPopupModal(Request $request)
+    public function showPopupModal(Request $request)
     {
         $businessId = get_b();
 
@@ -59,22 +60,21 @@ class ReportSettingsController extends Controller
             $reportPreferences->logged_by = \Auth::user()->id;
             $reportPreferences->save();
 
-            return redirect()->back()->with('success', 'Report preferences updated successfully');
+            $request->session()->flash('success', 'Report preferences updated successfully');
+
+            return redirect(route('user.org.show', Business::find(get_b())->slug));
         } else {
             // If the record does not exist, you may choose to handle this case accordingly
             return redirect()->back()->with('error', 'Report preferences record not found');
         }
     }
 
-
-
     public function showSettings()
     {
         $intervals = getUserPreferences(auth()->user());
+
         return view('settings', ['intervals' => $intervals]);
     }
-
-
 
     public function salesGenerateReport(Request $request)
     {
@@ -93,7 +93,7 @@ class ReportSettingsController extends Controller
             'value3' => $this->net_sales3($currentDate->startOfMonth()->toDateString(), $now),
             'business' => [$request->get('business_id', null)], // Assuming business_id is present in the request
             'search' => $search,
-            'title' => ucwords("Sales report from ") . Carbon::parse($search['from'])->format('d M, Y') . " to " .
+            'title' => ucwords('Sales report from ') . Carbon::parse($search['from'])->format('d M, Y') . ' to ' .
                 Carbon::parse($search['to'])->format('d M, Y'),
         ];
 
@@ -116,7 +116,7 @@ class ReportSettingsController extends Controller
                 DB::raw('group_concat(id) as ids'),
                 DB::raw('COUNT(*) as number'),
                 DB::raw('SUM(quantity) as quantity'),
-                DB::raw('SUM(price) as price')
+                DB::raw('SUM(price) as price'),
             ]);
 
         $data['products'] = $products;
@@ -125,5 +125,4 @@ class ReportSettingsController extends Controller
 
         return $pdf->download('sales_print.pdf', 'Sales Report');
     }
-
 }

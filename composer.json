@@ -15,6 +15,7 @@
         "guzzlehttp/guzzle": "^7.2",
         "hepplerdotnet/flash-toastr": "5.6.1.1",
         "laravel/framework": "^10.10",
+        "laravel/helpers": "^1.7",
         "laravel/legacy-factories": "^1.4",
         "laravel/sanctum": "^3.3",
         "laravel/tinker": "^2.8",

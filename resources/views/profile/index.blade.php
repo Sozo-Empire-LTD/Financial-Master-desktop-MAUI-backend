@@ -111,7 +111,7 @@
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label for="useremail">Email Address</label>
-                                        <input type="email" readonly class="form-control"
+                                        <input type="email" class="form-control"
                                             value="{{ old('email', $user->email) }}" name="email"
                                             placeholder="Enter email">
                                         @error('email')
@@ -210,7 +210,7 @@
                         </div>
                         <div class="">
                             <label for="pwd_repeat">Repeat password:</label>
-                            
+
                                 <div class="d-flex  border p-0">
                                 <input type="text" style="border:0" id="repeatPwd"  class="form-control" oninput="passwordMatch(this.value)"
                                 placeholder="Repeat password">

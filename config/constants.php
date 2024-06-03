@@ -44,5 +44,4 @@ return [
 
     'FREQUENCY' => ['daily', 'weekly', 'monthly', 'quarterly', 'semiannually', 'annually'],
 
-
 ];

@@ -2,10 +2,9 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
 use App\BusinessReport;
 use Faker\Factory;
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 class IntervalSeeder extends Seeder
@@ -26,7 +25,7 @@ class IntervalSeeder extends Seeder
             DB::table('business_reports')->insert([
                 'name' => $interval,
                 'created_at' => $faker->date('Y-m-d h:i:s', 'now'),
-                'updated_at' => $faker->date('Y-m-d h:i:s', 'now')
+                'updated_at' => $faker->date('Y-m-d h:i:s', 'now'),
             ]);
         }
     }

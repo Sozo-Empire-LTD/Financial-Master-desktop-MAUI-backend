@@ -2,27 +2,27 @@
 
 namespace App\Http\Controllers\Vendor;
 
+use App\Business;
+use App\BusinessReport;
+use App\BusinessRole;
+use App\BusinessUser;
 use App\Http\Controllers\Controller;
 use App\Mail\Organisation;
 use App\Mail\POS;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
-use App\BusinessReport;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Session;
-use App\Business;
-use App\BusinessRole;
-use App\BusinessUser;
 use App\Permission;
 use App\Roles;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Session;
 
 class OrganisationController extends Controller
 {
     public function index()
     {
         $data['title'] = 'org';
-        $data['businesses'] = \App\Business::get();
+        $data['businesses'] = Business::get();
 
         return view('vendor.org.index')->with($data);
     }
@@ -113,7 +113,16 @@ class OrganisationController extends Controller
 
     public function edit(Request $request, $slug)
     {
-        $data['org'] = Business::whereSlug($slug)->where(BusinessReport::all())->first();
+        $data['org'] = Business::whereSlug($slug)->first();
+        //     $data['org'] = Business::whereSlug($slug)
+        // ->where(function ($query) {
+        //     $businessReports = BusinessReport::all();
+
+        //     foreach ($businessReports as $businessReport) {
+        //         $query->orWhere($businessReport->business_id, $businessReport->interval);
+        //     }
+        // })
+        // ->first();
         $data['title'] = 'Edit ' . $data['org']->name;
 
         return view('vendor.org.edit')->with($data);
@@ -161,7 +170,7 @@ class OrganisationController extends Controller
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,jpg|max:1024',
         ]);
 
-        $business = \App\Business::whereSlug($slug)->first();
+        $business = Business::whereSlug($slug)->first();
         if ($request->file('image') != null) {
             $image = explode('/', $request->image->store('files'))[1];
             $business->logo = $image;

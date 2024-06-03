@@ -357,7 +357,7 @@ Route::get('/convert', 'ConversionController@convert');
 Route::get('/denied', [UserController::class, 'custom403ErrorPage'])->name('custom_403_error');
 
 // Report setting
-Route::get('/report/preferences', [ReportSettingsController::class,'showPopupModal'])->name('report.preferences');
+Route::get('/report/preferences', [ReportSettingsController::class, 'showPopupModal'])->name('report.preferences');
 Route::post('/report/preferences/save', [ReportSettingsController::class, 'savePreferences'])->name('report.preferences.save');
 
 Route::get('/generate-sales-pdf', [ReportSettingsController::class, 'salesGenerateReport'])->name('generate.sales.pdf');

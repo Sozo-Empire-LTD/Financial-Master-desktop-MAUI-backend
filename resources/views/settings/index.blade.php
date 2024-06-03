@@ -7,13 +7,15 @@
         <input type="hidden" name="frequency" id="selectedFrequency" value="{{ $frequencies->frequency }}">
         <div class="col-lg-8">
             <div class="card-box">
-                <h4 class="header-title mb-3">Select Invoice</h4>
+                <h4 class="header-title mb-3">Select Intervval</h4>
                 <div class="row">
                     @foreach (config('constants.FREQUENCY') as $preference)
                         <div class="custom-control custom-checkbox col-sm-2 col-md-3">
-                            <input type="checkbox" class="custom-control-input toggle" value="{{ $preference }}" name="settings[]" id="{{ $preference }}"
-                                {{ $frequencies->frequency === $preference ? 'checked' : '' }}>
-                            <label class="custom-control-label font-weight-normal" for="{{ $preference }}">{{ ucfirst($preference) }}</label>
+                            <input type="checkbox" class="custom-control-input toggle" value="{{ $preference }}"
+                                name="settings[]" id="{{ $preference }}"
+                                {{ $frequencies->interval === $preference ? 'checked' : '' }}>
+                            <label class="custom-control-label font-weight-normal"
+                                for="{{ $preference }}">{{ ucfirst($preference) }}</label>
                         </div>
                     @endforeach
                 </div>
@@ -40,15 +42,15 @@
     </form> <!-- end col -->
     <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
     <script>
-        $(document).ready(function () {
+        $(document).ready(function() {
             // Check/Uncheck all checkboxes
-            $("#select-all").change(function () {
+            $("#select-all").change(function() {
                 $(".toggle").prop('checked', $(this).prop("checked"));
                 updateHiddenInput();
             });
 
             // Allow only one checkbox to be checked at a time
-            $(".toggle").change(function () {
+            $(".toggle").change(function() {
                 if ($(this).prop("checked")) {
                     $(".toggle").not(this).prop('checked', false);
                     $("#select-all").prop('checked', false);
