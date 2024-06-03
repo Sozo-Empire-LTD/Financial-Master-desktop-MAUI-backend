@@ -275,7 +275,7 @@
 
         function print() {
             var thisYear = new Date().getFullYear();
-            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear +
+            var copyrightText = '<div class="d-flex justify-content-center" style="font-size: 20px;">&copy; ' + thisYear +
                 ' Sozo Empire Ltd. All Rights Reserved.</div>';
 
             var printContents = $('#layout').html();
@@ -315,7 +315,7 @@
                 '                    <div class="col-md-4">' +
                 '                    </div><!-- end col -->' +
                 '                </div>')
-            w.document.write('<h2 class="mt-4">{{ $title }}</h2>');
+            w.document.write('<h2 class="mt-4 mb-4 d-flex justify-content-center">{{ $title }}</h2>');
             w.document.write(printContents);
             w.document.write(copyrightText);
             w.document.write('</body>');

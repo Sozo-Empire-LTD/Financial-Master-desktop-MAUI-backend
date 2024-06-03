@@ -90,22 +90,22 @@
                                     $ids = $ids->unique()->all();
                                     foreach ($ids as $id) {
                                         $product = \App\Product::find($id);
-                                    
+
                                         $cpP = $product->cp();
                                         $spP = $product->sp();
                                         $quantityP = $product->C_quantity();
                                         $cp += $cpP;
                                         $sp += $spP;
                                         $quantity += $quantityP;
-                                    
+
                                         $salesW = $product->total_sales_valuation($date);
                                         $sales->quantity += $salesW->quantity;
                                         $sales->price += $salesW->price;
-                                    
+
                                         $purchaseW = $product->total_purchases_valuation($date);
                                         $purchase->quantity += $purchaseW->quantity;
                                         $purchase->price += $purchaseW->price;
-                                    
+
                                         $defectW = $product->total_defects($date);
                                         $defect->quantity += $defectW->quantity;
                                         $defect->price += $defectW->price;
@@ -113,7 +113,7 @@
                                     $totalSales = 0;
                                     $totalPurchases = 0;
                                     $totalDefects = 0;
-                                    
+
                                     \Illuminate\Support\Facades\Log::debug('$quantity');
                                     \Illuminate\Support\Facades\Log::debug($quantity);
                                     ?>
@@ -178,7 +178,7 @@
         function print() {
             var printContents = $('#layout').html();
             var thisYear = new Date().getFullYear();
-            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear +
+            var copyrightText = '<div class="d-flex justify-content-center" style="font-size: 20px;">&copy; ' + thisYear +
                 ' Sozo Empire Ltd. All Rights Reserved.</div>';
 
             w = window.open();
@@ -213,7 +213,7 @@
                 '                    <div class="col-md-4">' +
                 '                    </div><!-- end col -->' +
                 '                </div>')
-            w.document.write('<h2 class="mt-4">Valuation Report</h2>');
+            w.document.write('<h2 class="mt-4 mb-4 d-flex justify-content-center">Valuation Report</h2>');
             w.document.write(printContents);
             w.document.write(copyrightText);
             w.document.write('</body>');

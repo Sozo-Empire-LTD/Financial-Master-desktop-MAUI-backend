@@ -288,7 +288,7 @@
         function print() {
             var printContents = $('#layout').html();
             var thisYear = new Date().getFullYear();
-            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear +
+            var copyrightText = '<div class="d-flex justify-content-center" style="font-size: 20px;">&copy; ' + thisYear +
                 ' Sozo Empire Ltd. All Rights Reserved.</div>';
 
             w = window.open();
