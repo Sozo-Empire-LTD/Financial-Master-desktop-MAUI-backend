@@ -142,8 +142,8 @@ class TransferController extends Controller
             $purchases = $purchases->where('agent_id', $search['agent_name']);
         }
 
-        if ($request->get('limit')) {
-            $search['limit'] = $request->get('limit');
+        if ($request->filled('limit')) {
+            $search['limit'] = $request->input('limit');
             Session::put('per_page', $request->limit);
         } else {
             if (!empty(Session::get('per_page'))) {
@@ -153,7 +153,7 @@ class TransferController extends Controller
 
         $data['agents'] = $salesAgents;
         $data['search'] = $search;
-        $data['title'] = 'All Transfers from ' . Carbon::createFromFormat('Y-m-d', $search['from'])->format('d M, Y') . ' to '
+        $data['title'] = ucwords(__('general.All Transfers from ')) . Carbon::createFromFormat('Y-m-d', $search['from'])->format('d M, Y') . ' to '
             . Carbon::createFromFormat('Y-m-d', $search['to'])->format('d M, Y');
         $sales = $sales->where('type', 'TRANSFER')->orderBy('updated_at', 'DESC')->get();
         $purchases = $purchases->where('type', 'TRANSFER')->orderBy('updated_at', 'DESC')->get();
@@ -169,7 +169,7 @@ class TransferController extends Controller
         $good = $final->sortBy('created_by');
         $chunks = $good->toArray();
         $page = $request->page_number; // Get the ?page=1 from the url
-        $perPage = 20; // Number of items per page
+        $perPage = $search['limit']; // Number of items per page
         $offset = ($page * $perPage) - $perPage;
 
         $data['sales'] = new LengthAwarePaginator(

@@ -311,6 +311,7 @@ return [
     'TI Total' => 'TI Total',
     'TO Total' => 'TO Total',
     'Product Price' => 'Product Price',
+    'All Transfers from ' => 'All Transfers from ',
 
     // Inventory
     'Assets Category' => 'Assets Category',
