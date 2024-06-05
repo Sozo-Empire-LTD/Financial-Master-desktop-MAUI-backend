@@ -20,9 +20,9 @@
         <div class="row">
             <div class="col-12">
                 <div class="text-center mb-3">
-                
+
                     <button type="button"id="addCategory" class="btn btn-primary"> @lang("general.Add Category")</button>
-              
+
                     <a href="{{route('user.shop.categories.index')}}"type="button"class="btn w-sm btn-light waves-effect">@lang("general.Cancel")</a>
                     <button type="submit"class="btn w-sm btn-success waves-effect waves-light">@lang("general.Save")</button>
                 </div>
@@ -33,11 +33,11 @@
 
 @section('script')
     <script>
-       
+
        $('#addCategory').on('click', function (){
             addCategory("", "", null); // Initialize parentCategory as null when adding a new category
         });
-        
+
         let categories = [];
         if(sessionStorage.getItem('categories_{{request('type')}}') === null){
             sessionStorage.setItem('categories_{{request('type')}}',JSON.stringify(categories));
@@ -91,7 +91,7 @@
                     "<div class='col-lg-6'>" + // Parent Category section div
                     "    <div class='form-group mb-3'>" +
                     "        <label for='parent-category'> Parent Category  <span class='text-danger'>*</span></label>" +
-                    "       <select class='form-control' name='parentCategory_" + i + "' id='parent-category" + i + "' onchange='updateParentCategory(" + i + ", this.value)' required>"+
+                    "       <select class='form-control' name='parentCategory_" + i + "' id='parent-category" + i + "' onchange='updateParentCategory(" + i + ", this.value)'>"+
                     "            <option value='null'>Select Parent Category</option>";
                 // Loop to add options for parent categories
                 @foreach (\App\InventoryCategory::where('type', $cat_type)->get() as $category_type)
@@ -136,11 +136,11 @@
             categories = JSON.parse(sessionStorage.getItem('categories_{{request('type')}}'));
             category = categories[id];
             category.parentCategory = parentCategory;
-            categories[id] = category; 
+            categories[id] = category;
             sessionStorage.setItem('categories_{{request('type')}}', JSON.stringify(categories));
             refresh();
         }
-        
+
 
 
 
@@ -155,16 +155,18 @@
             // Add event listener to the form submission
             $('form').submit(function(event) {
                 let isValid = true;
-                
+
+                // TODO: Add paraent categories before making use of this funtion.
                 // Check if any parent category is null
-                if ($('[id^=parent-category]').filter(function() {
-                    return $(this).val() === 'null';
-                }).length > 0) {
-                    // Prevent form submission
-                    isValid = false;
-                    // Show error message or perform any other action to indicate that parent category is required
-                    alert('Please select a parent category for all entries.');
-                }
+
+                // if ($('[id^=parent-category]').filter(function() {
+                //     return $(this).val() === 'null';
+                // }).length >= 0) {
+                //     // Prevent form submission
+                //     isValid = true;
+                //     // Show error message or perform any other action to indicate that parent category is required
+                //     alert('Please its advice to select parent category for all entries.');
+                // }
 
                 // Check if any name field is empty
                 $('[name^=name]').each(function() {
@@ -188,6 +190,6 @@
         });
 
 
-                
+
     </script>
 @endsection

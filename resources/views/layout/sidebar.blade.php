@@ -1,5 +1,5 @@
-<div class="left-side-menu justify-content-center" style="position: fixed">
-    <div class="slimScrollDiv-menu">
+<div class="left-side-menu justify-content-center" style="position: fixed; height: 100vh; overflow: hidden;">
+    <div class="slimScrollDiv-menu" style="height: 100%; overflow: auto; overflow-y:auto">
         <div id="sidebar-menu">
             <ul class="metismenu mt-3" id="side-menu">
                 <li class="mm-active" id="sidebar-menu">
@@ -123,7 +123,7 @@
                     @endif
 
                 </li>
-                <li class="mm-active" id="sidebar-menu">
+                <li class="mm-active" id="sidebar-menu" style="width: 100vh">
                     @if (get_b() != null && \Auth::user()->hasPermissions(get_b(), 'see_categories') && \App\Business::find(get_b()) != null)
                         <a href="#" aria-expanded="false">
                             <i class="fas fa-shapes"></i>
@@ -154,7 +154,7 @@
                     @endif
 
                 </li>
-                <li class="mm-active" id="sidebar-menu">
+                <li style="width: 100vh" class="mm-active" id="sidebar-menu">
                     @if (get_b() != null && \Auth::user()->hasPermissions(get_b(), 'see_reports') && \App\Business::find(get_b()) != null)
                         <a href="#" aria-expanded="false">
                             <i class="fas fa-book"></i>
@@ -281,7 +281,7 @@
                 </li>
 
 
-                <li class="mm-active" id="sidebar-menu">
+                <li class="mm-active" id="sidebar-menu" style="width: 100vh">
                     @php
                         $allowb = \App\BusinessAllow::where('business_id', get_b())->first();
                     @endphp
@@ -308,9 +308,6 @@
                                         </a>
                                     </li>
                                 @endif
-
-
-
                             </ul>
 
                         @endif
@@ -352,7 +349,7 @@
                         @endif
                     @endif
                 </li>
-                <li class="mm-active" id="sidebar-menu">
+                <li class="mm-active" id="sidebar-menu" style="width: 100vh;">
                     @if (\Auth::user()->hasRole(get_b(), 'admin'))
                         @if (get_b() != null && \App\Business::find(get_b()) != null)
                             <a href="#" aria-expanded="false" aria>
@@ -394,3 +391,27 @@
         <div class="clearfix"></div>
     </div>
 </div>
+
+<style>
+    .left-side-menu {
+        width: 250px;
+        /* Adjust this to your sidebar width */
+    }
+
+    .slimScrollDiv-menu {
+        height: 100%;
+        /* Ensures the sidebar takes the full height of the viewport */
+        overflow: auto;
+        /* Enables scrolling */
+    }
+
+    #sidebar-menu {
+        padding-bottom: 5px;
+        /* Optional: To provide some padding at the bottom */
+    }
+
+    #items {
+        scroll-padding: 10px;
+    }
+
+</style>

@@ -176,9 +176,11 @@ class ExpensesController extends Controller
                         $expense->slug = str_replace('/', '', $slug);
                         $expense->logged_by = Auth::user()->id;
                         $expense->business_id = get_b();
-                        if (\request('date')) {
+
+                        if ($item['date']) {
                             $expense->created_at = $item['date'];
                         }
+
                         $expense->save();
 
                         // Store a corresponding Transaction record

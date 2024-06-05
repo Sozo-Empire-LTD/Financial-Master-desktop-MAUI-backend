@@ -70,7 +70,7 @@ class CategoriesController extends Controller
 
             $this->validate($request, [
                 'name' => [
-                    'required',
+                    'nullable',
                     Rule::unique('categories', 'name')->where(function ($query) use ($category_id) {
                         return $query->where('business_id', get_b())
                                     ->where('category_id', $category_id);

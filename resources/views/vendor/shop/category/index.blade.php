@@ -78,11 +78,11 @@
                                 <tr>
                                     <th>SN</th>
                                     <th>@lang('general.Category Name')</th>
-                                    @if (!request('type'))
+                                    {{-- @if (!request('type'))
                                         <th>@lang('general.Categories')</th>
-                                    @endif
+                                    @endif --}}
                                     <th>@lang('general.Description')</th>
-                                    <th>@lang('general.Created by')</th>
+                                    {{-- <th>@lang('general.Created by')</th> --}}
                                     <th style="width: 125px;">@lang('general.Action')</th>
                                 </tr>
                             </thead>
@@ -94,7 +94,7 @@
                                         </td>
                                         <td><a href="{{ route('user.shop.categories.edit', $category->slug) }}"
                                                 class="text-body font-weight-bold">{{ $category->name }}</a> </td>
-                                        @if (!request('type'))
+                                        {{-- @if (!request('type'))
                                             <td>
                                                 @foreach ($category->products()->paginate(4) as $product)
                                                     <a href="{{ route('user.shop.products.show', $product->slug) }}"><img
@@ -103,14 +103,14 @@
                                                             alt="product-img" height="32" /></a>
                                                 @endforeach
                                             </td>
-                                        @endif
+                                        @endif --}}
                                         <td>
                                             {{ $category->description }}
                                         </td>
-                                        <td>
+                                        {{-- <td>
                                             {{ ucwords($category->creator->first_name) }}
                                             {{ ucwords($category->creator->last_name) }}
-                                        </td>
+                                        </td> --}}
                                         <td>
                                             @if (\Auth::user()->hasPermissions(get_b(), 'update_categories', 'delete_categories' && \Auth::user()->isAdmin()))
                                                 <a href="{{ route('user.shop.categories.edit', $category->slug) }}"

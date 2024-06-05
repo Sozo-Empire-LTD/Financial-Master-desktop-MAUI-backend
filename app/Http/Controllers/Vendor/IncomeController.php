@@ -152,9 +152,12 @@ class IncomeController extends Controller
             } else {
                 //For Storing income using mulltiple input from cart
                 try {
+
                     $dData = $request->input('cart');
 
                     Log::alert($dData);
+
+                    Log::info($dData);
 
                     if (count($dData) == 0) {
                         return redirect()->back()->with('error', 'Add at list one expense to cart');
@@ -172,9 +175,11 @@ class IncomeController extends Controller
                         $income->slug = str_replace('/', '', $slug);
                         $income->logged_by = Auth::user()->id;
                         $income->business_id = get_b();
-                        if (\request('date')) {
+
+                        if ($item['date']) {
                             $income->created_at = $item['date'];
                         }
+
                         $income->save();
 
                         // Store a corresponding Transaction record
@@ -189,7 +194,9 @@ class IncomeController extends Controller
 
                     DB::commit();
 
-                    return response()->json(['redirect_url' => route('user.income.index'), 'message' => 'New Incomes saved successfully']);
+                    session()->flash('success', __('code.Sales saved successfully'));
+
+                    return redirect()->to(route('user.income.index'))->with( 'success', 'New Incomes saved successfully');
 
                 } catch (Exception $e) {
                     DB::rollback();
