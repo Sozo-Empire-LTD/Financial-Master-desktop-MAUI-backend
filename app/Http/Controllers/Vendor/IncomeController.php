@@ -196,7 +196,7 @@ class IncomeController extends Controller
 
                     session()->flash('success', __('code.Sales saved successfully'));
 
-                    return redirect()->to(route('user.income.index'))->with( 'success', 'New Incomes saved successfully');
+                    return redirect()->to(route('user.income.index'))->with('success', 'New Incomes saved successfully');
 
                 } catch (Exception $e) {
                     DB::rollback();
