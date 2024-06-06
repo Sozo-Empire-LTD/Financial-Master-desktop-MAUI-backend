@@ -411,7 +411,7 @@
     }
 
     #items {
-        scroll-padding: 10px;
+        scroll-padding: 5px;
     }
 
 </style>
