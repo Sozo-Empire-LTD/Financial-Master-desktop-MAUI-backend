@@ -24,20 +24,25 @@ class ReportController extends Controller
     }
 
     /**
-     * Summary of expenses.
-     * @param Request $request
+     * Summary of expenses
+     * @param \Illuminate\Http\Request $request
      * @return \Illuminate\View\View|mixed
      */
-    public function expenses(Request $request)
-    {
+
+     public function expenses(Request $request)
+     {
         $search = [
-            'q' => '',
-            'category' => 'All Categories',
-            'limit' => 20,
-            'to' => Carbon::now(),
-            'from' => Carbon::now()->startOfWeek()->subWeek(),
+            'q' => $request->get('q', ''),
+            'category' => $request->get('category', 'All Categories'),
+            'limit' => $request->get('limit', 20),
+            'to' => $request->get('to', Carbon::now()->toDateString()),
+            'from' => $request->get('from', Carbon::now()->startOfWeek()->subWeek()->toDateString()),
+            'month' => $request->get('month'),
+            'year' => $request->get('year'),
+            'date_filter_type' => $request->get('date_filter_type', 'range'),
+            'business' => $request->get('business', [get_b()]),
         ];
-        $data['business'] = [get_b()];
+        $data['business'] = $search['business'];
 
         if (!empty($request->business)) {
             $data['business'] = $request->business;
@@ -46,103 +51,110 @@ class ReportController extends Controller
         $expenses = Expenses::query();
 
         // Filter by category if specified and not 'All Categories'
-        if ($request->has('category') && $request->get('category') !== 'All Categories') {
-            $search['category'] = $request->get('category');
+       
+        if ($search['category'] !== 'All Categories') {
             $expenses->where('expenses_category', $search['category']);
         }
 
-        // Filter by search query 'q'
-        if ($request->has('q')) {
-            $search['q'] = $request->get('q');
+        
+        if ($search['q']) {
             $expenses->where(function ($query) use ($search) {
-                $query->where('title', 'like', '%' . $search['q'] . '%')
-                    ->orWhere('comment', 'like', '%' . $search['q'] . '%');
-            });
-        }
-
-        // Filter by 'from' date if specified and not null
-        if ($request->has('from') && $request->get('from')) {
-            $search['from'] = $request->get('from');
-            // Adjusted the date comparison by using 'greater than or equal to' operator and start of day for the 'from' date
-            $expenses->whereDate('created_at', '>=', Carbon::parse($search['from'])->startOfDay());
-        }
-
-        // Filter by 'to' date if specified and not null
-        if ($request->has('to') && $request->get('to')) {
-            $search['to'] = $request->get('to');
-            // Adjusted the date comparison by using 'less than or equal to' operator and end of day for the 'to' date
-            $expenses->whereDate('created_at', '<=', Carbon::parse($search['to'])->endOfDay());
-        }
-
-        // Apply pagination and retrieve the filtered expenses
-        $data['search'] = $search;
-        $data['title'] = 'All Expenses from ' . Carbon::make($search['from'])->format('d M, Y') . ' to '
-            . Carbon::make($search['to'])->format('d M, Y');
-        $data['expenses'] = $expenses->paginate($search['limit']);
-
-        return view('vendor.report.expense_report')->with($data);
-    }
-
-    /**
-     * Summary of income.
-     * @param Request $request
-     * @return \Illuminate\View\View|mixed
-     */
-    public function income(Request $request)
-    {
-        $search = [
-            'q' => '',
-            'category' => 'All Categories',
-            'limit' => 20,
-            'to' => Carbon::now(),
-            'from' => Carbon::now()->startOfWeek()->subWeek(),
-        ];
-
-        $data['business'] = [get_b()];
-
-        if (!empty($request->business)) {
-            $data['business'] = $request->business;
-        }
-
-        $incomes = Income::query();
-
-        // Filter by category if specified and not 'All Categories'
-        if ($request->has('category') && $request->get('category') !== 'All Categories') {
-            $search['category'] = $request->get('category');
-            $incomes->where('income_category', $search['category']);
-        }
-
-        // Filter by search query 'q'
-        if ($request->has('q')) {
-            $search['q'] = $request->get('q');
-            $incomes->where(function ($query) use ($search) {
                 $query->where('title', 'like', '%' . $search['q'] . '%')
                       ->orWhere('comment', 'like', '%' . $search['q'] . '%');
             });
         }
 
-        if ($request->has('from') && $request->get('from')) {
-            $search['from'] = $request->get('from');
-            // Adjusted the date comparison by using 'greater than or equal to' operator and start of day for the 'from' date
-            $incomes->whereDate('created_at', '>=', Carbon::parse($search['from'])->startOfDay());
+        if ($search['date_filter_type'] == 'period' && $search['month'] && $search['year']) {
+            // Filter by period (month and year)
+            $search['from'] = Carbon::create($search['year'], $search['month'], 1)->startOfMonth()->toDateString();
+            $search['to'] = Carbon::create($search['year'], $search['month'], 1)->endOfMonth()->toDateString();
+            $expenses->whereBetween('created_at', [$search['from'], $search['to']]);
+        } else {
+            // Filter by range (from and to dates)
+            if ($search['from']) {
+                $expenses->whereDate('created_at', '>=', Carbon::parse($search['from'])->startOfDay());
+            }
+            if ($search['to']) {
+                $expenses->whereDate('created_at', '<=', Carbon::parse($search['to'])->endOfDay());
+            }
         }
 
-        // Filter by 'to' date if specified and not null
-        if ($request->has('to') && $request->get('to')) {
-            $search['to'] = $request->get('to');
-            // Adjusted the date comparison by using 'less than or equal to' operator and end of day for the 'to' date
-            $incomes->whereDate('created_at', '<=', Carbon::parse($search['to'])->endOfDay());
-        }
+        // Apply pagination and retrieve the filtered expenses
+        $data['search'] = $search;
+        $data['title'] = "All Expenses from ";
+        $data['expenses'] = $expenses->paginate($search['limit']);
 
+        return view('vendor.report.expense_report')->with($data);
+     }
+
+
+
+
+    /**
+     * Summary of income
+     * @param \Illuminate\Http\Request $request
+     * @return \Illuminate\View\View|mixed
+     */
+    public function income(Request $request)
+    {
+        $search = [
+            'q' => $request->get('q', ''),
+            'category' => $request->get('category', 'All Categories'),
+            'limit' => $request->get('limit', 20),
+            'to' => $request->get('to', Carbon::now()->toDateString()),
+            'from' => $request->get('from', Carbon::now()->startOfWeek()->subWeek()->toDateString()),
+            'month' => $request->get('month'),
+            'year' => $request->get('year'),
+            'date_filter_type' => $request->get('date_filter_type', 'range'),
+            'business' => $request->get('business', [get_b()]),
+        ];
+    
+        $data['business'] = $search['business'];
+
+        if (!empty($request->business)) {
+            $data['business'] = $request->business;
+        }
+    
+        $incomes = Income::query();
+    
+        // Filter by category if specified and not 'All Categories'
+        if ($search['category'] !== 'All Categories') {
+            $incomes->where('income_category', $search['category']);
+        }
+    
+        // Filter by search query 'q'
+        if ($search['q']) {
+            $incomes->where(function ($query) use ($search) {
+                $query->where('title', 'like', '%' . $search['q'] . '%')
+                      ->orWhere('comment', 'like', '%' . $search['q'] . '%');
+            });
+        }
+    
+        // Handle date filter type
+        if ($search['date_filter_type'] == 'period' && $search['month'] && $search['year']) {
+            // Filter by period (month and year)
+            $search['from'] = Carbon::create($search['year'], $search['month'], 1)->startOfMonth()->toDateString();
+            $search['to'] = Carbon::create($search['year'], $search['month'], 1)->endOfMonth()->toDateString();
+            $incomes->whereBetween('created_at', [$search['from'], $search['to']]);
+        } else {
+            // Filter by range (from and to dates)
+            if ($search['from']) {
+                $incomes->whereDate('created_at', '>=', Carbon::parse($search['from'])->startOfDay());
+            }
+            if ($search['to']) {
+                $incomes->whereDate('created_at', '<=', Carbon::parse($search['to'])->endOfDay());
+            }
+        }
+    
         // Apply pagination and retrieve the filtered incomes
         $data['search'] = $search;
-        $data['title'] = 'All Income from ' . Carbon::make($search['from'])->format('d M, Y') . ' to '
-            . Carbon::make($search['to'])->format('d M, Y');
+        $data['title'] = "All Income from " ;
         $data['value1'] = $this->net_sales2(Carbon::now());
         $data['incomes'] = $incomes->paginate($search['limit']);
-
+    
         return view('vendor.report.income_report')->with($data);
     }
+    
 
     /**
      * Summary of sales.
