@@ -24,13 +24,12 @@ class ReportController extends Controller
     }
 
     /**
-     * Summary of expenses
-     * @param \Illuminate\Http\Request $request
+     * Summary of expenses.
+     * @param Request $request
      * @return \Illuminate\View\View|mixed
      */
-
-     public function expenses(Request $request)
-     {
+    public function expenses(Request $request)
+    {
         $search = [
             'q' => $request->get('q', ''),
             'category' => $request->get('category', 'All Categories'),
@@ -51,12 +50,11 @@ class ReportController extends Controller
         $expenses = Expenses::query();
 
         // Filter by category if specified and not 'All Categories'
-       
+
         if ($search['category'] !== 'All Categories') {
             $expenses->where('expenses_category', $search['category']);
         }
 
-        
         if ($search['q']) {
             $expenses->where(function ($query) use ($search) {
                 $query->where('title', 'like', '%' . $search['q'] . '%')
@@ -81,18 +79,15 @@ class ReportController extends Controller
 
         // Apply pagination and retrieve the filtered expenses
         $data['search'] = $search;
-        $data['title'] = "All Expenses from ";
+        $data['title'] = 'All Expenses from ';
         $data['expenses'] = $expenses->paginate($search['limit']);
 
         return view('vendor.report.expense_report')->with($data);
-     }
-
-
-
+    }
 
     /**
-     * Summary of income
-     * @param \Illuminate\Http\Request $request
+     * Summary of income.
+     * @param Request $request
      * @return \Illuminate\View\View|mixed
      */
     public function income(Request $request)
@@ -108,20 +103,20 @@ class ReportController extends Controller
             'date_filter_type' => $request->get('date_filter_type', 'range'),
             'business' => $request->get('business', [get_b()]),
         ];
-    
+
         $data['business'] = $search['business'];
 
         if (!empty($request->business)) {
             $data['business'] = $request->business;
         }
-    
+
         $incomes = Income::query();
-    
+
         // Filter by category if specified and not 'All Categories'
         if ($search['category'] !== 'All Categories') {
             $incomes->where('income_category', $search['category']);
         }
-    
+
         // Filter by search query 'q'
         if ($search['q']) {
             $incomes->where(function ($query) use ($search) {
@@ -129,7 +124,7 @@ class ReportController extends Controller
                       ->orWhere('comment', 'like', '%' . $search['q'] . '%');
             });
         }
-    
+
         // Handle date filter type
         if ($search['date_filter_type'] == 'period' && $search['month'] && $search['year']) {
             // Filter by period (month and year)
@@ -145,16 +140,15 @@ class ReportController extends Controller
                 $incomes->whereDate('created_at', '<=', Carbon::parse($search['to'])->endOfDay());
             }
         }
-    
+
         // Apply pagination and retrieve the filtered incomes
         $data['search'] = $search;
-        $data['title'] = "All Income from " ;
+        $data['title'] = 'All Income from ';
         $data['value1'] = $this->net_sales2(Carbon::now());
         $data['incomes'] = $incomes->paginate($search['limit']);
-    
+
         return view('vendor.report.income_report')->with($data);
     }
-    
 
     /**
      * Summary of sales.

@@ -211,88 +211,104 @@
         </div> <!-- end col -->
 
         <div class="col-xl-4 order-xl-2 order-1">
-            <div class="card-box">
-                <h4 class="header-title mb-3">@lang('general.Filters')</h4>
-                <form>
-                    <div class="row">
-                    <div class="col-lg-12">
+                <div class="card-box">
+                    <h4 class="header-title mb-3">@lang('general.Filters')</h4>
 
-                        <!-- New Select Option for Range and Period -->
-                        <div class="col-lg-12">
-                                
+                    <form method="GET">
+                        <div class="row">
+                            <div class="col-lg-12">
+
+                                <!-- New Select Option for Range and Period -->
+                                <div class="col-lg-12">
+                                        
+                                        <div class="form-group m-2">
+                                        <label for="example-select">Search Name</label>
+                                            <div class="form-group">
+                                                <input type="text" placeholder="Search by name" value="{{ $search['q'] }}"
+                                                    class="form-control" name="q">
+                                            </div>
+                                        </div>
+
+                                       
+
+                                        <div class="form-group m-2">
+                                            <label for="example-select">Select Category</label>
+                                            <select class="selectpicker form-control show-tick border border-4 rounded"
+                                                data-style="btn-white text-dark" data-live-search="true"
+                                                data-live-search-placeholder="Search" name="category" id="example-select">
+                                                <option selected>All Categories</option>
+                                                @foreach (\App\Business::find(get_b())->i_categories as $expenseCat)
+                                                    <option {{ $search['category'] == $expenseCat->id ? 'selected' : '' }}
+                                                        value="{{ $expenseCat->id }}">{{ $expenseCat->name }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+
+                                        <!-- New Select Option for Range and Period -->
                                 <div class="form-group m-2">
-                                <label for="example-select">Search Name</label>
-                                    <div class="form-group">
-                                        <input type="text" placeholder="Search by name" value="{{ $search['q'] }}"
-                                            class="form-control" name="q">
-                                    </div>
-                                </div>
-
-                            
-
-                                <div class="form-group m-2">
-                                    <label for="example-select">Select Category</label>
-                                    <select class="selectpicker form-control show-tick border border-4 rounded"
-                                        data-style="btn-white text-dark" data-live-search="true"
-                                        data-live-search-placeholder="Search" name="category" id="example-select">
-                                        <option selected>All Categories</option>
-                                        @foreach (\App\Business::find(get_b())->x_categories as $expenseCat)
-                                            <option {{ $search['category'] == $expenseCat->id ? 'selected' : '' }}
-                                                value="{{ $expenseCat->id }}">{{ $expenseCat->name }}</option>
-                                        @endforeach
+                                    <label for="date-filter-type">Date Filter Type</label>
+                                    <select class="form-control" id="date-filter-type" name="date_filter_type" onchange="toggleDateFilter()">
+                                        <option value="range" {{ $search['date_filter_type'] == 'range' ? 'selected' : '' }}>Range</option>
+                                        <option value="period" {{ $search['date_filter_type'] == 'period' ? 'selected' : '' }}>Period</option>
                                     </select>
                                 </div>
 
-                                <!-- New Select Option for Range and Period -->
-                        <div class="form-group m-2">
-                            <label for="date-filter-type">Date Filter Type</label>
-                            <select class="form-control" id="date-filter-type" name="date_filter_type" onchange="toggleDateFilter()">
-                                <option value="range" {{ $search['date_filter_type'] == 'range' ? 'selected' : '' }}>Range</option>
-                                <option value="period" {{ $search['date_filter_type'] == 'period' ? 'selected' : '' }}>Period</option>
-                            </select>
-                        </div>
+                                <!-- Range Inputs -->
+                                <div id="date-range-inputs" class="form-group m-2" style="{{ $search['date_filter_type'] == 'range' ? 'display: block;' : 'display: none;' }}">
+                                    <div class="input-group">
+                                        <input type="date" placeholder="From..." value="{{ $search['from'] }}"
+                                            class="form-control m-2" data-date-format="dd/mm/yyyy" name="from">
+                                        <span class="input-group-addon d-flex align-items-center justify-content-center m-2">To</span>
+                                        <input type="date" placeholder="To..." value="{{ $search['to'] }}"
+                                            class="form-control m-2" data-date-format="dd/mm/yyyy" name="to">
+                                    </div>
+                                </div>
 
-                        <!-- Range Inputs -->
-                        <div id="date-range-inputs" class="form-group m-2" style="{{ $search['date_filter_type'] == 'range' ? 'display: block;' : 'display: none;' }}">
-                            <div class="input-group">
-                                <input type="date" placeholder="From..." value="{{ $search['from'] }}"
-                                    class="form-control m-2" data-date-format="dd/mm/yyyy" name="from">
-                                <span class="input-group-addon d-flex align-items-center justify-content-center m-2">To</span>
-                                <input type="date" placeholder="To..." value="{{ $search['to'] }}"
-                                    class="form-control m-2" data-date-format="dd/mm/yyyy" name="to">
+
+                                <!-- Period Inputs -->
+                                <div id="date-period-inputs" class="form-group m-2" style="{{ $search['date_filter_type'] == 'period' ? 'display: block;' : 'display: none;' }}">
+                                    <div class="input-group">
+                                        <select class="form-control m-2" name="month">
+                                            @foreach (range(1, 12) as $month)
+                                                <option value="{{ $month }}" {{ $search['month'] == $month ? 'selected' : '' }}>
+                                                    {{ date("F", mktime(0, 0, 0, $month, 10)) }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        <select class="form-control m-2" name="year">
+                                            @for ($i = date('Y'); $i >= 2000; $i--)
+                                                <option value="{{ $i }}" {{ $search['year'] == $i ? 'selected' : '' }}>{{ $i }}</option>
+                                            @endfor
+                                        </select>
+                                    </div>
+                                </div>
                             </div>
-                        </div>
-
-
-                        <!-- Period Inputs -->
-                        <div id="date-period-inputs" class="form-group m-2" style="{{ $search['date_filter_type'] == 'period' ? 'display: block;' : 'display: none;' }}">
-                            <div class="input-group">
-                                <select class="form-control m-2" name="month">
-                                    @foreach (range(1, 12) as $month)
-                                        <option value="{{ $month }}" {{ $search['month'] == $month ? 'selected' : '' }}>
-                                            {{ date("F", mktime(0, 0, 0, $month, 10)) }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                <select class="form-control m-2" name="year">
-                                    @for ($i = date('Y'); $i >= 2000; $i--)
-                                        <option value="{{ $i }}" {{ $search['year'] == $i ? 'selected' : '' }}>{{ $i }}</option>
-                                    @endfor
-                                </select>
+                                
                             </div>
-                        </div>
-                        </div>
 
-                        <div class="col-lg-12 col-md-12 m-2 ">
-                            <button type="submit"
-                                class="btn btn-success waves-effect waves-light">@lang('general.Apply Filter')</button>
-                        </div>
+                            <div class="col-lg-12 col-md-12 m-2">
+                                <button type="submit" class="btn btn-success waves-effect waves-light">@lang('general.Apply Filter')</button>
+                            </div>
+                        </div> <!-- end row-->
+                    </form>
+                </div> <!-- end card-box-->
+            </div> <!-- end col -->
 
-                    </div> <!-- end row-->
-                </form>
+            <script>
+            function toggleDateFilter() {
+                var filterType = document.getElementById('date-filter-type').value;
+                var rangeInputs = document.getElementById('date-range-inputs');
+                var periodInputs = document.getElementById('date-period-inputs');
 
-            </div> <!-- end card-box-->
-        </div> <!-- end col -->
+                if (filterType === 'range') {
+                    rangeInputs.style.display = 'block';
+                    periodInputs.style.display = 'none';
+                } else {
+                    rangeInputs.style.display = 'none';
+                    periodInputs.style.display = 'block';
+                }
+            }
+            </script>
     </div>
 @endsection
 
