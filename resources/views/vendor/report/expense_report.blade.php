@@ -237,7 +237,7 @@
                                                 data-style="btn-white text-dark" data-live-search="true"
                                                 data-live-search-placeholder="Search" name="category" id="example-select">
                                                 <option selected>All Categories</option>
-                                                @foreach (\App\Business::find(get_b())->i_categories as $expenseCat)
+                                                @foreach (\App\Business::find(get_b())->x_categories as $expenseCat)
                                                     <option {{ $search['category'] == $expenseCat->id ? 'selected' : '' }}
                                                         value="{{ $expenseCat->id }}">{{ $expenseCat->name }}</option>
                                                 @endforeach
@@ -309,6 +309,7 @@
                 }
             }
             </script>
+
     </div>
 @endsection
 

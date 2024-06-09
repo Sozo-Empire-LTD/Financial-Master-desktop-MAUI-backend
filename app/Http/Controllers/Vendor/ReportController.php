@@ -51,14 +51,16 @@ class ReportController extends Controller
 
         // Filter by category if specified and not 'All Categories'
 
-        if ($search['category'] !== 'All Categories') {
+        if ($request->has('category') && $request->get('category') !== 'All Categories') {
+            $search['category'] = $request->get('category');
             $expenses->where('expenses_category', $search['category']);
         }
 
-        if ($search['q']) {
+        if ($request->has('q')) {
+            $search['q'] = $request->get('q');
             $expenses->where(function ($query) use ($search) {
                 $query->where('title', 'like', '%' . $search['q'] . '%')
-                      ->orWhere('comment', 'like', '%' . $search['q'] . '%');
+                    ->orWhere('comment', 'like', '%' . $search['q'] . '%');
             });
         }
 
@@ -69,10 +71,16 @@ class ReportController extends Controller
             $expenses->whereBetween('created_at', [$search['from'], $search['to']]);
         } else {
             // Filter by range (from and to dates)
-            if ($search['from']) {
+            if ($request->has('from') && $request->get('from')) {
+                $search['from'] = $request->get('from');
+                // Adjusted the date comparison by using 'greater than or equal to' operator and start of day for the 'from' date
                 $expenses->whereDate('created_at', '>=', Carbon::parse($search['from'])->startOfDay());
             }
-            if ($search['to']) {
+        
+            // Filter by 'to' date if specified and not null
+            if ($request->has('to') && $request->get('to')) {
+                $search['to'] = $request->get('to');
+                // Adjusted the date comparison by using 'less than or equal to' operator and end of day for the 'to' date
                 $expenses->whereDate('created_at', '<=', Carbon::parse($search['to'])->endOfDay());
             }
         }
@@ -133,10 +141,16 @@ class ReportController extends Controller
             $incomes->whereBetween('created_at', [$search['from'], $search['to']]);
         } else {
             // Filter by range (from and to dates)
-            if ($search['from']) {
+            if ($request->has('from') && $request->get('from')) {
+                $search['from'] = $request->get('from');
+                // Adjusted the date comparison by using 'greater than or equal to' operator and start of day for the 'from' date
                 $incomes->whereDate('created_at', '>=', Carbon::parse($search['from'])->startOfDay());
             }
-            if ($search['to']) {
+        
+            // Filter by 'to' date if specified and not null
+            if ($request->has('to') && $request->get('to')) {
+                $search['to'] = $request->get('to');
+                // Adjusted the date comparison by using 'less than or equal to' operator and end of day for the 'to' date
                 $incomes->whereDate('created_at', '<=', Carbon::parse($search['to'])->endOfDay());
             }
         }
