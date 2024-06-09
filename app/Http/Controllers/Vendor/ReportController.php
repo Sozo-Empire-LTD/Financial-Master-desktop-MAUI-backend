@@ -76,7 +76,7 @@ class ReportController extends Controller
                 // Adjusted the date comparison by using 'greater than or equal to' operator and start of day for the 'from' date
                 $expenses->whereDate('created_at', '>=', Carbon::parse($search['from'])->startOfDay());
             }
-        
+
             // Filter by 'to' date if specified and not null
             if ($request->has('to') && $request->get('to')) {
                 $search['to'] = $request->get('to');
@@ -146,7 +146,7 @@ class ReportController extends Controller
                 // Adjusted the date comparison by using 'greater than or equal to' operator and start of day for the 'from' date
                 $incomes->whereDate('created_at', '>=', Carbon::parse($search['from'])->startOfDay());
             }
-        
+
             // Filter by 'to' date if specified and not null
             if ($request->has('to') && $request->get('to')) {
                 $search['to'] = $request->get('to');
