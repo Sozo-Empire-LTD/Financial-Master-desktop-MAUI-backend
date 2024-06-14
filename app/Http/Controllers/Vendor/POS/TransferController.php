@@ -278,10 +278,11 @@ class TransferController extends Controller
             $business = Business::findOrFail(get_b());
             $purchaseRequest->merge([
                 'data' => json_encode($new_purchase),
-                'seller_id' => $business->id,
-                'supplier' => $business->name,
+                'seller_id' => \Auth::user()->id,
+                'supplier' => $business->id,
                 'shop_id' => $receiver->id,
                 'name' => $business->name,
+
             ]);
 
             Log::debug($purchaseRequest);
@@ -394,7 +395,7 @@ class TransferController extends Controller
             $purchase = new Purchase();
             $purchase->slug = str_replace('/', '', $slug);
             $purchase->shop_id = $request->shop_id;
-            $purchase->seller_id = get_b();
+            $purchase->seller_id = \Auth::user()->id;
             $purchase->amount = 0;
             $purchase->type = 'TRANSFER';
             if ($request->name) {
