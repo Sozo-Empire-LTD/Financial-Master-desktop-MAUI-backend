@@ -92,7 +92,7 @@
             <div class="col-12">
                 <div class="text-center mb-3">
                     <a href="{{route('user.shop.products.index')}}" type="button" class="btn w-sm btn-light waves-effect">@lang("general.Cancel")</a>
-                    <button type="submit" class="btn w-sm btn-success waves-effect waves-light">@lang("general.Save")</button>
+                    <button type="submit" class="btn w-sm btn-success waves-effect waves-light" onclick="disableSubmitButton()>@lang("general.Save")</button>
                 </div>
             </div> <!-- end col -->
         </div>
@@ -102,6 +102,14 @@
 @endsection
 
 @section('script')
+    <script>
+        function disableSubmitButton() {
+            const submitButton = document.getElementById('submit');
+            submitButton.disabled = true;
+            submitButton.innerHTML = 'Processing...'; // Optionally change the button text to indicate processing
+            submitButton.form.submit(); // Ensure the form is still submitted
+        }
+    </script>
     <script src="{{ url('/assets') }}/libs/dropzone/dropzone.min.js"></script>
     <script src="{{ url('/assets') }}/libs/dropify/dropify.min.js"></script>
     <script src="{{ url('/assets') }}/js/pages/form-fileuploads.init.js"></script>

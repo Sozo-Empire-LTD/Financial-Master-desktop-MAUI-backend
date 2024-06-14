@@ -8,6 +8,7 @@
 
     <form action="{{ route('user.shop.promotions.store') }}" method="post" enctype="multipart/form-data">
         @csrf
+        <input type="hidden" name="submission_token" id="submission_token">
         <div class="row">
             <div class="col-lg-6">
                 <div class="card-box">
@@ -60,7 +61,7 @@
                 <div class="text-center mb-3">
                     <a href="{{ route('user.shop.promotions.index') }}" type="button"
                         class="btn w-sm btn-light waves-effect">@lang('general.Cancel')</a>
-                    <button type="submit" class="btn w-sm btn-success waves-effect waves-light">@lang('general.Save')</button>
+                    <button type="submit" class="btn w-sm btn-success waves-effect waves-light" onclick="disableSubmitButton()">@lang('general.Save')</button>
                 </div>
             </div> <!-- end col -->
         </div>
@@ -72,6 +73,29 @@
     <script src="{{ url('/assets') }}/libs/dropzone/dropzone.min.js"></script>
     <script src="{{ url('/assets') }}/libs/dropify/dropify.min.js"></script>
     <script src="{{ url('/assets') }}/js/pages/form-fileuploads.init.js"></script>
+    <script>
+         $(document).ready(function() {
+            
+            generateSubmissionToken();
+
+          
+        });
+
+        function generateSubmissionToken() {
+            const token = '_' + Math.random().toString(36).substr(2, 9);
+            document.getElementById('submission_token').value = token;
+        }
+
+        function disableSubmitButton() {
+            if (!isFormSubmitted) {
+                isFormSubmitted = true;
+                const submitButton = document.getElementById('submit');
+                submitButton.disabled = true;
+                submitButton.innerHTML = 'Processing...';
+                submitButton.closest('form').submit();
+            }
+        }
+    </script>
 
     <script>
         let promotion = {

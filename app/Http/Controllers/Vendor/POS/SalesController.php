@@ -164,6 +164,7 @@ class SalesController extends Controller
             'date' => 'nullable',
             'name' => 'nullable',
             'data' => 'required',
+            'submission_token' => 'required|unique:submissions,token',
         ]);
         $percentage = null;
         $customer = null;
@@ -261,6 +262,11 @@ class SalesController extends Controller
                     'company_id' => $customer->company_id,
                 ]);
             }
+            DB::table('submissions')->insert([
+                'token' => $request->submission_token,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
             \DB::commit();
             $data['debt'] = $debt;
             $data['sale'] = Sales::with(['debt.customer', 'debt.company', 'salesProduct'])->findOrFail($sale->id);

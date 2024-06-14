@@ -211,6 +211,7 @@ class TransferController extends Controller
             'date' => 'nullable',
             'name' => 'required',
             'data' => 'required',
+            'submission_token' => 'required|unique:submissions,token',
         ]);
 
         if (count(json_decode($request->data)) == 0) {
@@ -299,6 +300,12 @@ class TransferController extends Controller
             $transaction['type_id'] = 1;
             $transaction['slug'] = $sale->slug;
             Transactions::create($transaction);
+
+            DB::table('submissions')->insert([
+                'token' => $request->submission_token,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
             DB::commit();
         } catch (Exception $e) {
             DB::rollback();

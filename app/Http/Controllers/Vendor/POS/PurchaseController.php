@@ -116,6 +116,7 @@ class PurchaseController extends Controller
             'date' => 'nullable',
             'name' => 'nullable',
             'data' => 'required',
+            'submission_token' => 'required|unique:submissions,token',
         ]);
 
         if (count(json_decode($request->data)) == 0) {
@@ -176,6 +177,12 @@ class PurchaseController extends Controller
             $transaction['type_id'] = 2;
             $transaction['slug'] = $purchase->slug;
             Transactions::create($transaction);
+
+            DB::table('submissions')->insert([
+                'token' => $request->submission_token,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
             DB::commit();
 
             return redirect()->to(route('user.shop.purchase.index'))->with('success', 'Purchase saved successfully');

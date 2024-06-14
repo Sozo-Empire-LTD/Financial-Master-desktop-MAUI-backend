@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use DateTime;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class DefectController extends Controller
 {
@@ -71,6 +72,7 @@ class DefectController extends Controller
         $this->validate($request, [
             'date' => 'nullable',
             'data' => 'required',
+            'submission_token' => 'required|unique:submissions,token',
         ]);
         try {
             \DB::beginTransaction();
@@ -109,6 +111,12 @@ class DefectController extends Controller
             $transaction['type_id'] = 5;
             $transaction['slug'] = $defect->slug;
             \App\Transactions::create($transaction);
+
+            DB::table('submissions')->insert([
+                'token' => $request->submission_token,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
             \DB::commit();
 
             return redirect()->to(route('user.shop.defects.index'))->with('success', 'Defect saved successfully');

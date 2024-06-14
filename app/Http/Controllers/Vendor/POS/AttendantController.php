@@ -146,17 +146,31 @@ class AttendantController extends Controller
 
     public function store(Request $request)
     {
-        if ($request->payed > $request->amount) {
-            return redirect()->back()->with('error', 'Sorry Amount Payed cannot be more than Total amount');
-        }
+        // Validate the request
         $this->validate($request, [
             'date' => 'nullable',
             'name' => 'nullable',
             'data' => 'required',
+            'submission_token' => 'required|unique:submissions,token',
         ]);
+
+        $isTokenUnique = DB::table('submissions')->where('token', $request->submission_token)->doesntExist();
+
+        if (!$isTokenUnique) {
+            return redirect()->route('user.shop.attendant.index')->with('error', 'Submission token is not unique. Please try again.');
+        }
+
+        // Check if the amount paid is valid
+        if ($request->payed > $request->amount) {
+            return redirect()->back()->with('error', 'Sorry Amount Payed cannot be more than Total amount');
+        }
+
+        // Initialize variables
         $percentage = null;
         $customer = null;
         $debt = null;
+
+        // Handle customer data
         if ($request->customer) {
             $customer = json_decode($request->customer);
             $customer = Customer::findOrFail($customer->id);
@@ -172,11 +186,16 @@ class AttendantController extends Controller
                 'business_id' => get_b(),
             ]);
         }
+
+        // Check if there are products in the cart
         if (count(json_decode($request->data)) == 0) {
             return redirect()->back()->with('error', 'Add at list one product to cart');
         }
+
         try {
             DB::beginTransaction();
+
+            // Create a unique slug
             $date = new DateTime();
             $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
             $sale = new Sales();
@@ -185,10 +204,11 @@ class AttendantController extends Controller
             $sale->status = 'Awaiting Approval';
             $sale->agent_id = Auth::user()->id;
             $sale->amount = 0;
+
+            // Set client name and date
             if ($request->name) {
                 $sale->client_name = $request->name;
             }
-
             if ($request->date) {
                 $sale->created_at = $request->date . ' 00:00:00';
             }
@@ -198,6 +218,7 @@ class AttendantController extends Controller
 
             $sale->save();
 
+            // Process each sales item
             $sales_item = json_decode($request->data);
             $total = 0;
             foreach ($sales_item as $d) {
@@ -212,7 +233,6 @@ class AttendantController extends Controller
 
                 if (a_borrow() && ($d->quantity > Product::find($d->id)->C_quantity())) {
                     return redirect()->back()->with('error', 'Something Went wrong, refresh page and try again');
-                } else {
                 }
 
                 $pProduct->price = CurrencyConverter::invert($d->price);
@@ -223,6 +243,7 @@ class AttendantController extends Controller
             $sale->amount = $total;
             $sale->save();
 
+            // Create a transaction record
             $transaction = [];
             $transaction['amount'] = $total;
             $transaction['business_id'] = get_b();
@@ -230,6 +251,8 @@ class AttendantController extends Controller
             $transaction['type_id'] = 1;
             $transaction['slug'] = $sale->slug;
             Transactions::create($transaction);
+
+            // Handle debt if customer exists
             if ($customer) {
                 if ($customer->percentage == null) {
                     $paid = (int) $request->payed;
@@ -247,21 +270,32 @@ class AttendantController extends Controller
                     'company_id' => $customer->company_id,
                 ]);
             }
+
+            // Save the submission token to prevent re-use
+            DB::table('submissions')->insert([
+                'token' => $request->submission_token,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
             DB::commit();
+
+            // Prepare data for the view
             $data['debt'] = $debt;
             $data['sale'] = Sales::with(['debt.customer', 'debt.company', 'salesProduct'])->findOrFail($sale->id);
             $data['sales_item'] = $sales_item;
             $data['title'] = 'Create new Sales';
 
-            //return $data;
             session()->flash('success', __('code.Sales saved successfully'));
 
             return view('vendor.shop.attendant.create')->with($data);
 
+            // Redirect to the create route with data
             return redirect()->to(route('user.shop.attendant.create')->with($data));
         } catch (Exception $e) {
             DB::rollback();
-            echo $e;
+
+            return redirect()->back()->with('error', 'An error occurred while saving the record.');
         }
     }
 

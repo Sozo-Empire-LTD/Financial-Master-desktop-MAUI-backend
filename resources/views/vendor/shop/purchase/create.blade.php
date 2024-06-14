@@ -2,6 +2,7 @@
 @section('section')
     <x-bread stitle="New purchase" route="user.shop.purchase.index" :title="$title" />
     <form onkeydown="return event.key != 'Enter';" method="post" action="{{ route('user.shop.purchase.store') }}">
+        <input type="hidden" name="submission_token" id="submission_token">    
         <div class="row">
             @csrf
             <div class="col-xl-5 order-xl-1 order-2x">
@@ -104,7 +105,7 @@
                         @lang('general.Clear All')
                     </button>
                     <button id="submit" type="submit"
-                        class="btn w-sm btn-success waves-effect waves-light">@lang('general.Save')</button>
+                        class="btn w-sm btn-success waves-effect waves-light" onclick="disableSubmitButton()">@lang('general.Save')</button>
                 </div>
             </div> <!-- end col -->
         </div>
@@ -117,6 +118,9 @@
         searchString = '';
         $(document).ready(function() {
             $('[data-toggle="tooltip"]').tooltip();
+            deleteAllItems();
+            generateSubmissionToken();
+
             $('#deleteAll').on('click', function() {
                 deleteAllItems();
             });
@@ -127,6 +131,21 @@
         }
         sessionStorage.setItem('items', JSON.stringify(cart));
         refresh();
+
+        function generateSubmissionToken() {
+            const token = '_' + Math.random().toString(36).substr(2, 9);
+            document.getElementById('submission_token').value = token;
+        }
+
+        function disableSubmitButton() {
+            if (!isFormSubmitted) {
+                isFormSubmitted = true;
+                const submitButton = document.getElementById('submit');
+               
+                submitButton.innerHTML = 'Processing...'; // Optionally change the button text to indicate processing
+                submitButton.closest('form').submit(); // Ensure the form is still submitted
+            }
+        }
 
         function addToCart(id, name, price, sale_price, image, description, slug, max) {
             if (!hasItemOnCart(id)) {

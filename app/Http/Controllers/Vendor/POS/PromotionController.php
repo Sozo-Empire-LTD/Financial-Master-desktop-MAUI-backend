@@ -53,6 +53,10 @@ class PromotionController extends Controller
 
     public function store(Request $request)
     {
+        $this->validate($request, [
+            'submission_token' => 'required|unique:submissions,token',
+        ]);
+
         if (empty($request->percentage) && empty($request->amount)) {
             Session::flash('error', 'Either Percentage or Amount must be filled.');
 
@@ -65,6 +69,12 @@ class PromotionController extends Controller
         // Fill and save start_date and end_date
         $promotion->start_date = $request->start_date;
         $promotion->end_date = $request->end_date;
+
+        DB::table('submissions')->insert([
+            'token' => $request->submission_token,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
         $promotion->save();
 
         session()->flash('success', 'Promotion Created ');

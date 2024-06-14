@@ -2,6 +2,7 @@
 @section('section')
     <x-bread stitle="New Sales" route="user.shop.sales.index" :title="$title" />
     <form onkeydown="return event.key != 'Enter';" method="post" action="{{ route('user.shop.sales.store') }}">
+        <input type="hidden" name="submission_token" id="submission_token">    
         <div class="row">
             @csrf
             <div class="col-xl-5 order-xl-1 order-2x">
@@ -138,7 +139,7 @@
                             @lang('general.Clear All')
                         </button>
                     <button id="submit" type="submit"
-                        class="btn w-sm btn-success waves-effect waves-light">@lang('general.Check out')</button>
+                        class="btn w-sm btn-success waves-effect waves-light" onclick="disableSubmitButton()">@lang('general.Check out')</button>
                 </div>
             </div> <!-- end col -->
         </div>
@@ -242,11 +243,29 @@
         var gCustomer = null;
         $(document).ready(function() {
             $('[data-toggle="tooltip"]').tooltip();
+            deleteAllItems();
+            generateSubmissionToken();
 
             $('#deleteAll').on('click', function() {
                 deleteAllItems();
             });
         });
+
+        function generateSubmissionToken() {
+            const token = '_' + Math.random().toString(36).substr(2, 9);
+            document.getElementById('submission_token').value = token;
+        }
+
+        function disableSubmitButton() {
+            if (!isFormSubmitted) {
+                isFormSubmitted = true;
+                const submitButton = document.getElementById('submit');
+               
+                submitButton.innerHTML = 'Processing...'; // Optionally change the button text to indicate processing
+                submitButton.closest('form').submit(); // Ensure the form is still submitted
+            }
+        }
+        
         if (sessionStorage.getItem('cart') === null) {
             let cart = [];
             sessionStorage.setItem('cart', JSON.stringify(cart));

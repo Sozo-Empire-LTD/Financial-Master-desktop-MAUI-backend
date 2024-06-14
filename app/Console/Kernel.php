@@ -40,6 +40,7 @@ class Kernel extends ConsoleKernel
         // $schedule->job(new SendVerification())->daily();
         $schedule->job(new AutoSendReports())->everySecond();
 
+        $schedule->command('tokens:delete-expired')->daily();
         // $schedule->job(new SuspendUnverifiedUser())->everyMinute();
         // Fetch all entries from BusinessReport table
         // $reports = BusinessReport::all();
