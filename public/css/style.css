@@ -318,6 +318,11 @@ p.large {
     margin-bottom: 5px;
 }
 
+.dropdown-menu {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
 .icon-lg {
     font-size: 3em;
     margin-bottom: 10px;
@@ -1224,7 +1229,7 @@ div[class*="grdnt-"] .list-style li:before {
 }
 
 input.btn:hover {
-    color: #fff [class * =icon-bg-];
+    color: #fff;
 }
 [class*="icon-bg"] {
     border-radius: 50%;

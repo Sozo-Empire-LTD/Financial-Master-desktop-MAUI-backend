@@ -1,6 +1,7 @@
 @extends('layout.vendor')
 @section('style')
     <link href="{{ url('/assets') }}/libs/custombox/custombox.min.css" rel="stylesheet">
+    
 @endsection
 @section('section')
     <x-bread-crump stitle="Products" route="user.shop.products.index" :title="$title" />
@@ -278,7 +279,20 @@
 
 @section('script')
     <script src="{{ url('/assets') }}/libs/custombox/custombox.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap-select@1.13.14/dist/js/bootstrap-select.min.js"></script>
     <script>
+        $(document).ready(function() {
+            $('.selectpicker').selectpicker();
+
+            // Ensure the dropdown menu is scrollable
+            $('.selectpicker').on('shown.bs.select', function() {
+                $('.dropdown-menu').css({
+                    'max-height': '700px',
+                    'overflow-y': 'auto'
+                });
+            });
+        });
+
         function removeItem(id) {
             console.log(id);
             cart = JSON.parse(sessionStorage.getItem('cart'));
@@ -288,7 +302,6 @@
             let item_index = cart.map((product) => {
                 return product.id
             }).indexOf(id);
-            // cart.splice(item_index, 1);
             cart = []
             sessionStorage.setItem('cart', JSON.stringify(cart));
 
@@ -298,11 +311,9 @@
             item_index = cart.map((product) => {
                 return product.id
             }).indexOf(id);
-            // purchase.splice(item_index, 1);
             purchase = []
-
             sessionStorage.setItem('purchase', JSON.stringify(purchase));
         }
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap-select@1.13.14/dist/js/bootstrap-select.min.js"></script>
 @endsection
+
