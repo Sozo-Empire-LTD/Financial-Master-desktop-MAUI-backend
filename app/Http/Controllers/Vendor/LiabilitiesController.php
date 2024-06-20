@@ -74,21 +74,29 @@ class LiabilitiesController extends Controller
     {
         set_time_limit(0);
         DB::beginTransaction();
-
-        // for storing expenses via import
+    
         try {
+            $submissionToken = $request->input('submission_token');
+            if ($submissionToken !== session('submission_token')) {
+                return redirect()->back()->with('error', 'Invalid or duplicate submission');
+            }
+    
+            // Clear the token from the session to prevent reuse
+            session()->forget('submission_token');
+    
+            // Your existing logic for storing expenses
             if (!$request->action) {
                 try {
                     $dData = $request->input('cart');
-
+    
                     Log::alert($dData);
-
+    
                     if (count($dData) == 0) {
                         return redirect()->back()->with('error', 'Add at least one expense to cart');
                     }
-
+    
                     foreach ($dData as $item) {
-                        // Store each cart item as a separate Expense record
+                        // Store each cart item as a separate Liability record
                         $liability = new Liability();
                         $liability->amount = CurrencyConverter::invert($item['amount']);
                         $liability->title = $item['title'];
@@ -103,34 +111,35 @@ class LiabilitiesController extends Controller
                             $liability->created_at = $item['date'];
                         }
                         $liability->save();
-
+    
                         // Store a corresponding Transaction record
                         $transaction = new Transactions();
                         $transaction->amount = CurrencyConverter::invert($item['amount']);
                         $transaction->business_id = get_b();
                         $transaction->logged_by = Auth::user()->id;
-                        $transaction->type_id = 4; // Assuming 3 represents expense type
-                        $transaction->slug = $liability->slug; // Make sure Expense model has a slug property
+                        $transaction->type_id = 4; // Assuming 4 represents liability type
+                        $transaction->slug = $liability->slug; // Make sure Liability model has a slug property
                         $transaction->save();
                     }
-
+    
                     DB::commit();
-
+    
                     // Return a response indicating success or failure
-                    return response()->json(['redirect_url' => route('user.liabilities.index'), 'message' => 'New Liabilities saved successfully']);
+                    return response()->json(['redirect_url' => route('liabilities.index'), 'message' => 'New Liabilities saved successfully']);
                 } catch (Exception $e) {
                     DB::rollback();
                     echo $e;
                 }
             } else {
-
+    
             }
         } catch (Exception $e) {
             DB::rollback();
-
+    
             return redirect()->back()->withInput()->with('error', $e->getMessage());
         }
     }
+    
 
     public function show(Request $request, $slug)
     {
@@ -170,7 +179,11 @@ class LiabilitiesController extends Controller
 
     public function create()
     {
+        $submissionToken = bin2hex(random_bytes(32));
+        session(['submission_token' => $submissionToken]);
+
         $data['title'] = 'Create Liability';
+        $data['submissionToken'] = $submissionToken;
 
         return view('vendor.shop.liabilities.create')->with($data);
     }

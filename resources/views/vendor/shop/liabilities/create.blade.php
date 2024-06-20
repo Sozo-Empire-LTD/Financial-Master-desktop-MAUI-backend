@@ -4,6 +4,7 @@
     <x-bread stitle="Categories" route="liabilities.index" :title="$title" />
 
     <form onkeydown="return event.key != 'Enter';" method="put" action="#">
+    <input type="hidden" name="submission_token" value="{{ $submissionToken }}">
         <div class="row">
             @csrf
             {{-- Form entry --}}
@@ -111,129 +112,124 @@
 @section('script')
     <script>
         $(document).ready(function() {
-            let cart = [];
+        let cart = [];
 
-            // Event handler for "Add to Cart" button click
-            $("#add-to-cart").click(function() {
-                // Retrieve the form data
-                let category = $("#example-select option:selected").text();
-                let category_id = $("#example-select option:selected").val();
-                let title = $("#title").val();
-                let amount = $("#amount").val();
-                let date = $("#date").val();
-                let comment = $("#textarea").val();
+        // Event handler for "Add to Cart" button click
+        $("#add-to-cart").click(function() {
+            // Retrieve the form data
+            let category = $("#example-select option:selected").text();
+            let category_id = $("#example-select option:selected").val();
+            let title = $("#title").val();
+            let amount = $("#amount").val();
+            let date = $("#date").val();
+            let comment = $("#textarea").val();
 
-                // Validate the form data before adding to the cart
-                if (category && title && amount && date && comment) {
-                    // Create a new cart item object
-                    let item = {
-                        category: category,
-                        category_id: category_id,
-                        title: title,
-                        amount: amount,
-                        date: date,
-                        comment: comment
-                    };
+            // Validate the form data before adding to the cart
+            if (category && title && amount && date && comment) {
+                // Create a new cart item object
+                let item = {
+                    category: category,
+                    category_id: category_id,
+                    title: title,
+                    amount: amount,
+                    date: date,
+                    comment: comment
+                };
 
-                    // Add the item to the cart array
-                    cart.push(item);
+                // Add the item to the cart array
+                cart.push(item);
 
-                    // Store the updated cart in sessionStorage
-                    sessionStorage.setItem("cart", JSON.stringify(cart));
-
-                    // Render the cart
-                    renderCart(cart);
-
-                    // Clear the form fields
-                    $("#example-select").val("");
-                    $("#title").val("");
-                    $("#amount").val("");
-                    $("#date").val("");
-                    $("#textarea").val("");
-                } else {
-                    alert("Please fill in all fields before adding to the cart.");
-                }
-            });
-
-
-            // Event handler for deleting items from the cart
-            $(document).on("click", ".delete-item", function() {
-                let index = $(this).data("index");
-                cart.splice(index, 1);
-                renderCart(cart);
+                // Store the updated cart in sessionStorage
                 sessionStorage.setItem("cart", JSON.stringify(cart));
 
-            });
-
-            // Event handler for clearing all items from the cart
-            $("#deleteAll").click(function() {
-                cart = [];
+                // Render the cart
                 renderCart(cart);
-                sessionStorage.removeItem("cart");
 
-            });
+                // Clear the form fields
+                $("#example-select").val("");
+                $("#title").val("");
+                $("#amount").val("");
+                $("#date").val("");
+                $("#textarea").val("");
+            } else {
+                alert("Please fill in all fields before adding to the cart.");
+            }
+        });
 
-            function renderCart(cart) {
-                let html = "";
-                for (let i = 0; i < cart.length; i++) {
-                    let item = cart[i];
-                    html += "<tr>" +
-                        "<td>" + (i + 1) + "</td>" +
-                        "<td>" + item.category + "</td>" +
-                        "<td>" + item.title + "</td>" +
-                        "<td>" + item.amount + "</td>" +
-                        "<td>" + item.date + "</td>" +
-                        "<td>" + item.comment + "</td>" +
-                        "<td><button class='btn btn-outline-light text-red delete-item' data-index='" + i +
-                        "'><span>@php echo __('general.Delete') @endphp</span> <i class='mdi mdi-trash-can'></i></button></td>" +
-                        "</tr>";
-                }
-                $("#income_body").html(html);
+        // Event handler for deleting items from the cart
+        $(document).on("click", ".delete-item", function() {
+            let index = $(this).data("index");
+            cart.splice(index, 1);
+            renderCart(cart);
+            sessionStorage.setItem("cart", JSON.stringify(cart));
+        });
 
-                if ($('#income_body') === null) {} else {
-                    $('#income_body').html(html);
-                    if (cart.length == 0) {
-                        if (!$('#deleteAll').hasClass('d-none')) {
-                            $('#deleteAll').addClass('d-none');
-                        }
-                        if (!$('#submit').hasClass('d-none')) {
-                            $('#submit').addClass('d-none');
-                        }
-                    } else {
-                        if ($('#deleteAll').hasClass('d-none')) {
-                            $('#deleteAll').removeClass('d-none');
-                        }
-                        if ($('#submit').hasClass('d-none')) {
-                            $('#submit').removeClass('d-none');
-                        }
+        // Event handler for clearing all items from the cart
+        $("#deleteAll").click(function() {
+            cart = [];
+            renderCart(cart);
+            sessionStorage.removeItem("cart");
+        });
+
+        function renderCart(cart) {
+            let html = "";
+            for (let i = 0; i < cart.length; i++) {
+                let item = cart[i];
+                html += "<tr>" +
+                    "<td>" + (i + 1) + "</td>" +
+                    "<td>" + item.category + "</td>" +
+                    "<td>" + item.title + "</td>" +
+                    "<td>" + item.amount + "</td>" +
+                    "<td>" + item.date + "</td>" +
+                    "<td>" + item.comment + "</td>" +
+                    "<td><button class='btn btn-outline-light text-red delete-item' data-index='" + i +
+                    "'><span>@php echo __('general.Delete') @endphp</span> <i class='mdi mdi-trash-can'></i></button></td>" +
+                    "</tr>";
+            }
+            $("#income_body").html(html);
+
+            if ($('#income_body') === null) {} else {
+                $('#income_body').html(html);
+                if (cart.length == 0) {
+                    if (!$('#deleteAll').hasClass('d-none')) {
+                        $('#deleteAll').addClass('d-none');
+                    }
+                    if (!$('#submit').hasClass('d-none')) {
+                        $('#submit').addClass('d-none');
+                    }
+                } else {
+                    if ($('#deleteAll').hasClass('d-none')) {
+                        $('#deleteAll').removeClass('d-none');
+                    }
+                    if ($('#submit').hasClass('d-none')) {
+                        $('#submit').removeClass('d-none');
                     }
                 }
             }
+        }
 
-             console.log(cart);
+        $(document).on('click', '#submit', function() {
+            // Retrieve the form data
+            let formData = {
+                '_token': $('input[name="_token"]').val(),
+                'submission_token': $('input[name="submission_token"]').val(),
+                'cart': cart
+            };
 
-            $(document).on('click', '#submit', function() {
-                // Retrieve the form data
-                let formData = {
-                    '_token': $('input[name="_token"]').val(),
-                    'cart': cart
-                };
-
-                $.ajax({
-                    type: "POST",
-                    url: "{{ route('liabilities.store') }}",
-                    dataType: 'JSON',
-                    data: formData,
-                    success: function(response) {
-                        window.location.href = "{{ route('liabilities.index') }}";
-                    },
-                    error: function(e) {
-                        console.log(e);
-                    }
-                });
-
+            $.ajax({
+                type: "POST",
+                url: "{{ route('liabilities.store') }}",
+                dataType: 'JSON',
+                data: formData,
+                success: function(response) {
+                    window.location.href = "{{ route('liabilities.index') }}";
+                },
+                error: function(e) {
+                    console.log(e);
+                }
             });
-
         });
+    });
+
     </script>
 @endsection

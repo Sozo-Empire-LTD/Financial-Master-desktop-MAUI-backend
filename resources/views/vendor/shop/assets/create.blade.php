@@ -4,6 +4,7 @@
     <x-bread stitle="Categories" route="user.assets.index" :title="$title" />
 
     <form onkeydown="return event.key != 'Enter';" method="put" action="#">
+    <input type="hidden" name="submission_token" value="{{ $submissionToken }}">
         <div class="row">
             @csrf
             {{-- Form entry --}}
@@ -212,10 +213,11 @@
 
              console.log(cart);
 
-            $(document).on('click', '#submit', function() {
+             $(document).on('click', '#submit', function() {
                 // Retrieve the form data
                 let formData = {
                     '_token': $('input[name="_token"]').val(),
+                    'submission_token': $('input[name="submission_token"]').val(),
                     'cart': cart
                 };
 
@@ -225,13 +227,12 @@
                     dataType: 'JSON',
                     data: formData,
                     success: function(response) {
-                        window.location.href = "{{ route('user.assets.index') }}";
+                        window.location.href = "{{ route('user.shop_assets.index') }}";
                     },
                     error: function(e) {
                         console.log(e);
                     }
                 });
-
             });
 
         });

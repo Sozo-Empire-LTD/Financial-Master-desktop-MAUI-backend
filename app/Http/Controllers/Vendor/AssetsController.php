@@ -76,8 +76,16 @@ class AssetsController extends Controller
         set_time_limit(0);
         DB::beginTransaction();
 
-        // for storing expenses via import
         try {
+            $submissionToken = $request->input('submission_token');
+            if ($submissionToken !== session('submission_token')) {
+                return redirect()->back()->with('error', 'Invalid or duplicate submission');
+            }
+
+            // Clear the token from the session to prevent reuse
+            session()->forget('submission_token');
+
+            // Your existing logic for storing expenses
             if (!$request->action) {
                 try {
                     $dData = $request->input('cart');
@@ -133,12 +141,18 @@ class AssetsController extends Controller
         }
     }
 
+
     public function create()
     {
+        $submissionToken = bin2hex(random_bytes(32));
+        session(['submission_token' => $submissionToken]);
+    
         $data['title'] = 'Create Asset';
-
+        $data['submissionToken'] = $submissionToken;
+    
         return view('vendor.shop.assets.create')->with($data);
     }
+    
 
     public function show(Request $request, $slug)
     {
