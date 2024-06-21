@@ -168,11 +168,12 @@ Route::name('user.')->group(function () {
                 //Route::get('/stocks/purchase/order', 'Vendor\POS\PurchaseController@purchaseOrder');
 
                 /*=============== PROMOTIONS ROUTES ===============*/
-                Route::controller(PromotionController::class)->prefix('stock/vender')->group(function () {
+                Route::controller(PromotionController::class)->prefix('stock/vendor')->group(function () {
                     Route::post('/promotion_product', 'promotionProduct')->name('purchase_order');
                     Route::delete('/promotion_product/{product_id}/{promotion_id}', 'promotionProductDelete');
                     Route::post('/promotion_update/{promotion_id}', 'promotionProductAssign');
                     Route::get('/promotion_update/{promotion_id}', 'promotionProductsShow');
+                    Route::get('/promotion/{id}/assign', [PromotionController::class, 'promotionProductsShow'])->name('promotionProductsShow');
                 });
 
                 Route::get('balance_sheet', [AccountingController::class, 'balanceSheet'])->name('balance_sheet_report');
@@ -361,3 +362,6 @@ Route::get('/report/preferences', [ReportSettingsController::class, 'showPopupMo
 Route::post('/report/preferences/save', [ReportSettingsController::class, 'savePreferences'])->name('report.preferences.save');
 
 Route::get('/generate-sales-pdf', [ReportSettingsController::class, 'salesGenerateReport'])->name('generate.sales.pdf');
+
+// strays
+
