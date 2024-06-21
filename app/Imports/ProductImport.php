@@ -5,6 +5,7 @@ namespace App\Imports;
 use App\Helpers\CurrencyConverter;
 use App\Product;
 use Maatwebsite\Excel\Concerns\ToModel;
+use Maatwebsite\Excel\Concerns\WithHeadingRow;
 
 class ProductImport implements ToModel, WithHeadingRow
 {
