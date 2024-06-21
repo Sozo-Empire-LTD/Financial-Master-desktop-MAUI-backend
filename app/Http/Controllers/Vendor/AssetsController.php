@@ -141,18 +141,16 @@ class AssetsController extends Controller
         }
     }
 
-
     public function create()
     {
         $submissionToken = bin2hex(random_bytes(32));
         session(['submission_token' => $submissionToken]);
-    
+
         $data['title'] = 'Create Asset';
         $data['submissionToken'] = $submissionToken;
-    
+
         return view('vendor.shop.assets.create')->with($data);
     }
-    
 
     public function show(Request $request, $slug)
     {

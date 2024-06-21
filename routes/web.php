@@ -364,4 +364,3 @@ Route::post('/report/preferences/save', [ReportSettingsController::class, 'saveP
 Route::get('/generate-sales-pdf', [ReportSettingsController::class, 'salesGenerateReport'])->name('generate.sales.pdf');
 
 // strays
-

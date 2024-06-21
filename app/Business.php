@@ -224,7 +224,7 @@ class Business extends Model
 
     public function salesfetch($id, $from, $to, $business_ids)
     {
-        return \App\Sales::where('id', $id)
+        return Sales::where('id', $id)
             ->where('created_at', '>=', $from)
             ->where('created_at', '<=', $to)
             ->whereIn('business_id', $business_ids)

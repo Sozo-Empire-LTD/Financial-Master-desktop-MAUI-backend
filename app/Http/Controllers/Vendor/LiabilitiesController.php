@@ -74,27 +74,27 @@ class LiabilitiesController extends Controller
     {
         set_time_limit(0);
         DB::beginTransaction();
-    
+
         try {
             $submissionToken = $request->input('submission_token');
             if ($submissionToken !== session('submission_token')) {
                 return redirect()->back()->with('error', 'Invalid or duplicate submission');
             }
-    
+
             // Clear the token from the session to prevent reuse
             session()->forget('submission_token');
-    
+
             // Your existing logic for storing expenses
             if (!$request->action) {
                 try {
                     $dData = $request->input('cart');
-    
+
                     Log::alert($dData);
-    
+
                     if (count($dData) == 0) {
                         return redirect()->back()->with('error', 'Add at least one expense to cart');
                     }
-    
+
                     foreach ($dData as $item) {
                         // Store each cart item as a separate Liability record
                         $liability = new Liability();
@@ -111,7 +111,7 @@ class LiabilitiesController extends Controller
                             $liability->created_at = $item['date'];
                         }
                         $liability->save();
-    
+
                         // Store a corresponding Transaction record
                         $transaction = new Transactions();
                         $transaction->amount = CurrencyConverter::invert($item['amount']);
@@ -121,9 +121,9 @@ class LiabilitiesController extends Controller
                         $transaction->slug = $liability->slug; // Make sure Liability model has a slug property
                         $transaction->save();
                     }
-    
+
                     DB::commit();
-    
+
                     // Return a response indicating success or failure
                     return response()->json(['redirect_url' => route('liabilities.index'), 'message' => 'New Liabilities saved successfully']);
                 } catch (Exception $e) {
@@ -131,15 +131,14 @@ class LiabilitiesController extends Controller
                     echo $e;
                 }
             } else {
-    
+
             }
         } catch (Exception $e) {
             DB::rollback();
-    
+
             return redirect()->back()->withInput()->with('error', $e->getMessage());
         }
     }
-    
 
     public function show(Request $request, $slug)
     {

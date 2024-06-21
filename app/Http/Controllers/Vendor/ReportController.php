@@ -165,7 +165,6 @@ class ReportController extends Controller
     }
 
     /**
-   
      * @param Request $request
      * @return \Illuminate\View\View|mixed
      */

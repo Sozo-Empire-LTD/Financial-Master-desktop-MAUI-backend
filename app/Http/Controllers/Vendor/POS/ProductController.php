@@ -475,7 +475,6 @@ class ProductController extends Controller
         return redirect()->back();
     }
 
-
     public function softDelete(Request $request, $slug)
     {
         $item = Product::whereSlug($slug)->first();
@@ -499,8 +498,6 @@ class ProductController extends Controller
 
         return redirect()->back();
     }
-
-    
 
     public function restoreProduct()
     {
