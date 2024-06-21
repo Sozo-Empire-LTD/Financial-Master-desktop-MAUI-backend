@@ -454,28 +454,53 @@ class ProductController extends Controller
     public function destroy(Request $request, $slug)
     {
         $item = Product::whereSlug($slug)->first();
+        $user = Auth::user();
+
         if ($item->purchase->count() > 0 || $item->sale->count() > 0 || $item->type->count() > 0) {
-            $request->session()->flash('error', 'Can not delete this product, it has some saved transactions');
+            if ($user->hasPermissions(get_b(), ['delete_transactions', 'delete_product'])) {
+                $item->forceDelete();
+                $request->session()->flash('success', 'Product deleted successfully by admin');
+            } else {
+                $request->session()->flash('error', 'Can not delete this product, it has some saved transactions');
+            }
         } else {
-            $item->forceDelete();
-            $request->session()->flash('success', 'Product deleted successfully');
+            if ($user->hasPermissions(get_b(), 'delete_product')) {
+                $item->forceDelete();
+                $request->session()->flash('success', 'Product deleted successfully');
+            } else {
+                $request->session()->flash('error', 'You do not have permission to delete this product');
+            }
         }
 
         return redirect()->back();
     }
 
-    public function softDelete($request)
+
+    public function softDelete(Request $request, $slug)
     {
-        $item = Product::find($request);
+        $item = Product::whereSlug($slug)->first();
+        $user = Auth::user();
+
         if ($item->purchase->count() > 0 || $item->sale->count() > 0 || $item->type->count() > 0) {
-            session()->flash('error', 'Can not delete this product, it has some saved transactions');
+            if ($user->hasPermissions(get_b(), ['delete_transactions', 'delete_product'])) {
+                $item->delete();
+                session()->flash('success', 'Product soft deleted successfully by admin');
+            } else {
+                session()->flash('error', 'Can not delete this product, it has some saved transactions');
+            }
         } else {
-            $item->delete();
-            session()->flash('success', 'Product deleted successfully');
+            if ($user->hasPermissions(get_b(), 'delete_product')) {
+                $item->delete();
+                session()->flash('success', 'Product soft deleted successfully');
+            } else {
+                session()->flash('error', 'You do not have permission to delete this product');
+            }
         }
 
         return redirect()->back();
     }
+
+    
 
     public function restoreProduct()
     {
