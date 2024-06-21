@@ -165,7 +165,7 @@ class ReportController extends Controller
     }
 
     /**
-     * Summary of sales.
+   
      * @param Request $request
      * @return \Illuminate\View\View|mixed
      */

@@ -85,40 +85,22 @@ if (!function_exists('net_sales')) {
 if (!function_exists('sales')) {
     function sales($id, $from, $to, $business)
     {
-        $all = [];
-        $sales = App\SalesProduct::with(['sale'])->where('product_id', $id)
+        $sales = App\SalesProduct::with(['sale'])
+            ->where('product_id', $id)
             ->whereHas('sale', function ($query) {
-                $query->where('type', 'NORMAL');
+                $query->where('type', 'NORMAL')
+                      ->where('status', 'Paid');
             })
             ->whereDate('created_at', '>=', Carbon::createFromFormat('Y-m-d', $from))
             ->whereDate('created_at', '<=', Carbon::createFromFormat('Y-m-d', $to)->addDay()->format('Y-m-d'))
-            ->get(
-                [
-                    DB::raw('sales_id as sales'),
-                    DB::raw('SUM(quantity) as "quantity"'),
-                    DB::raw('SUM(quantity*price) as "total"'),
-                ]
-            );
-
-        return $sales[0];
-        //        $sales = collect($sales);
-        //        foreach ($sales as $index => $sale){
-        //            if($sale->sale->type == 'NORMAL'){
-        //                return $sale;
-        //            }
-        //        }
-        //        return ['quantity' => 0, 'total' => 0];
-
-        $sales = $sales->selectRaw('COALESCE(sum(quantity),0) quantity, COALESCE(sum(quantity*price),0) total')
+            ->select(
+                DB::raw('sales_id as sales'),
+                DB::raw('SUM(quantity) as "quantity"'),
+                DB::raw('SUM(quantity * price) as "total"')
+            )
             ->get();
 
-        //        foreach ($sales as $index => $sale){
-        //            Log::debug('$sale');
-        //            if($sale->sale->type != 'NORMAL'){
-        //                $sales = $sales->forget($index);
-        //            }
-        //        }
-        return $sales->first();
+        return $sales->first(); // Return the first matching sales record
     }
 }
 

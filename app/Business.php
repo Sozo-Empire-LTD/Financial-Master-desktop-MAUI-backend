@@ -222,6 +222,16 @@ class Business extends Model
         return $this->hasMany(Sales::class, 'shop_id');
     }
 
+    public function salesfetch($id, $from, $to, $business_ids)
+    {
+        return \App\Sales::where('id', $id)
+            ->where('created_at', '>=', $from)
+            ->where('created_at', '<=', $to)
+            ->whereIn('business_id', $business_ids)
+            ->where('status', '!=', 'Denied') // Ensure status check here
+            ->first(['quantity', 'total', 'status']);
+    }
+
     public function defects()
     {
         return $this->hasMany(Defects::class, 'shop_id');
