@@ -5,29 +5,32 @@
         <div class="col-lg-12">
             <div class="card-box">
                 <div class="row mb-2">
-
                     <div class="col-sm-12 text-center">
                         <div class="text-sm-right col-sm-12 ">
                             @if (\Auth::user()->hasPermissionTo(get_b(), 'create_roles'))
-                                <a href="{{ route('user.roles.create') }}" class="btn btn-danger waves-effect waves-light"><i
-                                        class="mdi mdi-plus-circle mr-1"></i>Add Role</a>
-                                {{-- @if ($roles === ['Cashier', 'Attendant']) --}}
-                                <form action="{{ route('user.roles.splitSales') }}" class="btn" method="POST">
-                                    @csrf
-                                    @php
-                                        $allowb = \App\BusinessAllow::where('business_id', get_b())->first();
-                                    @endphp
+                                <a href="{{ route('user.roles.create') }}" class="btn btn-danger waves-effect waves-light">
+                                    <i class="mdi mdi-plus-circle mr-1"></i>Add Role
+                                </a>
 
-                                    @if($allowb && $allowb->split_sales === 'YES')
-                                    <button type="submit" class="btn btn-primary"
-                                            data-toggle="tooltip" title="Get an Attendant and Cashier">
-                                        <i class="mdi mdi-account-group mr-1"></i>Split Sales
-                                    </button>
-                                    @endif
+                                @php
+                                    $allowb = \App\BusinessAllow::where('business_id', get_b())->first();
+                                @endphp
 
-                                </form>
+                                @if($allowb && $allowb->split_sales === 'YES')
+                                    <form action="{{ route('user.roles.splitSales') }}" class="d-inline-block" method="POST">
+                                        @csrf
+                                        <button type="submit" class="btn btn-primary" data-toggle="tooltip" title="Get an Attendant and Cashier">
+                                            <i class="mdi mdi-account-group mr-1"></i>Split Sales
+                                        </button>
+                                    </form>
 
-                                {{-- @endif --}}
+                                    <form action="{{ route('user.roles.mergeSales') }}" class="d-inline-block" method="POST">
+                                        @csrf
+                                        <button type="submit" class="btn btn-secondary" data-toggle="tooltip" title="Merge Sales">
+                                            <i class="mdi mdi-account-arrow-left mr-1"></i>Merge Sales
+                                        </button>
+                                    </form>
+                                @endif
                             @endif
                         </div>
                     </div><!-- end col-->
@@ -46,12 +49,9 @@
                                 <tr>
                                     <td>{{ $role->name }}</td>
                                     <td>
-                                        <a href="{{ route('user.users.roleindex') }}?role={{ $role->slug }}"
-                                            class="btn-sm btn-primary" title="View users">Users</a>
-                                            <a href="{{ route('user.permissions', $role->slug) }}" title="View permissions" class="btn-sm btn-secondary">Permissions</a>
-
-                                        <a href="{{ route('user.roles.edit', $role->slug) }}" title="Edit roles"
-                                            class="btn-sm btn-danger">Edit</a>
+                                        <a href="{{ route('user.users.roleindex') }}?role={{ $role->slug }}" class="btn-sm btn-primary" title="View users">Users</a>
+                                        <a href="{{ route('user.permissions', $role->slug) }}" title="View permissions" class="btn-sm btn-secondary">Permissions</a>
+                                        <a href="{{ route('user.roles.edit', $role->slug) }}" title="Edit roles" class="btn-sm btn-danger">Edit</a>
                                     </td>
                                 </tr>
                             @endforeach
@@ -62,14 +62,7 @@
             </div>
         </div>
 
-
-
-
-
-
-
         <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-
         <!-- Include Bootstrap JavaScript -->
         <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
         <script>

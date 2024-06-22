@@ -279,23 +279,23 @@ class RolesController extends Controller
     public function splitSales(Request $request)
     {
         if (Auth::user()->hasPermissionTo(get_b(), 'create_roles')) {
-            $rolesToCheck = ['Cashier', 'Attendant'];
+            $rolesToCheck = ['cashier', 'attendant'];
 
-            foreach ($rolesToCheck as $roleName) {
-                $existingRole = Roles::where('business_id', get_b())
-                    ->where('name', $roleName)
-                    ->first();
+            DB::beginTransaction();
+            try {
+                foreach ($rolesToCheck as $roleName) {
+                    $existingRole = Roles::where('business_id', get_b())
+                        ->where('slug', $roleName)
+                        ->first();
 
-                if (!$existingRole) {
-                    // The role doesn't exist, create it
-                    $data = [
-                        'name' => $roleName,
-                        'content' => "This is $roleName Role",
-                        'permissions' => $roleName === 'Cashier' ? [73, 74, 75, 76] : [77, 78, 79, 80],
-                    ];
+                    if (!$existingRole) {
+                        // The role doesn't exist, create it
+                        $data = [
+                            'name' => $roleName,
+                            'content' => "This is $roleName Role",
+                            'permissions' => $roleName === 'Cashier' ? [73, 74, 75, 76] : [77, 78, 79, 80],
+                        ];
 
-                    DB::beginTransaction();
-                    try {
                         $role = new Roles();
                         $role->name = $data['name'];
                         $role->description = $data['content'];
@@ -311,22 +311,88 @@ class RolesController extends Controller
                                 'business_id' => get_b(),
                             ]);
                         }
-
-                        DB::commit();
-                    } catch (\Exception $e) {
-                        DB::rollback();
-
-                        return response()->json(['error' => 'Role creation failed']);
                     }
                 }
+
+                // Get the admin role in the business
+                $adminRole = Roles::where('business_id', get_b())
+                    ->where('name', 'admin')
+                    ->first();
+
+                if ($adminRole) {
+                    // Add permissions [73, 77] to the admin role
+                    $permissionsToAdd = [73, 77];
+                    foreach ($permissionsToAdd as $permId) {
+                        DB::table('role_permission')->updateOrInsert([
+                            'role_id' => $adminRole->id,
+                            'permission_id' => $permId,
+                            'business_id' => get_b(),
+                        ]);
+                    }
+
+                    // Remove permission [25] from the admin role
+                    DB::table('role_permission')->where([
+                        ['role_id', '=', $adminRole->id],
+                        ['permission_id', '=', 25],
+                        ['business_id', '=', get_b()],
+                    ])->delete();
+                }
+
+                DB::commit();
+                $request->session()->flash('success', 'Roles and permissions updated successfully');
+            } catch (\Exception $e) {
+                DB::rollback();
+                $request->session()->flash('error', 'An error occurred: ' . $e->getMessage());
             }
-            $request->session()->flash('success', 'Roles saved successfully');
 
             return redirect(route('user.roles.index'));
         } else {
             $request->session()->flash('error', 'Not Permitted to perform this action');
-
             return redirect(route('user.roles.index'));
         }
     }
+    public function mergeSales(Request $request)
+    {
+        if (Auth::user()->hasPermissionTo(get_b(), 'update_roles')) {
+            DB::beginTransaction();
+            try {
+                $adminRole = Roles::where('business_id', get_b())
+                    ->where('name', 'admin')
+                    ->first();
+
+                if ($adminRole) {
+                    // Add permissions [73, 77] to the admin role
+                    $permissionsToAdd = [73, 77];
+                    foreach ($permissionsToAdd as $permId) {
+                        DB::table('role_permission')->where([
+                        ['role_id', '=', $adminRole->id],
+                        ['permission_id', '=', $permId],
+                        ['business_id', '=', get_b()],
+                        ])->delete();
+                    }
+
+                    // Remove permission [25] from the admin role
+                    DB::table('role_permission')->updateOrInsert([
+                        'role_id' => $adminRole->id,
+                        'permission_id' => 25,
+                        'business_id' => get_b(),
+                    ]);
+                   
+                }
+
+                DB::commit();
+                $request->session()->flash('success', 'Permissions updated successfully');
+            } catch (\Exception $e) {
+                DB::rollback();
+                $request->session()->flash('error', 'An error occurred: ' . $e->getMessage());
+            }
+
+            return redirect(route('user.roles.index'));
+        } else {
+            $request->session()->flash('error', 'Not Permitted to perform this action');
+            return redirect(route('user.roles.index'));
+        }
+    }
+
+
 }

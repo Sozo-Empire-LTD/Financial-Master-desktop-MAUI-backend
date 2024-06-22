@@ -333,9 +333,12 @@ Route::get('/accept_order/{id}', [CashierController::class, 'accept_order']);
 Route::get('/deny_order/{id}', [CashierController::class, 'deny_order']);
 
 // split sales
+// split sales
 Route::controller(RolesController::class)->prefix('split_roles')->group(function () {
     Route::post('/split-sales', 'splitSales')->name('user.roles.splitSales');
+    Route::post('/merge-sales', 'mergeSales')->name('user.roles.mergeSales'); // new route for mergeSales
 });
+
 
 Route::controller(AssetsController::class)->prefix('assets')->group(function () {
     Route::get('/', 'index')->name('user.assets.index');
