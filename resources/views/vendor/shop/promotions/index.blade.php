@@ -17,7 +17,7 @@
                             </div>
 
                             <div class="d-flex align-items-center">
-                                <small>page {{ $promotions->currentPage() }} of {{ $promotions->total() }} result</small>
+                                <small>page {{ $promotions->currentPage() }} of {{ $promotions->lastPage() }} result</small>
                                 <a href="{{ route('user.shop.promotions.create') }}"
                                     class="btn btn-danger waves-effect waves-light mb-2 mx-2"><i
                                         class="mdi mdi-basket mr-1"></i> Add</a>

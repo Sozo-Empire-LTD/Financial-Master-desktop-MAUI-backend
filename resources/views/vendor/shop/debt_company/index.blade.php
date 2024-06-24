@@ -28,7 +28,7 @@
                         </div>
 
                         <div class="d-flex flex-nowrap align-items-center">
-                            <small class="mx-2 d-none d-lg-flex">@lang("general.page") {{ $companies->currentPage() }} of {{ $companies->total() }} @lang("general.result")</small>
+                            <small class="mx-2 d-none d-lg-flex">@lang("general.page") {{ $companies->currentPage() }} of {{ $companies->lastPage() }} @lang("general.result")</small>
                             @if(\Auth::user()->hasPermissionTo(get_b(),"create_products"))
                                 <div class="text-lg-right d-flex flex-nowrap mt-3 mt-lg-0">
 {{--                                    <a href="#import" data-animation="fadein" data-plugin="custommodal" data-overlaycolor="#38414a"--}}

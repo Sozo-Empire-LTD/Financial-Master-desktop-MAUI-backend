@@ -34,7 +34,7 @@
                             </div>
                             <div class="col-md-6 col-sm-12 mt-1 mb-1">
                                 <div class=" align-items-center">
-                                    <small>@lang('general.page') {{ $sales->currentPage() }} of {{ $sales->total() }}
+                                    <small>@lang('general.page') {{ $sales->currentPage() }} of {{ $sales->lastPage() }}
                                         @lang('general.result')</small>
                                     <a href="{{ route('user.shop.sales.purchaseTable') }}"
                                         class="btn btn-info waves-effect waves-light mb-2 mx-2 second"

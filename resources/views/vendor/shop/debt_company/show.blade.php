@@ -89,7 +89,7 @@
                             </div>
                             <div class="col-md-6 col-sm-12">
                                 <div class=" align-items-center">
-                                    <small>page {{ $debts->currentPage() }} of {{ $debts->total() }} result</small>
+                                    <small>page {{ $debts->currentPage() }} of {{ $debts->lastPage() }} result</small>
                                     {{--                                <a href="{{route('user.shop.purchase.purchaseTable')}}" class="btn btn-info waves-effect waves-light mb-2 mx-2"><i class="mdi mdi-table mr-1"></i><span class="visible-xs-inline-block">Purchase Table</span></a>--}}
 {{--                                    <a href="{{route('user.shop.customers.create')}}" class="btn btn-danger waves-effect waves-light mb-2 mx-2"><i class="mdi mdi-basket mr-1"></i> Add</a>--}}
                                     <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2">@lang("general.Print")</button>

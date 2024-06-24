@@ -38,7 +38,7 @@
                             </div>
                             <div class="col-md-9 col-sm-12 mb-1">
                                 <div class=" align-items-center">
-                                    <small>@lang('general.page') {{ $assets->currentPage() }} of {{ $assets->total() }}
+                                    <small>@lang('general.page') {{ $assets->currentPage() }} of {{ $assets->lastPage() }}
                                         @lang('general.result')</small>
 
 

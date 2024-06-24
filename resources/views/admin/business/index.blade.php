@@ -32,7 +32,7 @@
                             </div>
 
                             <div class="">
-                                <small>page {{ $businesses->currentPage() }} of {{ $businesses->total() }} result</small>
+                                <small>page {{ $businesses->currentPage() }} of {{ $businesses->lastPage()}} result</small>
                             </div>
                         </div>
 

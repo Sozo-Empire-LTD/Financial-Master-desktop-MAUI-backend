@@ -34,8 +34,7 @@
                             </div>
                             <div class="col-md-6 col-sm-12">
                                 <div class=" align-items-center">
-                                    <small>@lang('general.page') {{ $sales->currentPage() }} of {{ $sales->total() }}
-                                        @lang('general.result')</small>
+                                <small>@lang('general.page') {{ $sales->currentPage() }} of {{ $sales->lastPage() }} @lang('general.result')</small>
                                     {{--<a href="{{route('user.shop.sales.purchaseTable')}}" class="btn btn-info waves-effect waves-light mb-2 mx-2"><i class="mdi mdi-table mr-1"></i> Sales Table</a> --}}
                                     <a href="{{ route('user.shop.transfers.create') }}"
                                         class="btn btn-danger waves-effect waves-light mb-2 mx-2"><i
@@ -109,8 +108,9 @@
                             <tbody>
                                 @php
                                     $total = 0;
+                                    $sn = ($sales->currentPage() - 1) * $sales->perPage();
                                 @endphp
-                                @foreach ($sales as $k => $salee)
+                                @foreach ($sales as $salee)
                                     @if (array_key_exists('seller_id', $salee))
                                         @php
                                             $sale = \App\Purchase::findOrFail($salee['id']);
@@ -122,7 +122,7 @@
                                     @endif
                                     <tr>
                                         <td>
-                                            {{ $k + 1 }}
+                                            {{ ++$sn }}
                                         </td>
                                         @if (array_key_exists('seller_id', $salee))
                                             <td><a href="{{ route('user.shop.purchase.show', $sale->slug) }}"
@@ -221,7 +221,6 @@
                                     <th></th>
                                     <th></th>
                                     <th></th>
-                               
                                     <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($total) }}</th>
                                     <th style="width: 125px;"></th>
                                 </tr>
@@ -250,8 +249,9 @@
                 <tbody>
                     @php
                         $total = 0;
+                        $sn = ($sales->currentPage() - 1) * $sales->perPage();
                     @endphp
-                    @foreach ($sales as $k => $salee)
+                    @foreach ($sales as $salee)
                         @if (array_key_exists('seller_id', $salee))
                             @php
                                 $sale = \App\Purchase::findOrFail($salee['id']);
@@ -263,25 +263,32 @@
                         @endif
                         <tr>
                             <td>
-                                {{ $k + 1 }}
+                                {{ ++$sn }}
                             </td>
 
                             @if (array_key_exists('seller_id', $salee))
-                                <td>{{ $sale->supplier }} </td>
-                            @else
-                                <td>{{ $sale->client_name }} </td>
-                            @endif
-                            <td>
-                                @if (array_key_exists('seller_id', $salee))
-                                    @foreach ($sale->purchaseProduct as $product)
-                                        {{ $product->product->name }} ,
-                                    @endforeach
-                                @else
-                                    @foreach ($sale->salesProduct as $product)
-                                        {{ $product->product->name }} ,
-                                    @endforeach
-                                @endif
-                            </td>
+                                            <td><a href="{{ route('user.shop.purchase.show', $sale->slug) }}"
+                                                    class="text-body font-weight-bold">{{ $sale->supplier }}</a> </td>
+                                            <td>
+                                                @php
+                                                    $agentUser = \App\User::find($salee['seller_id']);
+                                                @endphp
+                                                {{ ucwords($agentUser ? $agentUser->first_name : 'N/A') }}
+                                                {{-- {{ $salee['id'] }} --}}
+                                                {{ ucwords($agentUser ? $agentUser->last_name : 'N/A') }}
+                                            </td>
+                                        @else
+                                            <td><a href="{{ route('user.shop.sales.show', $sale->slug) }}"
+                                                    class="text-body font-weight-bold">{{ $sale->client_name }}</a> </td>
+                                            <td>
+                                                @php
+                                                    $agentUser = \App\User::find($salee['agent_id']);
+                                                @endphp
+                                                {{ ucwords($agentUser ? $agentUser->first_name : 'N/A') }}
+                                                {{ ucwords($agentUser ? $agentUser->last_name : 'N/A') }}
+                                            </td>
+                                        @endif
+                           
                             <td>
                                 {{ $sale->created_at->format('d/m/Y') }}
                             </td>

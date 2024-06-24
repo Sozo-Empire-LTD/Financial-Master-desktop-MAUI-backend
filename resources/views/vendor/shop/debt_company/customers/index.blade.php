@@ -34,7 +34,7 @@
                             </div>
                             <div class="col-md-6 col-sm-12 ">
                                 <div class="d-flex align-items-start justify-content-end">
-                                    <small>page {{ $customers->currentPage() }} of {{ $customers->total() }} result</small>
+                                    <small>page {{ $customers->currentPage() }} of {{ $customers->lastPage() }} result</small>
                                     {{--                                <a href="{{route('user.shop.purchase.purchaseTable')}}" class="btn btn-info waves-effect waves-light mb-2 mx-2"><i class="mdi mdi-table mr-1"></i><span class="visible-xs-inline-block">Purchase Table</span></a> --}}
                                     <a href="{{ route('user.shop.customers.create') }}"
                                         class="btn btn-danger waves-effect waves-light mb-2 mx-2" title="Add customer" ><i

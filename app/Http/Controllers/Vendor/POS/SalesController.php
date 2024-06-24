@@ -38,18 +38,19 @@ class SalesController extends Controller
             'to' => Carbon::now(),
             'from' => Carbon::now()->subWeek(),
         ];
-        $sales = Business::find(get_b())->sales();
-        $salesAgents = Business::find(get_b())->sales()
-        ->where('type', 'NORMAL')
-        ->join('users', 'sales.agent_id', '=', 'users.id')
-        ->select('users.*')
-        ->distinct()
-        ->get();
-
+    
+        $businessId = get_b();
+        $sales = Business::find($businessId)->sales();
+        $salesAgents = Business::find($businessId)->sales()
+            ->where('type', 'NORMAL')
+            ->join('users', 'sales.agent_id', '=', 'users.id')
+            ->select('users.*')
+            ->distinct()
+            ->get();
+    
         // Condition for Searching
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
-            $search[''] = $request->get('');
             $sales = $sales->with(['user', 'products'])
                 ->where('type', 'NORMAL')
                 ->where(function ($query) use ($search) {
@@ -60,30 +61,22 @@ class SalesController extends Controller
                     $query->orWhereHas('products', function ($q) use ($search) {
                         $q->where('name', 'like', '%' . $search['q'] . '%');
                     });
-
-                    // Search by agent name using agent_id
+    
                     $agentName = $search['q'];
-
-                    // Split the input into separate first and last names
                     $nameParts = explode(' ', $agentName);
                     $firstName = $nameParts[0];
                     $lastName = isset($nameParts[1]) ? $nameParts[1] : '';
-
-                    // Search by both first and last names
+    
                     if ($firstName && $lastName) {
                         $query->orWhereHas('user', function ($q) use ($firstName, $lastName) {
                             $q->where('first_name', 'like', '%' . $firstName . '%')
                                 ->where('last_name', 'like', '%' . $lastName . '%');
                         });
-                    }
-                    // Search by first name only
-                    elseif ($firstName) {
+                    } elseif ($firstName) {
                         $query->orWhereHas('user', function ($q) use ($firstName) {
                             $q->where('first_name', 'like', '%' . $firstName . '%');
                         });
-                    }
-                    // Search by last name only
-                    elseif ($lastName) {
+                    } elseif ($lastName) {
                         $query->orWhereHas('user', function ($q) use ($lastName) {
                             $q->where('last_name', 'like', '%' . $lastName . '%');
                         });
@@ -91,44 +84,32 @@ class SalesController extends Controller
                         $query->orWhereHas('user', function ($q) use ($agentName) {
                             $q->where('first_name', 'like', '%' . $agentName . '%')
                                 ->orWhere('last_name', 'like', '%' . $agentName . '%');
-                        })
-                            ->orWhereHas('user', function ($q) use ($search) {
-                                $q->whereIn('id', function ($query) use ($search) {
-                                    $agentName = $search['q'];
-                                    $query->select('id')
-                                        ->from('users')
-                                        ->where('first_name', 'like', '%' . $agentName . '%')
-                                        ->orWhere('last_name', 'like', '%' . $agentName . '%');
-                                });
-                            });
+                        });
                     }
-
-                    // Search by Client Name using first or last name
+    
                     $query->orWhereHas('user', function ($q) use ($search) {
                         $q->where('first_name', 'like', '%' . $search['q'] . '%')
                             ->orWhere('last_name', 'like', '%' . $search['q'] . '%');
                     });
                 });
         }
-
-        /*
-         * Date picker
-         */
+    
+        // Date picker
         if ($request->get('from')) {
             $search['from'] = $request->get('from');
             $sales = $sales->where('updated_at', '>=', Carbon::make($search['from']));
         }
-
+    
         if ($request->get('to')) {
             $search['to'] = $request->get('to');
             $sales = $sales->where('updated_at', '<=', Carbon::make($search['to'])->addDay());
         }
-
+    
         if ($request->filled('agent_name')) {
             $search['agent_name'] = $request->input('agent_name');
             $sales = $sales->where('agent_id', $search['agent_name']);
         }
-
+    
         if ($request->get('limit')) {
             $search['limit'] = $request->get('limit');
             Session::put('per_page', $request->limit);
@@ -137,23 +118,20 @@ class SalesController extends Controller
                 $search['limit'] = Session::get('per_page');
             }
         }
-
+    
         // check onboarding status for purchase
-        $onboard = \DB::table('onboarding')->where('business_id', get_b())->where('type', 'sale')->first();
-        if ($onboard != []) {
-            $data['onboardStatus'] = $onboard->dontShow;
-        } else {
-            $data['onboardStatus'] = 0;
-        }
-
+        $onboard = \DB::table('onboarding')->where('business_id', $businessId)->where('type', 'sale')->first();
+        $data['onboardStatus'] = $onboard ? $onboard->dontShow : 0;
+    
         $data['agents'] = $salesAgents;
         $data['search'] = $search;
         $data['title'] = ucwords(__('general.All Sales from ')) . Carbon::make($search['from'])->format('d M, Y')
             . ' to ' . Carbon::make($search['to'])->format('d M, Y');
         $data['sales'] = $sales->where('type', 'NORMAL')->orderBy('updated_at', 'DESC')->paginate($search['limit']);
-
+    
         return view('vendor.shop.sales.index')->with($data);
     }
+    
 
     public function store(Request $request)
     {

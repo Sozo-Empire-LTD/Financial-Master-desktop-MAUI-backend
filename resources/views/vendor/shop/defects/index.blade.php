@@ -32,7 +32,7 @@
                             </div>
 
                             <div class="d-flex align-items-center">
-                                <small>@lang('general.page') {{ $defects->currentPage() }} of {{ $defects->total() }}
+                                <small>@lang('general.page') {{ $defects->currentPage() }} of {{ $defects->lastPage() }}
                                     @lang('general.result')</small>
                                 <a href="{{ route('user.shop.defects.create') }}"
                                     class="btn btn-danger waves-effect waves-light mb-2 mx-2"><i

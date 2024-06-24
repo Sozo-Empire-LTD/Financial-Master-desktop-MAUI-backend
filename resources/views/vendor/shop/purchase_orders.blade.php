@@ -19,7 +19,7 @@
 {{--                        </div>--}}
                         <div class="col-md-6 col-sm-12">
                             <div class=" align-items-center">
-{{--                                <small>page {{ $purchase_orders->currentPage() }} of {{ $purchase_orders->total() }} result</small>--}}
+{{--                                <small>page {{ $purchase_orders->currentPage() }} of {{ $purchase_orders->lastPage() }} result</small>--}}
 {{--                                <a href="{{route('user.shop.purchase.purchaseTable')}}" class="btn btn-info waves-effect waves-light mb-2 mx-2"><i class="mdi mdi-table mr-1"></i><span class="visible-xs-inline-block">Purchase Table</span></a>--}}
                                 <form action="{{route('user.shop.purchase_order.store')}}" method="post"    enctype="multipart/form-data">
                                     @csrf

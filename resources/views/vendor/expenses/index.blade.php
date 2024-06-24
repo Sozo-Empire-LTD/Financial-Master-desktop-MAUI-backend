@@ -39,7 +39,7 @@
                         </div>
                         <div class="col-md-9 col-sm-12  mb-1">
                             <div class=" align-items-center">
-                                <small>@lang('general.page') {{ $expenses->currentPage() }} of {{ $expenses->total() }}
+                                <small>@lang('general.page') {{ $expenses->currentPage() }} of {{ $expenses->lastPage() }}
                                     @lang('general.result')</small>
 
                                 <a type="button" href="{{ route('user.expenses.create') }}"

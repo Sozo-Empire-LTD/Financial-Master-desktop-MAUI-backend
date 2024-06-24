@@ -32,7 +32,7 @@
                             </div>
 
                             <div class="  d-flex flex-nowrap align-items-center">
-                                <small>page {{ $categories->currentPage() }} of {{ $categories->total() }} result</small>
+                                <small>page {{ $categories->currentPage() }} of {{ $categories->lastPage() }} result</small>
                                 @if (\Auth::user()->hasPermissionTo(get_b(), 'create_categories'))
                                     <div class="text-lg-right">
                                         <a type="button"

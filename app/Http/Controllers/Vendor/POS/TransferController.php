@@ -42,24 +42,24 @@ class TransferController extends Controller
         $sales = Business::find(get_b())->sales()->where('type', 'TRANSFER');
         $purchases = Business::find(get_b())->purchases()->where('type', 'TRANSFER');
         //        $sales = new Collection($sales);
-
+    
         $SsalesAgents = Business::find(get_b())->sales()
         ->where('type', 'TRANSFER')
         ->join('users', 'sales.agent_id', '=', 'users.id')
         ->select('users.*')
         ->distinct()
         ->get();
-
+    
         $psalesAgents = Business::find(get_b())->purchases()
             ->where('type', 'TRANSFER')
             ->join('users', 'purchases.seller_id', '=', 'users.id')
             ->select('users.*')
             ->distinct()
             ->get();
-
+    
         // Merge both sets of results into one variable
         $salesAgents = $SsalesAgents->merge($psalesAgents);
-
+    
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
             $sales = $sales->with('user')
@@ -70,7 +70,7 @@ class TransferController extends Controller
                             $nameParts = explode(' ', $search['q']);
                             $firstName = $nameParts[0];
                             $lastName = isset($nameParts[1]) ? $nameParts[1] : '';
-
+    
                             // Search by both first and last names
                             if ($firstName && $lastName) {
                                 $subquery->where('first_name', 'like', '%' . $firstName . '%')
@@ -89,7 +89,7 @@ class TransferController extends Controller
                             }
                         });
                 });
-
+    
             // Search for purchases with search by agent name and
             $purchases = $purchases->with('user')
                 ->where(function ($query) use ($search) {
@@ -99,7 +99,7 @@ class TransferController extends Controller
                             $nameParts = explode(' ', $search['q']);
                             $firstName = $nameParts[0];
                             $lastName = isset($nameParts[1]) ? $nameParts[1] : '';
-
+    
                             // Search by both first and last names
                             if ($firstName && $lastName) {
                                 $subquery->where('first_name', 'like', '%' . $firstName . '%')
@@ -119,7 +119,7 @@ class TransferController extends Controller
                         });
                 });
         }
-
+    
         /*
          * Pick start date function
          */
@@ -128,7 +128,7 @@ class TransferController extends Controller
             $sales = $sales->where('updated_at', '>=', Carbon::createFromFormat('Y-m-d', $search['from'])->format('Y-m-d'));
             $purchases = $purchases->where('updated_at', '>=', Carbon::createFromFormat('Y-m-d', $search['from'])->format('Y-m-d'));
         }
-
+    
         /*
          * End date function
          */
@@ -137,13 +137,13 @@ class TransferController extends Controller
             $sales = $sales->where('updated_at', '<=', Carbon::createFromFormat('Y-m-d', $search['to'])->addDay()->format('Y-m-d'));
             $purchases = $purchases->where('updated_at', '<=', Carbon::createFromFormat('Y-m-d', $search['to'])->addDay()->format('Y-m-d'));
         }
-
+    
         if ($request->filled('agent_name')) {
             $search['agent_name'] = $request->input('agent_name');
             $sales = $sales->where('agent_id', $search['agent_name']);
             $purchases = $purchases->where('agent_id', $search['agent_name']);
         }
-
+    
         if ($request->filled('limit')) {
             $search['limit'] = $request->input('limit');
             Session::put('per_page', $request->limit);
@@ -152,14 +152,14 @@ class TransferController extends Controller
                 $search['limit'] = Session::get('per_page');
             }
         }
-
+    
         $data['agents'] = $salesAgents;
         $data['search'] = $search;
-        $data['title'] = ucwords(__('general.All Transfers from ')) . Carbon::createFromFormat('Y-m-d', $search['from'])->format('d M, Y') . ' to '
-            . Carbon::createFromFormat('Y-m-d', $search['to'])->format('d M, Y');
+        $data['title'] = ucwords(__('general.All Transfers from ')) . Carbon::createFromFormat('Y-m-d', $search['from'])->format('d M, Y') . ' to ' . Carbon::createFromFormat('Y-m-d', $search['to'])->format('d M, Y');
+        
         $sales = $sales->where('type', 'TRANSFER')->orderBy('updated_at', 'DESC')->get();
         $purchases = $purchases->where('type', 'TRANSFER')->orderBy('updated_at', 'DESC')->get();
-
+    
         $good = [];
         foreach ($sales as $sale) {
             array_push($good, $sale);
@@ -170,33 +170,32 @@ class TransferController extends Controller
         $final = collect($good);
         $good = $final->sortBy('created_by');
         $chunks = $good->toArray();
-        $page = $request->page_number; // Get the ?page=1 from the url
-        $perPage = $search['limit']; // Number of items per page
+    
+        // Pagination
+        $page = LengthAwarePaginator::resolveCurrentPage();
+        $perPage = $search['limit'];
         $offset = ($page * $perPage) - $perPage;
-
+    
         $data['sales'] = new LengthAwarePaginator(
-            array_slice($chunks, $offset, $search['limit'], false),
-            // Only grab the items we need
+            array_slice($chunks, $offset, $perPage, false),
             count($chunks),
-            // Total items
             $perPage,
-            // Items per page
             $page,
-            // Current page
-            ['path' => $request->url(), 'query' => $request->query()] // We need this so we can keep all old query parameters from the url
+            ['path' => $request->url(), 'query' => $request->query()]
         );
-
+    
         // Log::debug(json_decode($data['sales']));
         return view('vendor.shop.transfers.index')->with($data);
     }
-
+    
     public function paginate($items, $perPage = 5, $page = null, $options = [])
     {
         $page = $page ?: (Paginator::resolveCurrentPage() ?: 1);
         $items = $items instanceof Collection ? $items : Collection::make($items);
-
+    
         return new LengthAwarePaginator($items->forPage($page, $perPage), $items->count(), $perPage, $page, $options);
     }
+    
 
     public function create()
     {

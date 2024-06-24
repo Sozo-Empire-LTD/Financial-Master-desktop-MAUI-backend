@@ -34,7 +34,7 @@
                             </div>
                             <div class="col-md-6 col-sm-12">
                                 <div class=" align-items-center">
-                                    <small>page {{ $purchases->currentPage() }} of {{ $purchases->total() }} result</small>
+                                    <small>page {{ $purchases->currentPage() }} of {{ $purchases->lastPage() }} result</small>
                                     <a href="{{ route('user.shop.purchase.purchaseTable') }}"
                                         class="btn btn-info waves-effect waves-light mb-2 mx-2 second"><i
                                             class="mdi mdi-table mr-1"></i><span class="visible-xs-inline-block">Purchase

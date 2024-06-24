@@ -10,7 +10,7 @@
                     <div class="d-flex justify-content-md-between justify-content-end mb-3">
 
                         <div class="d-flex align-items-right">
-{{--                            <small>page {{ $purchases->currentPage() }} of {{ $purchases->total() }} result</small>--}}
+{{--                            <small>page {{ $purchases->currentPage() }} of {{ $purchases->lastPage() }} result</small>--}}
                             <a href="{{route('user.shop.purchase_order.edit', \Illuminate\Support\Facades\Session::get('purchase_order_id'))}}" class="btn btn-danger waves-effect waves-light mb-2 mx-2"><i class="mdi mdi-pencil mr-1"></i> @lang("general.Edit")</a>
                             <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2">@lang("general.Print")</button>
                             <a href="/pos/stock/vendor/purchase_order/purchase/{{\Illuminate\Support\Facades\Session::get('purchase_order_id')}}" class="btn btn-warning waves-effect waves-light mb-2 mx-2"><i class="mdi mdi-basket mr-1"></i> @lang("general.Purchase")</a>

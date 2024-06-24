@@ -38,7 +38,7 @@
                             </div>
 
                             <div class="">
-                                <small>page {{ $users->currentPage() }} of {{ $users->total() }} result</small>
+                                <small>page {{ $users->currentPage() }} of {{ $users->lastPage() }} result</small>
                             </div>
                         </div>
 
