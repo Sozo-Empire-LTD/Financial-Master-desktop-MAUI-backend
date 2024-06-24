@@ -119,13 +119,13 @@
                 // Retrieve the form data
                 let category = $("#example-select option:selected").text();
                 let category_id = $("#example-select option:selected").val();
-                let title = $("#title").val();
+                let title = $("#title").val() || category; // Use category name as title if title is empty
                 let amount = $("#amount").val();
                 let date = $("#date").val();
                 let comment = $("#textarea").val();
 
                 // Validate the form data before adding to the cart
-                if (category && title && amount && date && comment) {
+                if (category && amount && date) { // Title and comment are not required
                     // Create a new cart item object
                     let item = {
                         category: category,
@@ -133,7 +133,7 @@
                         title: title,
                         amount: amount,
                         date: date,
-                        comment: comment
+                        comment: comment || '' // Allow empty comment
                     };
 
                     // Add the item to the cart array
@@ -152,7 +152,7 @@
                     $("#date").val("");
                     $("#textarea").val("");
                 } else {
-                    alert("Please fill in all fields before adding to the cart.");
+                    alert("Please fill in all required fields before adding to the cart.");
                 }
             });
 
@@ -225,10 +225,14 @@
                     dataType: 'JSON',
                     data: formData,
                     success: function(response) {
-                        window.location.href = "{{ route('user.expenses.index') }}";
+                        if (response.redirect_url) {
+                            alert(response.message);
+                            window.location.href = response.redirect_url;
+                        }
                     },
                     error: function(e) {
                         console.log(e);
+                        alert('An error occurred while saving the incomes. Please try again.');
                     }
                 });
 

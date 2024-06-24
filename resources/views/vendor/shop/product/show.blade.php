@@ -102,9 +102,7 @@
                                 <b>{{ $item->category->name }}</b>
                             </h4>
 
-                            <h4 class="mb-2">@lang('general.Location') : <span class="text-muted mr-2"></span>
-                                <b>{{ $item->location }}</b>
-                            </h4>
+                          
 
                             @if ($item->signal != null)
                                 <h4 class="mb-2">@lang('general.Signal Date') : <span class="text-muted mr-2"></span>
