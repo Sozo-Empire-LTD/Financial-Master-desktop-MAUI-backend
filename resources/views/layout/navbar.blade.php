@@ -1,3 +1,15 @@
+ <?php
+ $user = \Auth::user();
+ if (get_b() == null && $user->business()->count() > 0) {
+     Session::put('current_business', \Auth::user()->business()->first()->slug);
+     Session::put('notifications', $user->unreadNotifications);
+ }
+ ?>
+
+ <?php
+ $unread = $user->unreadNotifications;
+ ?>
+
  <ul class="list-unstyled topnav-menu float-right mb-3">
 
      <li class="dropdown dropdown-toggle d-lg-block">
@@ -46,71 +58,74 @@
              </div>
          </div>
      </li>
-     <li class="dropdown notification-list">
-         <a class="nav-link dropdown-toggle  waves-effect waves-light" data-toggle="dropdown" href="#"
-             role="button" aria-haspopup="false" aria-expanded="false">
-             <i class="fe-bell noti-icon"></i>
-             <span
-                 class="badge badge-danger rounded-circle noti-icon-badge">{{ \Auth::user()->invitations->count() + count($unread) }}</span>
-         </a>
-         <div class="dropdown-menu dropdown-menu-right dropdown-lg">
-             <div class="dropdown-item noti-title">
-                 <h5 class="m-0">
-                     <span class="float-right">
-                         <a href="/notifications/mark_all" class="text-dark">
-                             <small>Clear All</small>
-                         </a>
-                     </span>
 
-                     Notification
-                 </h5>
-             </div>
-
-             <div class="slimscroll noti-scroll">
-                 @foreach (\Auth::user()->invitations()->orderBy('created_at', 'DESC')->paginate(6) as $inv)
-                     <a href="{{ route('user.inv.show', $inv->slug) }}" class="dropdown-item notify-item active">
-                         <div class="notify-icon">
-                             <img src="{{ route('image.render', $inv->sender->photo) }}"
-                                 class="img-fluid rounded-circle" alt="" />
-                         </div>
-                         <p class="notify-details">{{ ucwords($inv->sender->first_name) }}
-                             {{ ucwords($inv->sender->last_name) }}</p>
-                         <p class="text-muted mb-0 user-msg">
-                             <small>{{ $inv->message }}</small>
-                         </p>
-                     </a>
-                 @endforeach
-                 @foreach ($unread as $new_notification)
-                     <?php
-                     $notification = (object) $new_notification->data;
-                     ?>
-                     <a data-toggle="tooltip" data-placement="left" title="{{ $notification->message_content }}"
-                         onclick="markAsRead('{{ $new_notification->id }}')" href="{{ $notification->link }}"
-                         class="dropdown-item notify-item active">
-                         @if ($notification->notification_type == 'expired')
-                             <div class="notify-icon">
-                                 <i class="fe-clock text-red"></i>
-                             </div>
-                         @else
-                             <div class="notify-icon">
-                                 <i class="mdi mdi-cart-outline text-red"></i>
-                             </div>
-                         @endif
-
-                         <p class="notify-details">{{ $notification->message_content }}</p>
-                     </a>
-                 @endforeach
-
-             </div>
-
-             <!-- All-->
-             <a href="javascript:void(0);" class="dropdown-item text-center text-primary notify-item notify-all">
-                 View all
-                 <i class="fi-arrow-right"></i>
+     @if (\Auth::user()->invitations->count() > 0)
+         <li class="dropdown notification-list">
+             <a class="nav-link dropdown-toggle  waves-effect waves-light" data-toggle="dropdown" href="#"
+                 role="button" aria-haspopup="false" aria-expanded="false">
+                 <i class="fe-bell noti-icon"></i>
+                 <span
+                     class="badge badge-danger rounded-circle noti-icon-badge">{{ \Auth::user()->invitations->count() + count($unread) }}</span>
              </a>
+             <div class="dropdown-menu dropdown-menu-right dropdown-lg">
+                 <div class="dropdown-item noti-title">
+                     <h5 class="m-0">
+                         <span class="float-right">
+                             <a href="/notifications/mark_all" class="text-dark">
+                                 <small>Clear All</small>
+                             </a>
+                         </span>
 
-         </div>
-     </li>
+                         Notification
+                     </h5>
+                 </div>
+
+                 <div class="slimscroll noti-scroll">
+                     @foreach (\Auth::user()->invitations()->orderBy('created_at', 'DESC')->paginate(6) as $inv)
+                         <a href="{{ route('user.inv.show', $inv->slug) }}" class="dropdown-item notify-item active">
+                             <div class="notify-icon">
+                                 <img src="{{ route('image.render', $inv->sender->photo) }}"
+                                     class="img-fluid rounded-circle" alt="" />
+                             </div>
+                             <p class="notify-details">{{ ucwords($inv->sender->first_name) }}
+                                 {{ ucwords($inv->sender->last_name) }}</p>
+                             <p class="text-muted mb-0 user-msg">
+                                 <small>{{ $inv->message }}</small>
+                             </p>
+                         </a>
+                     @endforeach
+                     @foreach ($unread as $new_notification)
+                         <?php
+                         $notification = (object) $new_notification->data;
+                         ?>
+                         <a data-toggle="tooltip" data-placement="left" title="{{ $notification->message_content }}"
+                             onclick="markAsRead('{{ $new_notification->id }}')" href="{{ $notification->link }}"
+                             class="dropdown-item notify-item active">
+                             @if ($notification->notification_type == 'expired')
+                                 <div class="notify-icon">
+                                     <i class="fe-clock text-red"></i>
+                                 </div>
+                             @else
+                                 <div class="notify-icon">
+                                     <i class="mdi mdi-cart-outline text-red"></i>
+                                 </div>
+                             @endif
+
+                             <p class="notify-details">{{ $notification->message_content }}</p>
+                         </a>
+                     @endforeach
+
+                 </div>
+
+                 <!-- All-->
+                 <a href="javascript:void(0);" class="dropdown-item text-center text-primary notify-item notify-all">
+                     View all
+                     <i class="fi-arrow-right"></i>
+                 </a>
+
+             </div>
+         </li>
+     @endif
 
      <li class="dropdown notification-list">
          <a class="nav-link dropdown-toggle nav-user mr-0 waves-effect waves-light" data-toggle="dropdown"
@@ -209,8 +224,14 @@
                  <i class="fe-headphones mr-1"></i>
                  <span>Help & Support</span>
              </a>
-
          </div>
+         @if (\Auth::user()->isAdmin())
+     <li>
+         <a href="javascript:void(0);" class="nav-link waves-effect waves-light" onclick="switchDashboard()">
+             Switch Dashboard
+         </a>
+     </li>
+     @endif
      </li>
      <li class="dropdown  float-left notification-list">
          <a class="nav-link dropdown-toggle nav-user mr-0 waves-effect waves-light" data-toggle="dropdown"
@@ -273,3 +294,41 @@
          </div>
      </li>
  </ul>
+
+ <script>
+     window.addEventListener('DOMContentLoaded', function() {
+         var dateInputs = document.querySelectorAll('input[type="date"]');
+
+         for (var i = 0; i < dateInputs.length; i++) {
+             var input = dateInputs[i];
+             var currentDate = new Date().toISOString().split('T')[0];
+             input.max = currentDate;
+         }
+     });
+
+
+      function updateCurrency() {
+            // Use JavaScript to submit the form when the dropdown changes
+            document.getElementById('updateCurrencyForm').submit();
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            var button = document.querySelector('.button-menu-mobile');
+            var menuItems = document.querySelectorAll('#side-bar-menu li');
+
+            button.addEventListener('click', function() {
+                for (var i = 0; i < menuItems.length; i++) {
+                    var spanElement = menuItems[i].querySelector('span');
+                    var iconElement = menuItems[i].querySelector('i');
+
+                    if (spanElement.style.display === 'none') {
+                        spanElement.style.display = '';
+                        iconElement.style.display = '';
+                    } else {
+                        spanElement.style.display = 'none';
+                        iconElement.style.display = 'inline';
+                    }
+                }
+            });
+        });
+ </script>

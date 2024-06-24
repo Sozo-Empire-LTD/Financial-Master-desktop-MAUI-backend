@@ -25,18 +25,8 @@
     <link href="../../themes/introjs-nazanin.css" rel="stylesheet">
     @yield('style')
 </head>
-<?php
-$user = \Auth::user();
-if (get_b() == null && $user->business()->count() > 0) {
-    Session::put('current_business', \Auth::user()->business()->first()->slug);
-    Session::put('notifications', $user->unreadNotifications);
-}
-?>
 
 <body>
-    <?php
-    $unread = $user->unreadNotifications;
-    ?>
     <div id="wrapper">
         <div class="navbar-custom">
             @include('layout.navbar')
@@ -51,8 +41,8 @@ if (get_b() == null && $user->business()->count() > 0) {
                 </div>
             </div>
         </div>
+
         @include('layout.footer')
-    </div>
     </div>
 
     @yield('modal')
@@ -61,17 +51,7 @@ if (get_b() == null && $user->business()->count() > 0) {
     <div class="rightbar-overlay"></div>
     <script src="{{ url('/assets') }}/js/vendor.min.js"></script>
     @yield('script')
-    <script>
-        window.addEventListener('DOMContentLoaded', function() {
-            var dateInputs = document.querySelectorAll('input[type="date"]');
 
-            for (var i = 0; i < dateInputs.length; i++) {
-                var input = dateInputs[i];
-                var currentDate = new Date().toISOString().split('T')[0];
-                input.max = currentDate;
-            }
-        });
-    </script>
     <script type="text/javascript" src="{{ url('/assets') }}/libs/bootstrap-datepicker/bootstrap-datepicker.min.js">
     </script>
     {{-- <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> --}}
@@ -139,44 +119,21 @@ if (get_b() == null && $user->business()->count() > 0) {
                 }
             });
         }
-
-        function updateCurrency() {
-            // Use JavaScript to submit the form when the dropdown changes
-            document.getElementById('updateCurrencyForm').submit();
-        }
-
-        document.addEventListener('DOMContentLoaded', function() {
-            var button = document.querySelector('.button-menu-mobile');
-            var menuItems = document.querySelectorAll('#side-bar-menu li');
-
-            button.addEventListener('click', function() {
-                for (var i = 0; i < menuItems.length; i++) {
-                    var spanElement = menuItems[i].querySelector('span');
-                    var iconElement = menuItems[i].querySelector('i');
-
-                    if (spanElement.style.display === 'none') {
-                        spanElement.style.display = '';
-                        iconElement.style.display = '';
-                    } else {
-                        spanElement.style.display = 'none';
-                        iconElement.style.display = 'inline';
-                    }
-                }
-            });
-        });
+        
     </script>
+
     <!-- Start of HubSpot Embed Code -->
     <script type="text/javascript" id="hs-script-loader" async defer src="//js-eu1.hs-scripts.com/143874535.js"></script>
     <!-- End of HubSpot Embed Code -->
 
-    {{-- <script src="{{ asset('/sw.js') }}"></script>
+    <script src="{{ asset('/sw.js') }}"></script>
     <script>
         if (!navigator.serviceWorker.controller) {
             navigator.serviceWorker.register("/sw.js").then(function(reg) {
                 console.log("Service worker has been registered for scope:" + reg.scope);
             });
         }
-    </script> --}}
+    </script>
 
 </body>
 

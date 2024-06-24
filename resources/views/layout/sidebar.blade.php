@@ -1,13 +1,14 @@
-<div class="left-side-menu justify-content-center" style="position: fixed; height: 100vh; overflow: hidden;">
+<div class="left-side-menu justify-content-center" id="sidebar-layout-2" style="position: fixed; height: 100vh; overflow: hidden;">
     <div class="slimScrollDiv-menu" style="height: 100%; overflow: auto; overflow-y:auto">
         <div id="sidebar-menu">
             <ul class="metismenu mt-3" id="side-menu">
                 <li class="mm-active" id="sidebar-menu">
-                    <a href="#" aria-expanded="true">
+                    <a href="javascript: void(0);">
                         <i class="fa fa-home"></i>
                         <span>@lang('general.Main')</span>
+                        <span class="menu-arrow"></span>
                     </a>
-                    <ul>
+                    <ul class="nav-second-level" aria-expanded="true">
                         <li>
                             <a
                                 href="{{ \Auth::user()->isAdmin() ? route('admin.dashboard') : route('user.dashboard') }}">
@@ -91,15 +92,17 @@
 
                     </ul>
                 </li>
+
                 <li class="mm-active" id="sidebar-menu">
                     @if (get_b() != null && \App\Business::find(get_b()) != null)
 
                         @if (\Auth::user()->hasPermissions(get_b(), 'see_expenses', 'see_income'))
-                            <a href="#" aria-expanded="false">
+                            <a href="javascript: void(0);">
                                 <i class="fas fa-money-bill"></i>
                                 <span>@lang('general.Income & Expenses')</span>
+                                <span class="menu-arrow"></span>
                             </a>
-                            <ul>
+                            <ul class="nav-second-level" aria-expanded="false">
                                 @if (\Auth::user()->hasPermissions(get_b(), 'see_income'))
                                     <li>
                                         <a href="{{ route('user.income.index') }}">
@@ -123,13 +126,15 @@
                     @endif
 
                 </li>
+
                 <li class="mm-active" id="sidebar-menu" style="width: 100vh">
                     @if (get_b() != null && \Auth::user()->hasPermissions(get_b(), 'see_categories') && \App\Business::find(get_b()) != null)
-                        <a href="#" aria-expanded="false">
+                        <a href="javascript: void(0);">
                             <i class="fas fa-shapes"></i>
                             <span>@lang('general.Categories')</span>
+                            <span class="menu-arrow"></span>
                         </a>
-                        <ul>
+                        <ul class="nav-second-level" aria-expanded="false" >
                             @if (\App\Business::find(get_b())->isShop())
                                 <li>
                                     <a href="{{ route('user.shop.categories.index') }}">
@@ -154,13 +159,15 @@
                     @endif
 
                 </li>
+
                 <li style="width: 100vh" class="mm-active" id="sidebar-menu">
                     @if (get_b() != null && \Auth::user()->hasPermissions(get_b(), 'see_reports') && \App\Business::find(get_b()) != null)
-                        <a href="#" aria-expanded="false">
+                        <a href="javascript: void(0);">
                             <i class="fas fa-book"></i>
                             <span>@lang('general.Reports')</span>
+                            <span class="menu-arrow"></span>
                         </a>
-                        <ul>
+                        <ul class="nav-second-level" aria-expanded="false">
                             @if (\App\Business::find(get_b())->isShop())
                                 <li>
                                     <a href="{{ route('user.shop.stock') }}">
@@ -253,11 +260,12 @@
                     @if (get_b() != null && \App\Business::find(get_b()) != null)
                         @if (\App\Business::find(get_b())->isShop() && $allowb && $allowb->accounting === 'YES')
 
-                            <a href="#" aria-expanded="false">
+                            <a href="javascript: void(0);">
                                 <i class="fe-briefcase"></i>
                                 <span>@lang('general.Inventory')</span>
+                                <span class="menu-arrow"></span>
                             </a>
-                            <ul>
+                            <ul class="nav-second-level" aria-expanded="false">
                                 @if (\App\Business::find(get_b())->isShop())
                                     <li>
                                         <a href="{{ route('user.shop_assets.index') }}">
@@ -288,11 +296,12 @@
 
                     @if (get_b() != null && \App\Business::find(get_b()) != null)
                         @if (\App\Business::find(get_b())->isShop() && $allowb && $allowb->accounting === 'YES')
-                            <a href="#" aria-expanded="false">
+                            <a href="javascript: void(0);">
                                 <i class="fe-briefcase"></i>
                                 <span>@lang('general.Accounting')</span>
+                                <span class="menu-arrow"></span>
                             </a>
-                            <ul>
+                            <ul class="nav-second-level" aria-expanded="false">
                                 @if (\App\Business::find(get_b())->isShop())
                                     <li>
                                         <a href="{{ route('user.shop.balance_sheet_report') }}">
@@ -314,6 +323,7 @@
                     @endif
 
                 </li>
+
                 <li class="mm-active" id="sidebar-menu">
                     @php
                         $allowb = \App\BusinessAllow::where('business_id', get_b())->first();
@@ -321,11 +331,12 @@
 
                     @if (get_b() != null && \App\Business::find(get_b()) != null)
                         @if (\App\Business::find(get_b())->isShop() && $allowb && $allowb->allow_companies_debts === 'YES')
-                            <a href="#" aria-expanded="true">
+                            <a  href="javascript: void(0);">
                                 <i class="fas fa-store"></i>
                                 <span>@lang('general.Debts & Companies')</span>
+                                <span class="menu-arrow"></span>
                             </a>
-                            <ul>
+                            <ul class="nav-second-level" aria-expanded="false">
 
                                 <li>
                                     <a href="{{ route('user.shop.debts.index') }}">
@@ -349,12 +360,14 @@
                         @endif
                     @endif
                 </li>
+
                 <li class="mm-active" id="sidebar-menu" style="width: 100vh;">
                     @if (\Auth::user()->hasRole(get_b(), 'admin'))
                         @if (get_b() != null && \App\Business::find(get_b()) != null)
-                            <a href="#" aria-expanded="false" aria>
+                            <a href="javascript: void(0);">
                                 <i class="fas fa-lock"></i>
                                 <span>@lang('general.Users, Roles & Permission')</span>
+                                <span class="menu-arrow"></span>
                             </a>
                             <ul>
                                 <li>
@@ -390,6 +403,8 @@
         </div>
         <div class="clearfix"></div>
     </div>
+
+
 </div>
 
 <style>
