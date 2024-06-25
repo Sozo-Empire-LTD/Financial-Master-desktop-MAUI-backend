@@ -106,6 +106,7 @@ return [
     'Category Report' => 'Category Report',
     'Purchase Report' => 'Purchase Report',
     'General Report' => 'General Report',
+    'Choose How To Receive Reports' => 'Choose How To Receive Reports',
     'Morning' => 'Morning',
     'Afternoon' => 'Afternoon',
 

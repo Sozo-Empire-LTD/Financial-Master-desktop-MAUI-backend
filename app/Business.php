@@ -6,6 +6,8 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+
 
 class Business extends Model
 {
@@ -40,6 +42,28 @@ class Business extends Model
     protected $casts = [
         'created_at' => 'datetime',
     ];
+     // Add the boot method to handle the created event
+    public static function boot()
+    {
+        parent::boot();
+
+        static::created(function ($business) {
+            // Create a corresponding scheduled_reports record
+            DB::table('scheduled_reports')->insert([
+                'business_id' => $business->id,
+                'valuation' => 'YES',
+                'income' => 'YES',
+                'expense' => 'YES',
+                'sales' => 'YES',
+                'transfers' => 'YES',
+                'purchases' => 'YES',
+                'general' => 'YES',
+                'report_intervals' => 'monthly',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        });
+    }
 
     public function isMine()
     {

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Business;
-use App\BusinessReport;
+use App\ScheduledReport;
 use App\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -17,26 +17,9 @@ class ReportSettingsController extends Controller
         $businessId = get_b();
 
         // Check if the record exists for the current business
-        $existingRecord = BusinessReport::where('business_id', $businessId)->first();
+        $existingRecord = ScheduledReport::where('business_id', $businessId)->first();
 
-        // If the record does not exist, create a new one
-        if (!$existingRecord) {
-            $newRecord = new BusinessReport();
-            $newRecord->business_id = $businessId;
-            $newRecord->interval = 'weekly';
-            $newRecord->last_sent_at = null;
-
-            $newRecord->save();
-
-            // Retrieve the newly created record
-            $createdRecord = BusinessReport::find($newRecord->id);
-
-            // Pass the record to the view
-            $data['frequencies'] = $createdRecord;
-        } else {
-            // Pass the existing record to the view
-            $data['frequencies'] = $existingRecord;
-        }
+        $data['frequencies'] = $existingRecord;
 
         return view('settings.index')->with($data);
     }
@@ -44,27 +27,25 @@ class ReportSettingsController extends Controller
     public function savePreferences(Request $request)
     {
         $businessId = get_b();
-        $reportPreferences = BusinessReport::where('business_id', $businessId)->first();
+        $reportPreferences = ScheduledReport::where('business_id', $businessId)->first();
 
         if ($reportPreferences) {
-            // If the record exists, update the interval value
-            $interval = $request->input('frequency');
-
-            // Validate that the selected interval is one of the expected values
-            $allowedFrequencies = config('constants.FREQUENCY');
-            if (!in_array($interval, $allowedFrequencies)) {
-                return redirect()->back()->with('error', 'Invalid interval value selected');
-            }
-
-            $reportPreferences->interval = $interval;
-            $reportPreferences->logged_by = \Auth::user()->id;
+            // Update report preferences
+            $reportPreferences->report_intervals = $request->input('frequency');
+            $reportPreferences->valuation = $request->input('valuation');
+            $reportPreferences->income = $request->input('income');
+            $reportPreferences->expense = $request->input('expense');
+            $reportPreferences->sales = $request->input('sales');
+            $reportPreferences->transfers = $request->input('transfers');
+            $reportPreferences->purchases = $request->input('purchases');
+            $reportPreferences->general = $request->input('general');
             $reportPreferences->save();
 
             $request->session()->flash('success', 'Report preferences updated successfully');
 
             return redirect(route('user.org.show', Business::find(get_b())->slug));
         } else {
-            // If the record does not exist, you may choose to handle this case accordingly
+            // Handle the case where the record does not exist
             return redirect()->back()->with('error', 'Report preferences record not found');
         }
     }
