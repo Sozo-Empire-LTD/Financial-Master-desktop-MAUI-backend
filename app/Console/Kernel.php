@@ -5,6 +5,7 @@ namespace App\Console;
 use App\Business;
 use App\BusinessReport;
 use App\Jobs\AutoSendReports;
+use App\Jobs\AutoSendSalesReport;
 use App\Jobs\CheckBusinessReports;
 use App\Jobs\SendVerification;
 use App\Notifications\ProductExpired;
@@ -36,94 +37,123 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
 
-        // $schedule->job(new CheckBusinessReports())->everySecond();
-        // $schedule->job(new SendVerification())->daily();
-        $schedule->job(new AutoSendReports())->everySecond();
-
+        $schedule->job(new CheckBusinessReports())->everyMinute();
         $schedule->command('tokens:delete-expired')->daily();
-        // $schedule->job(new SuspendUnverifiedUser())->everyMinute();
-        // Fetch all entries from BusinessReport table
-        // $reports = BusinessReport::all();
+      
+        // $schedule->job(new SendVerification())->daily();
 
-        // foreach ($reports as $report) {
-        //     $interval = $report->interval;
-        //     $businessId = $report->business_id;
+        //Run AutoSending of Sales Report to Client (Shop Owners/Admin)
+        $schedule->call(function () {
+            $businesses = Business::all();
 
-        //     $schedule->call(function () use ($businessId) {
-        //         // Dispatch the job to generate and send reports
-        //         AutoSendReports::dispatch($businessId);
-        //     })->$interval();
-        // }
+            foreach ($businesses as $business) {
+                $businessReport = BusinessReport::where('business_id', $business->id)->first();
+                $interval = $businessReport ? $businessReport->interval : 'weekly';
+                $lastSentAt = $businessReport ? $businessReport->last_sent_at : null;
+                $shouldDispatch = false;
 
-        // $schedule->call(function () {
-        //     $products = Product::all();
-        //     foreach ($products as $product) {
-        //         $quantity = $product->C_quantity();
-        //         if ($product->min != null && $product->min >= $quantity) {
-        //             $user_ids = DB::table('business_users')->where('business_id', $product->shop_id)->pluck('user_id');
-        //             $users = \App\User::whereIn('id', $user_ids)->get();
-        //             $business = Business::findOrFail($product->shop_id);
+                if (!$lastSentAt) {
+                    $shouldDispatch = true;
+                } else {
+                    $lastSent = Carbon::parse($lastSentAt);
+                    switch ($interval) {
+                        case 'daily':
+                            $shouldDispatch = $lastSent->lt(Carbon::now()->subDay());
+                            break;
+                        case 'weekly':
+                            $shouldDispatch = $lastSent->lt(Carbon::now()->subWeek());
+                            break;
+                        case 'monthly':
+                            $shouldDispatch = $lastSent->lt(Carbon::now()->subMonth());
+                            break;
+                        case 'quarterly':
+                            $shouldDispatch = $lastSent->lt(Carbon::now()->subQuarter());
+                            break;
+                        case 'semiannually':
+                            $shouldDispatch = $lastSent->lt(Carbon::now()->subMonths(6));
+                            break;
+                        case 'annually':
+                            $shouldDispatch = $lastSent->lt(Carbon::now()->subYear());
+                            break;
+                    }
+                }
 
-        //             foreach ($users as $user) {
-        //                 $user->notify(new ProductFinished($product, $business, $user, $quantity));
-        //             }
-        //         }
-        //     }
-        //     $products = Product::all();
-        //     $now = Carbon::now();
-        //     $yesterday = $now->subDay();
-        //     $new_purchase_array = collect([]);
+                if ($shouldDispatch) {
+                    AutoSendSalesReport::dispatch($business);
+                }
+            }
+        })->daily();
 
-        //     foreach ($products as $product) {
-        //         $purchases = $product->purchase()->latest()->get();
-        //         $purchase_quantity = $product->total_purchases($now)->quantity;
-        //         $purchase_quantity = $product->total_purchases($now)->quantity;
-        //         $purchase_quantity_sum = 0;
-        //         $product_left = $product->C_quantityDated($yesterday) + $purchase_quantity;
-        //         $sales = $product->sale()->whereDate('updated_at', '=', $now)->get();
-        //         $total_sales_quantity = $sales->pluck('quantity')->sum();
+        // Job related to Product quantity and product being finish
+        $schedule->call(function () {
+            $products = Product::all();
+            foreach ($products as $product) {
+                $quantity = $product->C_quantity();
+                if ($product->min != null && $product->min >= $quantity) {
+                    $user_ids = DB::table('business_users')->where('business_id', $product->shop_id)->pluck('user_id');
+                    $users = \App\User::whereIn('id', $user_ids)->get();
+                    $business = Business::findOrFail($product->shop_id);
 
-        //         foreach ($purchases as $index => $purchase) {
-        //             $purchase_quantity_sum += $purchase->quantity;
-        //             if ($purchase_quantity_sum >= $product_left) {
-        //                 $purchase_last_index = $index;
-        //                 if ($index != 0) {
-        //                     $purchase->quantity = ($purchase->quantity + $product_left) - $purchase_quantity_sum;
-        //                     if ($purchase->expires_on != null || !empty($purchase->expires_on)) {
-        //                         $new_purchase_array->prepend($purchase);
-        //                     }
-        //                     break;
-        //                 } else {
-        //                     $purchase->quantity = $total_sales_quantity;
-        //                     if ($purchase->expires_on != null || !empty($purchase->expires_on)) {
-        //                         $new_purchase_array->prepend($purchase);
-        //                     }
-        //                     break;
-        //                 }
-        //             } elseif ($purchase->expires_on != null || !empty($purchase->expires_on)) {
-        //                 $new_purchase_array->prepend($purchase);
-        //             }
-        //         }
-        //     }
+                    foreach ($users as $user) {
+                        $user->notify(new ProductFinished($product, $business, $user, $quantity));
+                    }
+                }
+            }
+            $products = Product::all();
+            $now = Carbon::now();
+            $yesterday = $now->subDay();
+            $new_purchase_array = collect([]);
 
-        //     foreach ($new_purchase_array as $purchaseProduct) {
-        //         $product = Product::findOrFail($purchaseProduct->product_id);
-        //         if ($purchaseProduct->expires_on != null) {
-        //             $now = Carbon::now();
-        //             $expire = Carbon::make($purchaseProduct->expires_on);
-        //             $notify_date = $now->addDays($product->signal);
-        //             if ($expire->lt($notify_date)) {
-        //                 $business = Business::findOrFail($product->shop_id);
-        //                 $user_ids = DB::table('business_users')->where('business_id', $product->shop_id)->pluck('user_id');
-        //                 $users = \App\User::whereIn('id', $user_ids)->get();
-        //                 $purchase = Purchase::findOrFail($purchaseProduct->purchase_id);
-        //                 foreach ($users as $user) {
-        //                     $user->notify(new ProductExpired($product, $business, $user, $purchase, $purchaseProduct));
-        //                 }
-        //             }
-        //         }
-        //     }
-        // })->everyFourHours();
+            foreach ($products as $product) {
+                $purchases = $product->purchase()->latest()->get();
+                $purchase_quantity = $product->total_purchases($now)->quantity;
+                $purchase_quantity = $product->total_purchases($now)->quantity;
+                $purchase_quantity_sum = 0;
+                $product_left = $product->C_quantityDated($yesterday) + $purchase_quantity;
+                $sales = $product->sale()->whereDate('updated_at', '=', $now)->get();
+                $total_sales_quantity = $sales->pluck('quantity')->sum();
+
+                foreach ($purchases as $index => $purchase) {
+                    $purchase_quantity_sum += $purchase->quantity;
+                    if ($purchase_quantity_sum >= $product_left) {
+                        $purchase_last_index = $index;
+                        if ($index != 0) {
+                            $purchase->quantity = ($purchase->quantity + $product_left) - $purchase_quantity_sum;
+                            if ($purchase->expires_on != null || !empty($purchase->expires_on)) {
+                                $new_purchase_array->prepend($purchase);
+                            }
+                            break;
+                        } else {
+                            $purchase->quantity = $total_sales_quantity;
+                            if ($purchase->expires_on != null || !empty($purchase->expires_on)) {
+                                $new_purchase_array->prepend($purchase);
+                            }
+                            break;
+                        }
+                    } elseif ($purchase->expires_on != null || !empty($purchase->expires_on)) {
+                        $new_purchase_array->prepend($purchase);
+                    }
+                }
+            }
+
+            foreach ($new_purchase_array as $purchaseProduct) {
+                $product = Product::findOrFail($purchaseProduct->product_id);
+                if ($purchaseProduct->expires_on != null) {
+                    $now = Carbon::now();
+                    $expire = Carbon::make($purchaseProduct->expires_on);
+                    $notify_date = $now->addDays($product->signal);
+                    if ($expire->lt($notify_date)) {
+                        $business = Business::findOrFail($product->shop_id);
+                        $user_ids = DB::table('business_users')->where('business_id', $product->shop_id)->pluck('user_id');
+                        $users = \App\User::whereIn('id', $user_ids)->get();
+                        $purchase = Purchase::findOrFail($purchaseProduct->purchase_id);
+                        foreach ($users as $user) {
+                            $user->notify(new ProductExpired($product, $business, $user, $purchase, $purchaseProduct));
+                        }
+                    }
+                }
+            }
+        })->everyFourHours();
     }
 
     /**

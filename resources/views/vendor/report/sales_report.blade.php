@@ -10,7 +10,7 @@
                             @php
                                 $businessId = get_b();
                                 $business = App\Business::find(get_b());
-                                $currencyCode = $business->business_currency;
+                                $currencyCode = $business->business_currency == null ? 'XAF' : $business->business_currency ;
                             @endphp
 
                             @switch($currencyCode)
@@ -56,7 +56,7 @@
                             @php
                                 $businessId = get_b();
                                 $business = App\Business::find(get_b());
-                                $currencyCode = $business->business_currency;
+                                $currencyCode = $business->business_currency == null ? 'XAF' : $business->business_currency ;
                             @endphp
 
                             @switch($currencyCode)
@@ -102,7 +102,7 @@
                             @php
                                 $businessId = get_b();
                                 $business = App\Business::find(get_b());
-                                $currencyCode = $business->business_currency;
+                                $currencyCode = $business->business_currency == null ? 'XAF' : $business->business_currency ;
                             @endphp
 
                             @switch($currencyCode)

@@ -67,7 +67,7 @@ class AutoSendReports implements ShouldQueue
             $email = $business->email;
             $subject = 'Business Reports';
 
-            Mail::to($business->email)->send(new BusinessReportsMail($subject, $salesReportPath, $purchaseReportPath));
+            Mail::to($email->email)->send(new BusinessReportsMail($subject, $salesReportPath, $purchaseReportPath));
 
             // Update last_sent_at date
             BusinessReport::updateOrCreate(
@@ -105,51 +105,51 @@ class AutoSendReports implements ShouldQueue
         ];
     }
 
-    // private function generatePurchaseReport($business, $fromDate, $toDate, $purchaseReportTitle)
-    // {
-    //     $data['title'] = $purchaseReportTitle;
-    //     $data['business'] = $business;
-    //     $data['products'] = Product::whereIn('shop_id', $business)
-    //         ->whereDate('created_at', '>=', $fromDate)
-    //         ->whereDate('created_at', '<=', $toDate)
-    //          ->groupBy('name')
-    //          ->orderBy('name', 'ASC')
-    //          ->get([
-    //              DB::raw('name as name'),
-    //              DB::raw('date(created_at) as date'),
-    //              DB::raw('group_concat(id) as ids'),
-    //              DB::raw('COUNT(*) as "number"'),
-    //              DB::raw('SUM(quantity) as "quantity"'),
-    //              DB::raw('SUM(price) as "price"'),
-    //          ])
-    //          ->map(function ($product) use ($business, $fromDate, $toDate) {
-    //              $purchasedWithinDateRange = $product->whereIn('shop_id', $business)
-    //              ->where('created_at', '>=', $fromDate)
-    //              ->where('created_at', '<=', $toDate)
-    //              ->whereDate(DB::raw('DATE(created_at)'), [$fromDate, $toDate])
-    //                 ->get();
+    private function generatePurchaseReport($business, $fromDate, $toDate, $purchaseReportTitle)
+    {
+        $data['title'] = $purchaseReportTitle;
+        $data['business'] = $business;
+        $data['products'] = Product::whereIn('shop_id', $business)
+            ->whereDate('created_at', '>=', $fromDate)
+            ->whereDate('created_at', '<=', $toDate)
+             ->groupBy('name')
+             ->orderBy('name', 'ASC')
+             ->get([
+                 DB::raw('name as name'),
+                 DB::raw('date(created_at) as date'),
+                 DB::raw('group_concat(id) as ids'),
+                 DB::raw('COUNT(*) as "number"'),
+                 DB::raw('SUM(quantity) as "quantity"'),
+                 DB::raw('SUM(price) as "price"'),
+             ])
+             ->map(function ($product) use ($business, $fromDate, $toDate) {
+                 $purchasedWithinDateRange = $product->whereIn('shop_id', $business)
+                 ->where('created_at', '>=', $fromDate)
+                 ->where('created_at', '<=', $toDate)
+                 ->whereDate(DB::raw('DATE(created_at)'), [$fromDate, $toDate])
+                    ->get();
 
-    //              $product->quantity = $purchasedWithinDateRange->sum('pivot.quantity');
-    //              $product->price = $purchasedWithinDateRange->sum('pivot.price');
-    //              $product->number = $purchasedWithinDateRange->count('pivot.number');
-    //              $product->id = $purchasedWithinDateRange->find('pivot.id');
+                 $product->quantity = $purchasedWithinDateRange->sum('pivot.quantity');
+                 $product->price = $purchasedWithinDateRange->sum('pivot.price');
+                 $product->number = $purchasedWithinDateRange->count('pivot.number');
+                 $product->id = $purchasedWithinDateRange->find('pivot.id');
 
-    //              return $product;
-    //          });
+                 return $product;
+             });
 
-    //     return $data = [
-    //         'title' => $data['title'],
-    //         'products' => $data['products'],
-    //         'business' => $data['business'],
-    //     ];
-    // }
+        return $data = [
+            'title' => $data['title'],
+            'products' => $data['products'],
+            'business' => $data['business'],
+        ];
+    }
 
-    // private function generatePurchasePDFReport($data, $filePath)
-    // {
-    //     $pdf = Pdf::loadView('vendor.auto.purchase_autoreport', $data);
+    private function generatePurchasePDFReport($data, $filePath)
+    {
+        $pdf = Pdf::loadView('vendor.auto.purchase_autoreport', $data);
 
-    //     $pdf->save($filePath);
-    // }
+        $pdf->save($filePath);
+    }
 
     private function generateSalesPDFReport($data, $filePath)
     {

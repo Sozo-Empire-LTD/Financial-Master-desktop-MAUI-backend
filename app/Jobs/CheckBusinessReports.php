@@ -29,16 +29,16 @@ class CheckBusinessReports implements ShouldQueue
     {
         //
         // Get all business records from the business table
-        $businessRecords = Business::all();
+        $businesses = Business::where('status', 'active')->get();
 
-        foreach ($businessRecords as $business) {
+        foreach ($businesses as $businesx) {
             // Check if a corresponding report record exists for the business
-            $existingReport = BusinessReport::where('business_id', $business->id)->first();
+            $existingReport = BusinessReport::where('business_id', $businesx->id)->first();
 
             if (!$existingReport) {
                 // If no corresponding report record exists, create a new one
                 $newReport = new BusinessReport();
-                $newReport->business_id = $business->id;
+                $newReport->business_id = $businesx->id;
                 $newReport->interval = 'weekly';
                 $newReport->last_sent_at = null;
                 $newReport->save();

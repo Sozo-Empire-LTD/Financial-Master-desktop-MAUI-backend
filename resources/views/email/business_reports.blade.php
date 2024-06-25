@@ -13,7 +13,7 @@
 
 <body class="authentication-bg authentication-bg-pattern">
 
-    <h1>Business Reports</h1>
+    <h1>Sales Reports</h1>
     <p>Dear Business Owner,</p>
     <div class="account-pages mt-5 mb-5">
         <div class="container">
@@ -29,7 +29,7 @@
                                             height="22"></span>
                                 </a>
                             </div>
-                            <p>Please find attached the sales and purchase reports for your business.</p>
+                            <p>Please find attached to this email sales report for your business.</p>
 
                             <p>Thank you.</p>
 
@@ -44,22 +44,9 @@
         <!-- end container -->
     </div>
     <!-- end page -->
-
-    <footer class="footer">
-        <div class="container-fluid">
-            <div class="row">
-                <div class="col-md-12">
-                    &copy;
-                    <script>
-                        var CurrentYear = new Date().getFullYear();
-                        document.write(CurrentYear)
-                    </script> Sozo Empire. All Rights Reserved
-                </div>
-
-            </div>
-        </div>
-    </footer>
-
+    <div class="mt-4 mb-4 d-flex justify-content-center" style="font-size: 5px;">
+        @include('layout.footer')
+    </div>
 </body>
 
 </html>
