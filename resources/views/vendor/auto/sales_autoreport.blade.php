@@ -45,7 +45,7 @@
     <div class="header">
         <h1>{{ $business->name }}</h1>
         <p>{{ $business->address }}</p>
-        <p>{{ $business->logo }}</p>
+        <p>{{ $business->local }}</p>
         <h2>{{ $title }}</h2>
     </div>
 
@@ -63,35 +63,30 @@
             @php
                 $total = 0;
                 $i = 0;
-                $business_ids = $business;
             @endphp
+
             @foreach ($products as $k => $product)
                 @php
                     $sales_id = explode(',', $product->ids);
-                    $sales = ['quantity' => 0, 'total' => 0];
-                    $sales = (object) $sales;
+                    $sales = (object) ['quantity' => 0, 'total' => 0];
 
                     foreach ($sales_id as $id) {
-                        $salesS = sales($id, $search['from'], $search['to'], $business_ids);
+                        $salesS = sales($id, $search['from'], $search['to'], $business);
                         $sales->quantity += $salesS->quantity;
                         $sales->total += $salesS->total;
                     }
+                    $averagePrice = $sales->quantity > 0 ? $sales->total / $sales->quantity : 0;
                     $total += $sales->total;
+                    $i++;
                 @endphp
 
                 @if ($sales->quantity > 0)
-                    @php
-                        $i++;
-
-                    @endphp
                     <tr>
                         <td>{{ $i }}</td>
                         <td>{{ $product->name }}</td>
                         <td>{{ $sales->quantity }}</td>
-                        <td>{{ round((float) App\Helpers\CurrencyConverter::convert($sales->quantity > 0 ? $sales->total / $sales->quantity : 0, 2, '.', ''), 2) }}
-                        </td>
-                        <td class="text-right">
-                            {{ round(App\Helpers\CurrencyConverter::convert($sales->total), 2) }}</td>
+                        <td>{{ round($averagePrice, 2) }}</td>
+                        <td class="text-right">{{ round($sales->total, 2) }}</td>
                     </tr>
                 @endif
             @endforeach
@@ -101,14 +96,10 @@
                 <th></th>
                 <th></th>
                 <th>@lang('general.Total')</th>
-                <th class="text-right">{{ round(App\Helpers\CurrencyConverter::convert($total), 2) }}
-                </th>
+                <th class="text-right">{{ round($total, 2) }}</th>
             </tr>
         </tbody>
     </table>
-    <div class="d-flex justify-content-center mt-4 mb-4 " style="font-size: 5px;">
-        @include('layout.footer')
-    </div>
 </body>
 
 </html>
