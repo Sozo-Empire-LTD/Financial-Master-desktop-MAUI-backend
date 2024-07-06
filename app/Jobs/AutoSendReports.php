@@ -358,3 +358,5 @@ class AutoSendReports implements ShouldQueue
         return $pdfPath;
     }
 }
+
+// php artisan schedule:run >> storage/logs/laravel.log
