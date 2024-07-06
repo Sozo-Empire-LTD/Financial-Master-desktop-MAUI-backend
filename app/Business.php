@@ -8,7 +8,6 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
-
 class Business extends Model
 {
     public $table = 'business';
@@ -42,7 +41,8 @@ class Business extends Model
     protected $casts = [
         'created_at' => 'datetime',
     ];
-     // Add the boot method to handle the created event
+
+    // Add the boot method to handle the created event
     public static function boot()
     {
         parent::boot();

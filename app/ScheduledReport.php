@@ -17,7 +17,7 @@ class ScheduledReport extends Model
         'transfers',
         'purchases',
         'general',
-        'report_intervals'
+        'report_intervals',
     ];
 
     public function business()

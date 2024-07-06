@@ -13,7 +13,7 @@
 
 <body class="authentication-bg authentication-bg-pattern">
 
-    <h1>Sales Reports</h1>
+    <h1>Shop Reports</h1>
     <p>Dear Business Owner,</p>
     <div class="account-pages mt-5 mb-5">
         <div class="container">
@@ -29,7 +29,7 @@
                                             height="22"></span>
                                 </a>
                             </div>
-                            <p>Please find attached to this email sales report for your business.</p>
+                            <p>Please find attached to this email the different reports you selected to recieve for your business.</p>
 
                             <p>Thank you.</p>
 

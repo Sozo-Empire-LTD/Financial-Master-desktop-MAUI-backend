@@ -339,7 +339,6 @@ Route::controller(RolesController::class)->prefix('split_roles')->group(function
     Route::post('/merge-sales', 'mergeSales')->name('user.roles.mergeSales'); // new route for mergeSales
 });
 
-
 Route::controller(AssetsController::class)->prefix('assets')->group(function () {
     Route::get('/', 'index')->name('user.assets.index');
     Route::post('/store', 'store')->name('user.assets.store');
@@ -368,4 +367,3 @@ Route::get('/generate-sales-pdf', [ReportSettingsController::class, 'salesGenera
 
 // strays
 Route::get('/user/roles', [UserController::class, 'roles'])->name('user.roles');
-

@@ -47,7 +47,7 @@ class ReportController extends Controller
             $data['business'] = $request->business;
         }
 
-        $expenses = Expenses::query();
+        $expenses = Business::find(get_b())->expenses();
 
         // Filter by category if specified and not 'All Categories'
 
@@ -103,7 +103,7 @@ class ReportController extends Controller
         $search = [
             'q' => $request->get('q', ''),
             'category' => $request->get('category', 'All Categories'),
-            'limit' => $request->get('limit', 20),
+            'limit' => $request->get('limit', 50),
             'to' => $request->get('to', Carbon::now()->toDateString()),
             'from' => $request->get('from', Carbon::now()->startOfWeek()->subWeek()->toDateString()),
             'month' => $request->get('month'),
@@ -118,7 +118,7 @@ class ReportController extends Controller
             $data['business'] = $request->business;
         }
 
-        $incomes = Income::query();
+        $incomes = Business::find(get_b())->incomes();
 
         // Filter by category if specified and not 'All Categories'
         if ($search['category'] !== 'All Categories') {
@@ -664,10 +664,7 @@ class ReportController extends Controller
     public function valuation(Request $request)
     {
         $data['date'] = date('Y-m-d');
-        if ($request->date) {
-            $data['date'] = $request->date;
-        }
-        $data['business'] = [1, 4];
+
         if ($request->date) {
             $data['date'] = $request->date;
         }

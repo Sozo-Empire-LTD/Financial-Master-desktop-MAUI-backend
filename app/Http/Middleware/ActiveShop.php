@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use Closure;
+use Illuminate\Support\Facades\Route;
 
 class ActiveShop
 {
@@ -15,7 +16,16 @@ class ActiveShop
      */
     public function handle($request, Closure $next)
     {
+        // Get the current route name
+        $currentRouteName = Route::currentRouteName();
+
+        // Bypass the middleware for the 'user.inv.show' route
+        if ($currentRouteName == 'user.inv.show') {
+            return $next($request);
+        }
+
         $business = \App\Business::find(get_b());
+
         if ($business && $business->status == 'active' && $business->activeUser()->find(\Auth::user()->id)) {
             return $next($request);
         }

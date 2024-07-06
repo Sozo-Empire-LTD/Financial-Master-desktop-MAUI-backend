@@ -348,9 +348,11 @@ class RolesController extends Controller
             return redirect(route('user.roles.index'));
         } else {
             $request->session()->flash('error', 'Not Permitted to perform this action');
+
             return redirect(route('user.roles.index'));
         }
     }
+
     public function mergeSales(Request $request)
     {
         if (Auth::user()->hasPermissionTo(get_b(), 'update_roles')) {
@@ -377,7 +379,7 @@ class RolesController extends Controller
                         'permission_id' => 25,
                         'business_id' => get_b(),
                     ]);
-                   
+
                 }
 
                 DB::commit();
@@ -390,9 +392,8 @@ class RolesController extends Controller
             return redirect(route('user.roles.index'));
         } else {
             $request->session()->flash('error', 'Not Permitted to perform this action');
+
             return redirect(route('user.roles.index'));
         }
     }
-
-
 }

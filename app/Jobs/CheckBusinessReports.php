@@ -38,7 +38,7 @@ class CheckBusinessReports implements ShouldQueue
             if (!$existingReport) {
                 // If no corresponding report record exists, create a new one
                 $newReport = new BusinessReport();
-                $newReport->business_id = $businesx->id;
+                $newReport->businesx_id = $business->id;
                 $newReport->interval = 'weekly';
                 $newReport->last_sent_at = null;
                 $newReport->save();

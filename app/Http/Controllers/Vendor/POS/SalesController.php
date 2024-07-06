@@ -38,7 +38,7 @@ class SalesController extends Controller
             'to' => Carbon::now(),
             'from' => Carbon::now()->subWeek(),
         ];
-    
+
         $businessId = get_b();
         $sales = Business::find($businessId)->sales();
         $salesAgents = Business::find($businessId)->sales()
@@ -47,7 +47,7 @@ class SalesController extends Controller
             ->select('users.*')
             ->distinct()
             ->get();
-    
+
         // Condition for Searching
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
@@ -61,12 +61,12 @@ class SalesController extends Controller
                     $query->orWhereHas('products', function ($q) use ($search) {
                         $q->where('name', 'like', '%' . $search['q'] . '%');
                     });
-    
+
                     $agentName = $search['q'];
                     $nameParts = explode(' ', $agentName);
                     $firstName = $nameParts[0];
                     $lastName = isset($nameParts[1]) ? $nameParts[1] : '';
-    
+
                     if ($firstName && $lastName) {
                         $query->orWhereHas('user', function ($q) use ($firstName, $lastName) {
                             $q->where('first_name', 'like', '%' . $firstName . '%')
@@ -86,30 +86,30 @@ class SalesController extends Controller
                                 ->orWhere('last_name', 'like', '%' . $agentName . '%');
                         });
                     }
-    
+
                     $query->orWhereHas('user', function ($q) use ($search) {
                         $q->where('first_name', 'like', '%' . $search['q'] . '%')
                             ->orWhere('last_name', 'like', '%' . $search['q'] . '%');
                     });
                 });
         }
-    
+
         // Date picker
         if ($request->get('from')) {
             $search['from'] = $request->get('from');
             $sales = $sales->where('updated_at', '>=', Carbon::make($search['from']));
         }
-    
+
         if ($request->get('to')) {
             $search['to'] = $request->get('to');
             $sales = $sales->where('updated_at', '<=', Carbon::make($search['to'])->addDay());
         }
-    
+
         if ($request->filled('agent_name')) {
             $search['agent_name'] = $request->input('agent_name');
             $sales = $sales->where('agent_id', $search['agent_name']);
         }
-    
+
         if ($request->get('limit')) {
             $search['limit'] = $request->get('limit');
             Session::put('per_page', $request->limit);
@@ -118,20 +118,19 @@ class SalesController extends Controller
                 $search['limit'] = Session::get('per_page');
             }
         }
-    
+
         // check onboarding status for purchase
         $onboard = \DB::table('onboarding')->where('business_id', $businessId)->where('type', 'sale')->first();
         $data['onboardStatus'] = $onboard ? $onboard->dontShow : 0;
-    
+
         $data['agents'] = $salesAgents;
         $data['search'] = $search;
         $data['title'] = ucwords(__('general.All Sales from ')) . Carbon::make($search['from'])->format('d M, Y')
             . ' to ' . Carbon::make($search['to'])->format('d M, Y');
         $data['sales'] = $sales->where('type', 'NORMAL')->orderBy('updated_at', 'DESC')->paginate($search['limit']);
-    
+
         return view('vendor.shop.sales.index')->with($data);
     }
-    
 
     public function store(Request $request)
     {

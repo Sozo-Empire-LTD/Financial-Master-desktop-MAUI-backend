@@ -4,7 +4,6 @@ use App\BusinessAllow;
 use App\Product;
 use App\ProductPromotion;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 
 if (!function_exists('get_b')) {
@@ -85,37 +84,29 @@ if (!function_exists('net_sales')) {
 if (!function_exists('sales')) {
     function sales($id, $from, $to, $business)
     {
-        $sales = App\SalesProduct::with(['sale'])
-            ->where('product_id', $id)
+
+        $sales = App\SalesProduct::with('sale')->where('sales_id', $id)
             ->whereHas('sale', function ($query) {
-                $query->where('type', 'NORMAL')
-                      ->where('status', 'Paid');
+                $query->where('type', 'NORMAL');
             })
-            ->whereDate('created_at', '>=', Carbon::createFromFormat('Y-m-d', $from))
-            ->whereDate('created_at', '<=', Carbon::createFromFormat('Y-m-d', $to)->addDay()->format('Y-m-d'))
-            ->select(
-                DB::raw('sales_id as sales'),
-                DB::raw('SUM(quantity) as "quantity"'),
-                DB::raw('SUM(quantity * price) as "total"')
-            )
+            ->where('updated_at', '>=', Carbon::createFromFormat('Y-m-d', $from))
+            ->where('updated_at', '<=', Carbon::createFromFormat('Y-m-d', $to)->addDay()->format('Y-m-d'))
+            ->selectRaw('COALESCE(sum(quantity),0) quantity, COALESCE(sum(quantity*price),0) total')
             ->get();
 
-        return $sales->first(); // Return the first matching sales record
+        return $sales->first();
     }
 }
 
 if (!function_exists('purchase')) {
     function purchase($id, $from, $to, $business)
     {
-        if (count($business) > 1) {
-        } else {
-        }
         $sales = App\PurchaseProduct::with('purchase')->where('product_id', $id)
             ->whereHas('purchase', function ($query) {
                 $query->where('type', 'NORMAL');
             })
-            ->where('updated_at', '>=', Carbon::createFromFormat('Y-m-d', $from))
-            ->where('updated_at', '<=', Carbon::createFromFormat('Y-m-d', $to)->addDay()->format('Y-m-d'))
+            ->whereDate('created_at', '>=', Carbon::createFromFormat('Y-m-d', $from))
+            ->whereDate('created_at', '<=', Carbon::createFromFormat('Y-m-d', $to)->addDay()->format('Y-m-d'))
             ->selectRaw('COALESCE(sum(quantity),0) quantity, COALESCE(sum(quantity*price),0) total')
             ->get();
 

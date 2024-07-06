@@ -3,15 +3,15 @@
 namespace App\Console;
 
 use App\Business;
-use App\BusinessReport;
 use App\Jobs\AutoSendReports;
-use App\Jobs\AutoSendSalesReport;
 use App\Jobs\CheckBusinessReports;
 use App\Jobs\SendVerification;
+use App\Jobs\SuspendUnverifiedUser;
 use App\Notifications\ProductExpired;
 use App\Notifications\ProductFinished;
 use App\Product;
 use App\Purchase;
+use App\ScheduledReport;
 use Carbon\Carbon;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
@@ -37,18 +37,18 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
 
-        $schedule->job(new CheckBusinessReports())->everyMinute();
-        $schedule->command('tokens:delete-expired')->daily();
-      
+        $schedule->job(new CheckBusinessReports())->everySecond();
         // $schedule->job(new SendVerification())->daily();
 
-        //Run AutoSending of Sales Report to Client (Shop Owners/Admin)
+        /*
+         * Job for Automatic Generation and sending of Reports
+         */
         $schedule->call(function () {
             $businesses = Business::all();
 
             foreach ($businesses as $business) {
-                $businessReport = BusinessReport::where('business_id', $business->id)->first();
-                $interval = $businessReport ? $businessReport->interval : 'weekly';
+                $businessReport = ScheduledReport::where('business_id', $business->id)->first();
+                $interval = $businessReport ? $businessReport->report_intervals : 'weekly';
                 $lastSentAt = $businessReport ? $businessReport->last_sent_at : null;
                 $shouldDispatch = false;
 
@@ -79,12 +79,16 @@ class Kernel extends ConsoleKernel
                 }
 
                 if ($shouldDispatch) {
-                    AutoSendSalesReport::dispatch($business);
+                    AutoSendReports::dispatch($business);
                 }
             }
         })->daily();
 
-        // Job related to Product quantity and product being finish
+        $schedule->job(new SuspendUnverifiedUser())->everyMinute();
+
+        /*
+         * Run Expire products and Product Finish Job
+         */
         $schedule->call(function () {
             $products = Product::all();
             foreach ($products as $product) {

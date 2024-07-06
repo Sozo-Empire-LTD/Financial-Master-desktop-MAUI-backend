@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Business;
-use App\ScheduledReport;
 use App\Product;
+use App\ScheduledReport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
