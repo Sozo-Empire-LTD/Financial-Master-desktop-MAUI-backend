@@ -274,16 +274,19 @@ class IncomeController extends Controller
         try {
             DB::beginTransaction();
             if ($income) {
-                $valid = true;
-                $message = '';
-
-                if ($valid) {
-                    $income->delete();
-                    session()->flash('success', 'Income deleted');
-                    DB::commit();
-                } else {
-                    session()->flash('error', "$message");
+                // Find and delete the related transaction
+                $transaction = Transactions::where('slug', $income->slug)->first();
+                if ($transaction) {
+                    $transaction->delete();
                 }
+
+                // Delete the income record
+                $income->delete();
+
+                session()->flash('success', 'Income deleted');
+                DB::commit();
+            } else {
+                session()->flash('error', 'Income not found');
             }
         } catch (Exception $e) {
             DB::rollBack();
@@ -292,6 +295,7 @@ class IncomeController extends Controller
 
         return redirect()->to(route('user.income.index'));
     }
+
 
     // income onboarding
     public function onboarding(Request $request)

@@ -214,30 +214,34 @@ class DefectController extends Controller
 
     public function destroy(Request $request, $slug)
     {
-
         $defect = \App\Defects::whereSlug($slug)->first();
         try {
             \DB::beginTransaction();
             if ($defect) {
-                $valid = true;
-                $message = '';
-
+                // Find and delete the related transaction
+                $transaction = \App\Transactions::where('slug', $defect->slug)->first();
+                if ($transaction) {
+                    $transaction->delete();
+                }
+    
+                // Delete the related defect products
                 foreach ($defect->defectProduct as $product) {
                     $product->delete();
                 }
-                if ($valid) {
-                    $defect->delete();
-                    session()->flash('success', 'Defect deleted');
-                    \DB::commit();
-                } else {
-                    session()->flash('error', $message);
-                }
+    
+                // Delete the defect record
+                $defect->delete();
+                session()->flash('success', 'Defect deleted');
+                \DB::commit();
+            } else {
+                session()->flash('error', 'Defect not found');
             }
         } catch (\Exception $e) {
             \DB::rollback();
             session()->flash('error', 'Something went wrong');
         }
-
+    
         return redirect()->to(route('user.shop.defects.index'));
     }
+    
 }

@@ -370,10 +370,19 @@ class SalesController extends Controller
                 $valid = true;
                 $message = '';
 
+                // Delete related SalesProduct records
                 foreach ($sale->salesProduct as $product) {
                     $product->delete();
                 }
+
                 if ($valid) {
+                    // Find and delete the related transaction
+                    $transaction = Transactions::where('slug', $sale->slug)->first();
+                    if ($transaction) {
+                        $transaction->delete();
+                    }
+
+                    // Delete the sale record
                     $sale->delete();
 
                     session()->flash('success', 'Sales deleted');
@@ -389,6 +398,7 @@ class SalesController extends Controller
 
         return redirect()->to(route('user.shop.sales.index'));
     }
+
 
     public function topSales(Request $request)
     {
