@@ -209,6 +209,7 @@ return [
     'Categories' => 'Categories',
     'Extras' => 'Extras',
     'Location' => 'Location',
+    'Location Categories' => 'Location Categories',
     'Minimum Product' => 'Minimum Product',
     'Min Product before Notification' => 'Min Product before Notification',
     'Barcode' => 'Barcode',

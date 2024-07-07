@@ -221,6 +221,11 @@ class Business extends Model
     {
         return $this->hasMany(Category::class, 'business_id')->where('type', 'expense');
     }
+
+    public function l_categories()
+    {
+        return $this->hasMany(Category::class, 'business_id')->where('type', 'location');
+    }
     // public function a_categories()
     // {
     //     return $this->hasMany(InventoryCategory::class, 'business_id')->where('type', 'asset');

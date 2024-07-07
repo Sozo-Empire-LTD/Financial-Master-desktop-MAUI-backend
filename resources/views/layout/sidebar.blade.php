@@ -155,6 +155,12 @@
                                     <span> @lang('general.Expense Categories') </span>
                                 </a>
                             </li>
+                            <li>
+                                <a href="{{ route('user.shop.categories.index') }}?type=location">
+                                    <i class="fe-airplay"></i>
+                                    <span> @lang('general.Location Categories') </span>
+                                </a>
+                            </li>
                         </ul>
                     @endif
 
@@ -330,7 +336,7 @@
                     @endphp
 
                     @if (get_b() != null && \App\Business::find(get_b()) != null)
-                        @if (\App\Business::find(get_b())->isShop() && $allowb && $allowb->allow_companies_debts === 'YES')
+                        @if ($allowb && $allowb->allow_companies_debts === 'YES')
                             <a  href="javascript: void(0);">
                                 <i class="fas fa-store"></i>
                                 <span>@lang('general.Debts & Companies')</span>

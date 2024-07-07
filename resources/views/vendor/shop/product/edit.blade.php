@@ -62,9 +62,17 @@
                     <h5 class="text-uppercase mt-0 mb-3 bg-light p-2">@lang("general.Extras")</h5>
 
                     <div class="form-group mb-3">
-                        <label for="product-price">@lang("general.Location") <span class="text-danger"></span></label>
-                        <textarea class="form-control" name="location" id="product_location" rows="5" placeholder="Please enter product Location">{{old('location')?old('location'):$item->location}}</textarea>
+                        <label for="product-location">@lang("general.Location") <span class="text-danger"></span></label>
+                        <select class="form-control" name="location" id="product_location">
+                            <option value="">Please select a location</option>
+                            @foreach($locationCategories as $category)
+                                <option value="{{ $category->name }}" {{ old('location', $item->location) == $category->name ? 'selected' : '' }}>
+                                    {{ $category->name }}
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
+
 
                     <div class="form-group mb-3">
                         <label for="product-description">@lang("general.Minimum Product")</label>

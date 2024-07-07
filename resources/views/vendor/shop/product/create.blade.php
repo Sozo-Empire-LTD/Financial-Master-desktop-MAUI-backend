@@ -46,8 +46,15 @@
                     <h5 class="text-uppercase mt-0 mb-3 bg-light p-2">@lang("general.Extras")</h5>
 
                     <div class="form-group mb-3">
-                        <label for="product-price">@lang("general.Location") <span class="text-danger"></span></label>
-                        <textarea class="form-control" name="location" id="product_location" rows="5" placeholder="@lang("vendor/shop/purchase/index.Please enter product Location")">{{old('location')}}</textarea>
+                        <label for="product-location">@lang("general.Location") <span class="text-danger"></span></label>
+                        <select class="form-control" name="location" id="product_location">
+                            <option value="">Please select a location</option>
+                            @foreach($locationCategories as $category)
+                                <option value="{{ $category->name }}">
+                                    {{ $category->name }}
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
 
                     <div class="form-group mb-3">
@@ -92,7 +99,7 @@
             <div class="col-12">
                 <div class="text-center mb-3">
                     <a href="{{route('user.shop.products.index')}}" type="button" class="btn w-sm btn-light waves-effect">@lang("general.Cancel")</a>
-                    <button type="submit" class="btn w-sm btn-success waves-effect waves-light" onclick="disableSubmitButton()>@lang("general.Save")</button>
+                    <button type="submit" class="btn w-sm btn-success waves-effect waves-light" onclick="disableSubmitButton()">@lang("general.Save") </button>
                 </div>
             </div> <!-- end col -->
         </div>
