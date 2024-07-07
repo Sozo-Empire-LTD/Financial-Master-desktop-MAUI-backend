@@ -98,14 +98,15 @@
                                             {{ isset($search['location']) && $search['location'] === '' ? 'selected' : '' }}>
                                             @lang('general.Select Location')
                                         </option>
-                                        @foreach ($locations as $location)
-                                            <option value="{{ $location }}"
-                                                {{ isset($search['location']) && $search['location'] === $location ? 'selected' : '' }}>
-                                                {{ $location }}
+                                        @foreach ($locationCategories as $location)
+                                            <option value="{{ $location->name }}"
+                                                {{ isset($search['location']) && $search['location'] == $location->id ? 'selected' : '' }}>
+                                                {{ $location->name }}
                                             </option>
                                         @endforeach
                                     </select>
                                 </div>
+
 
                                 <div class="col-md-2 mt-3 mt-md-3">
                                     <select name="category" class="selectpicker border rounded show-tick" data-size="auto" data-actions-box="true"

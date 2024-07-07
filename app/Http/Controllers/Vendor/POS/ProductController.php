@@ -48,6 +48,10 @@ class ProductController extends Controller
     {
         $search = $this->search;
 
+        $data['locationCategories'] = Category::where('business_id', get_b())
+        ->where('type', 'location')
+        ->get();
+
         $baseProductsQuery = Business::find(get_b())->products()
             ->leftJoin('sales_product', 'products.id', '=', 'sales_product.product_id')
             ->selectRaw('products.*, COALESCE(sum(sales_product.quantity),0) total')
@@ -321,6 +325,9 @@ class ProductController extends Controller
 
     public function edit(Request $request, $slug)
     {
+        $data['locationCategories'] = Category::where('business_id', get_b())
+        ->where('type', 'location')
+        ->get();
         $data['item'] = Product::whereSlug($slug)->first();
         $data['title'] = 'Edit ' . $data['item']->name;
 
@@ -408,6 +415,9 @@ class ProductController extends Controller
     public function create()
     {
         $data['title'] = 'Create Product';
+        $data['locationCategories'] = Category::where('business_id', get_b())
+        ->where('type', 'location')
+        ->get();
 
         return view('vendor.shop.product.create')->with($data);
     }

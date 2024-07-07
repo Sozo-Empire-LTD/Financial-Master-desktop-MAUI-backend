@@ -37,6 +37,9 @@ class CategoriesController extends Controller
         } elseif (\request('type') == 'expense') {
             $data['title'] = 'Expense Categories';
             $categories = Business::find(get_b())->x_categories();
+        } elseif (\request('type') == 'location') {
+            $data['title'] = 'Location Categories';
+            $categories = Business::find(get_b())->l_categories();
         } else {
             $data['title'] = 'Product Categories';
             $categories = Business::find(get_b())->categories();
@@ -104,6 +107,8 @@ class CategoriesController extends Controller
             return redirect()->to(route('user.shop.categories.index') . '?type=income')->with('success', 'Income category creates successfully!');
         } elseif (\request('type') == 'expense') {
             return redirect()->to(route('user.shop.categories.index') . '?type=expense')->with('success', 'Expense Category created successfully');
+        } elseif (\request('type') == 'location') {
+            return redirect()->to(route('user.shop.categories.index') . '?type=location')->with('success', 'Location Category created successfully');
         } else {
             return redirect()->to(route('user.shop.categories.index'))->with('success', 'Product Category created successfully');
         }

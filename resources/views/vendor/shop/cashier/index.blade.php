@@ -15,19 +15,19 @@
                                         data-target="#collapseFilter" aria-expanded="false" aria-controls="collapseFilter">
                                         <i class="mdi mdi-filter"></i>
                                     </button>
-                                    <div class="dropdown">
+                                    <div class="dropdown forth">
                                         <button class="btn btn-outline-danger px-2 btn-sm" id="resultCount"
                                             data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                             {{ $search['limit'] ?: 20 }} <i class=" ml-2 fa fa-angle-down"></i></button>
-                                        <div class="dropdown-menu w-25" aria-labelledby="resultCount">
+                                        <div class="dropdown-menu w-25 " aria-labelledby="resultCount">
                                             <a class="dropdown-item"
-                                                href="{{ route('user.shop.sales.index', ['q' => $search['q'], 'limit' => 10]) }}">10</a>
+                                                href="{{ route('user.shop.cashier.index', ['q' => $search['q'], 'limit' => 10]) }}">10</a>
                                             <a class="dropdown-item"
-                                                href="{{ route('user.shop.sales.index', ['q' => $search['q'], 'limit' => 20]) }}">20</a>
+                                                href="{{ route('user.shop.cashier.index', ['q' => $search['q'], 'limit' => 20]) }}">20</a>
                                             <a class="dropdown-item"
-                                                href="{{ route('user.shop.sales.index', ['q' => $search['q'], 'limit' => 50]) }}">50</a>
+                                                href="{{ route('user.shop.cashier.index', ['q' => $search['q'], 'limit' => 50]) }}">50</a>
                                             <a class="dropdown-item"
-                                                href="{{ route('user.shop.sales.index', ['q' => $search['q'], 'limit' => 100]) }}">100</a>
+                                                href="{{ route('user.shop.cashier.index', ['q' => $search['q'], 'limit' => 100]) }}">100</a>
                                         </div>
                                     </div>
                                 </div>
@@ -253,11 +253,7 @@
                                 {{--                        {{$k+1}} --}}
                                 {{--                    </td> --}}
                                 <td>{{ $sale->client_name }} </td>
-                                <td>
-                                    @foreach ($sale->salesProduct as $product)
-                                        {{ $product->product->name }} ,
-                                    @endforeach
-                                </td>
+                              
                                 {{--                    <td> --}}
                                 {{--                        {{$sale->created_at->format('d/m/Y')}} --}}
                                 {{--                    </td> --}}
