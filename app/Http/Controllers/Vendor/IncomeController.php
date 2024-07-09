@@ -296,6 +296,7 @@ class IncomeController extends Controller
         return redirect()->to(route('user.income.index'));
     }
 
+
     // income onboarding
     public function onboarding(Request $request)
     {

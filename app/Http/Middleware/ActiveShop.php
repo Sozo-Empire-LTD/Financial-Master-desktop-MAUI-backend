@@ -24,6 +24,10 @@ class ActiveShop
             return $next($request);
         }
 
+        if ($currentRouteName == 'user.invitation.confirm') {
+            return $next($request);
+        }
+
         $business = \App\Business::find(get_b());
 
         if ($business && $business->status == 'active' && $business->activeUser()->find(\Auth::user()->id)) {
