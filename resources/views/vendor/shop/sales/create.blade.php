@@ -246,6 +246,9 @@
             deleteAllItems();
             generateSubmissionToken();
 
+            sessionStorage.removeItem('amountGiven');
+            sessionStorage.removeItem('balance');
+
             $('#deleteAll').on('click', function() {
                 deleteAllItems();
             });
@@ -286,67 +289,74 @@
 
         }
 
+        function changeBalance(amount) {
+            let sales_total = parseFloat($('#sales_total').val());
+            let balance = parseFloat(amount) - sales_total;
+            $('#balance').val(balance);
+            
+            // Store amount given and balance in session storage
+            sessionStorage.setItem('amountGiven', amount);
+            sessionStorage.setItem('balance', balance);
+        }
+
         function print() {
             var printContents = $('#print').html();
             var thisYear = new Date().getFullYear();
             var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear + ' Sozo Empire Ltd. All Rights Reserved.</div>';
 
-
+            var amountGiven = sessionStorage.getItem('amountGiven') || 0;
+            var balance = sessionStorage.getItem('balance') || 0;
 
             w = window.open();
             w.document.write('<html><head>');
-            w.document.write(
-                '<link rel="stylesheet" href="{{ url('/assets') }}/css/bootstrap.min.css" type="text/css" />');
+            w.document.write('<link rel="stylesheet" href="{{ url('/assets') }}/css/bootstrap.min.css" type="text/css" />');
             w.document.write('<link rel="stylesheet" href="{{ url('/assets') }}/css/app.min.css" type="text/css" />');
             w.document.write('<link rel="stylesheet" href="{{ url('/assets') }}/css/xeus.css" type="text/css" />');
             w.document.write('<style> .btn,a,button{ display: none} </style>');
             w.document.write('</head><body>');
             if ($sale != null) {
-
                 w.document.write('<div class="clearfix">' +
-                    '                    <div class="float-left">' +
-                    {{--                '                        <img src="{{ url('public/image/logo-clr.png') }}" alt="" height="35">' + --}} '                    </div>' +
-                    '                    <div class="float-right">' +
-                    // '                        <h4 class="m-0 d-print-none">Sales Invoice</h4>' +
-                    '                    </div>' +
-                    '                </div>' +
-                    '' +
-                    '                <div style="font-size: 60px; font-family: monospace;"  class="row">' +
-                    '                    <div class="col-md-8">' +
-                    '                        <div class="mt-3">' +
-                    '                            <p><b>{{ \App\Business::find(get_b())->name }}</b></p>' +
-                    '                            <p><b>Address: {{ \App\Business::find(get_b())->address }}</b></p>' +
-                    '                            <p><b>Phone: {{ \App\Business::find(get_b())->phone }}</b></p>' +
-                    '                            <p><b>Date: {{ \Illuminate\Support\Carbon::now()->toDayDateTimeString() }}</b></p>' +
-                    '                        </div>' +
-                    '' +
-                    '                    </div><!-- end col -->' +
-                    '                    <div class="col-md-4">' +
-                    '                        <div class="mt-3">' +
-                    {{-- '                            <img class="d-flex align-self-center mr-3 rounded-circle" src="{{route('image.render',\App\Business::find(get_b())->logo)}}" onerror="this.onerror=null; this.src=\'{{url('/assets/images/avatar.png') }}\'"  height="120">' + --}} '                        </div>' +
-                    '                    </div><!-- end col -->' +
-                    '                    <div class="col-md-4">' +
-                    '                    </div><!-- end col -->' +
-                    '                   </div>' +
-                    '                     <div class="row">' +
-                    '                    <div style="font-size: 60px; font-family: monospace;" class="col-md-8">' +
-                    '                        <div class="mt-3">' +
-                    {{-- '                            <p><b>Shop Name: {{\App\Business::find(get_b())->name}}</b></p>' + --}} {{-- '                            <p><b>Shop Address: {{\App\Business::find(get_b())->address}}</b></p>' + --}} {{-- '                            <p><b>Shop Phone: {{\App\Business::find(get_b())->phone}}</b></p>' + --}} ' <p><b>Client: ' +
-                    $sale.client_name + '</b></p>' +
-                    '                            <p><b>Agent: {{ \Illuminate\Support\Facades\Auth::user()->first_name }} {{ \Illuminate\Support\Facades\Auth::user()->last_name }}</b></p>' +
-                    '                        </div>' +
-                    '' +
-                    '                    </div><!-- end col -->' +
-                    '                    <div class="col-md-4">' +
-                    '                        <div class="mt-3">' +
-                    {{-- '                            <img class="d-flex align-self-center mr-3 rounded-circle" src="{{route('image.render',\App\Business::find(get_b())->logo)}}" onerror="this.onerror=null; this.src=\'{{url('/assets/images/avatar.png') }}\'"  height="120">' + --}} '                        </div>' +
-                    '                    </div><!-- end col -->' +
-                    '                    <div class="col-md-4">' +
-                    '                    </div><!-- end col -->' +
-                    '                </div>')
-                {{--            w.document.write('<h2 class="mt-4">{{$title}}</h2>'); --}}
+                    '  <div class="float-left">' +
+                    '  </div>' +
+                    '  <div class="float-right">' +
+                    '  </div>' +
+                    '</div>' +
+                    '<div style="font-size: 60px; font-family: monospace;"  class="row">' +
+                    '  <div class="col-md-8">' +
+                    '    <div class="mt-3">' +
+                    '      <p><b>{{ \App\Business::find(get_b())->name }}</b></p>' +
+                    '      <p><b>Address: {{ \App\Business::find(get_b())->address }}</b></p>' +
+                    '      <p><b>Phone: {{ \App\Business::find(get_b())->phone }}</b></p>' +
+                    '      <p><b>Date: {{ \Illuminate\Support\Carbon::now()->toDayDateTimeString() }}</b></p>' +
+                    '    </div>' +
+                    '  </div><!-- end col -->' +
+                    '  <div class="col-md-4">' +
+                    '    <div class="mt-3">' +
+                    '    </div>' +
+                    '  </div><!-- end col -->' +
+                    '  <div class="col-md-4">' +
+                    '  </div><!-- end col -->' +
+                    '</div>' +
+                    '<div class="row">' +
+                    '  <div style="font-size: 60px; font-family: monospace;" class="col-md-8">' +
+                    '    <div class="mt-3">' +
+                    '      <p><b>Client: ' + $sale.client_name + '</b></p>' +
+                    '      <p><b>Agent: {{ \Illuminate\Support\Facades\Auth::user()->first_name }} {{ \Illuminate\Support\Facades\Auth::user()->last_name }}</b></p>' +
+                    '    </div>' +
+                    '  </div><!-- end col -->' +
+                    '  <div class="col-md-4">' +
+                    '    <div class="mt-3">' +
+                    '    </div>' +
+                    '  </div><!-- end col -->' +
+                    '  <div class="col-md-4">' +
+                    '  </div><!-- end col -->' +
+                    '</div>');
             }
             w.document.write(printContents);
+            w.document.write('<div style="font-size: 60px; font-family: monospace; margin-top: 20px;">' +
+                '  <p><b>Amount Given: </b>' + amountGiven + '</p>' +
+                '  <p><b>Change: </b>' + balance + '</p>' +
+                '</div>');
             w.document.write(copyrightText);
             w.document.write('</body>');
             w.document.write('<scr' + 'ipt type="text/javascript">' +
@@ -356,6 +366,7 @@
             w.focus();
             return true;
         }
+
 
         function addToCart(id, name, price, image, description, slug, max, promotion, quantity) {
             if (!hasItemOnCart(id)) {
@@ -661,11 +672,7 @@
             }
         }
 
-        function changeBalance(amount) {
-            let sales_total = $('#sales_total').val();
-            let balance = amount - sales_total;
-            $('#balance').val(balance)
-        }
+        
 
         function searchCustomer(name) {
             if (name != '') {
