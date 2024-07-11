@@ -223,7 +223,7 @@ class DefectController extends Controller
                 if ($transaction) {
                     $transaction->delete();
                 }
-                
+
                 // Delete the related defect products
                 foreach ($defect->defectProduct as $product) {
                     $product->delete();
@@ -240,8 +240,7 @@ class DefectController extends Controller
             \DB::rollback();
             session()->flash('error', 'Something went wrong');
         }
-    
+
         return redirect()->to(route('user.shop.defects.index'));
     }
-    
 }

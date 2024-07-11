@@ -48,9 +48,32 @@ class ProductController extends Controller
     {
         $search = $this->search;
 
-        $data['locationCategories'] = Category::where('business_id', get_b())
+        $catA = Category::where('business_id', get_b())
         ->where('type', 'location')
-        ->get();
+        ->get(['id', 'name']);
+
+        $catB = Product::where('shop_id', get_b())
+            ->whereNotNull('location') // Ensure location is not null
+            ->get(['id', 'location']);
+
+        $locationCategories = collect();
+
+        foreach ($catA as $cataa) {
+            $locationCategories->push((object) [
+                'id' => $cataa->id,
+                'name' => $cataa->name, // Correctly get the name from Category
+            ]);
+        }
+
+        foreach ($catB as $catbb) {
+            $locationCategories->push((object) [
+                'id' => $catbb->id,
+                'name' => $catbb->location, // Correctly get the location from Product
+            ]);
+        }
+
+        // Pass the combined data to the view
+        $data['locationCategories'] = $locationCategories;
 
         $baseProductsQuery = Business::find(get_b())->products()
             ->leftJoin('sales_product', 'products.id', '=', 'sales_product.product_id')
