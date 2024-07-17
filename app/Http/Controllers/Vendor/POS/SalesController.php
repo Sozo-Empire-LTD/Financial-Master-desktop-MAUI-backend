@@ -399,7 +399,6 @@ class SalesController extends Controller
         return redirect()->to(route('user.shop.sales.index'));
     }
 
-
     public function topSales(Request $request)
     {
         $now = Carbon::now();

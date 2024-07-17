@@ -34,7 +34,7 @@ class DashboardController extends Controller
         $data['value2'] = CurrencyConverter::convert($this->net_income($mostRecentDay->format('d/m/Y')) +
         $this->net_sales3($mostRecentDay->format('d/m/Y')));
 
-        $data['mostRecentDay']=$mostRecentDay;
+        $data['mostRecentDay'] = $mostRecentDay;
         $data['carbonStartOfWeek'] = $carbonStartOfWeek;
         $data['carbonEndOfWeek'] = $carbonEndOfWeek;
         $data['value3'] = CurrencyConverter::convert($this->net_income(Carbon::now()->startOfMonth()->format('d/m/Y')) + $this->net_sales3(Carbon::now()->startOfMonth()->format('d/m/Y')));
@@ -55,7 +55,6 @@ class DashboardController extends Controller
         return $mostRecentDay;
     }
 
-
     public function selectDay(Request $request)
     {
         $selectedDay = $request->input('selectedDay');
@@ -67,21 +66,19 @@ class DashboardController extends Controller
     private function setSelectedDay($selectedDay)
     {
         $business = Business::where('id', get_b())->first();
-    
+
         if ($business) {
             $carbonSelectedDay = Carbon::parse($selectedDay);
-    
+
             // Ensure the start week is exactly the selected day
             $business->startWeek = $carbonSelectedDay->dayOfWeek == 0 ? 7 : $carbonSelectedDay->dayOfWeek; // 1 (Monday) to 7 (Sunday)
-    
+
             // Calculate the end of the week (6 days after the start of the week)
             $business->endWeek = (($business->startWeek + 5) % 7) + 1;
-    
+
             $business->save();
         }
     }
-    
-
 
     public function net_income($date)
     {
