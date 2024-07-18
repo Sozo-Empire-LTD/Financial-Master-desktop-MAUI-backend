@@ -269,7 +269,7 @@ class ExpensesController extends Controller
     public function destroy($slug)
     {
         $expense = Expenses::whereSlug($slug)->first();
-    
+
         try {
             DB::beginTransaction();
             if ($expense) {
@@ -278,10 +278,10 @@ class ExpensesController extends Controller
                 if ($transaction) {
                     $transaction->delete();
                 }
-    
+
                 // Delete the expense record
                 $expense->delete();
-    
+
                 session()->flash('success', 'Expense deleted');
                 DB::commit();
             } else {
@@ -291,10 +291,9 @@ class ExpensesController extends Controller
             DB::rollBack();
             session()->flash('error', 'Something went wrong');
         }
-    
+
         return redirect()->to(route('user.expenses.index'));
     }
-    
 
     // expense onboarding
     public function onboarding(Request $request)
