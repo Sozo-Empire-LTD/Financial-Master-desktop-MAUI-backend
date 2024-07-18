@@ -16,6 +16,7 @@ return [
     "Invitation from" => "Invitation from",
     "Invites you to join" => "Invites you to join",
     "Join Organisation" => "Join Organisation",
+    "Deny Invitation" => "Deny Invitation",
     "All Rights Reserved" => "All Rights Reserved",
 
 ];

@@ -118,8 +118,21 @@ class UserController extends Controller
                 return back();
             }
         }
+
         $date = new DateTime();
         $invitee = User::where('email', $request->email)->first();
+
+        // Check if an invitation already exists for this user_id and business_id
+        $existingInvitation = \App\Invitation::where('user_id', $invitee->id)
+        ->where('business_id', get_b())
+        ->first();
+
+        if ($existingInvitation) {
+            $request->session()->flash('error', 'An invitation for this user already exists.');
+
+            return back();
+        }
+
         $invitation = new \App\Invitation();
         $invitation->sender_id = Auth::user()->id;
         $invitation->user_id = $invitee->id;
@@ -226,21 +239,31 @@ class UserController extends Controller
         if (!$invitation) {
             abort(404);
         }
-        if ($invitation->user_id == \Auth::user()->id) {
-            \DB::beginTransaction();
-            try {
+
+        if ($invitation->user_id != \Auth::user()->id) {
+            abort(404);
+        }
+
+        \DB::beginTransaction();
+        try {
+            if ($request->input('action') == 'confirm') {
                 \Auth::user()->confirm($invitation);
                 \DB::commit();
                 $request->session()->flash('success', 'Invitation confirmed successfully');
-
-                return redirect()->to(route('user.dashboard'));
-            } catch (\Exception $e) {
-                \DB::rollback();
-                echo $e;
+            } elseif ($request->input('action') == 'deny') {
+                $invitation->delete();
+                \DB::commit();
+                $request->session()->flash('success', 'Invitation denied successfully');
             }
-        } else {
-            abort(404);
+
+            return redirect()->to(route('user.dashboard'));
+        } catch (\Exception $e) {
+            \DB::rollback();
+            $request->session()->flash('error', 'An error occurred while processing the invitation');
+
+            return redirect()->back();
         }
+
     }
 
     public function sendInvitation($email, $data)
