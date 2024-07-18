@@ -280,7 +280,7 @@
                             .sale_price +
                             "' onchange=upDateSalePrice('" + item.id + "',this.value) class='form-control'></td>" +
                     @endif
-                "<td><input  type='number' min=1 value='" + item.quantity + "' onchange=upDateQuantity('" + item.id +
+                "<td><input  type='number' value='" + item.quantity + "' onchange=upDateQuantity('" + item.id +
                     "',this.value) class='form-control'></td>" +
                     "<td><input  type='number'  step='.01' min=1 value='" + item.quantity * item.price +
                     "' onchange=upDateQuantityPrice('" + item.id + "',this.value) class='form-control'></td>" +
