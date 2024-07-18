@@ -27,7 +27,6 @@ class ActiveShop
         if ($currentRouteName == 'user.invitation.confirm') {
             return $next($request);
         }
-        
 
         $business = \App\Business::find(get_b());
 
