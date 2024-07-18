@@ -142,9 +142,13 @@
                                             {{ App\Helpers\CurrencyConverter::convert($purchase->amount) }}
                                         </td>
                                         <td>
+                                        @if ($purchase->created_at != $purchase->updated_at)
+
                                             <i>Edited by {{ ucwords($agentUser ? $agentUser->last_name : 'N/A') }} at
-                                                {{ $purchase->created_at->format('d/m/Y H:i:s') }}</i>
-                                        </td>
+                                                {{ $purchase->updated_at->format('d/m/Y H:i:s') }}</i>
+
+                                            @endif
+                                            </td>
                                         <td>
                                       
                                             @if  (\Auth::user()->hasPermissions(get_b(), 'delete_purchases' && \Auth::user()->isAdmin()))
