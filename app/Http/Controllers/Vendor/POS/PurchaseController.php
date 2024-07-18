@@ -292,12 +292,12 @@ class PurchaseController extends Controller
             if ($purchase) {
                 $valid = true;
                 $message = '';
-    
+
                 foreach ($purchase->purchaseProduct as $purchase_product) {
                     Log::debug('$purchase');
                     Log::debug($purchase_product->product->C_quantity());
                     Log::debug('iin between');
-    
+
                     Log::debug($purchase_product->quantity);
                     if ($purchase_product->product->C_quantity() < $purchase_product->quantity) {
                         $valid = false;
@@ -306,19 +306,19 @@ class PurchaseController extends Controller
                         $purchase_product->delete();
                     }
                 }
-    
+
                 if ($valid) {
                     Log::debug('disadkadkaldk');
                     Log::debug($purchase);
-    
+
                     // Find and delete the related transaction
                     $transaction = Transactions::where('slug', $purchase->slug)->first();
                     if ($transaction) {
                         $transaction->delete();
                     }
-    
+
                     $purchase->delete();
-    
+
                     session()->flash('success', 'Purchase deleted');
                     DB::commit();
                 } else {
@@ -329,10 +329,9 @@ class PurchaseController extends Controller
             DB::rollback();
             session()->flash('error', 'Something went wrong');
         }
-    
+
         return redirect()->to(route('user.shop.purchase.index'));
     }
-    
 
     public function purchaseOrder()
     {

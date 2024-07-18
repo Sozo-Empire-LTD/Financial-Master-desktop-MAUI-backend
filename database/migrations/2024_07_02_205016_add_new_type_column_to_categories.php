@@ -2,8 +2,8 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class AddNewTypeColumnToCategories extends Migration
 {
@@ -18,7 +18,7 @@ class AddNewTypeColumnToCategories extends Migration
             $table->enum('new_type', ['income', 'expense', 'product', 'location'])->nullable();
         });
 
-        DB::statement("UPDATE categories SET new_type = type");
+        DB::statement('UPDATE categories SET new_type = type');
 
         Schema::table('categories', function (Blueprint $table) {
             $table->dropColumn('type');
@@ -37,7 +37,7 @@ class AddNewTypeColumnToCategories extends Migration
             $table->enum('old_type', ['income', 'expense', 'product'])->nullable();
         });
 
-        DB::statement("UPDATE categories SET old_type = type");
+        DB::statement('UPDATE categories SET old_type = type');
 
         Schema::table('categories', function (Blueprint $table) {
             $table->dropColumn('type');
