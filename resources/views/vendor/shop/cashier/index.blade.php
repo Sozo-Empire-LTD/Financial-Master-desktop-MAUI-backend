@@ -111,7 +111,7 @@
                                         @endphp
                                         <tr>
                                             <td>
-                                                {{ $a }}
+                                                {{ ($sales->currentPage() - 1) * $sales->perPage() + $loop->index + 1 }}
                                             </td>
                                             <td><a href="{{ route('user.shop.sales.show', $sale->slug) }}"
                                                     class="text-body font-weight-bold">{{ $sale->client_name }}</a> </td>

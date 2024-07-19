@@ -19,28 +19,28 @@ class UserController extends Controller
             'q' => null,
             'limit' => 20,
         ];
-    
+
         $users = new User();
-    
+
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
-            $users = $users->where(function($query) use ($search) {
+            $users = $users->where(function ($query) use ($search) {
                 $query->where('first_name', 'like', '%' . $search['q'] . '%')
                       ->orWhere('last_name', 'like', '%' . $search['q'] . '%');
             });
         }
-    
+
         if ($request->get('limit')) {
             $search['limit'] = $request->get('limit');
         }
-    
+
         $data['title'] = 'Users';
         $data['users'] = $users->where('root', '!=', 's_admin')->paginate($search['limit']);
         $data['search'] = $search;
-    
+
         return view('admin.users.index')->with($data);
     }
-    
+
     public function status($slug)
     {
         $user = User::whereSlug($slug)->first();

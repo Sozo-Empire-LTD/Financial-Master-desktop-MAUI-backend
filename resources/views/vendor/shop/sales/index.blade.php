@@ -47,7 +47,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="collapse {{ $search['q'] || isset($search['agent_name']) ?  'show' : '' }}" id="collapseFilter">
+                        <div class="collapse {{ $search['q'] || isset($search['agent_name']) ? 'show' : '' }}" id="collapseFilter">
                             <form action="{{ route('user.shop.sales.index') }}">
                                 <input type="hidden" name="limit" value="{{ $search['limit'] }}">
                                 <div class="row mt-3">
@@ -118,7 +118,7 @@
                                 @foreach ($sales as $k => $sale)
                                     <tr>
                                         <td>
-                                            {{ $k + 1 }}
+                                            {{ ($sales->currentPage() - 1) * $sales->perPage() + $loop->index + 1 }}
                                         </td>
                                         <td>
                                             <a href="{{ route('user.shop.sales.show', $sale->slug) }}"

@@ -118,7 +118,7 @@
                                 @foreach ($purchases as $k => $purchase)
                                     <tr>
                                         <td>
-                                            {{ $k + 1 }}
+                                        {{ ($purchases->currentPage() - 1) * $purchases->perPage() + $loop->index + 1 }}
                                         </td>
                                         <td><a href="{{ route('user.shop.purchase.show', $purchase->slug) }}"
                                                 class="text-body font-weight-bold">{{ $purchase->supplier }}</a> </td>
