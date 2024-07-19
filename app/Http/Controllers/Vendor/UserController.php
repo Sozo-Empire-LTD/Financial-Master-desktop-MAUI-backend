@@ -23,8 +23,15 @@ class UserController extends Controller
     public function __construct()
     {
         $this->middleware('auth:user');
-        $this->middleware('permission:see_users')->only(['index', 'show']);
-        $this->middleware('role:admin')->only(['index', 'show', 'add', 'activate', 'suspend']);
+
+        $this->middleware(function ($request, $next) {
+            if (!auth()->user() || !auth()->user()->hasRole(get_b(), 'admin')) {
+                $this->middleware('permission:see_users')->only(['index', 'show']);
+                $this->middleware('role:admin')->only(['index', 'show', 'add', 'activate', 'suspend']);
+            }
+
+            return $next($request);
+        })->only(['index', 'show', 'add', 'activate', 'suspend']);
     }
 
     protected $search = [

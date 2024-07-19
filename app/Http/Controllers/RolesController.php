@@ -16,10 +16,16 @@ class RolesController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('permission:create_roles', ['only' => ['create', 'save']]);
-        $this->middleware('permission:see_roles', ['only' => ['roles']]);
-        $this->middleware('permission:update_roles', ['only' => ['update', 'edit']]);
-        $this->middleware('permission:delete_roles', ['only' => ['delete']]);
+        $this->middleware(function ($request, $next) {
+            if (!auth()->user() || !auth()->user()->hasRole(get_b(), 'admin')) {
+                $this->middleware('permission:create_roles', ['only' => ['create', 'save']]);
+                $this->middleware('permission:see_roles', ['only' => ['roles']]);
+                $this->middleware('permission:update_roles', ['only' => ['update', 'edit']]);
+                $this->middleware('permission:delete_roles', ['only' => ['delete']]);
+            }
+
+            return $next($request);
+        });
     }
 
     public function permissions(Request $request, $slug = null)
@@ -157,7 +163,7 @@ class RolesController extends Controller
 
     public function save(Request $request)
     {
-        if (Auth::user()->hasPermissionTo(get_b(), 'create_roles')) {
+        if (Auth::user()->hasRole(get_b(), 'admin')) {
             $this->validate($request, [
                 'name' => 'required',
                 'content' => 'required',
@@ -196,7 +202,7 @@ class RolesController extends Controller
 
     public function update(Request $request, $slug)
     {
-        if (Auth::user()->hasPermissionTo(get_b(), 'update_roles')) {
+        if (Auth::user()->hasRole(get_b(), 'admin')) {
             //           if($slug== 'admin'){
             //               $request->session()->flash('error', "Cannot alter this role");
             //               return redirect()->back();

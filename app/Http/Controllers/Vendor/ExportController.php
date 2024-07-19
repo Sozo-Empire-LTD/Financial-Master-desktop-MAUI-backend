@@ -18,6 +18,7 @@ class ExportController extends Controller
     public function index(Request $request)
     {
         $search = [
+            'q' => null,
             'limit' => 100,
         ];
 
@@ -89,7 +90,7 @@ class ExportController extends Controller
         }
 
         $filteredProducts = $filteredProductsQuery->get();
-
+        $data['search'] = $search;
         $data['products'] = $filteredProducts->paginate($search['limit']);
         $data['title'] = 'Export Product';
 
