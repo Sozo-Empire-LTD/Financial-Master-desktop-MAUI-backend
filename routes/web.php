@@ -368,3 +368,4 @@ Route::get('/generate-sales-pdf', [ReportSettingsController::class, 'salesGenera
 
 // strays
 Route::get('/user/roles', [UserController::class, 'roles'])->name('user.roles');
+Route::post('/toggle-status', [AttendantController::class, 'toggleStatus'])->name('toggleStatus');

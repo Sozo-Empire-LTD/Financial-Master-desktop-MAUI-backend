@@ -1,4 +1,5 @@
 @extends('layout.vendor')
+
 @section('section')
     <x-bread stitle="Attendant" route="user.dashboard" :title="$title" />
 
@@ -45,45 +46,41 @@
                                     <button type="button" onclick="print()"
                                         class="btn btn-light waves-effect mb-2">@lang('general.Print')</button>
 
-                                        @php
-                                            $status = session('status', 'Paid'); // Retrieve the status from session or default to 'Paid'
-                                        @endphp
+                                    @php
+                                        $status = session('status', 'Paid'); // Retrieve the status from session or default to 'Paid'
+                                    @endphp
 
-                                        <!-- Button to toggle status -->
-                                       
-                                        <!-- Button to toggle status -->
-                                        @if ($status === 'Paid')
-                                            <a href="{{ route('toggleStatus') }}" id="toggleStatus" class="btn btn-md waves-effect waves-light bg-blue border-radius-fix mb-2 mx-2">
-                                                @lang('general.See Denied')
-                                            </a>
-                                        @else
-                                            <a href="{{ route('toggleStatus') }}" id="toggleStatus" class="btn btn-md waves-effect waves-light bg-blue border-radius-fix mb-2 mx-2">
-                                                @lang('general.See Paid')
-                                            </a>
-                                        @endif
+                                    <!-- Button to toggle status -->
+                                    @if ($status === 'Paid')
+                                        <a href="#" id="toggleStatus" class="btn btn-md waves-effect waves-light bg-blue border-radius-fix mb-2 mx-2">
+                                            @lang('general.See Denied')
+                                        </a>
+                                    @else
+                                        <a href="#" id="toggleStatus" class="btn btn-md waves-effect waves-light bg-blue border-radius-fix mb-2 mx-2">
+                                            @lang('general.See Paid')
+                                        </a>
+                                    @endif
 
-                                        <!-- JavaScript to handle status toggling and page refresh -->
-                                        <script>
-                                            document.getElementById('toggleStatus').addEventListener('click', function(event) {
-                                                event.preventDefault(); // Prevent the default behavior of the link
-                                                // Send an AJAX request to toggle the status
-                                                fetch('{{ route('toggleStatus') }}', {
-                                                    method: 'POST',
-                                                    headers: {
-                                                        'Content-Type': 'application/json',
-                                                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                                                    }
-                                                })
-                                                .then(response => response.json())
-                                                .then(data => {
-                                                    // Refresh the page
-                                                    window.location.href = window.location.href;
-                                                })
-                                                .catch(error => console.error('Error toggling status:', error));
-                                            });
-                                        </script>
-
-
+                                    <!-- JavaScript to handle status toggling and page refresh -->
+                                    <script>
+                                        document.getElementById('toggleStatus').addEventListener('click', function(event) {
+                                            event.preventDefault(); // Prevent the default behavior of the link
+                                            // Send an AJAX request to toggle the status
+                                            fetch('{{ route('toggleStatus') }}', {
+                                                method: 'POST',
+                                                headers: {
+                                                    'Content-Type': 'application/json',
+                                                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                                                }
+                                            })
+                                            .then(response => response.json())
+                                            .then(data => {
+                                                // Refresh the page
+                                                window.location.href = window.location.href;
+                                            })
+                                            .catch(error => console.error('Error toggling status:', error));
+                                        });
+                                    </script>
                                 </div>
                             </div>
                         </div>
@@ -157,9 +154,9 @@
                                 @endphp
                                 @foreach ($sales as $k => $sale)
                                     @if ($sale->status === $status)
-                                    @php
-                                        $a = $a + 1;
-                                    @endphp
+                                        @php
+                                            $a = $a + 1;
+                                        @endphp
                                         <tr>
                                             <td>
                                                 {{ $a }}

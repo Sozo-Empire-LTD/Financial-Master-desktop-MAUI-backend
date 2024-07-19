@@ -30,6 +30,7 @@
                                                 href="{{ route('user.shop.cashier.index', ['q' => $search['q'], 'limit' => 100]) }}">100</a>
                                         </div>
                                     </div>
+
                                 </div>
                             </div>
                             <div class="col-md-6 col-sm-12 mt-1 mb-1">
@@ -53,30 +54,31 @@
                             </div>
                         </div>
                         <div class="collapse {{ $search['q'] ? 'show' : '' }}" id="collapseFilter">
-                            <form action="{{ route('user.shop.sales.index') }}">
-                                <input type="hidden" name="limit" value="{{ $search['limit'] }}">
-                                <div class="row mt-3">
-                                    <div class="col-md-5">
-                                        <input type="text" name="q" value="{{ $search['q'] }}"
-                                            class="form-control m-1 w-75" placeholder="@lang('general.Type here to search')...">
-                                    </div>
+                        <form action="{{ route('user.shop.cashier.index') }}">
+                            <input type="hidden" name="limit" value="{{ $search['limit'] }}">
+                            <div class="row mt-3">
+                                <div class="col-md-5">
+                                    <input type="text" name="q" value="{{ $search['q'] }}"
+                                        class="form-control m-1 w-75" placeholder="@lang('general.Type here to search')...">
+                                </div>
 
-                                    <div class="col-md-5">
-                                        <div class="form-group mx-sm-3 mb-2">
-                                            <div class="input-group" data-date="01/01/2014" data-date-format="dd/mm/yyyy">
-                                                <input type="date" placeholder="From..." value="{{ $search['from'] }}"
-                                                    class="form-control m-1" name="from">
-                                                <span class="input-group-addon m-1 d-flex align-items-center">To</span>
-                                                <input type="date" placeholder="To..." value="{{ $search['to'] }}"
-                                                    class="form-control m-1" name="to">
-                                            </div>
+                                <div class="col-md-5">
+                                    <div class="form-group mx-sm-3 mb-2">
+                                        <div class="input-group" data-date="01/01/2014" data-date-format="dd/mm/yyyy">
+                                            <input type="date" placeholder="From..." value="{{ $search['from'] }}"
+                                                class="form-control m-1" name="from">
+                                            <span class="input-group-addon m-1 d-flex align-items-center">To</span>
+                                            <input type="date" placeholder="To..." value="{{ $search['to'] }}"
+                                                class="form-control m-1" name="to">
                                         </div>
                                     </div>
-                                    <div class="col-md-2 text-right d-flex align-items-start mb-4 mt-md-0">
-                                        <button class="btn btn-danger btn-md m-1" type="submit">@lang('general.Filter')</button>
-                                    </div>
                                 </div>
-                            </form>
+                                <div class="col-md-2 text-right d-flex align-items-start mb-4 mt-md-0">
+                                    <button class="btn btn-danger btn-md m-1" type="submit">@lang('general.Filter')</button>
+                                </div>
+                            </div>
+                        </form>
+
                         </div>
 
                     </div>
@@ -103,7 +105,7 @@
                                     $a = 0;
                                 @endphp
                                 @foreach ($sales as $k => $sale)
-                                    @if ($sale->status === 'Awaiting Approval')
+                                    
                                         @php
                                             $a = $a + 1;
                                         @endphp
@@ -185,7 +187,7 @@
 
                                             </td>
                                         </tr>
-                                    @endif
+                                   
                                 @endforeach
                                 @if ($search['q'] && $sale->user && strpos(strtolower($sale->user->name), strtolower($search['q'])) !== false)
                                     @php

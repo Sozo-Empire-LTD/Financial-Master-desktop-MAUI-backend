@@ -39,13 +39,14 @@ class AttendantController extends Controller
             'to' => Carbon::now(),
             'from' => Carbon::now()->subWeek(),
         ];
+
         $sales = Business::find(get_b())->sales();
         $salesAgents = Business::find(get_b())->sales()
-        ->where('type', 'NORMAL')
-        ->join('users', 'sales.agent_id', '=', 'users.id')
-        ->select('users.*')
-        ->distinct()
-        ->get();
+            ->where('type', 'NORMAL')
+            ->join('users', 'sales.agent_id', '=', 'users.id')
+            ->select('users.*')
+            ->distinct()
+            ->get();
 
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
@@ -135,6 +136,9 @@ class AttendantController extends Controller
             }
         }
 
+        $status = session('status', 'Paid'); // Retrieve the status from session or default to 'Paid'
+        $sales = $sales->where('status', $status);
+
         $data['agents'] = $salesAgents;
         $data['search'] = $search;
         $data['title'] = ucwords(__('general.All Sales from ')) . Carbon::make($search['from'])->format('d M, Y')
@@ -142,6 +146,15 @@ class AttendantController extends Controller
         $data['sales'] = $sales->where('type', 'NORMAL')->orderBy('updated_at', 'DESC')->paginate($search['limit']);
 
         return view('vendor.shop.attendant.index')->with($data);
+    }
+
+    public function toggleStatus()
+    {
+        $currentStatus = session('status', 'Paid');
+        $newStatus = $currentStatus === 'Paid' ? 'Denied' : 'Paid';
+        session(['status' => $newStatus]);
+
+        return response()->json(['status' => $newStatus]);
     }
 
     public function store(Request $request)

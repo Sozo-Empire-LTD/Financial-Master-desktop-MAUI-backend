@@ -64,14 +64,14 @@ class CashierController extends Controller
             $search['limit'] = $request->get('limit');
             Session::put('per_page', $request->limit);
         } else {
-            if (!empty(Session::get('per_page'))) {
+            if (Session::has('per_page')) {
                 $search['limit'] = Session::get('per_page');
             }
         }
         $data['search'] = $search;
         $data['title'] = ucwords('All Sales from ') . Carbon::make($search['from'])->format('d M, Y')
             . ' to ' . Carbon::make($search['to'])->format('d M, Y');
-        $data['sales'] = $sales->where('type', 'NORMAL')->orderBy('updated_at', 'DESC')->paginate($search['limit']);
+        $data['sales'] = $sales->where('type', 'NORMAL')->where('status', 'Awaiting Approval')->orderBy('updated_at', 'DESC')->paginate($search['limit']);
 
         return view('vendor.shop.cashier.index')->with($data);
     }
