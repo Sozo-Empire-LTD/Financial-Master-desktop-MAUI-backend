@@ -118,7 +118,7 @@
                                 @foreach ($purchases as $k => $purchase)
                                     <tr>
                                         <td>
-                                            {{ $k + 1 }}
+                                        {{ ($purchases->currentPage() - 1) * $purchases->perPage() + $loop->index + 1 }}
                                         </td>
                                         <td><a href="{{ route('user.shop.purchase.show', $purchase->slug) }}"
                                                 class="text-body font-weight-bold">{{ $purchase->supplier }}</a> </td>
@@ -142,9 +142,13 @@
                                             {{ App\Helpers\CurrencyConverter::convert($purchase->amount) }}
                                         </td>
                                         <td>
+                                        @if ($purchase->created_at != $purchase->updated_at)
+
                                             <i>Edited by {{ ucwords($agentUser ? $agentUser->last_name : 'N/A') }} at
-                                                {{ $purchase->created_at->format('d/m/Y H:i:s') }}</i>
-                                        </td>
+                                                {{ $purchase->updated_at->format('d/m/Y H:i:s') }}</i>
+
+                                            @endif
+                                            </td>
                                         <td>
                                       
                                             @if  (\Auth::user()->hasPermissions(get_b(), 'delete_purchases' && \Auth::user()->isAdmin()))

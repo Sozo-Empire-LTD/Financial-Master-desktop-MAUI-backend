@@ -22,7 +22,8 @@ class DashboardController extends Controller
 
         $selectedDayNumeric = Business::getSelectedDayNumeric();
         $carbonStartOfWeek = Carbon::now()->startOfWeek($selectedDayNumeric);
-        $carbonEndOfWeek = Carbon::now()->startOfWeek($selectedDayNumeric)->addDays(6);
+        $carbonEndOfWeek = Carbon::now();
+        $mostRecentDay = $this->getMostRecentDay($selectedDayNumeric);
 
         $business = Business::find(get_b());
         $data['business'] = $business;
@@ -30,14 +31,28 @@ class DashboardController extends Controller
 
         $data['value1'] = CurrencyConverter::convert($this->net_income(Carbon::now()->subDay()->format('d/m/Y')) + $this->net_sales2(Carbon::now()));
 
-        $data['value2'] = CurrencyConverter::convert($this->net_income($carbonStartOfWeek->subWeek()->format('d/m/Y')) +
-        $this->net_sales3($carbonEndOfWeek->subWeek()->format('d/m/Y')));
+        $data['value2'] = CurrencyConverter::convert($this->net_income($mostRecentDay->format('d/m/Y')) +
+        $this->net_sales3($mostRecentDay->format('d/m/Y')));
 
+        $data['mostRecentDay'] = $mostRecentDay;
+        $data['carbonStartOfWeek'] = $carbonStartOfWeek;
         $data['carbonEndOfWeek'] = $carbonEndOfWeek;
         $data['value3'] = CurrencyConverter::convert($this->net_income(Carbon::now()->startOfMonth()->format('d/m/Y')) + $this->net_sales3(Carbon::now()->startOfMonth()->format('d/m/Y')));
         $data['value4'] = CurrencyConverter::convert($this->net_income(Carbon::now()->startOfYear()->format('d/m/Y')) + $this->net_sales3(Carbon::now()->startOfYear()->format('d/m/Y')));
 
         return view('vendor.index')->with($data);
+    }
+
+    private function getMostRecentDay($dayOfWeek)
+    {
+        $today = Carbon::now();
+        $mostRecentDay = $today->copy()->startOfWeek()->addDays($dayOfWeek - 1);
+
+        if ($today->dayOfWeek < $dayOfWeek) {
+            $mostRecentDay->subWeek();
+        }
+
+        return $mostRecentDay;
     }
 
     public function selectDay(Request $request)
@@ -55,8 +70,11 @@ class DashboardController extends Controller
         if ($business) {
             $carbonSelectedDay = Carbon::parse($selectedDay);
 
-            $business->startWeek = (($carbonSelectedDay->dayOfWeek + 6) % 7) + 1;
-            $business->endWeek = (($carbonSelectedDay->dayOfWeek + 5) % 7 + 1);
+            // Ensure the start week is exactly the selected day
+            $business->startWeek = $carbonSelectedDay->dayOfWeek == 0 ? 7 : $carbonSelectedDay->dayOfWeek; // 1 (Monday) to 7 (Sunday)
+
+            // Calculate the end of the week (6 days after the start of the week)
+            $business->endWeek = (($business->startWeek + 5) % 7) + 1;
 
             $business->save();
         }

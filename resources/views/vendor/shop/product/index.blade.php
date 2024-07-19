@@ -99,11 +99,14 @@
                                             @lang('general.Select Location')
                                         </option>
                                         @foreach ($locationCategories as $location)
-                                            <option value="{{ $location->name }}"
-                                                {{ isset($search['location']) && $search['location'] == $location->id ? 'selected' : '' }}>
-                                                {{ $location->name }}
-                                            </option>
-                                        @endforeach
+                                            @if ($location != null)
+                                                <option value="{{ $location->name }}"
+                                                    {{ isset($search['location']) && $search['location'] == $location->id ? 'selected' : '' }}>
+                                                    {{ $location->name }}
+                                                </option>
+                                                @endif
+                                            @endforeach
+
                                     </select>
                                 </div>
 

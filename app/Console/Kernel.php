@@ -159,7 +159,7 @@ class Kernel extends ConsoleKernel
             }
         })->everyFourHours();
 
-        \Log::debug("schedule run");
+        \Log::debug('schedule run');
     }
 
     /**

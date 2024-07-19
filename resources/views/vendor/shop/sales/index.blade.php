@@ -47,7 +47,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="collapse {{ $search['q'] || isset($search['agent_name']) ?  'show' : '' }}" id="collapseFilter">
+                        <div class="collapse {{ $search['q'] || isset($search['agent_name']) ? 'show' : '' }}" id="collapseFilter">
                             <form action="{{ route('user.shop.sales.index') }}">
                                 <input type="hidden" name="limit" value="{{ $search['limit'] }}">
                                 <div class="row mt-3">
@@ -118,7 +118,7 @@
                                 @foreach ($sales as $k => $sale)
                                     <tr>
                                         <td>
-                                            {{ $k + 1 }}
+                                            {{ ($sales->currentPage() - 1) * $sales->perPage() + $loop->index + 1 }}
                                         </td>
                                         <td>
                                             <a href="{{ route('user.shop.sales.show', $sale->slug) }}"
@@ -161,8 +161,12 @@
                                             {{ App\Helpers\CurrencyConverter::convert($sale->total()) }}
                                         </td>
                                         <td>
-                                            <i>Edited by <i>{{ ucwords($agentUser ? $agentUser->last_name : 'N/A') }} at
-                                                    {{ $sale->created_at->format('d/m/Y H:i:s') }}</i>
+                                        @if ($sale->created_at->timestamp != $sale->updated_at->timestamp)
+
+                                        <i>Edited by {{ ucwords($agentUser ? $agentUser->last_name : 'N/A') }} at
+                                            {{ $sale->updated_at->format('d/m/Y H:i:s') }}</i>
+
+                                        @endif
                                         </td>
                                         <td>
                                             <button data-toggle="modal" data-target="#modals{{ $sale->id }}"

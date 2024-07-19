@@ -15,18 +15,25 @@ class UserController extends Controller
 
     public function index(Request $request)
     {
-        $search = $this->search;
+        $search = [
+            'q' => null,
+            'limit' => 20,
+        ];
+
         $users = new User();
 
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
-            $users = $users->where('firstname', 'like', '%' . $search['q'] . '%')
-                ->where('lastname', 'like', '%' . $search['q'] . '%');
+            $users = $users->where(function ($query) use ($search) {
+                $query->where('first_name', 'like', '%' . $search['q'] . '%')
+                      ->orWhere('last_name', 'like', '%' . $search['q'] . '%');
+            });
         }
 
         if ($request->get('limit')) {
             $search['limit'] = $request->get('limit');
         }
+
         $data['title'] = 'Users';
         $data['users'] = $users->where('root', '!=', 's_admin')->paginate($search['limit']);
         $data['search'] = $search;

@@ -9,12 +9,12 @@
             <div class="dropdown">
                 <button class="btn btn-outline-danger px-2 btn-sm text-nowrap" id="resultCount" data-toggle="dropdown"
                     aria-haspopup="true" aria-expanded="false">
-                    {{ 100 }} <i class=" ml-2 fa fa-angle-down"></i></button>
+                    {{ $search['limit'] ?: 100 }} <i class=" ml-2 fa fa-angle-down"></i></button>
                 <div class="dropdown-menu w-25" aria-labelledby="resultCount">
-                    <a class="dropdown-item" href="{{ route('user.shop.export_product', ['limit' => 100]) }}">100</a>
-                    <a class="dropdown-item" href="{{ route('user.shop.export_product', ['limit' => 200]) }}">200</a>
-                    <a class="dropdown-item" href="{{ route('user.shop.export_product', ['limit' => 500]) }}">500</a>
-                    <a class="dropdown-item" href="{{ route('user.shop.export_product', ['limit' => 1000]) }}">1000</a>
+                    <a class="dropdown-item" href="{{ route('user.shop.export_product', ['q' => $search['q'], 'limit' => 100]) }}">100</a>
+                    <a class="dropdown-item" href="{{ route('user.shop.export_product', ['q' => $search['q'],'limit' => 200]) }}">200</a>
+                    <a class="dropdown-item" href="{{ route('user.shop.export_product', ['q' => $search['q'],'limit' => 500]) }}">500</a>
+                    <a class="dropdown-item" href="{{ route('user.shop.export_product', ['q' => $search['q'],'limit' => 1000]) }}">1000</a>
                 </div>
             </div>
             <div>

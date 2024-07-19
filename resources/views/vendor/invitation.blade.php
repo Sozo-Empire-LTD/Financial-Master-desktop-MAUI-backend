@@ -38,13 +38,14 @@
                             </a>
                         </div>
 
-                        <form class="mt-3 text-center" method="post" action="{{route('user.invitation.confirm',$invitation->slug)}}">
+                        <form class="mt-3 text-center" method="post" action="{{ route('user.invitation.confirm', $invitation->slug) }}">
                             @csrf
-                            <h3>@lang("vendor/invitation.Invitation from") {{$invitation->business->name}}</h3>
-                            <p class="text-muted font-14 mt-2">{{$invitation->sender->first_name}} @lang("vendor/invitation.Invites you to join")
-                                {{$invitation->business->name}} to {{$invitation->message}}</p>
+                            <h3>@lang("vendor/invitation.Invitation from") {{ $invitation->business->name }}</h3>
+                            <p class="text-muted font-14 mt-2">{{ $invitation->sender->first_name }} @lang("vendor/invitation.Invites you to join")
+                                {{ $invitation->business->name }} to {{ $invitation->message }}</p>
 
-                            <button class="btn btn-block btn-pink waves-effect waves-light mt-3">@lang("vendor/invitation.Join Organisation")</button>
+                            <button type="submit" name="action" value="confirm" class="btn btn-block btn-pink waves-effect waves-light mt-3">@lang("vendor/invitation.Join Organisation")</button>
+                            <button type="submit" name="action" value="deny" class="btn btn-block btn-pink waves-effect waves-light mt-3">@lang("vendor/invitation.Deny Invitation")</button>
                         </form>
 
                     </div> <!-- end card-body -->
