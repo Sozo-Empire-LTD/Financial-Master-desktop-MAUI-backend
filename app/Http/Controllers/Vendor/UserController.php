@@ -16,9 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
-
 
 class UserController extends Controller
 {
@@ -277,11 +275,10 @@ class UserController extends Controller
 
     public function delallInv(Request $request)
     {
-       
+
         $user = \Auth::user();
         $invitation = \App\Invitation::where('user_id', $user->id)->get();
-       
-        
+
         \DB::beginTransaction();
         try {
             foreach ($invitation as $invitatin) {
@@ -296,8 +293,6 @@ class UserController extends Controller
 
         return redirect()->back();
     }
-
-
 
     public function sendInvitation($email, $data)
     {

@@ -255,7 +255,6 @@ Route::name('user.')->group(function () {
                 Route::post('/{slug}', 'update')->name('view');
                 Route::get('/invitation/{slug}', 'showInv')->name('inv.show');
                 Route::post('/invitation/{slug}', 'confirmInv')->name('invitation.confirm');
-               
 
             });
 
