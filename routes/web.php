@@ -255,6 +255,7 @@ Route::name('user.')->group(function () {
                 Route::post('/{slug}', 'update')->name('view');
                 Route::get('/invitation/{slug}', 'showInv')->name('inv.show');
                 Route::post('/invitation/{slug}', 'confirmInv')->name('invitation.confirm');
+               
 
             });
 
@@ -369,3 +370,5 @@ Route::get('/generate-sales-pdf', [ReportSettingsController::class, 'salesGenera
 // strays
 Route::get('/user/roles', [UserController::class, 'roles'])->name('user.roles');
 Route::post('/toggle-status', [AttendantController::class, 'toggleStatus'])->name('toggleStatus');
+
+Route::post('/invitations/delete-all', [VendorUserController::class, 'delallInv'])->name('invitations.delete-all');

@@ -31,8 +31,7 @@
 
                             <div class="text-center w-75 m-auto">
                                 <a href="{{ route('user.dashboard') }}">
-                                    <span><img src="{{ url('/assets/images/favicon.png') }}" alt=""
-                                            height="22"></span>
+                                    <span><img src="{{ url('/assets/images/favicon.png') }}" alt="" height="22"></span>
                                 </a>
                             </div>
                             <h3>Invitation from {{ $invitation->business->name }}</h3>
