@@ -199,9 +199,11 @@ class ReportController extends Controller
         $data['search'] = $search;
         if (!empty($request->business)) {
             $data['business'] = [];
+            $data['busdat'] = [];
 
             foreach ($request->business as $id) {
                 array_push($data['business'], $id);
+                array_push($data['busdat'], $id);
             }
         }
 

@@ -166,7 +166,7 @@
                                                     name="business[]" value="[4,1]" id="business" data-width="73%"
                                                     class="mr-0 ml-5" data-live-search-placeholder="Search">
                                                     @php
-                                                        $business_ids = $business;
+                                                        $business_ids = $busdat;
                                                     @endphp
                                                     @foreach (\Auth::user()->business()->get() as $business)
                                                         @if ($business->business_type == 2)
@@ -176,7 +176,9 @@
                                                     @endforeach
                                                 </select>
                                             </div>
+                        
                                         </div>
+                                        
                                         <button type="submit"
                                             class="btn btn-success m-2 waves-effect h-25 waves-light rounded">@lang('general.Apply Filter')</button>
                                     </div>
