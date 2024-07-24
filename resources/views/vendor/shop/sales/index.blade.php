@@ -161,12 +161,10 @@
                                             {{ App\Helpers\CurrencyConverter::convert($sale->total()) }}
                                         </td>
                                         <td>
-                                        @if ($sale->created_at->timestamp != $sale->updated_at->timestamp)
-
-                                        <i>Edited by {{ ucwords($agentUser ? $agentUser->last_name : 'N/A') }} at
-                                            {{ $sale->updated_at->format('d/m/Y H:i:s') }}</i>
-
-                                        @endif
+                                            @if ($sale->edited_date)
+                                                <i>Edited by {{ ucwords($agentUser ? $agentUser->last_name : 'N/A') }} at
+                                                    {{ \Carbon\Carbon::parse($sale->edited_date)->format('d/m/Y H:i:s') }}</i>
+                                            @endif
                                         </td>
                                         <td>
                                             <button data-toggle="modal" data-target="#modals{{ $sale->id }}"

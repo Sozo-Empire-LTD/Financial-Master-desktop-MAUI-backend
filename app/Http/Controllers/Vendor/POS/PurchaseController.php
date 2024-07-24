@@ -251,6 +251,9 @@ class PurchaseController extends Controller
                     $purchase->created_at = $request->date . ' 00:00:00';
                 }
 
+                $purchase->edited_date = now();
+                $purchase->save();
+
                 $total = 0;
                 foreach ($data as $d) {
                     $pProduct = new PurchaseProduct();
