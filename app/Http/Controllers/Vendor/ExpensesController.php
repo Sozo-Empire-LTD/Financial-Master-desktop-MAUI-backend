@@ -88,7 +88,6 @@ class ExpensesController extends Controller
         set_time_limit(0);
         DB::beginTransaction();
 
-        // for storing expenses via import
         try {
             if ($request->action) {
                 $file = $request->file('file');
@@ -103,7 +102,6 @@ class ExpensesController extends Controller
                 if (in_array(strtolower($extension), $valid_extension)) {
                     $collection = Excel::toArray(new ExpenseImport(), $file);
 
-                    // $filePath = storage_path('app/files/' . $filename);
                     $file->move(storage_path('app/files'), $filename);
 
                     foreach ($collection[0] as $expense) {
@@ -154,28 +152,36 @@ class ExpensesController extends Controller
                     Session::flash('error', 'Invalid File Extension.');
                 }
             } else {
-                //For Storing expenses using mulltiple input from cart
+                // For Storing expenses using multiple input from cart
                 try {
-                    $dData = $request->input('cart');
+                    $dData = json_decode($request->input('cart'), true);
 
                     Log::alert($dData);
 
                     if (count($dData) == 0) {
-                        return redirect()->back()->with('error', 'Add at list one expense to cart');
+                        return redirect()->back()->with('error', 'Add at least one expense to cart');
                     }
 
-                    foreach ($dData as $item) {
+                    foreach ($dData as $index => $item) {
                         // Store each cart item as a separate Expense record
                         $expense = new Expenses();
                         $expense->amount = CurrencyConverter::invert($item['amount']);
                         $expense->title = $item['title'];
                         $expense->comment = $item['comment'];
                         $date = new DateTime();
-                        $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
+                        $slug = Hash::make($item['title'] . $date->format('Y-m-d H:i:s'));
                         $expense->expenses_category = $item['category_id'];
                         $expense->slug = str_replace('/', '', $slug);
                         $expense->logged_by = Auth::user()->id;
                         $expense->business_id = get_b();
+
+                        // Handle the image upload
+                        if ($request->hasFile('images.' . $item['id'])) {
+                            $image = $request->file('images.' . $item['id']);
+                            $imageName = time() . '_' . $index . '.' . $image->getClientOriginalExtension();
+                            $image->storeAs('public/files', $imageName);
+                            $expense->image = 'files/' . $imageName;
+                        }
 
                         if ($item['date']) {
                             $expense->created_at = $item['date'];
@@ -195,7 +201,9 @@ class ExpensesController extends Controller
 
                     DB::commit();
 
-                    return response()->json(['redirect_url' => route('user.expenses.index'), 'message' => 'New Expenses saved successfully']);
+                    session()->flash('success', __('New Expenses saved successfully'));
+
+                    return response()->json(['redirect_url' => route('user.expenses.index')]);
                 } catch (Exception $e) {
                     DB::rollback();
                     echo $e;
@@ -205,7 +213,6 @@ class ExpensesController extends Controller
             DB::rollback();
 
             return redirect()->back()->withInput()->with('error', $e->getMessage());
-            // echo ($e);
         }
     }
 
