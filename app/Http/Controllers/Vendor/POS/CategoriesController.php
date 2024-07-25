@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Vendor\POS;
 
 use App\Business;
 use App\Category;
+use App\Product;
 use App\Http\Controllers\Controller;
 use DateTime;
 use Illuminate\Http\Request;
@@ -67,53 +68,54 @@ class CategoriesController extends Controller
 
     public function store(Request $request)
     {
-
+        // Validate the request
         foreach ($request->name as $k => $name) {
             $category_id = $request->input('parentCategory_' . $k);
-
+    
             $this->validate($request, [
-                'name' => [
-                    'nullable',
+                'name.' . $k => [
+                    'required',
                     Rule::unique('categories', 'name')->where(function ($query) use ($category_id) {
                         return $query->where('business_id', get_b())
                                     ->where('category_id', $category_id);
-                    })->ignore($request->category_id),
+                    }),
                 ],
-                'description' => 'nullable',
+                'description.' . $k => 'nullable',
                 'type' => 'nullable',
             ], [
-                'name.unique' => 'The combination of name and Parent already exists. Please choose a different name or Parent.',
+                'name.' . $k . '.unique' => 'The combination of name and Parent already exists. Please choose a different name or Parent.',
             ]);
         }
-
+    
+        // Store the categories
         foreach ($request->name as $k => $name) {
             if (!empty($name)) {
                 $date = new DateTime();
                 $slug = \Hash::make($name . $date->format('Y-m-d H:i:s'));
-
-                $category = Category::create([
+    
+                Category::create([
                     'name' => $name,
-                    'category_id' => $request->input('parentCategory_' . $k), // Access parent category using unique name
+                    'category_id' => $request->input('parentCategory_' . $k), // Access parent category using dynamic key
                     'business_id' => get_b(),
                     'description' => $request->description[$k],
                     'slug' => str_replace('/', '', $slug),
-                    'type' => \request('type') ? \request('type') : 'product',
+                    'type' => $request->type ? $request->type : 'product',
                     'logged_by' => \Auth::user()->id,
                 ]);
             }
         }
-
-        if (\request('type') == 'income') {
-            return redirect()->to(route('user.shop.categories.index') . '?type=income')->with('success', 'Income category creates successfully!');
-        } elseif (\request('type') == 'expense') {
+    
+        if ($request->type == 'income') {
+            return redirect()->to(route('user.shop.categories.index') . '?type=income')->with('success', 'Income category created successfully!');
+        } elseif ($request->type == 'expense') {
             return redirect()->to(route('user.shop.categories.index') . '?type=expense')->with('success', 'Expense Category created successfully');
-        } elseif (\request('type') == 'location') {
+        } elseif ($request->type == 'location') {
             return redirect()->to(route('user.shop.categories.index') . '?type=location')->with('success', 'Location Category created successfully');
         } else {
             return redirect()->to(route('user.shop.categories.index'))->with('success', 'Product Category created successfully');
         }
     }
-
+    
     public function edit(Request $request, $slug)
     {
         $data['category'] = Category::whereSlug($slug)->first();
@@ -135,9 +137,26 @@ class CategoriesController extends Controller
         $cat_type = (\request('type'));
         $data['title'] = 'Create Category';
         $data['cat_type'] = $cat_type;
-
+    
+        // Retrieve unique category IDs associated with the current shop
+        $categories_id = Category::where('business_id', get_b())
+            ->pluck('id')
+            ->unique();
+    
+        $new_category = [];
+        foreach ($categories_id as $id) {
+            $category = Category::where('id', $id)->first();
+            if ($category) {
+                array_push($new_category, $category);
+            }
+        }
+        $categories = collect($new_category);
+    
+        $data['categories'] = $categories;
+    
         return view('vendor.shop.category.create')->with($data);
     }
+    
 
     public function update(Request $request, $slug)
     {
