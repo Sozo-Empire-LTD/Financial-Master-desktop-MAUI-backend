@@ -109,7 +109,7 @@ class ProductController extends Controller
                     case 'price':
                         // Modify the query for price sorting
                         $filteredProductsQuery = $filteredProductsQuery->where(function ($query) use ($search) {
-                            $query->where('products.price', 'like', '%' . $search['q'] . '%');
+                            $query->where('products.price', '=', $search['q']);
                         });
                         break;
 
