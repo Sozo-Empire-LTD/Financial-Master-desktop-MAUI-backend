@@ -109,32 +109,30 @@ class PromotionController extends Controller
     {
         $promotion = Promotion::findOrFail($id);
 
-
         if (empty($request->percentage) && empty($request->amount)) {
             Session::flash('error', 'Either Percentage or Amount must be filled.');
 
             return back();
         }
-    
+
         $this->validate($request, [
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'start_date' => 'required|date',
             'end_date' => 'required|date|after_or_equal:start_date',
         ]);
-    
+
         $promotion->name = $request->name;
         $promotion->description = $request->description;
         $promotion->percentage = $request->percentage;
         $promotion->amount = $request->amount;
         $promotion->start_date = $request->start_date;
         $promotion->end_date = $request->end_date;
-    
+
         $promotion->save();
-    
+
         return redirect()->route('user.shop.promotions.index')->with('success', 'Promotion updated successfully.');
     }
-    
 
     public function destroy($promotion_id)
     {
