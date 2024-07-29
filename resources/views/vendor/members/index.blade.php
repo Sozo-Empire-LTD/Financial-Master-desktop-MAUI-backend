@@ -22,8 +22,24 @@
                                             class="mdi mdi-plus-circle mr-1"></i> @lang('general.Invite User') </a>
                                 @endif
                             </div>
+                            
                         </div><!-- end col-->
+                        
                     </div>
+                    <div class="row mb-2">
+                        <div class="col-sm-12 text-center">
+                            <div class="text-sm-right col-sm-12 ">
+                                @if (\Auth::user()->hasPermissionTo(get_b(), 'create_users'))
+                                    <a href="#custom-modala" class="btn btn-primary waves-effect waves-light"
+                                        data-animation="fadein" data-plugin="custommodal" data-overlaycolor="#38414a"><i
+                                            class="mdi mdi-plus-circle mr-1"></i> @lang('general.Sent Invitations') </a>
+                                @endif
+                            </div>
+                            
+                        </div><!-- end col-->
+                        
+                    </div>
+
 
                     <table id="datatable-buttons" class="table table-responsive table-striped dt-responsive nowrap">
                         <thead>
@@ -121,6 +137,38 @@
                             onclick="Custombox.modal.close();">@lang('general.Cancel')</button>
                         <button type="submit" class="btn btn-success waves-effect waves-light">Send Invitation</button>
                     </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="custom-modala" class="modal-demo">
+            <button type="button" class="close" onclick="Custombox.modal.close();">
+                <span>&times;</span><span class="sr-only">@lang('general.Close')</span>
+            </button>
+            <h4 class="custom-modal-title">Sent Invitations</h4>
+            <div class="custom-modal-text text-left">
+                <form method="post" action="{{ route('user.inv.store') }}">
+                    @csrf
+
+                    <tbody>
+                    @foreach(\App\Invitation::where('business_id', get_b())->get() as $bizmember)
+                        <tr>
+                            <td> + {{ $bizmember->invitemember->first_name }}</td>
+                            <td> | </td>
+                            <td> {{ $bizmember->invitemember->last_name }}</td>
+                            <td> | </td>
+                            <td> {{ $bizmember->invitemember->email }}</td>
+                            <td> | </td>
+                            <td> {{ $bizmember->inrole->name}}</td>
+                        </tr>
+                    @endforeach
+
+                    </tbody>
+                    
+                    <div class="text-right">
+                        <button type="button" class="btn btn-danger waves-effect waves-light m-l-10"
+                            onclick="Custombox.modal.close();">@lang('general.Cancel')</button>
+                       </div>
                 </form>
             </div>
         </div>
