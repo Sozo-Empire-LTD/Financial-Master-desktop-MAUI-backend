@@ -40,6 +40,8 @@ class Kernel extends ConsoleKernel
         $schedule->job(new CheckBusinessReports())->everySecond();
         // $schedule->job(new SendVerification())->daily();
 
+        $schedule->command('promotions:delete-expired')->daily();
+
         /*
          * Job for Automatic Generation and sending of Reports
          */
