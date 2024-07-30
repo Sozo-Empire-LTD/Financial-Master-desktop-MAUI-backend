@@ -12,29 +12,23 @@
                         <input type="hidden" name="customer" id="dataC" readonly>
                         <div class="form-group col-lg-4">
                             <label for="given" class="col-form-label">@lang('general.Amount Given')</label>
-                            <input id="given" type="text" onchange="changeBalance(this.value)" on
-                                onkeypress="changeBalance(this.value)" class="form-control" placeholder="@lang('general.Amount Given')">
+                            <input id="given" value= 0 type="text" oninput="calculateBalance()" class="form-control" placeholder="@lang('general.Amount Given')">
                         </div>
                         <div class="form-group col-lg-4">
-                            <label for="balance" class="col-form-label">@lang('general.Balance')</label>
-                            <input id="balance" readonly type="text" class="form-control"
-                                placeholder="@lang('general.Balance')">
+                            <label for="balance" class="col-form-label">@lang('general.Change')</label>
+                            <input id="balance"  readonly type="text" class="form-control" placeholder="@lang('general.Balance')">
                         </div>
                         <div class="form-group col-lg-4">
                             <label for="phone-number-1" class="col-form-label">@lang('general.Client Name')</label>
-                            <input id="customer-name" type="text" onchange="searchCustomer(this.value)" on
-                                onkeypress="searchCustomer(this.value)" name="name" class="form-control"
-                                placeholder="@lang('general.Default Client')">
+                            <input id="customer-name" type="text" oninput="searchCustomer(this.value)" name="name" class="form-control" placeholder="@lang('general.Default Client')">
                         </div>
                         <div class="form-group col-lg-4">
                             <label class="col-form-label">@lang('general.Date')</label>
-                            <input type="date" name="date" value="{{ old('date') }}"  id="basic-datepicker"
-
-                                class="form-control" placeholder="mm-dd-yyyy">
+                            <input type="date" name="date" value="{{ old('date') }}" id="basic-datepicker" class="form-control" placeholder="mm-dd-yyyy">
                         </div>
                         <div class="form-group col-lg-4">
                             <label class="col-form-label">@lang('general.Total')</label>
-                            <input type="text" id="sales_total" name="amount" class="form-control" readonly>
+                            <input type="text" id="sales_total" name="amount" class="form-control" readonly oninput="calculateBalance()">
                         </div>
                         <div id="totalall" style="display:none;" class="form-group col-lg-4">
                             <label class="col-form-label">@lang('general.Deduction')</label>
@@ -51,7 +45,6 @@
                                 <tr>
                                     <th style="width: 20%;">@lang('general.Name')</th>
                                     <th>@lang('general.Percentage')</th>
-                                    {{--                                <th>Promo Price</th> --}}
                                     <th>@lang('general.Company')</th>
                                     <th>@lang('general.Action')</th>
                                 </tr>
@@ -66,16 +59,14 @@
                             @lang('vendor/shop/transfers/index.Search Item by Name , Category or Description')
                         </p>
                         <div class="col-md-6 form-group">
-                            <input onchange="search(this.value)" on onkeypress="search(this.value)" type="text"
-                                placeholder="@lang('general.Type to search')" class="form-control">
+                            <input oninput="search(this.value)" type="text" placeholder="@lang('general.Type to search')" class="form-control">
                         </div>
 
                         <p class="col-md-6 text-muted font-13 mb-4">
                             @lang('general.Scan Qr Code')
                         </p>
                         <div class="col-md-6 form-group">
-                            <input id="qrcode" onchange="searchQr(this.value)" on onkeypress="searchQr(this.value)"
-                                type="text" placeholder="@lang('general.Scan Qr Code or Bar Code')" class="form-control">
+                            <input id="qrcode" oninput="searchQr(this.value)" type="text" placeholder="@lang('general.Scan Qr Code or Bar Code')" class="form-control">
                         </div>
                         <div class="table-responsive">
                             <table id="basic-datatable" class="table dt-responsive nowrap">
@@ -83,7 +74,6 @@
                                     <tr>
                                         <th style="width: 40%;">@lang('general.Name')</th>
                                         <th>@lang('general.Price')</th>
-                                        {{--                                <th>Promo Price</th> --}}
                                         <th>@lang('general.Quantity')</th>
                                         <th></th>
                                     </tr>
@@ -133,13 +123,9 @@
         <div class="row">
             <div class="col-12">
                 <div class="text-center mb-3">
-                    <a onclick="clearItems()" href="{{ route('user.shop.sales.index') }}" type="button"
-                        class="btn w-sm btn-light waves-effect">@lang('general.Cancel')</a>
-                        <button id="deleteAll" type="button" class="btn w-sm btn-danger waves-effect waves-light">
-                            @lang('general.Clear All')
-                        </button>
-                    <button id="submit" type="submit"
-                        class="btn w-sm btn-success waves-effect waves-light" onclick="disableSubmitButton()">@lang('general.Check out')</button>
+                    <a onclick="clearItems()" href="{{ route('user.shop.sales.index') }}" type="button" class="btn w-sm btn-light waves-effect">@lang('general.Cancel')</a>
+                    <button id="deleteAll" type="button" class="btn w-sm btn-danger waves-effect waves-light">@lang('general.Clear All')</button>
+                    <button id="submit" type="submit" class="btn w-sm btn-success waves-effect waves-light" onclick="disableSubmitButton()">@lang('general.Check out')</button>
                 </div>
             </div> <!-- end col -->
         </div>
@@ -154,10 +140,7 @@
                 <table style="font-size: 70px; font-family: monospace; " class="table table-bordered table-centered mb-0">
                     <thead class="thead-light">
                         <tr>
-                            {{--                <th>SN</th> --}}
-                            {{--                        <th>@lang("general.Client Name")</th> --}}
                             <th>@lang('general.Product')</th>
-                            {{--                <th>@lang("general.Actual Date")</th> --}}
                             <th>#</th>
                             <th>@lang('general.Price')</th>
                             <th>@lang('general.Total')</th>
@@ -174,10 +157,6 @@
                             <tr>
                                 <td>{{ $item->name }}</td>
                                 <td style="font-size: 70px; font-family: monospace; ">{{ $item->quantity }} </td>
-                                {{--                    <td> --}}
-                                {{--                        {{$item->created_at->format('d/m/Y')}} --}}
-                                {{--                    </td> --}}
-
                                 <td style="font-size: 70px; font-family: monospace; ">
                                     @php
                                         $total += $item->price * $item->quantity;
@@ -227,7 +206,6 @@
                         @endif
                     </tbody>
                 </table>
-
             </div>
         </div>
     @endif
@@ -238,7 +216,7 @@
     <script>
         topProducts();
         searchString = '';
-        var searchValue = null
+        var searchValue = null;
         var $sale = {!! json_encode($sale) !!};
         var gCustomer = null;
         $(document).ready(function() {
@@ -263,7 +241,6 @@
             if (!isFormSubmitted) {
                 isFormSubmitted = true;
                 const submitButton = document.getElementById('submit');
-               
                 submitButton.innerHTML = 'Processing...'; // Optionally change the button text to indicate processing
                 submitButton.closest('form').submit(); // Ensure the form is still submitted
             }
@@ -278,24 +255,29 @@
         sessionStorage.setItem('customers', JSON.stringify(customers));
         if ($sale != null) {
             sessionStorage.setItem('cart', JSON.stringify([]));
-            print()
+            print();
         }
         refresh();
         refreshCustomers();
-        // console.log($sale)
 
         function clearItems() {
             sessionStorage.setItem('items', JSON.stringify([]));
-
         }
 
-        function changeBalance(amount) {
-            let sales_total = parseFloat($('#sales_total').val());
-            let balance = parseFloat(amount) - sales_total;
+        function calculateBalance() {
+            let amountGiven = parseFloat($('#given').val());
+            let total = parseFloat($('#sales_total').val());
+            let balance = amountGiven - total;
+
+            // If balance is NaN, set it to 0
+            if (isNaN(balance)) {
+                balance = 0;
+            }
+
             $('#balance').val(balance);
-            
+
             // Store amount given and balance in session storage
-            sessionStorage.setItem('amountGiven', amount);
+            sessionStorage.setItem('amountGiven', amountGiven);
             sessionStorage.setItem('balance', balance);
         }
 
@@ -367,12 +349,10 @@
             return true;
         }
 
-
         function addToCart(id, name, price, image, description, slug, max, promotion, quantity) {
             if (!hasItemOnCart(id)) {
-
                 var isStockBorrowAllowed = {!! a_borrow() ? 'true' : 'false' !!};
-               if(isStockBorrowAllowed){
+                if(isStockBorrowAllowed){
                     if (quantity > 0 ){
                         var cart = {};
                         cart.id = id;
@@ -390,46 +370,39 @@
                     }else{
                         alert('Product "' + name + '" is out of stock.');
                     }
-               }else{
-                        var cart = {};
-                        cart.id = id;
-                        cart.name = name;
-                        cart.price = promotion;
-                        cart.image = image;
-                        cart.slug = slug;
-                        cart.quantity = 1;
-                        cart.max = max;
-                        cart.description = description;
-                        let items = JSON.parse(sessionStorage.getItem('cart'));
-                        items.push(cart);
-                        sessionStorage.setItem('cart', JSON.stringify(items));
-                        refresh();
-               }
-                
-                  
-               
-
-            } else {
-
+                } else {
+                    var cart = {};
+                    cart.id = id;
+                    cart.name = name;
+                    cart.price = promotion;
+                    cart.image = image;
+                    cart.slug = slug;
+                    cart.quantity = 1;
+                    cart.max = max;
+                    cart.description = description;
+                    let items = JSON.parse(sessionStorage.getItem('cart'));
+                    items.push(cart);
+                    sessionStorage.setItem('cart', JSON.stringify(items));
+                    refresh();
+                }
             }
         }
 
         function setCustomer(item) {
-            let id = item.id
-            let name = item.name
-            let percentage = item.percentage
+            let id = item.id;
+            let name = item.name;
+            let percentage = item.percentage;
             let customer = {};
             customer.id = id;
-            customer.name = name
-            customer.percentage = percentage
+            customer.name = name;
+            customer.percentage = percentage;
 
             gCustomer = JSON.stringify(customer);
             $('#dataC').val(gCustomer);
             sessionStorage.setItem('customers', JSON.stringify([]));
-            $("#customer-name").val(customer.name)
-            refresh()
-            refreshCustomers()
-
+            $("#customer-name").val(customer.name);
+            refresh();
+            refreshCustomers();
         }
 
         // function checkPromo()
@@ -439,15 +412,15 @@
             const index = items.findIndex(x => x.id == item);
             var isStockBorrowAllowed = {!! a_borrow() ? 'true' : 'false' !!};
             
-                if (input <= 0) {
+            if (input <= 0) {
                 if (index !== undefined) {
                     items.splice(index, 1);
                 }
-                } else {
+            } else {
                 if (index !== undefined) {
                     items[index].quantity = input;
                 }
-                }
+            }
            
             sessionStorage.setItem('cart', JSON.stringify(items));
             refresh();
@@ -461,12 +434,11 @@
         function removeItem(id) {
             cart = JSON.parse(sessionStorage.getItem('cart'));
             let item_index = cart.map((product) => {
-                return product.id
+                return product.id;
             }).indexOf(`${id}`);
-            cart.splice(item_index, 1)
+            cart.splice(item_index, 1);
             sessionStorage.setItem('cart', JSON.stringify(cart));
             refresh();
-
         }
 
         function refresh() {
@@ -503,9 +475,9 @@
 
                 total += (item.quantity * item.price);
             }
-            let customer = JSON.parse(gCustomer)
+            let customer = JSON.parse(gCustomer);
             if (customer != null && customer.percentage != 'null') {
-                total_removed = Math.floor(Number(customer.percentage) / 100 * total)
+                total_removed = Math.floor(Number(customer.percentage) / 100 * total);
                 payed = total - total_removed;
                 $('#total_removed').val(total_removed);
                 $('#payed').val(payed);
@@ -516,6 +488,8 @@
                 $('#sales_body').html(html);
                 $('#sales_total').val(total);
                 $('#dataV').val(sessionStorage.getItem('cart'));
+                calculateBalance(); // Recalculate balance after refreshing total
+                
                 if (cart.length == 0 || totalQuantity() == 0) {
                     if (!$('#deleteAll').hasClass('d-none')) {
                         $('#deleteAll').addClass('d-none');
@@ -540,8 +514,7 @@
                 if (!hasItemOnCart(item.id)) {
                     name = item.name;
                     html += '<tr>' +
-                        '<td><img class="rounded-circle mr-3" src="' + item.image + '" width="32" height="32" />' + item
-                        .name + '</td>' +
+                        '<td><img class="rounded-circle mr-3" src="' + item.image + '" width="32" height="32" />' + item.name + '</td>' +
                         '<td>' + item.price + '</td>' +
                         // '<td>'+promos(item)+'</td>' +
                         '<td>' + item.quantity + '</td>' +
@@ -549,9 +522,8 @@
                         '<span onclick=addToCart("' + item.id + '","' + item.name.replace(/ /g, "&nbsp;") + '","' + item.price + '","","","","' + item.quantity + '","' + promos(item) + '","' + item.quantity +
                         '") class="btn btn-sm btn-primary rounded-circle">+</span>' +
                         '</td>' +
-                        '</tr>'
+                        '</tr>';
                 }
-
             }
 
             if (items.length == 0) {
@@ -573,7 +545,7 @@
                     '<td>' +
                     '<span onclick=setCustomer(item) class="btn btn-sm btn-primary rounded-circle"><i class="mdi mdi-check"></i></span>' +
                     '</td>' +
-                    "</tr>"
+                    "</tr>";
             }
             $('#customers').html(html);
         }
@@ -583,7 +555,7 @@
                 let promo = item.promotions[0];
                    
                 // Check if the promotion has an end date and if it has already passed
-                   if (promo.end_date && new Date(promo.end_date) < new Date()) {
+                if (promo.end_date && new Date(promo.end_date) < new Date()) {
                     // The promotion has ended, so return the original price
                     return item.price;
                 }
@@ -599,16 +571,16 @@
         function calculator(price, promo) {
             if (promo) {
                 if (promo.percentage && Number(promo.percentage) > 0) {
-
-                    return price - (Math.ceil(promo.percentage / 100 * price))
+                    return price - (Math.ceil(promo.percentage / 100 * price));
                 } else {
                     if (price - promo.amount <= 0)
-                        return 0
+                        return 0;
                     else
-                        return price - promo.amount
+                        return price - promo.amount;
                 }
-            } else
-                return price
+            } else {
+                return price;
+            }
             // refresh()
         }
 
@@ -647,9 +619,9 @@
         }
 
         function search(name) {
-            clearItems()
+            clearItems();
             if (name != '') {
-                searchString = name
+                searchString = name;
                 searchValue = $.ajax({
                     type: "GET",
                     url: "{{ route('search.saleproduct') }}",
@@ -662,8 +634,7 @@
                         items = response.data;
 
                         if (response.query == searchString) {
-                            sessionStorage.setItem('items', JSON.stringify(
-                                items));
+                            sessionStorage.setItem('items', JSON.stringify(items));
                             refresh();
                         }
                     },
@@ -671,8 +642,6 @@
                 });
             }
         }
-
-        
 
         function searchCustomer(name) {
             if (name != '') {
@@ -688,8 +657,7 @@
                     success: function(response) {
                         let html = "";
                         items = response.data;
-                        sessionStorage.setItem('customers', JSON
-                            .stringify(items));
+                        sessionStorage.setItem('customers', JSON.stringify(items));
                         refreshCustomers();
                     },
                     error: function(e) {}
@@ -698,8 +666,7 @@
         }
 
         function searchQr(name) {
-
-            clearItems()
+            clearItems();
             if (name != '') {
                 $.ajax({
                     type: "GET",
@@ -712,16 +679,11 @@
                     success: function(response) {
                         let html = "";
                         items = response.data;
-                        sessionStorage.setItem('items', JSON.stringify(
-                            items));
+                        sessionStorage.setItem('items', JSON.stringify(items));
                         let final_price = promos(response.data[0]);
                         refresh();
-                        addToCart(response.data[0].id, response.data[0]
-                            .name, promos(response.data[0]),
-                            response
-                            .data[0].image, '', '', response.data[0]
-                            .quantity, final_price);
-                        document.getElementById('qrcode').value = ''
+                        addToCart(response.data[0].id, response.data[0].name, promos(response.data[0]), response.data[0].image, '', '', response.data[0].quantity, final_price);
+                        document.getElementById('qrcode').value = '';
                     },
                     error: function(e) {}
                 });
@@ -729,7 +691,7 @@
         }
 
         function topProducts() {
-            clearItems()
+            clearItems();
             $.ajax({
                 type: "GET",
                 url: "{{ route('top.product') }}",
@@ -740,8 +702,7 @@
                 success: function(response) {
                     let html = "";
                     items = response.data;
-                    sessionStorage.setItem('items', JSON.stringify(
-                        items));
+                    sessionStorage.setItem('items', JSON.stringify(items));
                     refresh();
                 },
                 error: function(e) {}

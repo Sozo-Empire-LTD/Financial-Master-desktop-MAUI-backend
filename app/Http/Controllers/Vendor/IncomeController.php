@@ -16,7 +16,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -84,7 +83,6 @@ class IncomeController extends Controller
         set_time_limit(0);
         DB::beginTransaction();
 
-        // for storing expenses via import
         try {
             if ($request->action) {
                 $file = $request->file('file');
@@ -116,21 +114,20 @@ class IncomeController extends Controller
                         $catId = $category ? $category->id : null;
 
                         if ($catId === null) {
-                            // If category doesn't exist, create a new one
                             $date = new DateTime();
                             $slug = Hash::make($categoryName . $date->format('Y-m-d H:i:s'));
 
                             $newCategory = Category::create([
                                 'name' => $categoryName,
-                                'category_id' => null, // You may set the parent category ID if applicable
+                                'category_id' => null,
                                 'business_id' => $businessId,
-                                'description' => 'Description for the new category', // You may customize this
+                                'description' => 'Description for the new category',
                                 'slug' => str_replace('/', '', $slug),
                                 'type' => $categoryType,
                                 'logged_by' => Auth::user()->id,
                             ]);
 
-                            $catId = $newCategory->id; // Assign the ID of the new category
+                            $catId = $newCategory->id;
                         }
 
                         $date = new DateTime();
@@ -150,31 +147,32 @@ class IncomeController extends Controller
                     Session::flash('error', 'Invalid File Extension.');
                 }
             } else {
-                //For Storing income using mulltiple input from cart
                 try {
-
-                    $dData = $request->input('cart');
-
-                    Log::alert($dData);
-
-                    Log::info($dData);
+                    $dData = json_decode($request->input('cart'), true);
 
                     if (count($dData) == 0) {
-                        return redirect()->back()->with('error', 'Add at list one expense to cart');
+                        return redirect()->back()->with('error', 'Add at least one income to cart');
                     }
 
-                    foreach ($dData as $item) {
-                        // Store each cart item as a separate Expense record
+                    foreach ($dData as $index => $item) {
                         $income = new Income();
                         $income->amount = CurrencyConverter::invert($item['amount']);
                         $income->title = $item['title'];
                         $income->comment = $item['comment'];
                         $date = new DateTime();
-                        $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
+                        $slug = Hash::make($item['title'] . $date->format('Y-m-d H:i:s'));
                         $income->income_category = $item['category_id'];
                         $income->slug = str_replace('/', '', $slug);
                         $income->logged_by = Auth::user()->id;
                         $income->business_id = get_b();
+
+                        // Handle the image upload
+                        if ($request->hasFile('images.' . $item['id'])) {
+                            $image = $request->file('images.' . $item['id']);
+                            $imageName = time() . '_' . $item['id'] . '.' . $image->getClientOriginalExtension();
+                            $image->storeAs('public/files', $imageName);
+                            $income->image = 'files/' . $imageName;
+                        }
 
                         if ($item['date']) {
                             $income->created_at = $item['date'];
@@ -182,25 +180,25 @@ class IncomeController extends Controller
 
                         $income->save();
 
-                        // Store a corresponding Transaction record
                         $transaction = new Transactions();
                         $transaction->amount = CurrencyConverter::invert($item['amount']);
                         $transaction->business_id = get_b();
                         $transaction->logged_by = Auth::user()->id;
-                        $transaction->type_id = 4; // Assuming 3 represents expense type
-                        $transaction->slug = $income->slug; // Make sure Expense model has a slug property
+                        $transaction->type_id = 4; // Assuming 3 represents income type
+                        $transaction->slug = $income->slug; // Make sure Income model has a slug property
                         $transaction->save();
                     }
 
                     DB::commit();
 
-                    session()->flash('success', __('code.Sales saved successfully'));
+                    session()->flash('success', __('New Incomes saved successfully'));
 
-                    return response()->json(['redirect_url' => route('user.income.index'), 'message' => 'New Incomes saved successfully']);
+                    return response()->json(['redirect_url' => route('user.income.index')]);
 
                 } catch (Exception $e) {
                     DB::rollback();
-                    echo $e;
+
+                    return redirect()->back()->withInput()->with('error', $e->getMessage());
                 }
             }
         } catch (Exception $e) {

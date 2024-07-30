@@ -15,4 +15,14 @@ class Invitation extends Model
     {
         return $this->belongsTo('App\Business', 'business_id');
     }
+
+    public function invitemember()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function inrole()
+    {
+        return $this->belongsTo(Roles::class, 'role_id');
+    }
 }

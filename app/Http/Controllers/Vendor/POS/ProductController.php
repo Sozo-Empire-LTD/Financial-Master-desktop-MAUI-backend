@@ -109,7 +109,7 @@ class ProductController extends Controller
                     case 'price':
                         // Modify the query for price sorting
                         $filteredProductsQuery = $filteredProductsQuery->where(function ($query) use ($search) {
-                            $query->where('products.price', 'like', '%' . $search['q'] . '%');
+                            $query->where('products.price', '=', $search['q']);
                         });
                         break;
 
@@ -513,12 +513,23 @@ class ProductController extends Controller
         $item = Product::whereSlug($slug)->first();
         $user = Auth::user();
 
-        if ($item->purchase->count() > 0 || $item->sale->count() > 0 || $item->type->count() > 0) {
+        if (!$item) {
+            session()->flash('error', 'Product not found');
+
+            return redirect()->back();
+        }
+
+        // Ensure that purchase, sale, and type relationships are checked properly
+        $hasPurchases = $item->purchase ? $item->purchase->count() > 0 : false;
+        $hasSales = $item->sale ? $item->sale->count() > 0 : false;
+        $hasTypes = $item->type ? $item->type->count() > 0 : false;
+
+        if ($hasPurchases || $hasSales || $hasTypes) {
             if ($user->hasPermissions(get_b(), ['delete_transactions', 'delete_product'])) {
                 $item->delete();
                 session()->flash('success', 'Product soft deleted successfully by admin');
             } else {
-                session()->flash('error', 'Can not delete this product, it has some saved transactions');
+                session()->flash('error', 'Cannot delete this product, it has some saved transactions');
             }
         } else {
             if ($user->hasPermissions(get_b(), 'delete_product')) {

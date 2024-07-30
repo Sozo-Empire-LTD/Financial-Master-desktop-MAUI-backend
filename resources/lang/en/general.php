@@ -126,6 +126,7 @@ return [
     'Select Role' => 'Select Role',
     'Message' => 'Message',
     'Send Invitation' => 'Send Invitation',
+    'Sent Invitations' => 'Sent Invitations',
     'Change Role' => 'Change Role',
 
     // Income
@@ -300,6 +301,7 @@ return [
     '# Of Members' => '# Of Members',
     'Amount Given' => 'Amount Given',
     'Balance' => 'Balance',
+    'Change' => 'Change',
     'Cashier' => 'Cashier',
     'Cashier Name' => 'Cashier Name',
     'Soft delete' => 'Soft delete',

@@ -56,6 +56,8 @@
                                         <th style="width: 10%">Promotion</th>
                                         <th style="width: 10%">Actual Price</th>
                                         <th style="width: 10%">Final Price</th>
+                                        <th>Start Date</th>
+                                        <th>End Date</th>
                                         <th style="width: 10%" class="text-right">@lang('general.Action')</th>
                                     </tr>
                                 </thead>
@@ -80,6 +82,8 @@
                                                     <td>{{ $product->price - $promotion->amount }}</td>
                                                 @endif
                                             @endif
+                                            <td>{{\Carbon\Carbon::parse($promotion->start_date)->format('d/m/Y')}}</td>
+                                            <td>{{\Carbon\Carbon::parse($promotion->end_date)->format('d/m/Y')}}</td>
                                             <td>
                                                 <button data-toggle="modal" data-target="#modals{{ $promotion->id }}"
                                                     class="btn btn-outline-light action-icon text-red">

@@ -273,6 +273,27 @@ class UserController extends Controller
 
     }
 
+    public function delallInv(Request $request)
+    {
+
+        $user = \Auth::user();
+        $invitation = \App\Invitation::where('user_id', $user->id)->get();
+
+        \DB::beginTransaction();
+        try {
+            foreach ($invitation as $invitatin) {
+                $invitatin->delete();
+            }
+            \DB::commit();
+            $request->session()->flash('success', 'All invitations deleted successfully');
+        } catch (\Exception $e) {
+            \DB::rollback();
+            $request->session()->flash('error', 'An error occurred while deleting the invitations');
+        }
+
+        return redirect()->back();
+    }
+
     public function sendInvitation($email, $data)
     {
         try {
