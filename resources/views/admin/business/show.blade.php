@@ -38,6 +38,7 @@
                         <br>
                         <br>
 
+                        @if(\App\Business::find($org->id)->isShop())
                         <form id="rateChangeForm" action="{{ route('admin.business.rate.update', $org->id) }}" method="post">
                             @csrf
                             @method('POST')
@@ -71,6 +72,7 @@
                             </select>
 
                         </form>
+                        @endif
                         <form id="allowCompaniesDebtsForm" action="{{ route('admin.business.allowcomdebts.update', $org->id) }}" method="post">
                             @csrf
 
