@@ -61,6 +61,8 @@
                                     <th>@lang('general.Name')</th>
                                     <th>Percentage</th>
                                     <th>Amount</th>
+                                    <th>Start Date</th>
+                                    <th>End Date</th>
                                     <th># Products</th>
                                     <th style="width: 125px;">@lang('general.Action')</th>
                                 </tr>
@@ -85,6 +87,8 @@
                                         @else
                                             <td>{{ App\Helpers\CurrencyConverter::convert($promotion->amount) }}</td>
                                         @endif
+                                        <td>{{\Carbon\Carbon::parse($promotion->start_date)->format('d/m/Y')}}</td>
+                                        <td>{{\Carbon\Carbon::parse($promotion->end_date)->format('d/m/Y')}}</td>
                                         <td>{{ count($promotion->products) }}</td>
                                         <td>
                                         @if (\Auth::user()->hasPermissions(get_b(), 'delete_promotion' && \Auth::user()->isAdmin()))

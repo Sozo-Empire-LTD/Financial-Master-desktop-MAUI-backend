@@ -22,7 +22,7 @@
 
                     <div class="form-group mb-3">
                         <label for="product-description">@lang("vendor/shop/purchase/index.Promotion Description")</label>
-                        <textarea class="form-control" name="description" id="product-description" rows="5" placeholder="@lang("general.Please enter description")">{{old('description')}}</textarea>
+                        <textarea class="form-control" name="description" id="product-description" rows="5" placeholder="@lang('general.Please enter description')">{{old('description')}}</textarea>
                     </div>
 
 

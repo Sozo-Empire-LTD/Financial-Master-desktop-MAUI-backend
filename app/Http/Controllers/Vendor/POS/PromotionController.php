@@ -105,20 +105,33 @@ class PromotionController extends Controller
         return view('vendor.shop.promotions.edit')->with($data);
     }
 
-    public function update(Request $request, $promotion_id)
+    public function update(Request $request, $id)
     {
+        $promotion = Promotion::findOrFail($id);
 
-        $promotion = $this->shows($promotion_id);
         if (empty($request->percentage) && empty($request->amount)) {
             Session::flash('error', 'Either Percentage or Amount must be filled.');
 
             return back();
         }
-        $promotion->fill($request->all());
-        $promotion->save();
-        session()->flash('success', 'Promotion Updated ');
 
-        return redirect()->back();
+        $this->validate($request, [
+            'name' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'start_date' => 'required|date',
+            'end_date' => 'required|date|after_or_equal:start_date',
+        ]);
+
+        $promotion->name = $request->name;
+        $promotion->description = $request->description;
+        $promotion->percentage = $request->percentage;
+        $promotion->amount = $request->amount;
+        $promotion->start_date = $request->start_date;
+        $promotion->end_date = $request->end_date;
+
+        $promotion->save();
+
+        return redirect()->route('user.shop.promotions.index')->with('success', 'Promotion updated successfully.');
     }
 
     public function destroy($promotion_id)
