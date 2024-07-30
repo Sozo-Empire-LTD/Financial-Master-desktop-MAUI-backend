@@ -60,72 +60,76 @@
      </li>
 
      @if (\Auth::user()->invitations->count() > 0)
-         <li class="dropdown notification-list">
-             <a class="nav-link dropdown-toggle  waves-effect waves-light" data-toggle="dropdown" href="#"
-                 role="button" aria-haspopup="false" aria-expanded="false">
-                 <i class="fe-bell noti-icon"></i>
-                 <span
-                     class="badge badge-danger rounded-circle noti-icon-badge">{{ \Auth::user()->invitations->count() + count($unread) }}</span>
-             </a>
-             <div class="dropdown-menu dropdown-menu-right dropdown-lg">
-                 <div class="dropdown-item noti-title">
-                     <h5 class="m-0">
-                         <span class="float-right">
-                             <a href="/notifications/mark_all" class="text-dark">
-                                 <small>Clear All</small>
-                             </a>
-                         </span>
+        <li class="dropdown notification-list">
+            <a class="nav-link dropdown-toggle waves-effect waves-light" data-toggle="dropdown" href="#"
+                role="button" aria-haspopup="false" aria-expanded="false">
+                <i class="fe-bell noti-icon"></i>
+                <span
+                    class="badge badge-danger rounded-circle noti-icon-badge">{{ \Auth::user()->invitations->count() + count($unread) }}</span>
+            </a>
+            <div class="dropdown-menu dropdown-menu-right dropdown-lg">
+                <div class="dropdown-item noti-title">
+                    <h5 class="m-0">
+                        <span class="float-right">
+                        <form method="post" action="{{ route('invitations.delete-all') }}">
+                         @csrf
+                        <button type="submit" style="background:none;border:none;padding:0;color:red;">
+                                <small>Clear All</small>
+                            </button>
+                            <i class="fi-trash"></i>
+                        </form>
+                        </span>
+                        
+                        Notification
+                    </h5>
+                </div>
 
-                         Notification
-                     </h5>
-                 </div>
+                <div class="slimscroll noti-scroll">
+                    @foreach (\Auth::user()->invitations()->orderBy('created_at', 'DESC')->paginate(6) as $inv)
+                        <a href="{{ route('user.inv.show', $inv->slug) }}" class="dropdown-item notify-item active">
+                            <div class="notify-icon">
+                                <img src="{{ route('image.render', $inv->sender->photo) }}"
+                                    class="img-fluid rounded-circle" alt="" />
+                            </div>
+                            <p class="notify-details">{{ ucwords($inv->sender->first_name) }}
+                                {{ ucwords($inv->sender->last_name) }}</p>
+                            <p class="text-muted mb-0 user-msg">
+                                <small>{{ $inv->message }}</small>
+                            </p>
+                        </a>
+                    @endforeach
+                    @foreach ($unread as $new_notification)
+                        <?php
+                        $notification = (object) $new_notification->data;
+                        ?>
+                        <a data-toggle="tooltip" data-placement="left" title="{{ $notification->message_content }}"
+                            onclick="markAsRead('{{ $new_notification->id }}')" href="{{ $notification->link }}"
+                            class="dropdown-item notify-item active">
+                            @if ($notification->notification_type == 'expired')
+                                <div class="notify-icon">
+                                    <i class="fe-clock text-red"></i>
+                                </div>
+                            @else
+                                <div class="notify-icon">
+                                    <i class="mdi mdi-cart-outline text-red"></i>
+                                </div>
+                            @endif
 
-                 <div class="slimscroll noti-scroll">
-                     @foreach (\Auth::user()->invitations()->orderBy('created_at', 'DESC')->paginate(6) as $inv)
-                         <a href="{{ route('user.inv.show', $inv->slug) }}" class="dropdown-item notify-item active">
-                             <div class="notify-icon">
-                                 <img src="{{ route('image.render', $inv->sender->photo) }}"
-                                     class="img-fluid rounded-circle" alt="" />
-                             </div>
-                             <p class="notify-details">{{ ucwords($inv->sender->first_name) }}
-                                 {{ ucwords($inv->sender->last_name) }}</p>
-                             <p class="text-muted mb-0 user-msg">
-                                 <small>{{ $inv->message }}</small>
-                             </p>
-                         </a>
-                     @endforeach
-                     @foreach ($unread as $new_notification)
-                         <?php
-                         $notification = (object) $new_notification->data;
-                         ?>
-                         <a data-toggle="tooltip" data-placement="left" title="{{ $notification->message_content }}"
-                             onclick="markAsRead('{{ $new_notification->id }}')" href="{{ $notification->link }}"
-                             class="dropdown-item notify-item active">
-                             @if ($notification->notification_type == 'expired')
-                                 <div class="notify-icon">
-                                     <i class="fe-clock text-red"></i>
-                                 </div>
-                             @else
-                                 <div class="notify-icon">
-                                     <i class="mdi mdi-cart-outline text-red"></i>
-                                 </div>
-                             @endif
+                            <p class="notify-details">{{ $notification->message_content }}</p>
+                        </a>
+                    @endforeach
+                </div>
 
-                             <p class="notify-details">{{ $notification->message_content }}</p>
-                         </a>
-                     @endforeach
+                <!-- All-->
+                <a href="javascript:void(0);" class="dropdown-item text-center text-primary notify-item notify-all">
+                    View all
+                    <i class="fi-arrow-right"></i>
+                </a>
 
-                 </div>
+            </div>
+        </li>
+    @endif
 
-                 <!-- All-->
-                 <a href="javascript:void(0);" class="dropdown-item text-center text-primary notify-item notify-all">
-                     View all
-                     <i class="fi-arrow-right"></i>
-                 </a>
-
-             </div>
-         </li>
-     @endif
 
      <li class="dropdown notification-list">
          <a class="nav-link dropdown-toggle nav-user mr-0 waves-effect waves-light" data-toggle="dropdown"
