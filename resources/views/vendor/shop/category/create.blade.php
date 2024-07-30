@@ -93,11 +93,11 @@
                     "        <label for='parent-category'> Parent Category  <span class='text-danger'>*</span></label>" +
                     "       <select class='form-control' name='parentCategory_" + i + "' id='parent-category" + i + "' onchange='updateParentCategory(" + i + ", this.value)'>"+
                     "            <option value='null'>Select Parent Category</option>";
-                // Loop to add options for parent categories
-                @foreach (\App\InventoryCategory::where('type', $cat_type)->get() as $category_type)
-                html += "<option value='{{ $category_type->id }}' id='category'>{{ $category_type->name }}</option>";
-                @endforeach
-                html += "        </select>" +
+                                // Loop to add options for parent categories
+                                @foreach ($categories as $category_type)
+                                html += "<option value='{{ $category_type->id }}' id='category'>{{ $category_type->name }}</option>";
+                                @endforeach
+                                html += "        </select>" +
                     "    </div>" +
                     "</div>" + // End of Parent Category section div
                     "</div>"; // End of row
