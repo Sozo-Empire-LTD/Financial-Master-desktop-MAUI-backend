@@ -126,6 +126,7 @@ return [
     'Select Role' => 'Select Role',
     'Message' => 'Message',
     'Send Invitation' => 'Send Invitation',
+    'Sent Invitations' => 'Sent Invitations',
     'Change Role' => 'Change Role',
 
     // Income
