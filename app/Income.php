@@ -17,6 +17,7 @@ class Income extends Model
         'business_id',
         'title',
         'created_at',
+        'image',
     ];
 
     public function category()

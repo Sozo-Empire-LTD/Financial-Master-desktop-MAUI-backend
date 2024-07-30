@@ -3,12 +3,13 @@
 @section('section')
     <x-bread stitle="Income" route="user.income.index" :title="$title" />
 
-    <form onkeydown="return event.key != 'Enter';" method="put" action="#">
+    <form onkeydown="return event.key != 'Enter';" method="put" action="#" enctype="multipart/form-data">
         <div class="row">
             @csrf
             {{-- Form entry --}}
             <div class="col-xl-5 order-xl-1 order-2x" id="form_body">
                 <div class="card-box mb-2" id="expenses_form">
+                    
                     <div class="form-group">
                         <label for="example-select">@lang('general.Income Category')</label>
                         <select class="form-control" name="liabilities_category" id="example-select">
@@ -45,6 +46,13 @@
                         <textarea class="form-control" name="comment" id="textarea" rows="5"></textarea>
                     </div>
 
+                    <div class="form-group">
+                        <label for="image">@lang('general.Image')</label>
+                         <div class="mt-3">
+                        <input type="file" name="image" id="image" class="dropify" data-max-file-size="1M" />
+                    </div>
+</div>
+
                     <div class="row">
                         <div class="col-xl-5">
                             <div class="text-start mb-2 mt-3">
@@ -77,6 +85,7 @@
                                         <th>@lang('general.Amount') ({{ App\Helpers\CurrencyConverter::getCurrencyCode() }})</th>
                                         <th>@lang('general.Date')</th>
                                         <th>@lang('general.Note')</th>
+                                        <th>@lang('general.Image')</th>
                                         <th style="width: 125px;">@lang('general.Action')</th>
 
                                     </tr>
@@ -111,62 +120,67 @@
 
 @section('script')
     <script>
-        $(document).ready(function() {
+       $(document).ready(function() {
+           
             let cart = [];
+            let imageStore = {};
+            renderCart(cart);
+            sessionStorage.removeItem("cart");
 
-            // Event handler for "Add to Cart" button click
             $("#add-to-cart").click(function() {
-                // Retrieve the form data
                 let category = $("#example-select option:selected").text();
                 let category_id = $("#example-select option:selected").val();
-                let title = $("#title").val() || category; // Use category name as title if title is empty
+                let title = $("#title").val() || category;
                 let amount = $("#amount").val();
                 let date = $("#date").val();
                 let comment = $("#textarea").val();
+                let image = $("#image")[0].files[0];
 
-                // Validate the form data before adding to the cart
-                if (category && amount && date) { // Title and comment are not required
-                    // Create a new cart item object
+                if (category && amount && date) {
+                    let id = Date.now();
+
+                    // Store the image with the unique identifier
+                    if (image) {
+                        imageStore[id] = image;
+                    }
+
                     let item = {
+                        id: id,
                         category: category,
                         category_id: category_id,
                         title: title,
                         amount: amount,
                         date: date,
-                        comment: comment || '' // Allow empty comment
+                        comment: comment || '',
+                        image: image ? URL.createObjectURL(image) : null
                     };
 
-                    // Add the item to the cart array
                     cart.push(item);
-
-                    // Store the updated cart in sessionStorage
                     sessionStorage.setItem("cart", JSON.stringify(cart));
-
-                    // Render the cart
                     renderCart(cart);
 
-                    // Clear the form fields
                     $("#example-select").val("");
                     $("#title").val("");
                     $("#amount").val("");
                     $("#date").val("");
                     $("#textarea").val("");
+                    $("#image").val("");
                 } else {
                     alert("Please fill in all required fields before adding to the cart.");
                 }
             });
 
-            // Event handler for deleting items from the cart
             $(document).on("click", ".delete-item", function() {
                 let index = $(this).data("index");
-                cart.splice(index, 1);
+                let item = cart.splice(index, 1)[0];
+                delete imageStore[item.id];
                 renderCart(cart);
                 sessionStorage.setItem("cart", JSON.stringify(cart));
             });
 
-            // Event handler for clearing all items from the cart
             $("#deleteAll").click(function() {
                 cart = [];
+                imageStore = {};
                 renderCart(cart);
                 sessionStorage.removeItem("cart");
             });
@@ -182,50 +196,43 @@
                         "<td>" + item.amount + "</td>" +
                         "<td>" + item.date + "</td>" +
                         "<td>" + item.comment + "</td>" +
+                        "<td>" + (item.image ? "<img src='" + item.image + "' alt='No Image' width='50' />" : "No Image") + "</td>" +
                         "<td><button class='btn btn-outline-light text-red delete-item' data-index='" + i +
                         "'><span>@php echo __('general.Delete') @endphp</span> <i class='mdi mdi-trash-can'></i></button></td>" +
                         "</tr>";
                 }
                 $("#income_body").html(html);
 
-                if ($('#income_body') === null) {} else {
-                    $('#income_body').html(html);
-                    if (cart.length == 0) {
-                        if (!$('#deleteAll').hasClass('d-none')) {
-                            $('#deleteAll').addClass('d-none');
-                        }
-                        if (!$('#submit').hasClass('d-none')) {
-                            $('#submit').addClass('d-none');
-                        }
-                    } else {
-                        if ($('#deleteAll').hasClass('d-none')) {
-                            $('#deleteAll').removeClass('d-none');
-                        }
-                        if ($('#submit').hasClass('d-none')) {
-                            $('#submit').removeClass('d-none');
-                        }
-                    }
+                if (cart.length == 0) {
+                    $('#deleteAll').addClass('d-none');
+                    $('#submit').addClass('d-none');
+                } else {
+                    $('#deleteAll').removeClass('d-none');
+                    $('#submit').removeClass('d-none');
                 }
             }
 
             console.log(cart);
 
-            $(document).on('click', '#submit', function() {
-                // Retrieve the form data
-                let formData = {
-                    '_token': $('input[name="_token"]').val(),
-                    'cart': cart
-                };
+            $(document).on('click', '#submit', function(event) {
+                event.preventDefault();
+                let formData = new FormData();
+                formData.append('_token', $('input[name="_token"]').val());
+                formData.append('cart', JSON.stringify(cart));
+
+                Object.keys(imageStore).forEach((id) => {
+                    formData.append('images[' + id + ']', imageStore[id]);
+                });
 
                 $.ajax({
                     type: "POST",
                     url: "{{ route('user.shop.income.store') }}",
-                    dataType: 'JSON',
                     data: formData,
-
+                    processData: false,
+                    contentType: false,
                     success: function(response) {
                         if (response.redirect_url) {
-                            alert(response.message);
+                          
                             window.location.href = response.redirect_url;
                         }
                     },
@@ -234,9 +241,7 @@
                         alert('An error occurred while saving the incomes. Please try again.');
                     }
                 });
-
             });
-
         });
     </script>
 @endsection
