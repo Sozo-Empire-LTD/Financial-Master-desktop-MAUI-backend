@@ -126,16 +126,17 @@ class ExportController extends Controller
 
         $products = \App\Product::whereIn('id', $request->product)->get();
         $file_pointer = fopen('php://memory', 'w');
-        $curr = CurrencyConverter::getCurrencyCode();
+
         // set column header
         $column_header = [
             '#',
             'Name',
-            "Price {$curr}",
+            'Price',
             'Category_id',
             'Quantity',
             'Description',
             'Image',
+            'currency',
             'Code',
             'Location',
             'max',
@@ -143,6 +144,7 @@ class ExportController extends Controller
             'signal',
             'expires_on',
             'cost_price',
+
         ];
         $delimiter = ',';
 
@@ -157,6 +159,7 @@ class ExportController extends Controller
                 ->where('id', $product->category_id)
                 ->first();
             $catz = $cat->name;
+            $curr = CurrencyConverter::getCurrencyCode() ?? 'XAF';
             $lineData = [
                 $counter,
                 $product->name,
@@ -165,6 +168,7 @@ class ExportController extends Controller
                 $request->quantity ? $product->C_quantity() : 0,
                 $product->description ? $product->description : ' ',
                 $product->image,
+                $curr,
             ];
             fputcsv($file_pointer, $lineData, $delimiter);
             $counter++;
