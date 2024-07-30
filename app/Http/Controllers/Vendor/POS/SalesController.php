@@ -322,6 +322,9 @@ class SalesController extends Controller
                     $sale->created_at = $request->date . ' 00:00:00';
                 }
 
+                $sale->edited_date = now();
+                $sale->save();
+
                 foreach ($sale->salesProduct as $product) {
                     $product->delete();
                 }
@@ -333,6 +336,7 @@ class SalesController extends Controller
                     $pProduct->quantity = $d->quantity;
                     if ($request->date) {
                         $pProduct->created_at = $request->date . ' 00:00:00';
+
                     }
                     if ($d->quantity > Product::find($d->id)->C_quantity()) {
                         return redirect()->back()->with('error', 'Something Went wrong, refresh page and try again');
