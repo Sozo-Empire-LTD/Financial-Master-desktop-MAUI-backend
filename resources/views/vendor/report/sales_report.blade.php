@@ -166,6 +166,7 @@
                                                     name="business[]" value="[4,1]" id="business" data-width="73%"
                                                     class="mr-0 ml-5" data-live-search-placeholder="Search">
                                                     @php
+                                                    
                                                         $business_ids = $busdat;
                                                     @endphp
                                                     @foreach (\Auth::user()->business()->get() as $business)
