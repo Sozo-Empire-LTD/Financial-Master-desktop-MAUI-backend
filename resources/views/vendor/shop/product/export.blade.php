@@ -31,7 +31,7 @@
                     <tr>
                         <th scope="col">@lang('general.Select Product')</th>
                         <th scope="col">@lang('general.Image')</th>
-                        <th scope="col">@lang('general.Price') ({{ App\Helpers\CurrencyConverter::getCurrencyCode() }})</th>
+                        <th scope="col">@lang('general.Price')</th>
                         <th scope="col">@lang('general.Quantity')</th>
                         <th scope="col">@lang('general.QrCode')</th>
                     </tr>

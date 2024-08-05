@@ -115,10 +115,87 @@
             </div> <!-- end col -->
         </div>
     </form>
+    <!-- Hidden Print Section -->
+    <div class="d-none">
+        <div id="print" class="table-responsive print-content">
+            <div style="font-size: 70px; font-weight: bold; font-family: monospace;">
+                =======================================
+            </div>
+            <table style="font-size: 70px; font-family: monospace;" class="table table-bordered table-centered mb-0">
+                <thead class="thead-light">
+                    <tr>
+                        <th>@lang('general.Category')</th>
+                        <th>@lang('general.Title')</th>
+                        <th>@lang('general.Amount')</th>
+                        <th>@lang('general.Date')</th>
+                        <th>@lang('general.Note')</th>
+                    </tr>
+                    <tr>
+                        <th colspan="5">--------------------------------------</th>
+                    </tr>
+                </thead>
+                <tbody id="print_body">
+                    <!-- Print body content will be inserted here -->
+                </tbody>
+            </table>
+            <div style="font-size: 70px; font-family: monospace; margin-top: 20px;">
+                <p><b>@lang('general.Total'): <span id="total_amount"></span></b></p>
+            </div>
+            <div style="font-size: 70px; font-weight: bold; font-family: monospace;">
+                =======================================
+            </div>
+        </div>
+    </div>
+
 @endsection
 
 @section('script')
     <script>
+        function renderPrintContent(cart) {
+            let printHtml = "";
+            let totalAmount = 0;
+
+            for (let i = 0; i < cart.length; i++) {
+                let item = cart[i];
+                printHtml += "<tr>" +
+                    "<td>" + item.category + "</td>" +
+                    "<td>" + item.title + "</td>" +
+                    "<td>" + item.amount + "</td>" +
+                    "<td>" + item.date + "</td>" +
+                    "<td>" + item.comment + "</td>" +
+                    "</tr>";
+                totalAmount += parseFloat(item.amount);
+            }
+
+            $("#print_body").html(printHtml);
+            $("#total_amount").text(totalAmount.toFixed(2)); // Display the total amount
+        }
+
+        function printReceipt() {
+            var printContents = $('#print').html();
+            var thisYear = new Date().getFullYear();
+            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear + ' Your Company. All Rights Reserved.</div>';
+
+            w = window.open();
+            w.document.write('<html><head>');
+            w.document.write('<link rel="stylesheet" href="{{ url('/assets') }}/css/bootstrap.min.css" type="text/css" />');
+            w.document.write('<link rel="stylesheet" href="{{ url('/assets') }}/css/app.min.css" type="text/css" />');
+            w.document.write('<style> .btn,a,button{ display: none} </style>');
+            w.document.write('</head><body>');
+            w.document.write(printContents);
+            w.document.write('<div style="font-size: 60px; font-family: monospace; margin-top: 20px;">');
+            w.document.write('</div>');
+            w.document.write(copyrightText);
+            w.document.write('</body>');
+            w.document.write('<scr' + 'ipt type="text/javascript">' +
+                'window.onload = function() { window.print(); window.close(); };' + '</sc' + 'ript>');
+            w.document.write('</html>');
+            w.document.close();
+            w.focus();
+            return true;
+        }
+
+
        $(document).ready(function() {
             let cart = [];
             let imageStore = {};
@@ -233,6 +310,8 @@
                           
                             window.location.href = response.redirect_url;
                         }
+                        renderPrintContent(cart); // Populate print section with cart items
+                        printReceipt();
                     },
                     error: function(e) {
                         console.log(e);

@@ -147,12 +147,12 @@
             }
         }
 
-        function addToCart(id, name, price, sale_price, image, description, slug, max) {
+        function addToCart(id, name, cost_price, sale_price, image, description, slug, max) {
             if (!hasItemOnCart(id)) {
                 var cart = {};
                 cart.id = id;
                 cart.name = name;
-                cart.price = price;
+                cart.cost_price = cost_price;
                 cart.sale_price = sale_price;
                 cart.image = image;
                 cart.slug = slug;
@@ -203,7 +203,7 @@
                 }
             } else {
                 if (index !== undefined) {
-                    items[index].price = input / items[index].quantity;
+                    items[index].cost_price = input / items[index].quantity;
                 }
             }
             sessionStorage.setItem('purchase', JSON.stringify(items));
@@ -232,7 +232,7 @@
             const index = items.findIndex(x => x.id == item);
             if (input == 0) {} else {
                 if (index !== undefined) {
-                    items[index].price = input;
+                    items[index].cost_price = input;
                 }
             }
             sessionStorage.setItem('purchase', JSON.stringify(items));
@@ -270,7 +270,7 @@
                 item = cart[i];
                 html += "<tr>" +
                     "<td class='first-col'>" + item.name.replace(/ /g, "&nbsp;") + "</td>" +
-                    "<td><input  type='number'  step='.01' min=0 value='" + item.price + "' onchange=upDatePrice('" + item
+                    "<td><input  type='number'  step='.01' min=0 value='" + item.cost_price + "' onchange=upDatePrice('" + item
                     .id + "',this.value) class='form-control second-col'></td>" +
                     @if (\Auth::user()->hasPermissions(get_b(), 'update_sales'))
                         "<td class='third-col'><input type='number' step='.01' min=0 value='" + item.sale_price +
@@ -282,7 +282,7 @@
                     @endif
                 "<td><input  type='number' value='" + item.quantity + "' onchange=upDateQuantity('" + item.id +
                     "',this.value) class='form-control'></td>" +
-                    "<td><input  type='number'  step='.01' min=1 value='" + item.quantity * item.price +
+                    "<td><input  type='number'  step='.01' min=1 value='" + item.quantity * item.cost_price +
                     "' onchange=upDateQuantityPrice('" + item.id + "',this.value) class='form-control'></td>" +
 
                     // "<td>"+( item.quantity * item.price)+"</td>" +
@@ -294,7 +294,7 @@
 
                     "</tr>"
 
-                total += (item.quantity * item.price);
+                total += (item.quantity * item.cost_price);
             }
 
             $('#purchase_body').html(html);
@@ -332,12 +332,12 @@
                     html += '<tr>' +
                         '<td><img class="rounded-circle mr-3" src="' + item.image + '" height="32" />' + item.name +
                         '</td>' +
-                        '<td>' + item.price + '</td>' +
+                        '<td>' + item.cost_price + '</td>' +
                         '<td>' + item.sale_price + '</td>' +
                         '<td>' + item.quantity + '</td>' +
                         '<td>' +
                         '<span onclick=addToCart("' + item.id + '","' + item.name.replace(/ /g, "&nbsp;") + '","' + item
-                        .price + '","' + item.sale_price + '","","","","' + item.quantity +
+                        .cost_price + '","' + item.sale_price + '","","","","' + item.quantity +
                         '") class="btn btn-sm btn-primary rounded-circle">+</span>' +
                         '</td>' +
                         '</tr>'
@@ -438,7 +438,7 @@
                         // console.log('response.data');
                         sessionStorage.setItem('items', JSON.stringify(items));
                         refresh();
-                        addToCart(response.data[0].id, response.data[0].name, response.data[0].price, response
+                        addToCart(response.data[0].id, response.data[0].name, response.data[0].cost_price, response
                             .data[0].sale_price, response
                             .data[0].image, '', '', response.data[0].quantity)
                         document.getElementById('qrcode').value = ''

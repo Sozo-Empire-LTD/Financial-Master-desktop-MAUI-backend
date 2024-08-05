@@ -333,6 +333,7 @@ class ProductController extends Controller
             $input['code'] = $request->code;
             $input['signal'] = $request->signal;
             $input['price'] = CurrencyConverter::invert($request->price);
+            $input['cost_price'] = CurrencyConverter::invert($request->cost_price);
 
             if ($request->file('image') != null) {
                 $image = explode('/', $request->image->store('public/files'))[1];
@@ -468,6 +469,7 @@ class ProductController extends Controller
         }
         $item->name = $request->name;
         $item->price = CurrencyConverter::invert(round($request->price, 2));
+        $item->cost_price = CurrencyConverter::invert(round($request->cost_price, 2));
         $item->description = $request->description;
         $item->category_id = $request->category;
         $item->min = $request->min;

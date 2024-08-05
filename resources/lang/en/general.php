@@ -30,6 +30,7 @@ return [
     'Main' => 'Main',
     'Edit' => 'Edit',
     'Price' => 'Price',
+    'Cost Price' => 'Cost Price',
     'Sales Price' => 'Sales Price',
     'Purchase Price' => 'Purchase Price',
     'Category' => 'Category',

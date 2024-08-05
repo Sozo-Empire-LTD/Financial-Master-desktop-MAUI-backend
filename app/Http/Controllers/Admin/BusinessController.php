@@ -86,6 +86,18 @@ class BusinessController extends Controller
         return redirect()->back()->with('success', 'Accounting updated successfully!');
     }
 
+    public function updateReports(Request $request, $id)
+    {
+        $orgsid = $id;
+
+        DB::table('business_allow')->updateOrInsert(
+            ['business_id' => $orgsid],
+            ['see_reports' => $request->input('see_reports')]
+        );
+
+        return redirect()->back()->with('success', 'Reports updated successfully!');
+    }
+
     public function updateCompaniesDebtsAllow(Request $request, $id)
     {
         $orgsid = $id;

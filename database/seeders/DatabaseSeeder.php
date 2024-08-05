@@ -18,8 +18,8 @@ class DatabaseSeeder extends Seeder
         $this->call(PermissionSeeder::class);
         $this->call(CurrencySeeder::class);
         // $this->call(InventoryCategoriesSeeder::class);
-        $this->call(IntervalSeeder::class);
-        $this->call(ReportSettings::class);
+        // $this->call(IntervalSeeder::class);
+        // $this->call(ReportSettings::class);
         // $this->call(TransactionTypesTableSeeder::class);
         $this->call(RolesSeeder::class);
         $this->call(BuisnessSeeder::class);
@@ -28,6 +28,7 @@ class DatabaseSeeder extends Seeder
         $this->call(BuisnessUserRole::class);
         $this->call(BuisnessUser::class);
         $this->call(UserPermissionSeeder::class);
-        $this->call(TransactionTypeSeeder::class);
+        // $this->call(TransactionTypeSeeder::class);
+        $this->call(UpdateCostPriceSeeder::class);
     }
 }

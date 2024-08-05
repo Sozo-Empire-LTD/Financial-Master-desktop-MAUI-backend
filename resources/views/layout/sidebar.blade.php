@@ -167,7 +167,11 @@
                 </li>
 
                 <li style="width: 100vh" class="mm-active" id="sidebar-menu">
+                    @php
+                        $allowb = \App\BusinessAllow::where('business_id', get_b())->first();
+                    @endphp
                     @if (get_b() != null && \Auth::user()->hasPermissions(get_b(), 'see_reports') && \App\Business::find(get_b()) != null)
+                        @if ($allowb && $allowb->see_reports=== 'YES')
                         <a href="javascript: void(0);" class="buttz-menu-mobile">
                             <i class="fas fa-book"></i>
                             <span>@lang('general.Reports')</span>
@@ -253,6 +257,7 @@
                                 </a>
                             </li>
                         </ul>
+                    @endif
                     @endif
 
                 </li>

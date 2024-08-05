@@ -21,7 +21,7 @@
 
                     <div class="form-group mb-3">
                         <label for="product-description">@lang("general.Please enter description")</label>
-                        <textarea class="form-control" name="description" id="product-description" rows="5" placeholder=@lang("general.Please enter description")>{{old('description')?old('description'):$item->description}}</textarea>
+                        <textarea class="form-control" name="description" id="product-description" rows="5" placeholder='@lang("general.Please enter description")'>{{old('description')?old('description'):$item->description}}</textarea>
                     </div>
 
                     <div class="form-group mb-3">
@@ -35,22 +35,22 @@
                     </div>
 
                     <div class="form-group mb-3">
-                        <label for="product-price">@lang("general.Sales Price") <span class="text-danger">*</span></label>
+                        <label for="product-s-price">@lang("general.Sales Price") <span class="text-danger">*</span></label>
                         <input type="text" 
-                            value="{{ old('price') ? App\Helpers\CurrencyConverter::convert(old('price')) : App\Helpers\CurrencyConverter::convert($item->price) }}"
+                            value="{{ old('s_price') ? App\Helpers\CurrencyConverter::convert(old('s_price')) : App\Helpers\CurrencyConverter::convert($item->s_price) }}"
                             class="form-control" 
-                            name="price" 
-                            id="product-price" 
+                            name="s_price" 
+                            id="product-s-price" 
                             placeholder="Enter amount">
                     </div>
 
                     <div class="form-group mb-3">
                         <label for="product-price">@lang("general.Purchase Price") <span class="text-danger">*</span></label>
                         <input type="text" 
-                            value="{{ old('price') ? App\Helpers\CurrencyConverter::convert(old('price')) : App\Helpers\CurrencyConverter::convert($item->price) }}"
+                            value="{{ old('cost_price') ? App\Helpers\CurrencyConverter::convert(old('cost_price')) : App\Helpers\CurrencyConverter::convert($item->cost_price) }}"
                             class="form-control"
-                            name="price"
-                            id="product-price"
+                            name="cost_price"
+                            id="product-p-price"
                             placeholder="Enter amount">
                     </div>
                 </div> <!-- end card-box -->

@@ -89,9 +89,20 @@
                             @csrf
 
                             <label for="accounting">Can Access Accounting?</label>
-                            <select name="accounting" id="allow_debts" onchange="submitAccountingForm()">
+                            <select name="accounting" id="allow_accounting" onchange="submitAccountingForm()">
                                 <option value="NO" {{ isset($businessallow) && $businessallow->accounting === 'NO' ? 'selected' : '' }}>NO</option>
                                 <option value="YES" {{ isset($businessallow) && $businessallow->accounting === 'YES' ? 'selected' : '' }}>YES</option>
+
+                            </select>
+
+                        </form>
+                        <form id="seeReportsForm" action="{{ route('admin.business.reports.update', $org->id) }}" method="post">
+                            @csrf
+
+                            <label for="see_reports">Can Access Reports?</label>
+                            <select name="see_reports" id="see_reports" onchange="submitseeReportsForm()">
+                                <option value="NO" {{ isset($businessallow) && $businessallow->see_reports === 'NO' ? 'selected' : '' }}>NO</option>
+                                <option value="YES" {{ isset($businessallow) && $businessallow->see_reports === 'YES' ? 'selected' : '' }}>YES</option>
 
                             </select>
 
@@ -273,6 +284,10 @@
         }
         function submitAccountingForm() {
             document.getElementById('accountingForm').submit();
+        }
+
+        function submitseeReportsForm() {
+            document.getElementById('seeReportsForm').submit();
         }
     </script>
 @endsection
