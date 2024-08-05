@@ -13,7 +13,7 @@
                                     <input type="date" name="date" value="{{ $date }}" id="basic-datepicker"
                                         class="form-control" placeholder="yyyy-mm-dd">
                                 </div>
-                                <div class="input-group mx-sm-2 mb-2">
+                                <div style="width: 50%;" class="input-group mx-sm-2 mb-2">
                                     <select class="selectpicker show-tick border border-4 rounded" multiple
                                         data-style="btn-white text-dark" data-live-search="true" data-witdth="50px"
                                         data-live-search-placeholder="Search" name="business[]" value="[4,1]"
@@ -29,7 +29,7 @@
                                     </select>
                                 </div>
                                 <button class="btn btn-success waves-effect align-items-center waves-light form-control"
-                                    style="width: 10%;">@lang('general.Get')</button>
+                                    style="width: 50%;">@lang('general.Get')</button>
                             </form>
                         </div>
                         <div class="col-lg-6">

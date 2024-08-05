@@ -41,11 +41,7 @@ class ReportController extends Controller
             'date_filter_type' => $request->get('date_filter_type', 'range'),
             'business' => $request->get('business', [get_b()]),
         ];
-        $data['business'] = $search['business'];
-
-        if (!empty($request->business)) {
-            $data['business'] = $request->business;
-        }
+        $data['business'] = get_b();
 
         $expenses = Business::find(get_b())->expenses();
 
@@ -112,11 +108,7 @@ class ReportController extends Controller
             'business' => $request->get('business', [get_b()]),
         ];
 
-        $data['business'] = $search['business'];
-
-        if (!empty($request->business)) {
-            $data['business'] = $request->business;
-        }
+        $data['business'] = get_b();
 
         $incomes = Business::find(get_b())->incomes();
 
@@ -182,6 +174,7 @@ class ReportController extends Controller
         $data['value3'] = $this->net_sales3(Carbon::now()->startOfMonth()->toDateString(), $now);
 
         $data['business'] = [get_b()];
+        $data['busdat'] = [get_b()];
         $products = Product::whereIn('shop_id', $data['business']);
 
         if (!empty($request->from)) {
