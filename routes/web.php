@@ -61,6 +61,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('stockborrow/{status}', [BusinessController::class, 'updateStockBorrow'])->name('stockborrow.update');
             Route::post('companies_debts/{status}', [BusinessController::class, 'updateCompaniesDebtsAllow'])->name('allowcomdebts.update');
             Route::post('accounting/{status}', [BusinessController::class, 'updateAccounting'])->name('accounting.update');
+            Route::post('reporting/{status}', [BusinessController::class, 'updateReports'])->name('reports.update');
             Route::get('{status}', [BusinessController::class, 'status'])->name('status');
             Route::get('', [BusinessController::class, 'index'])->name('all');
             Route::post('update/shop_member/', [BusinessController::class, 'update_business_members'])->name('update_member');

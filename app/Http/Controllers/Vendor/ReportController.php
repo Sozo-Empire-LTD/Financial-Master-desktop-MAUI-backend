@@ -8,6 +8,7 @@ use App\Expenses;
 use App\Http\Controllers\Controller;
 use App\Income;
 use App\Product;
+use App\BusinessAllow;
 use App\PurchaseProduct;
 use App\SalesProduct;
 use App\TransactionType;
@@ -20,7 +21,20 @@ class ReportController extends Controller
 {
     public function __construct()
     {
+        $this->middleware(function ($request, $next) {
+            $businessId = get_b(); // Get the currently logged-in business ID
+    
+            $businessAllow = BusinessAllow::where('business_id', $businessId)->first();
+    
+            if ($businessAllow && $businessAllow->see_reports === 'YES') {
+                return $next($request);
+            }
+    
+            abort(403, 'You Do Not Have Permission.');
+        });
+
         $this->middleware('permission:see_reports');
+        
     }
 
     /**
