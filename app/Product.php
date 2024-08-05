@@ -27,6 +27,7 @@ class Product extends Model
         'min',
         'max',
         'signal',
+        'cost_price',
     ];
 
     public function purchaseOrder()

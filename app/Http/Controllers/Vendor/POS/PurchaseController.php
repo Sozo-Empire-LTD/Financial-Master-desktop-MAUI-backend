@@ -152,12 +152,13 @@ class PurchaseController extends Controller
                 $pProduct->product_id = $d->id;
                 $pProduct->quantity = $d->quantity;
                 $pProduct->expires_on = $d->expires_on;
-                $pProduct->price = CurrencyConverter::invert($d->price);
+                $pProduct->price = CurrencyConverter::invert($d->cost_price);
                 if ($request->date) {
                     $pProduct->created_at = $request->date;
                 }
                 $pProduct->save();
-                $total += $d->quantity * CurrencyConverter::invert($d->price);
+                $total += $d->quantity * CurrencyConverter::invert($d->cost_price);
+
             }
             $purchase->amount = $total;
             $purchase->save();
@@ -167,6 +168,7 @@ class PurchaseController extends Controller
                 $product = Product::where('id', $dc->id)->first();
                 if ($product) {
                     $product->update(['price' => $dc->sale_price]);
+                    $product->update(['cost_price' => $dc->cost_price]);
                 }
             }
 
@@ -275,6 +277,15 @@ class PurchaseController extends Controller
 
                 $purchase->amount = $total;
                 $purchase->save();
+
+                foreach ($data as $dc) {
+
+                    $product = Product::where('id', $dc->id)->first();
+                    if ($product) {
+                        $product->update(['cost_price' => $dc->price]);
+                    }
+                }
+
                 \DB::commit();
             } catch (\Exception $e) {
                 \DB::rollback();

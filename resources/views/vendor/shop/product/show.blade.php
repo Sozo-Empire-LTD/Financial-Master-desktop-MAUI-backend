@@ -94,6 +94,10 @@
                                     class="text-muted mr-2"></span>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
                                 <b>{{ App\Helpers\CurrencyConverter::convert($item->price) }}</b>
                             </h4>
+                            <h4 class="mb-2">@lang('general.Cost Price') : <span
+                                    class="text-muted mr-2"></span>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                                <b>{{ App\Helpers\CurrencyConverter::convert($item->cost_price) }}</b>
+                            </h4>
                             <h4 class="mb-2">@lang('general.Quantity') : <span class="text-muted mr-2"></span>
                                 <b>{{ $item->purchases() - $item->sales() }}</b> Pcs
                             </h4>

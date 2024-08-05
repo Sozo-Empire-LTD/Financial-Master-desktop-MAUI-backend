@@ -15,6 +15,7 @@ class Products extends JsonResource
 
         // Pass the sales price to the purchase table
         $salesPrice = $this->price;
+        $costPrice = $this->cost_price;
 
         return [
             'id' => $this->id,
@@ -22,6 +23,7 @@ class Products extends JsonResource
             'image' => $this->image ? route('image.render', $this->image) : url('/image/product.png'),
             'quantity' => $this->C_quantity(),
             // $lastPurchaseQuantity,
+            'cost_price' => CurrencyConverter::convert($costPrice),
             'price' => CurrencyConverter::convert($lastPurchasePrice),
             'sale_price' => CurrencyConverter::convert($salesPrice),
             'promotions' => $this->promotions,
