@@ -116,10 +116,86 @@
             </div> <!-- end col -->
         </div>
     </form>
+
+    <!-- Hidden Print Section -->
+    <div class="d-none">
+        <div id="print" class="table-responsive print-content">
+            <div style="font-size: 70px; font-weight: bold; font-family: monospace;">
+                =========================================
+            </div>
+            <table style="font-size: 70px; font-family: monospace;" class="table table-bordered table-centered mb-0">
+                <thead class="thead-light">
+                    <tr>
+                        <th>@lang('general.Category')</th>
+                        <th>@lang('general.Title')</th>
+                        <th>@lang('general.Amount')</th>
+                        <th>@lang('general.Date')</th>
+                        <th>@lang('general.Note')</th>
+                    </tr>
+                    <tr>
+                        <th colspan="5">---------------------------------------</th>
+                    </tr>
+                </thead>
+                <tbody id="print_body">
+                    <!-- Print body content will be inserted here -->
+                </tbody>
+            </table>
+            <div style="font-size: 70px; font-family: monospace; margin-top: 20px;">
+                <p><b>@lang('general.Total'): <span id="print_total"></span></b></p>
+            </div>
+            <div style="font-size: 70px; font-family: monospace;">
+            =========================================
+            </div>
+        </div>
+    </div>
+
 @endsection
 
 @section('script')
     <script>
+        function preparePrintContent(cart) {
+            let printBody = "";
+            let totalAmount = 0;
+
+            for (let i = 0; i < cart.length; i++) {
+                let item = cart[i];
+                totalAmount += parseFloat(item.amount);
+                printBody += "<tr>" +
+                    "<td>" + item.category + "</td>" +
+                    "<td>" + item.title + "</td>" +
+                    "<td>" + item.amount + "</td>" +
+                    "<td>" + item.date + "</td>" +
+                    "<td>" + item.comment + "</td>" +
+                    "</tr>";
+            }
+
+            $("#print_body").html(printBody);
+            $("#print_total").text(totalAmount);
+        }
+
+        function printReceipt() {
+            var printContents = $('#print').html();
+            var thisYear = new Date().getFullYear();
+            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear + ' Sozo Empire Ltd. All Rights Reserved.</div>';
+
+            w = window.open();
+            w.document.write('<html><head>');
+            w.document.write('<link rel="stylesheet" href="{{ url('/assets') }}/css/bootstrap.min.css" type="text/css" />');
+            w.document.write('<link rel="stylesheet" href="{{ url('/assets') }}/css/app.min.css" type="text/css" />');
+            w.document.write('<link rel="stylesheet" href="{{ url('/assets') }}/css/xeus.css" type="text/css" />');
+            w.document.write('<style> .btn,a,button{ display: none} </style>');
+            w.document.write('</head><body>');
+            w.document.write(printContents);
+            w.document.write(copyrightText);
+            w.document.write('</body>');
+            w.document.write('<scr' + 'ipt type="text/javascript">' +
+                'window.onload = function() { window.print(); window.close(); };' + '</sc' + 'ript>');
+            w.document.write('</html>');
+            w.document.close();
+            w.focus();
+            return true;
+        }
+
        $(document).ready(function() {
            
             let cart = [];
@@ -235,6 +311,8 @@
                           
                             window.location.href = response.redirect_url;
                         }
+                        preparePrintContent(cart);
+                        printReceipt();
                     },
                     error: function(e) {
                         console.log(e);
