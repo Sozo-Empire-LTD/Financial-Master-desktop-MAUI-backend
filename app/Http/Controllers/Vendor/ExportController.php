@@ -144,7 +144,6 @@ class ExportController extends Controller
             'Min',
             'signal',
             'expires_on',
-            
 
         ];
         $delimiter = ',';
