@@ -132,6 +132,7 @@ class ExportController extends Controller
             '#',
             'Name',
             'Price',
+            'cost_price',
             'Category_id',
             'Quantity',
             'Description',
@@ -143,7 +144,7 @@ class ExportController extends Controller
             'Min',
             'signal',
             'expires_on',
-            'cost_price',
+            
 
         ];
         $delimiter = ',';
@@ -164,6 +165,7 @@ class ExportController extends Controller
                 $counter,
                 $product->name,
                 CurrencyConverter::convert($product->price),
+                CurrencyConverter::convert($product->cost_price),
                 $catz,
                 $request->quantity ? $product->C_quantity() : 0,
                 $product->description ? $product->description : ' ',

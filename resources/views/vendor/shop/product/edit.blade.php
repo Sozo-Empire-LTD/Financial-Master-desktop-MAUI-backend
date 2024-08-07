@@ -35,17 +35,17 @@
                     </div>
 
                     <div class="form-group mb-3">
-                        <label for="product-s-price">@lang("general.Sales Price") <span class="text-danger">*</span></label>
+                        <label for="product-s-price">@lang("general.Sale Price") <span class="text-danger">*</span></label>
                         <input type="text" 
-                            value="{{ old('s_price') ? App\Helpers\CurrencyConverter::convert(old('s_price')) : App\Helpers\CurrencyConverter::convert($item->s_price) }}"
+                            value="{{ old('price') ? App\Helpers\CurrencyConverter::convert(old('price')) : App\Helpers\CurrencyConverter::convert($item->price) }}"
                             class="form-control" 
-                            name="s_price" 
-                            id="product-s-price" 
+                            name="price" 
+                            id="product-price" 
                             placeholder="Enter amount">
                     </div>
 
                     <div class="form-group mb-3">
-                        <label for="product-price">@lang("general.Purchase Price") <span class="text-danger">*</span></label>
+                        <label for="product-p-price">@lang("general.Cost Price") <span class="text-danger">*</span></label>
                         <input type="text" 
                             value="{{ old('cost_price') ? App\Helpers\CurrencyConverter::convert(old('cost_price')) : App\Helpers\CurrencyConverter::convert($item->cost_price) }}"
                             class="form-control"
