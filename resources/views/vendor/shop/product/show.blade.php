@@ -90,7 +90,7 @@
                             {{-- <h4 class="mb-2">@lang('general.Category') : <span class="text-muted mr-2"></span>
                                 <b>{{ $item->category_id }}</b>
                             </h4> --}}
-                            <h4 class="mb-2">@lang('general.Price') : <span
+                            <h4 class="mb-2">@lang('general.Sale Price') : <span
                                     class="text-muted mr-2"></span>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
                                 <b>{{ App\Helpers\CurrencyConverter::convert($item->price) }}</b>
                             </h4>
