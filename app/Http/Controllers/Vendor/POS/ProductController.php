@@ -242,6 +242,7 @@ class ProductController extends Controller
                     $products = Product::create([
                         'name' => $product['name'],
                         'price' => round($product['price'], 2),
+                        'cost_price' => round($product['cost_price'], 2),
                         'category_id' => getCategory($product['category_id']),
                         'shop_id' => get_b(),
                         'description' => $product['description'],

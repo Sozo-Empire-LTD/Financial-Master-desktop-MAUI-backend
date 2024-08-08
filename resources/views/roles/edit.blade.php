@@ -33,7 +33,7 @@
 
                         @foreach (\App\Permission::whereIn('permission_group_id', $selectedPermissionIds)->get() as $perm)
                             <div class="custom-control custom-checkbox col-sm-2 col-md-3">
-                                <input type="checkbox" class="custom-control-input toggle" value="{{ $perm->id }}"
+                                <input {{ $permissions->contains($perm) ? 'checked' : '' }} type="checkbox" class="custom-control-input toggle" value="{{ $perm->id }}"
                                     name="permissions[]" id="{{ $perm->slug }}">
                                 <label class="custom-control-label font-weight-normal"
                                     for="{{ $perm->slug }}">{{ $perm->name }}</label>
