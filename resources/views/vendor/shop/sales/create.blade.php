@@ -100,7 +100,7 @@
                                 <thead class="thead-dark">
                                     <tr>
                                         <th class="first-col" style="width: 30%;">@lang('general.Product Name')</th>
-                                        <th class="second-col">@lang('general.Price') ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
+                                        <th class="second-col">@lang('general.Sale Price') ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
                                         <th>@lang('general.Quantity')</th>
                                         <th>@lang('general.Total') ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
                                         <th>@lang('general.Action')</th>

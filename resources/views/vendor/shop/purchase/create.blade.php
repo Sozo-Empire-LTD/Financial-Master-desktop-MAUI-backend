@@ -76,7 +76,7 @@
                                 <thead class="thead-dark">
                                     <tr class="trs">
                                         <th class="first-col">@lang('general.Name')</th>
-                                        <th class="second-col">@lang('general.Price')</th>
+                                        <th class="second-col">@lang('general.Cost Price')</th>
                                         <th class="third-col">@lang('general.Sale Price')</th>
                                         <th>@lang('general.Quantity')</th>
                                         <th>@lang('general.Total') ({{ App\Helpers\CurrencyConverter::getCurrencyCode() }})</th>
