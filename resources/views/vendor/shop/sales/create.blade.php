@@ -451,7 +451,7 @@
                 item = cart[i];
                 html += "<tr>" +
                     "<td class='first-col'>" + item.name + "</td>" +
-                    @if (\Auth::user()->hasPermissions(get_b(), 'change_sales_price'))
+                    @if (\Auth::user()->hasPermissions(get_b(), 'update_sales'))
                         "<td class='second-col'><input type='number' step='.01' min=0 value='" + item.price +
                             "' onchange=upDatePrice('" + item.id + "',this.value) class='form-control'></td>" +
                     @else
