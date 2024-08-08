@@ -45,7 +45,7 @@
                                 <thead>
                                     <tr>
                                         <th>@lang('general.Name')</th>
-                                        <th>@lang('general.Purchase Price')</th>
+                                        <th>@lang('general.Cost Price')</th>
                                         <th>@lang('general.Sale Price')</th>
                                         <th>@lang('general.Quantity')</th>
                                         <th></th>
