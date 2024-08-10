@@ -134,132 +134,174 @@ class SalesController extends Controller
 
     public function store(Request $request)
     {
-        if ($request->payed > $request->amount) {
-            return redirect()->back()->with('error', 'Sorry Amount Payed cannot be more than Total amount');
-        }
-        $this->validate($request, [
-            'date' => 'nullable',
-            'name' => 'nullable',
-            'data' => 'required',
-            'submission_token' => 'required|unique:submissions,token',
-        ]);
-        $percentage = null;
-        $customer = null;
-        $debt = null;
-        if ($request->customer) {
-            $customer = json_decode($request->customer);
-            $customer = Customer::findOrFail($customer->id);
-            if ($customer->percentage == null) {
-                $percentage = (int) $request->payed * 100 / $request->amount;
-            } else {
-                $percentage = (int) $customer->percentage;
+            if ($request->payed > $request->amount) {
+                return redirect()->back()->with('error', 'Sorry Amount Payed cannot be more than Total amount');
             }
-        } elseif ($request->payed != null || $request->payed != '') {
-            $percentage = (int) $request->payed * 100 / $request->amount;
-            $customer = Customer::create([
-                'name' => $request->name,
-                'business_id' => get_b(),
+        
+            $this->validate($request, [
+                'date' => 'nullable',
+                'name' => 'nullable',
+                'data' => 'required',
+                'submission_token' => 'required|unique:submissions,token',
             ]);
-        }
-        if (count(json_decode($request->data)) == 0) {
-            return redirect()->back()->with('error', 'Add at list one product to cart');
-        }
-        try {
-            \DB::beginTransaction();
-            $date = new DateTime();
-            $slug = \Hash::make($request->name . $date->format('Y-m-d H:i:s'));
-            $sale = new Sales();
-            $sale->slug = str_replace('/', '', $slug);
-            $sale->shop_id = get_b();
-            $sale->status = 'Paid';
-            $sale->agent_id = \Auth::user()->id;
-
-            $sale->amount = 0;
-            if ($request->name) {
-                $sale->client_name = $request->name;
-            }
-
-            if ($request->date) {
-                $sale->created_at = $request->date . ' 00:00:00';
-            }
-            if ($request->date) {
-                $sale->updated_at = $request->date . ' 00:00:00';
-            }
-
-            Log::info($sale);
-
-            $sale->save();
-
-            $sales_item = json_decode($request->data);
-            $total = 0;
-            foreach ($sales_item as $d) {
-                $pProduct = new SalesProduct();
-                $pProduct->sales_id = $sale->id;
-                $pProduct->product_id = $d->id;
-                $pProduct->quantity = $d->quantity;
-                $pProduct->percentage = $percentage;
-                if ($request->date) {
-                    $pProduct->created_at = $request->date;
-                }
-
-                if (a_borrow() && ($d->quantity > Product::find($d->id)->C_quantity())) {
-                    return redirect()->back()->with('error', 'Quantity is greater than remaining stock');
-                } else {
-                }
-
-                $pProduct->price = CurrencyConverter::invert($d->price);
-                $pProduct->save();
-                $total += $d->quantity * (CurrencyConverter::invert($d->price));
-            }
-
-            $sale->amount = $total;
-            $sale->save();
-
-            $transaction = [];
-            $transaction['amount'] = $total;
-            $transaction['business_id'] = get_b();
-            $transaction['logged_by'] = \Auth::user()->id;
-            $transaction['type_id'] = 1;
-            $transaction['slug'] = $sale->slug;
-            Transactions::create($transaction);
-            if ($customer) {
+        
+            $percentage = null;
+            $customer = null;
+            $debt = null;
+        
+            if ($request->customer) {
+                $customer = json_decode($request->customer);
+                $customer = Customer::findOrFail($customer->id);
                 if ($customer->percentage == null) {
-                    $paid = (int) $request->payed;
+                    $percentage = (int) $request->payed * 100 / $request->amount;
                 } else {
-                    $paid = $percentage / 100 * $sale->amount;
-                    $paid = $total - $paid;
+                    $percentage = (int) $customer->percentage;
                 }
-
-                $debt = Debt::create([
-                    'sale_id' => $sale->id,
-                    'total' => $sale->amount,
-                    'paid' => $paid,
-                    'customer_id' => $customer->id,
+            } elseif ($request->payed != null || $request->payed != '') {
+                $percentage = (int) $request->payed * 100 / $request->amount;
+                $customer = Customer::create([
+                    'name' => $request->name,
                     'business_id' => get_b(),
-                    'company_id' => $customer->company_id,
+                ]);
+
+            }
+            $percentage = null;
+            $customer = null;
+            $debt = null;
+            if ($request->customer) {
+                $customer = json_decode($request->customer);
+                $customer = Customer::findOrFail($customer->id);
+                if ($customer->percentage == null) {
+                    $percentage = (int) $request->payed * 100 / $request->amount;
+                } else {
+                    $percentage = (int) $customer->percentage;
+                }
+            } elseif ($request->payed != null || $request->payed != '') {
+                $percentage = (int) $request->payed * 100 / $request->amount;
+                $customer = Customer::create([
+                    'name' => $request->name,
+                    'business_id' => get_b(),
                 ]);
             }
-            DB::table('submissions')->insert([
-                'token' => $request->submission_token,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-            \DB::commit();
-            $data['debt'] = $debt;
-            $data['sale'] = Sales::with(['debt.customer', 'debt.company', 'salesProduct'])->findOrFail($sale->id);
-            $data['sales_item'] = $sales_item;
-            $data['title'] = 'Create new Sales';
 
-            //return $data;
-            session()->flash('success', __('code.Sales saved successfully'));
+            if (count(json_decode($request->data)) == 0) {
+                return redirect()->back()->with('error', 'Add at list one product to cart');
+            }
+            try {
+                \DB::beginTransaction();
+                $date = new DateTime();
+                $slug = \Hash::make($request->name . $date->format('Y-m-d H:i:s'));
+                $sale = new Sales();
+                $sale->slug = str_replace('/', '', $slug);
+                $sale->shop_id = get_b();
+                $sale->status = 'Paid';
+                $sale->agent_id = \Auth::user()->id;
 
-            return view('vendor.shop.sales.create')->with($data);
+                $sale->amount = 0;
+                if ($request->name) {
+                    $sale->client_name = $request->name;
+                }
 
-            return redirect()->to(route('user.shop.sales.create')->with($data));
-        } catch (Exception $e) {
-            \DB::rollback();
-            echo $e;
-        }
+                if ($request->date) {
+                    $sale->created_at = $request->date . ' 00:00:00';
+                    $sale->updated_at = $request->date . ' 00:00:00';
+                }
+
+                Log::info($sale);
+
+                $sale->save();
+
+                $sales_item = json_decode($request->data);
+                $total = 0;
+                foreach ($sales_item as $d) {
+                    $product = Product::findOrFail($d->id);
+                    $unit = $product->unit; // Assuming you have a relationship set up for unit in the Product model
+        
+                    $adjusted_quantity = $d->quantity;
+                    if ($unit) {
+                        switch ($unit->base_unit) {
+                            case 'box':
+                                $adjusted_quantity /= $unit->box_unit;
+                                break;
+                            case 'kg':
+                                $adjusted_quantity /= $unit->kg_unit;
+                                break;
+                            case 'pcs':
+                                $adjusted_quantity /= $unit->pcs_unit;
+                                break;
+                        }
+                    }
+
+                    if (a_borrow() && ($adjusted_quantity > $product->C_quantity())) {
+                        return redirect()->back()->with('error', 'Quantity is greater than remaining stock');
+                    }
+
+                    $pProduct = new SalesProduct();
+                    $pProduct->sales_id = $sale->id;
+                    $pProduct->product_id = $d->id;
+                    $pProduct->quantity = $adjusted_quantity;
+                    $pProduct->percentage = $percentage;
+                    if ($request->date) {
+                        $pProduct->created_at = $request->date;
+                    }
+
+                
+                    $pProduct->price = CurrencyConverter::invert($d->price);
+                    $pProduct->save();
+                    $total += $adjusted_quantity * (CurrencyConverter::invert($d->price));
+                }
+
+                $sale->amount = $total;
+                $sale->save();
+
+                $transaction = [
+                    'amount' => $total,
+                    'business_id' => get_b(),
+                    'logged_by' => \Auth::user()->id,
+                    'type_id' => 1,
+                    'slug' => $sale->slug
+                ];
+                Transactions::create($transaction);
+
+                if ($customer) {
+                    if ($customer->percentage == null) {
+                        $paid = (int) $request->payed;
+                    } else {
+                        $paid = $percentage / 100 * $sale->amount;
+                        $paid = $total - $paid;
+                    }
+
+                    $debt = Debt::create([
+                        'sale_id' => $sale->id,
+                        'total' => $sale->amount,
+                        'paid' => $paid,
+                        'customer_id' => $customer->id,
+                        'business_id' => get_b(),
+                        'company_id' => $customer->company_id,
+                    ]);
+                }
+                DB::table('submissions')->insert([
+                    'token' => $request->submission_token,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+                \DB::commit();
+                $data['debt'] = $debt;
+                $data['sale'] = Sales::with(['debt.customer', 'debt.company', 'salesProduct'])->findOrFail($sale->id);
+                $data['sales_item'] = $sales_item;
+                $data['title'] = 'Create new Sales';
+
+                //return $data;
+                session()->flash('success', __('code.Sales saved successfully'));
+
+                return view('vendor.shop.sales.create')->with($data);
+
+                return redirect()->to(route('user.shop.sales.create')->with($data));
+            } catch (Exception $e) {
+                \DB::rollback();
+                return redirect()->back()->with('error', 'An error occurred while processing the sale.');
+            }
+        
     }
 
     public function edit(Request $request, $slug)

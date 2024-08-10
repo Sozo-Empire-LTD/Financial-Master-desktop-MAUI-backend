@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Product;
 use App\Purchase;
 use App\Sales;
+use App\ProductUnit;
 use App\SalesProduct;
 use App\Transactions;
 use Carbon\Carbon;
@@ -525,6 +526,14 @@ class TransferController extends Controller
                                 'image' => $importData[6],
                             ]);
 
+
+
+                             // Create accompanying ProductUnit
+                             ProductUnit::create([
+                                'product_id' => $product->id,
+                                // Add any default values for the product unit if needed
+                            ]);
+
                             if ($importData[4] > 0) {
                                 $purchase = new Purchase();
                                 $purchase->slug = str_replace('/', '', Hash::make($request->name . $date->format('Y-m-d H:i:s')));
@@ -589,7 +598,15 @@ class TransferController extends Controller
                 $input['image'] = $image;
             }
 
-            return Product::create($input);
+            $product = Product::create($input);
+
+            // Create accompanying ProductUnit
+            ProductUnit::create([
+                'product_id' => $product->id,
+                // Add any default values for the product unit if needed
+            ]);
+
+            return $product;
         }
     }
 

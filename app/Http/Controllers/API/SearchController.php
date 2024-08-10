@@ -49,6 +49,7 @@ class SearchController extends Controller
                 'purchase' => function ($query) {
                     $query->orderBy('created_at', 'desc');
                 },
+                'unit' // Include the unit relationship
             ])->where(function ($query) use ($param) {
                 $query->where('code', $param)
                     ->orWhere('name', $param)
@@ -61,6 +62,7 @@ class SearchController extends Controller
                     'purchase' => function ($query) {
                         $query->orderBy('created_at', 'desc');
                     },
+                    'unit' // Include the unit relationship
                 ])->where('name', $param)
                     ->where('shop_id', get_b())
                     ->get();
@@ -71,6 +73,7 @@ class SearchController extends Controller
                 'purchase' => function ($query) {
                     $query->orderBy('created_at', 'desc');
                 },
+                'unit' // Include the unit relationship
             ])->where(function ($query) use ($param) {
                 $query->where('code', $param)
                     ->orWhere('name', 'like', '%' . $param . '%')

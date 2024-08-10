@@ -372,3 +372,4 @@ Route::get('/user/roles', [UserController::class, 'roles'])->name('user.roles');
 Route::post('/toggle-status', [AttendantController::class, 'toggleStatus'])->name('toggleStatus');
 
 Route::post('/invitations/delete-all', [VendorUserController::class, 'delallInv'])->name('invitations.delete-all');
+Route::get('/getProductUnit/{id}', [ProductController::class, 'getProductUnit']);

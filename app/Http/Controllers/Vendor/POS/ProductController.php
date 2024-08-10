@@ -11,6 +11,7 @@ use App\Notifications\ProductExpired;
 use App\Notifications\ProductFinish;
 use App\Product;
 use App\Purchase;
+use App\ProductUnit;
 use App\PurchaseProduct;
 use App\User;
 use Carbon\Carbon;
@@ -316,6 +317,10 @@ class ProductController extends Controller
                 ],
                 'price' => 'required',
                 'category' => 'required',
+                'base_unit' => 'required',
+                'pcs_unit' => 'nullable|numeric|min:0',
+                'kg_unit' => 'nullable|numeric|min:0',
+                'box_unit' => 'nullable|numeric|min:0',
                 'description' => 'nullable',
                 'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,jpg|max:1024',
                 // ... (other validation rules)
@@ -342,6 +347,14 @@ class ProductController extends Controller
             }
 
             $product = Product::create($input);
+
+            ProductUnit::create([
+                'product_id' => $product->id,
+                'base_unit' => $request->base_unit,
+                'pcs_unit' => $request->filled('pcs_unit') ? $request->pcs_unit : 1,
+                'kg_unit' => $request->filled('kg_unit') ? $request->kg_unit : 1,
+                'box_unit' => $request->filled('box_unit') ? $request->box_unit : 1,
+            ]);
             DB::commit();
 
             return redirect()->to(route('user.shop.products.index'))->with('success', 'Product created successfully');
@@ -353,11 +366,20 @@ class ProductController extends Controller
         $data['locationCategories'] = Category::where('business_id', get_b())
         ->where('type', 'location')
         ->get();
-        $data['item'] = Product::whereSlug($slug)->first();
+        $data['item'] = Product::with('unit')->whereSlug($slug)->firstOrFail();
         $data['title'] = 'Edit ' . $data['item']->name;
 
         return view('vendor.shop.product.edit')->with($data);
     }
+
+    public function getProductUnit($id)
+    {
+        $productUnit = ProductUnit::where('product_id', $id)->first();
+        return response()->json([
+            'unit' => $productUnit
+        ]);
+    }
+
 
     /**
      * Summary of Show function.
@@ -449,11 +471,16 @@ class ProductController extends Controller
 
     public function update(Request $request, $slug)
     {
-        //
+       
         $this->validate($request, [
             'name' => 'required',
             'description' => 'nullable',
             'category' => 'required',
+            'price' => 'required|numeric',
+            'base_unit' => 'required|in:pcs,kg,box',
+            'kg_unit' => 'nullable|numeric',
+            'box_unit' => 'nullable|numeric',
+            'pcs_unit' => 'nullable|numeric',
         ]);
 
         $item = Product::whereSlug($slug)->first();
@@ -484,6 +511,16 @@ class ProductController extends Controller
         }
         $item->save();
 
+        $productUnit = ProductUnit::updateOrCreate(
+            ['product_id' => $item->id],
+            [
+                'base_unit' => $request->base_unit,
+                'kg_unit' => $request->kg_unit ?? 1,
+                'box_unit' => $request->box_unit ?? 1,
+                'pcs_unit' => $request->pcs_unit ?? 1,
+            ]
+        );
+        
         return redirect()->to(route('user.shop.products.show', $slug))->with('success', 'Product Updated Successfully !');
     }
 
