@@ -476,11 +476,9 @@
                     @endif
 
                     @if (a_borrow())
-                    "<td><input type='number' max=" + item.max + " value='" + adjusted_quantity + "' onchange=upDateQuantity('" +
-                    item.id + "',this.value) class='form-control'></td>" +
+                    "<td><input type='number' max=" + item.max + " value='" + adjusted_quantity + "'  class='form-control'></td>" +
                     @else
-                    "<td><input type='number' value='" + adjusted_quantity + "' onchange=upDateQuantity('" +
-                    item.id + "',this.value) class='form-control'></td>" +
+                    "<td><input type='number' value='" + adjusted_quantity + "'  class='form-control'></td>" +
                     @endif
 
 

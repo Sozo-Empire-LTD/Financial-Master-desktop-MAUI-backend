@@ -340,72 +340,105 @@ class SalesController extends Controller
     public function update(Request $request, $slug)
     {
         $sale = Sales::whereSlug($slug)->first();
+    
         if ((\Auth::user()->hasPermissions(get_b(), 'update_sales') && $sale->created_at->isToday()) || Business::find(get_b())->isMine()) {
             $this->validate($request, [
-                'date' => 'nullable',
-                'name' => 'nullable',
-                'data' => 'required',
-                'amount' => 'required',
+                'date' => 'nullable|date',
+                'name' => 'nullable|string',
+                'data' => 'required|json',
+                'amount' => 'required|numeric',
             ]);
-
-            if (count(json_decode($request->data)) == 0) {
-                return redirect()->back()->with('error', 'Add at list one product to cart');
+    
+            $data = json_decode($request->data);
+    
+            if (count($data) == 0) {
+                return redirect()->back()->with('error', 'Add at least one product to cart');
             }
-
+    
             try {
                 \DB::beginTransaction();
+    
                 if ($request->name) {
                     $sale->client_name = $request->name;
                 }
-                $sale->save();
-                $data = json_decode($request->data);
-
+    
                 if ($request->date) {
                     $sale->created_at = $request->date . ' 00:00:00';
                 }
-
+    
                 $sale->edited_date = now();
                 $sale->save();
-
+    
+                // Delete existing products
                 foreach ($sale->salesProduct as $product) {
                     $product->delete();
                 }
+    
                 $total = 0;
+    
                 foreach ($data as $d) {
+                    $product = Product::findOrFail($d->id);
+                    $unit = $product->unit; // Fetch unit within loop or define properly
+    
+                    $adjusted_quantity = $d->quantity;
+                    if ($unit) {
+                        switch ($unit->base_unit) {
+                            case 'box':
+                                $adjusted_quantity /= $unit->box_unit;
+                                break;
+                            case 'kg':
+                                $adjusted_quantity /= $unit->kg_unit;
+                                break;
+                            case 'pcs':
+                                $adjusted_quantity /= $unit->pcs_unit;
+                                break;
+                        }
+                    }
+    
+                    if (a_borrow() && ($adjusted_quantity > $product->C_quantity())) {
+                        return redirect()->back()->with('error', 'Quantity is greater than remaining stock');
+                    }
+    
+                    if ($d->quantity > $product->C_quantity()) {
+                        return redirect()->back()->with('error', 'Something went wrong, refresh page and try again');
+                    }
+    
                     $pProduct = new SalesProduct();
                     $pProduct->sales_id = $sale->id;
                     $pProduct->product_id = $d->id;
-                    $pProduct->quantity = $d->quantity;
+                    $pProduct->quantity = $adjusted_quantity;
                     if ($request->date) {
                         $pProduct->created_at = $request->date . ' 00:00:00';
-
-                    }
-                    if ($d->quantity > Product::find($d->id)->C_quantity()) {
-                        return redirect()->back()->with('error', 'Something Went wrong, refresh page and try again');
                     }
                     $pProduct->price = CurrencyConverter::invert($d->price);
                     $pProduct->save();
-                    $total += $d->quantity * (CurrencyConverter::invert($d->price));
+    
+                    $total += $adjusted_quantity * $pProduct->price;
                 }
+    
                 $transaction = Transactions::where('slug', $slug)->first();
-                $transaction->amount = $total;
-                $transaction->save();
-
+                if ($transaction) {
+                    $transaction->amount = $total;
+                    $transaction->save();
+                }
+    
                 $sale->amount = $total;
                 $sale->save();
-
+    
                 \DB::commit();
+                $request->session()->flash('success', 'Sales updated successfully');
             } catch (Exception $e) {
                 \DB::rollback();
-                echo $e;
+                Log::error('Error updating sale: ' . $e->getMessage());
+                $request->session()->flash('error', 'An error occurred while updating the sales record.');
             }
-            $request->session()->flash('success', 'Sales updated successfully');
         } else {
             $request->session()->flash('error', 'Not permitted to perform this action');
         }
-
-        return redirect()->to(route('user.shop.sales.show', $sale->slug));
+    
+        return redirect()->route('user.shop.sales.show', $sale->slug);
     }
+    
 
     public function destroy(Request $request, $slug)
     {
