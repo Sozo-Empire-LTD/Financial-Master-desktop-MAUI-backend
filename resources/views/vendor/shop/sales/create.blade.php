@@ -360,7 +360,7 @@
                         cart.price = promotion;
                         cart.image = image;
                         cart.slug = slug;
-                        cart.quantity = 1;
+                        cart.quantity = 12;
                         cart.max = max;
                         cart.description = description;
                         let items = JSON.parse(sessionStorage.getItem('cart'));
@@ -377,7 +377,7 @@
                     cart.price = promotion;
                     cart.image = image;
                     cart.slug = slug;
-                    cart.quantity = 1;
+                    cart.quantity = 12;
                     cart.max = max;
                     cart.description = description;
                     let items = JSON.parse(sessionStorage.getItem('cart'));
@@ -476,9 +476,9 @@
                     @endif
 
                     @if (a_borrow())
-                    "<td><input type='number' max=" + item.max + " value='" + adjusted_quantity + "'  class='form-control'></td>" +
+                    "<td><input type='number' max=" + item.max + " value='" + adjusted_quantity + "'onchange=upDateQuantity('" + item.id + "', this.value)   class='form-control'></td>" +
                     @else
-                    "<td><input type='number' value='" + adjusted_quantity + "'  class='form-control'></td>" +
+                    "<td><input type='number' value='" + adjusted_quantity + "'onchange=upDateQuantity('" + item.id + "', this.value)   class='form-control'></td>" +
                     @endif
 
 

@@ -115,7 +115,7 @@
 
 @section('script')
     <script>
-        searchString = '';
+         searchString = '';
         $(document).ready(function() {
             $('[data-toggle="tooltip"]').tooltip();
             deleteAllItems();
@@ -263,54 +263,68 @@
         }
 
         function refresh() {
-                let html = "";
-                let total = 0;
-                cart = JSON.parse(sessionStorage.getItem('purchase'));
-                items = JSON.parse(sessionStorage.getItem('items'));
+            let html = "";
+            let total = 0;
+            cart = JSON.parse(sessionStorage.getItem('purchase'));
+            for (let i = 0; i < cart.length; i++) {
+                item = cart[i];
+                html += "<tr>" +
+                    "<td class='first-col'>" + item.name.replace(/ /g, "&nbsp;") + "</td>" +
+                    "<td><input  type='number'  step='.01' min=0 value='" + item.cost_price + "' onchange=upDatePrice('" + item
+                    .id + "',this.value) class='form-control second-col'></td>" +
+                    @if (\Auth::user()->hasPermissions(get_b(), 'update_sales'))
+                        "<td class='third-col'><input type='number' step='.01' min=0 value='" + item.sale_price +
+                            "' onchange=upDateSalePrice('" + item.id + "',this.value) class='form-control'></td>" +
+                    @else
+                        "<td class='third-col'><input type='number' disabled='disabled' step='.01' min=0 value='" + item
+                            .sale_price +
+                            "' onchange=upDateSalePrice('" + item.id + "',this.value) class='form-control'></td>" +
+                    @endif
+                "<td><input  type='number' value='" + item.quantity + "' onchange=upDateQuantity('" + item.id +
+                    "',this.value) class='form-control'></td>" +
+                    "<td><input  type='number'  step='.01' min=1 value='" + item.quantity * item.cost_price +
+                    "' onchange=upDateQuantityPrice('" + item.id + "',this.value) class='form-control'></td>" +
 
-                if (cart.length === 0) {
-                    $('#purchase_body').html(html);
-                    $('#purchase_total').val(total);
-                    $('#dataV').val(sessionStorage.getItem('purchase'));
-                    $('#deleteAll').addClass('d-none');
-                    $('#submit').addClass('d-none');
+                    // "<td>"+( item.quantity * item.price)+"</td>" +
+                    "<td><input onchange=updateExpires('" + item.id + "',this.value) type='date' value='" + item
+                    .expires_on + "' placeholder='Expires On 01/01/2014' class='form-control' name='expires_on' ></td>" +
+
+                    "<td ><button onclick=removeItem('" + item.id +
+                    "') class='btn btn-outline-light text-red'><span>@php echo __('general.Delete') @endphp</span> <i  class='mdi mdi-trash-can'></i></button></td>" +
+
+                    "</tr>"
+
+                total += (item.quantity * item.cost_price);
+            }
+
+            $('#purchase_body').html(html);
+            $('#purchase_total').val(total);
+            $('#dataV').val(sessionStorage.getItem('purchase'));
+
+            if ($('#purchase_body') === null) {} else {
+                $('#purchase_body').html(html);
+                $('#purchase_total').val(total);
+                $('#dataV').val(sessionStorage.getItem('purchase'));
+                if (cart.length == 0 || totalQuantity() == 0) {
+                    if (!$('#deleteAll').hasClass('d-none')) {
+                        $('#deleteAll').addClass('d-none');
+                    }
+                    if (!$('#submit').hasClass('d-none')) {
+                        $('#submit').addClass('d-none');
+                    }
                 } else {
-                    $('#deleteAll').removeClass('d-none');
-                    $('#submit').removeClass('d-none');
-
-                    cart.forEach((item, index) => {
-                        calculateAdjustedQuantity(item, function(adjusted_quantity) {
-                            html += "<tr>" +
-                                "<td>" + item.name.replace(/ /g, "&nbsp;") + "</td>" +
-                                "<td><input type='number' step='.01' min='0' value='" + item.cost_price + "' onchange=upDatePrice('" + item.id + "',this.value) class='form-control'></td>" +
-                                "<td><input type='number' step='.01' min='0' value='" + item.sale_price + "' onchange=upDateSalePrice('" + item.id + "',this.value) class='form-control'></td>" +
-                                "<td><input type='number' value='" + adjusted_quantity + "'  class='form-control'></td>" +
-                                "<td><input type='number' step='.01' min='0' value='" + (adjusted_quantity * item.cost_price) + "' onchange=upDateQuantityPrice('" + item.id + "',this.value) class='form-control'></td>" +
-                                "<td><input type='date' value='" + item.expires_on + "' onchange=updateExpires('" + item.id + "',this.value) class='form-control'></td>" +
-                                "<td><button onclick=removeItem('" + item.id + "') class='btn btn-outline-light text-red'><span>@php echo __('general.Delete') @endphp</span> <i class='mdi mdi-trash-can'></i></button></td>" +
-                                "</tr>";
-
-                            total += (adjusted_quantity * item.cost_price);
-
-                            if (index === cart.length - 1) {
-                                $('#purchase_body').html(html);
-                                $('#purchase_total').val(total);
-                                $('#dataV').val(sessionStorage.getItem('purchase'));
-
-                                if (cart.length === 0 || totalQuantity() === 0) {
-                                    $('#deleteAll').addClass('d-none');
-                                    $('#submit').addClass('d-none');
-                                } else {
-                                    $('#deleteAll').removeClass('d-none');
-                                    $('#submit').removeClass('d-none');
-                                }
-                            }
-                        });
-                    });
+                    if ($('#deleteAll').hasClass('d-none')) {
+                        $('#deleteAll').removeClass('d-none');
+                    }
+                    if ($('#submit').hasClass('d-none')) {
+                        $('#submit').removeClass('d-none');
+                    }
                 }
+            }
 
-                // Update search items
-                let htmlSearch = "";
+            items = JSON.parse(sessionStorage.getItem('items'));
+            let htmlSearch = "";
+                items = JSON.parse(sessionStorage.getItem('items'));
                 items.forEach((item, index) => {
                     if (!hasItemOnCart(item.id)) {
                         calculateAdjustedQuantity(item, function(adjusted_quantity) {
@@ -320,7 +334,7 @@
                                 '<td>' + item.sale_price + '</td>' +
                                 '<td>' + adjusted_quantity + '</td>' +
                                 '<td>' +
-                                '<span onclick=addToCart("' + item.id + '","' + item.name.replace(/ /g, "&nbsp;") + '","' + item.cost_price + '","' + item.sale_price + '","","","","' + adjusted_quantity + '") class="btn btn-sm btn-primary rounded-circle">+</span>' +
+                                '<span onclick=addToCart("' + item.id + '","' + item.name.replace(/ /g, "&nbsp;") + '","' + item.cost_price + '","' + item.sale_price + '","","","","' + item.quantity + '") class="btn btn-sm btn-primary rounded-circle">+</span>' +
                                 '</td>' +
                                 '</tr>';
 
@@ -331,8 +345,14 @@
                         });
                     }
                 });
+                
+            if (items.length == 0) {
+                html += "<tr><td colspan='4' align='center'>@php echo __('vendor/create_purchase_order.No Results found') @endphp</td> </tr>"
             }
+            $('#product_body').html(html);
+        }
 
+ 
             function calculateAdjustedQuantity(item, callback) {
                 $.ajax({
                     type: "GET",
@@ -451,9 +471,7 @@
                         // console.log('response.data');
                         sessionStorage.setItem('items', JSON.stringify(items));
                         refresh();
-                        addToCart(response.data[0].id, response.data[0].name, response.data[0].cost_price, response
-                            .data[0].sale_price, response
-                            .data[0].image, '', '', response.data[0].quantity)
+                        addToCart(response.data[0].id, response.data[0].name, response.data[0].cost_price, response.data[0].sale_price, response.data[0].image, '', '', response.data[0].quantity)
                         document.getElementById('qrcode').value = ''
                     },
                     error: function(e) {

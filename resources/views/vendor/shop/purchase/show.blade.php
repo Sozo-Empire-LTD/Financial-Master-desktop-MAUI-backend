@@ -80,18 +80,18 @@
                                             <td>
                                                     <span>
                                                         {{ 
-                                                            $product->product->unit->base_unit != null 
+                                                            $product->base_unit != null 
                                                                 ? ( 
-                                                                    $product->product->unit->base_unit == 'box'
-                                                                        ? ($product->quantity * $product->product->unit->box_unit)
+                                                                    $product->base_unit == 'box'
+                                                                        ? ($product->quantity * $product->box_unit)
                                                                         : (
-                                                                            $product->product->unit->base_unit == 'pcs'
-                                                                                ? ($product->quantity * $product->product->unit->pcs_unit)
-                                                                                : ($product->quantity * $product->product->unit->kg_unit)
+                                                                            $product->base_unit == 'pcs'
+                                                                                ? ($product->quantity * $product->pcs_unit)
+                                                                                : ($product->quantity * $product->kg_unit)
                                                                         )
                                                                 )
                                                                 : 'Pcs'
-                                                        }}{{ $product->product->unit->base_unit ? $product->product->unit->base_unit : '' }}
+                                                        }}{{ $product->base_unit ? $product->base_unit : '' }}
                                                     </span>
                                                     </td>
                                             <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}}{{ App\Helpers\CurrencyConverter::convert($product->price) }}</td>

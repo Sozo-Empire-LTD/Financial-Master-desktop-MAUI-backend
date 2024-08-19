@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Notifications\ProductExpired;
 use App\Product;
 use App\Purchase;
+use App\ProductUnit;
 use App\PurchaseOrder;
 use App\PurchaseProduct;
 use App\Transactions;
@@ -151,7 +152,12 @@ class PurchaseController extends Controller
                 $pProduct->purchase_id = $purchase->id;
                 $pProduct->product_id = $d->id;
                 $pProduct->quantity = $d->quantity;
+                $pProduct->base_unit = ProductUnit::where('product_id', $d->id)->value('base_unit');
+                $pProduct->kg_unit = ProductUnit::where('product_id', $d->id)->value('kg_unit');
+                $pProduct->box_unit = ProductUnit::where('product_id', $d->id)->value('box_unit');
+                $pProduct->pcs_unit = ProductUnit::where('product_id', $d->id)->value('pcs_unit');
                 $pProduct->expires_on = $d->expires_on;
+
                 $pProduct->price = CurrencyConverter::invert($d->cost_price);
                 if ($request->date) {
                     $pProduct->created_at = $request->date;
@@ -291,6 +297,10 @@ class PurchaseController extends Controller
                 $pProduct = new PurchaseProduct();
                 $pProduct->purchase_id = $purchase->id;
                 $pProduct->product_id = $d->id;
+                $pProduct->base_unit = ProductUnit::where('product_id', $d->id)->value('base_unit');
+                $pProduct->kg_unit = ProductUnit::where('product_id', $d->id)->value('kg_unit');
+                $pProduct->box_unit = ProductUnit::where('product_id', $d->id)->value('box_unit');
+                $pProduct->pcs_unit = ProductUnit::where('product_id', $d->id)->value('pcs_unit');
                 $pProduct->quantity = $adjusted_quantity; // Corrected
                 $pProduct->expires_on = $d->expires_on;
                 $pProduct->price = CurrencyConverter::invert($d->price);

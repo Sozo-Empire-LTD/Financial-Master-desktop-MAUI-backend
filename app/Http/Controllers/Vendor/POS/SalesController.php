@@ -9,6 +9,7 @@ use App\Helpers\CurrencyConverter;
 use App\Http\Controllers\Controller;
 use App\Product;
 use App\Purchase;
+use App\ProductUnit;
 use App\Sales;
 use App\SalesProduct;
 use App\Transactions;
@@ -239,6 +240,10 @@ class SalesController extends Controller
                     $pProduct = new SalesProduct();
                     $pProduct->sales_id = $sale->id;
                     $pProduct->product_id = $d->id;
+                    $pProduct->base_unit = ProductUnit::where('product_id', $d->id)->value('base_unit');
+                    $pProduct->kg_unit = ProductUnit::where('product_id', $d->id)->value('kg_unit');
+                    $pProduct->box_unit = ProductUnit::where('product_id', $d->id)->value('box_unit');
+                    $pProduct->pcs_unit = ProductUnit::where('product_id', $d->id)->value('pcs_unit');
                     $pProduct->quantity = $adjusted_quantity;
                     $pProduct->percentage = $percentage;
                     if ($request->date) {
@@ -406,6 +411,10 @@ class SalesController extends Controller
                     $pProduct = new SalesProduct();
                     $pProduct->sales_id = $sale->id;
                     $pProduct->product_id = $d->id;
+                    $pProduct->base_unit = ProductUnit::where('product_id', $d->id)->value('base_unit');
+                    $pProduct->kg_unit = ProductUnit::where('product_id', $d->id)->value('kg_unit');
+                    $pProduct->box_unit = ProductUnit::where('product_id', $d->id)->value('box_unit');
+                    $pProduct->pcs_unit = ProductUnit::where('product_id', $d->id)->value('pcs_unit');
                     $pProduct->quantity = $adjusted_quantity;
                     if ($request->date) {
                         $pProduct->created_at = $request->date . ' 00:00:00';
