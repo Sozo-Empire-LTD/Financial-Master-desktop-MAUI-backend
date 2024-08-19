@@ -96,6 +96,17 @@
                             </select>
 
                         </form>
+                        <form id="useProductUnitForm" action="{{ route('admin.business.useprodunit.update', $org->id) }}" method="post">
+                            @csrf
+
+                            <label for="use_product_unit">Can Access Product Unit?</label>
+                            <select name="use_product_unit" id="use_product_unit" onchange="submitUseProductUnitForm()">
+                                <option value="NO" {{ isset($businessallow) && $businessallow->use_product_unit === 'NO' ? 'selected' : '' }}>NO</option>
+                                <option value="YES" {{ isset($businessallow) && $businessallow->use_product_unit === 'YES' ? 'selected' : '' }}>YES</option>
+
+                            </select>
+
+                        </form>
                         <form id="seeReportsForm" action="{{ route('admin.business.reports.update', $org->id) }}" method="post">
                             @csrf
 
@@ -288,6 +299,9 @@
 
         function submitseeReportsForm() {
             document.getElementById('seeReportsForm').submit();
+        }
+        function submitUseProductUnitForm() {
+            document.getElementById('useProductUnitForm').submit();
         }
     </script>
 @endsection

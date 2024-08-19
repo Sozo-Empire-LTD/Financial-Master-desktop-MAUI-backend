@@ -97,6 +97,17 @@ class BusinessController extends Controller
 
         return redirect()->back()->with('success', 'Reports updated successfully!');
     }
+    public function updateUseProductUnit(Request $request, $id)
+    {
+        $orgsid = $id;
+
+        DB::table('business_allow')->updateOrInsert(
+            ['business_id' => $orgsid],
+            ['use_product_unit' => $request->input('use_product_unit')]
+        );
+
+        return redirect()->back()->with('success', 'Product Unit Use updated successfully!');
+    }
 
     public function updateCompaniesDebtsAllow(Request $request, $id)
     {
