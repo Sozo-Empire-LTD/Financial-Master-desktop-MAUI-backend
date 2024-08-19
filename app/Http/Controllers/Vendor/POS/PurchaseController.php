@@ -148,10 +148,26 @@ class PurchaseController extends Controller
             $data = json_decode($request->data);
             $total = 0;
             foreach ($data as $d) {
+                $unit = ProductUnit::where('product_id', $d->id)->first(); // Fetch unit within loop
+
+                $adjusted_quantity = $d->quantity;
+                if ($unit) {
+                    switch ($unit->base_unit) {
+                        case 'box':
+                            $adjusted_quantity /= $unit->box_unit;
+                            break;
+                        case 'kg':
+                            $adjusted_quantity /= $unit->kg_unit;
+                            break;
+                        case 'pcs':
+                            $adjusted_quantity /= $unit->pcs_unit;
+                            break;
+                    }
+                }
                 $pProduct = new PurchaseProduct();
                 $pProduct->purchase_id = $purchase->id;
                 $pProduct->product_id = $d->id;
-                $pProduct->quantity = $d->quantity;
+                $pProduct->quantity = $adjusted_quantity;
                 $pProduct->base_unit = ProductUnit::where('product_id', $d->id)->value('base_unit');
                 $pProduct->kg_unit = ProductUnit::where('product_id', $d->id)->value('kg_unit');
                 $pProduct->box_unit = ProductUnit::where('product_id', $d->id)->value('box_unit');
