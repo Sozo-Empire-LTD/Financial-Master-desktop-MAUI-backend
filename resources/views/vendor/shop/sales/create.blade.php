@@ -360,7 +360,7 @@
                         cart.price = promotion;
                         cart.image = image;
                         cart.slug = slug;
-                        cart.quantity = 12;
+                        cart.quantity = 1;
                         cart.max = max;
                         cart.description = description;
                         let items = JSON.parse(sessionStorage.getItem('cart'));
@@ -377,7 +377,7 @@
                     cart.price = promotion;
                     cart.image = image;
                     cart.slug = slug;
-                    cart.quantity = 12;
+                    cart.quantity = 1;
                     cart.max = max;
                     cart.description = description;
                     let items = JSON.parse(sessionStorage.getItem('cart'));
@@ -442,132 +442,126 @@
         }
 
         function refresh() {
-            let html = "";
-            let total = 0;
-            let total_removed = 0;
-            let payed = total;
-            cart = JSON.parse(sessionStorage.getItem('cart'));
-            for (let i = 0; i < cart.length; i++) {
-                item = cart[i];
-                html += "<tr>" +
-                    "<td class='first-col'>" + item.name + "</td>" +
-                    @if (\Auth::user()->hasPermissions(get_b(), 'update_sales'))
-                        "<td class='second-col'><input type='number' step='.01' min=0 value='" + item.price +
-                            "' onchange=upDatePrice('" + item.id + "',this.value) class='form-control'></td>" +
-                    @else
-                        "<td class='second-col'><input type='number' disabled='disabled' step='.01' min=0 value='" + item
-                            .price + "' onchange=upDatePrice('" + item.id + "',this.value) class='form-control'></td>" +
-                    @endif
+    let html = "";
+    let total = 0;
+    let total_removed = 0;
+    let payed = total;
+    let cart = JSON.parse(sessionStorage.getItem('cart'));
 
-                    @if (a_borrow())
-                    "<td><input  type='number' max=" + item.max + " value='" + item.quantity + "' onchange=upDateQuantity('" +
-                    item.id + "',this.value) class='form-control'></td>" +
-                    @else
-                        "<td><input  type='number' value='" + item.quantity + "' onchange=upDateQuantity('" +
-                        item.id + "',this.value) class='form-control'></td>" +
-                    @endif
+    // Update cart items
+    for (let i = 0; i < cart.length; i++) {
+        let item = cart[i];
+        html += "<tr>" +
+            "<td class='first-col'>" + item.name + "</td>" +
+            @if (\Auth::user()->hasPermissions(get_b(), 'update_sales'))
+                "<td class='second-col'><input type='number' step='.01' min=0 value='" + item.price +
+                    "' onchange=upDatePrice('" + item.id + "',this.value) class='form-control'></td>" +
+            @else
+                "<td class='second-col'><input type='number' disabled='disabled' step='.01' min=0 value='" + item.price + "' onchange=upDatePrice('" + item.id + "',this.value) class='form-control'></td>" +
+            @endif
 
+            @if (a_borrow())
+            "<td><input type='number' max=" + item.max + " value='" + item.quantity + "' onchange=upDateQuantity('" +
+            item.id + "',this.value) class='form-control'></td>" +
+            @else
+                "<td><input type='number' value='" + item.quantity + "' onchange=upDateQuantity('" +
+                item.id + "',this.value) class='form-control'></td>" +
+            @endif
 
-                    "<td>" + (item.quantity * item.price) + "</td>" +
-                    "<td><button onclick=removeItem('" + item.id +
-                    "') type='button' class='btn btn-outline-light action-icon text-red'><span>@php echo __('general.Delete') @endphp</span> <i  class='mdi mdi-trash-can'></i></button>" +
-                    "</tr>"
+            "<td>" + (item.quantity * item.price) + "</td>" +
+            "<td><button onclick=removeItem('" + item.id +
+            "') type='button' class='btn btn-outline-light action-icon text-red'><span>@php echo __('general.Delete') @endphp</span> <i  class='mdi mdi-trash-can'></i></button>" +
+            "</tr>"
 
-                total += (item.quantity * item.price);
-            }
-            let customer = JSON.parse(gCustomer);
-            if (customer != null && customer.percentage != 'null') {
-                total_removed = Math.floor(Number(customer.percentage) / 100 * total);
-                payed = total - total_removed;
-                $('#total_removed').val(total_removed);
-                $('#payed').val(payed);
-                $('#totalall').show();
-            }
+        total += (item.quantity * item.price);
+    }
 
-            if ($('#sales_body') === null) {} else {
-                $('#sales_body').html(html);
-                $('#sales_total').val(total);
-                $('#dataV').val(sessionStorage.getItem('cart'));
-                calculateBalance(); // Recalculate balance after refreshing total
-                
-                if (cart.length == 0 || totalQuantity() == 0) {
-                    if (!$('#deleteAll').hasClass('d-none')) {
-                        $('#deleteAll').addClass('d-none');
-                    }
-                    if (!$('#submit').hasClass('d-none')) {
-                        $('#submit').addClass('d-none');
-                    }
-                } else {
-                    if ($('#deleteAll').hasClass('d-none')) {
-                        $('#deleteAll').removeClass('d-none');
-                    }
-                    if ($('#submit').hasClass('d-none')) {
-                        $('#submit').removeClass('d-none');
-                    }
-                }
-            }
-            items = JSON.parse(sessionStorage.getItem('items'));
-           // Update search items
-                items.forEach((item, index) => {
-                    if (!hasItemOnCart(item.id)) {
-                        name = item.name;
-                        calculateAdjustedQuantity(item, function(adjusted_quantity) {
-                            htmlSearch += '<tr>' +
-                                '<td><img class="rounded-circle mr-3" src="' + item.image + '" width="32" height="32" />' + item.name + '</td>' +
-                                '<td>' + item.price + '</td>' +
-                                '<td>' + adjusted_quantity + '</td>' +
-                                '<td>' +
-                                '<span onclick=addToCart("' + item.id + '","' + item.name.replace(/ /g, "&nbsp;") + '","' + item.price + '","","","","' + adjusted_quantity + '","' + promos(item) + '","' + adjusted_quantity +
-                                '") class="btn btn-sm btn-primary rounded-circle">+</span>' +
-                                '</td>' +
-                                '</tr>';
-                            if (index === items.length - 1 && items.length == 0) {
-                                htmlSearch += "<tr><td colspan='4' align='center'>@php echo __('vendor/create_purchase_order.No Results found') @endphp</td></tr>";
-                            }
-                            $('#product_body').html(htmlSearch);
-                        });
-                    }
-                });
-            
+    let customer = JSON.parse(gCustomer);
+    if (customer != null && customer.percentage != 'null') {
+        total_removed = Math.floor(Number(customer.percentage) / 100 * total);
+        payed = total - total_removed;
+        $('#total_removed').val(total_removed);
+        $('#payed').val(payed);
+        $('#totalall').show();
+    }
 
-            if (items.length == 0) {
-                html += "<tr><td colspan='4' align='center'>@php echo __('vendor/create_purchase_order.No Results found') @endphp</td> </tr>"
-            }
-            $('#product_body').html(html);
+    if ($('#sales_body') !== null) {
+        $('#sales_body').html(html);
+        $('#sales_total').val(total);
+        $('#dataV').val(sessionStorage.getItem('cart'));
+        calculateBalance(); // Recalculate balance after refreshing total
+
+        if (cart.length == 0 || totalQuantity() == 0) {
+            $('#deleteAll').addClass('d-none');
+            $('#submit').addClass('d-none');
+        } else {
+            $('#deleteAll').removeClass('d-none');
+            $('#submit').removeClass('d-none');
         }
+    }
+
+    // Update product search items
+    items = JSON.parse(sessionStorage.getItem('items'));
+    let htmlSearch = "";
     
-        function clearItems() {
-            sessionStorage.setItem('cart', JSON.stringify([]));
-            refresh();
-        }
-        function calculateAdjustedQuantity(item, callback) {
-            $.ajax({
-                type: "GET",
-                url: "/getProductUnit/" + item.id, // Endpoint to fetch product unit data
-                dataType: 'JSON',
-                success: function(response) {
-                    let adjusted_quantity = item.quantity;
-                    if (response.unit) {
-                        switch (response.unit.base_unit) {
-                            case 'box':
-                                adjusted_quantity *= response.unit.box_unit;
-                                break;
-                            case 'kg':
-                                adjusted_quantity *= response.unit.kg_unit;
-                                break;
-                            case 'pcs':
-                                adjusted_quantity *= response.unit.pcs_unit;
-                                break;
-                        }
-                    }
-                    callback(adjusted_quantity);
-                },
-                error: function(error) {
-                    console.error("Error fetching product unit data:", error);
-                    callback(item.quantity); // Fallback to original quantity if error occurs
-                }
+    // Create a list of Promises
+    let promises = items.map(item => {
+        if (!hasItemOnCart(item.id)) {
+            return calculateAdjustedQuantity(item).then(adjusted_quantity => {
+                htmlSearch += '<tr>' +
+                    '<td><img class="rounded-circle mr-3" src="' + item.image + '" width="32" height="32" />' + item.name + '</td>' +
+                    '<td>' + item.price + '</td>' +
+                    '<td>' + adjusted_quantity + '</td>' +
+                    '<td>' +
+                    '<span onclick=addToCart("' + item.id + '","' + item.name.replace(/ /g, "&nbsp;") + '","' + item.price + '","","","","' + adjusted_quantity + '","' + promos(item) + '","' + adjusted_quantity +
+                    '") class="btn btn-sm btn-primary rounded-circle">+</span>' +
+                    '</td>' +
+                    '</tr>';
             });
         }
+    });
+
+    // Wait for all Promises to resolve
+    Promise.all(promises).then(() => {
+        if (items.length == 0) {
+            htmlSearch += "<tr><td colspan='4' align='center'>@php echo __('vendor/create_purchase_order.No Results found') @endphp</td> </tr>";
+        }
+        $('#product_body').html(htmlSearch);
+    });
+}
+
+
+        function calculateAdjustedQuantity(item) {
+    return new Promise((resolve, reject) => {
+        $.ajax({
+            type: "GET",
+            url: "/getProductUnit/" + item.id, // Endpoint to fetch product unit data
+            dataType: 'JSON',
+            success: function(response) {
+                let adjusted_quantity = item.quantity;
+                if (response.unit) {
+                    switch (response.unit.base_unit) {
+                        case 'box':
+                            adjusted_quantity *= response.unit.box_unit;
+                            break;
+                        case 'kg':
+                            adjusted_quantity *= response.unit.kg_unit;
+                            break;
+                        case 'pcs':
+                            adjusted_quantity *= response.unit.pcs_unit;
+                            break;
+                    }
+                }
+                resolve(adjusted_quantity);
+            },
+            error: function(error) {
+                console.error("Error fetching product unit data:", error);
+                resolve(item.quantity); // Fallback to original quantity if error occurs
+            }
+        });
+    });
+}
+
 
         function refreshCustomers() {
             let html = "";
