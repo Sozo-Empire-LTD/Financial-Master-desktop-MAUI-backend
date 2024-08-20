@@ -58,7 +58,7 @@
                         $allowb = \App\BusinessAllow::where('business_id', get_b())->first();
                     @endphp
 
-                    @if($allowb && $allowb->split_sales === 'YES')
+                    @if($allowb && $allowb->use_product_unit === 'YES')
 
                         <div class="form-group mb-3">
                             <label for="base-unit">@lang("general.Base Unit") <span class="text-danger">*</span></label>
