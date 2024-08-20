@@ -361,4 +361,19 @@ return [
     'Update User Per Business' => 'Update User Per Business',
     'User Per Business' => 'User Per Business',
 
+
+    // Unit
+    'Kg' => 'Kg',
+    'Pcs' => 'Pcs',
+    'Box' => 'Box',
+    'Kg Unit' => 'Kg Unit',
+    'Pcs Unit' => 'Pcs Unit',
+    'Box Unit' => 'Box Unit',
+    'Base Unit' => "Base Unit",
+    'Other Units' => "Other Units",
+    'Select Base Unit' => 'Select Base Unit',
+    'Quantity in Pcs' => 'Quantity in Pcs',
+    'Quantity in Kg' => 'Quantity in Kg',
+    'Quantity in Boxes' => 'Quantity in Boxes',
+    
 ];

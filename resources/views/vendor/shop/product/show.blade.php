@@ -98,8 +98,20 @@
                                     class="text-muted mr-2"></span>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
                                 <b>{{ App\Helpers\CurrencyConverter::convert($item->cost_price) }}</b>
                             </h4>
-                            <h4 class="mb-2">@lang('general.Quantity') : <span class="text-muted mr-2"></span>
-                                <b>{{ $item->purchases() - $item->sales() }}</b> Pcs
+                            <h4 class="mb-2">@lang('general.Quantity in Pcs') : <span class="text-muted mr-2"></span>
+                                <b>{{ ($item->purchases() - $item->sales())* $item->unit->pcs_unit}}</b> Pcs
+                            </h4>
+
+                            <h4 class="mb-2">@lang('general.Quantity in Kg') : <span class="text-muted mr-2"></span>
+                                <b>{{ ($item->purchases() - $item->sales())* ($item->unit->kg_unit) }}</b> Kg
+                            </h4>
+
+                            <h4 class="mb-2">@lang('general.Quantity in Boxes') : <span class="text-muted mr-2"></span>
+                                <b>{{ ($item->purchases() - $item->sales())*($item->unit->box_unit) }}</b> Boxes
+                            </h4>
+
+                            <h4 class="mb-2">@lang('general.Base Unit') : <span class="text-muted mr-2"></span>
+                                <b>{{ $item->unit->base_unit }}</b>
                             </h4>
 
                             <h4 class="mb-2">@lang('general.Category') : <span class="text-muted mr-2"></span>

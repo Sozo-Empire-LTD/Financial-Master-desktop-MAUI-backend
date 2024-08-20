@@ -115,7 +115,7 @@
 
 @section('script')
     <script>
-        searchString = '';
+         searchString = '';
         $(document).ready(function() {
             $('[data-toggle="tooltip"]').tooltip();
             deleteAllItems();
@@ -323,32 +323,65 @@
             }
 
             items = JSON.parse(sessionStorage.getItem('items'));
-            html = "";
-            for (let i = 0; i < items.length; i++) {
-                item = items[i];
+            let htmlSearch = "";
+                items = JSON.parse(sessionStorage.getItem('items'));
+                items.forEach((item, index) => {
+                    if (!hasItemOnCart(item.id)) {
+                        calculateAdjustedQuantity(item, function(adjusted_quantity) {
+                            htmlSearch += '<tr>' +
+                                '<td><img class="rounded-circle mr-3" src="' + item.image + '" height="32" />' + item.name + '</td>' +
+                                '<td>' + item.cost_price + '</td>' +
+                                '<td>' + item.sale_price + '</td>' +
+                                '<td>' + adjusted_quantity + '</td>' +
+                                '<td>' +
+                                '<span onclick=addToCart("' + item.id + '","' + item.name.replace(/ /g, "&nbsp;") + '","' + item.cost_price + '","' + item.sale_price + '","","","","' + item.quantity + '") class="btn btn-sm btn-primary rounded-circle">+</span>' +
+                                '</td>' +
+                                '</tr>';
 
-                // Display products that have same names as that being searched
-                if (!hasItemOnCart(item.id)) {
-                    html += '<tr>' +
-                        '<td><img class="rounded-circle mr-3" src="' + item.image + '" height="32" />' + item.name +
-                        '</td>' +
-                        '<td>' + item.cost_price + '</td>' +
-                        '<td>' + item.sale_price + '</td>' +
-                        '<td>' + item.quantity + '</td>' +
-                        '<td>' +
-                        '<span onclick=addToCart("' + item.id + '","' + item.name.replace(/ /g, "&nbsp;") + '","' + item
-                        .cost_price + '","' + item.sale_price + '","","","","' + item.quantity +
-                        '") class="btn btn-sm btn-primary rounded-circle">+</span>' +
-                        '</td>' +
-                        '</tr>'
-                }
-            }
-
+                            if (index === items.length - 1 && items.length === 0) {
+                                htmlSearch += "<tr><td colspan='4' align='center'>@php echo __('vendor/create_purchase_order.No Results found') @endphp</td></tr>";
+                            }
+                            $('#product_body').html(htmlSearch);
+                        });
+                    }
+                });
+                
             if (items.length == 0) {
                 html += "<tr><td colspan='4' align='center'>@php echo __('vendor/create_purchase_order.No Results found') @endphp</td> </tr>"
             }
             $('#product_body').html(html);
         }
+
+ 
+            function calculateAdjustedQuantity(item, callback) {
+                $.ajax({
+                    type: "GET",
+                    url: "/getProductUnit/" + item.id, // Endpoint to fetch product unit data
+                    dataType: 'JSON',
+                    success: function(response) {
+                        let adjusted_quantity = item.quantity;
+                        if (response.unit) {
+                            switch (response.unit.base_unit) {
+                                case 'box':
+                                    adjusted_quantity *= response.unit.box_unit;
+                                    break;
+                                case 'kg':
+                                    adjusted_quantity *= response.unit.kg_unit;
+                                    break;
+                                case 'pcs':
+                                    adjusted_quantity *= response.unit.pcs_unit;
+                                    break;
+                            }
+                        }
+                        callback(adjusted_quantity);
+                    },
+                    error: function(error) {
+                        console.error("Error fetching product unit data:", error);
+                        callback(item.quantity); // Fallback to original quantity if error occurs
+                    }
+                });
+            }
+
 
 
         function hasItemOnCart(item_id) {
@@ -438,9 +471,7 @@
                         // console.log('response.data');
                         sessionStorage.setItem('items', JSON.stringify(items));
                         refresh();
-                        addToCart(response.data[0].id, response.data[0].name, response.data[0].cost_price, response
-                            .data[0].sale_price, response
-                            .data[0].image, '', '', response.data[0].quantity)
+                        addToCart(response.data[0].id, response.data[0].name, response.data[0].cost_price, response.data[0].sale_price, response.data[0].image, '', '', response.data[0].quantity)
                         document.getElementById('qrcode').value = ''
                     },
                     error: function(e) {

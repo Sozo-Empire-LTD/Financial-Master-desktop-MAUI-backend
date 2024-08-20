@@ -75,7 +75,25 @@
                                                 @endif
                                             </td>
                                             <td>{{ $product->expires_on }}</td>
-                                            <td>{{ $product->quantity }}</td>
+                                            <!-- <td>{{ $product->quantity }}</td> -->
+                                             
+                                            <td>
+                                                    <span>
+                                                        {{ 
+                                                            $product->base_unit != null 
+                                                                ? ( 
+                                                                    $product->base_unit == 'box'
+                                                                        ? ($product->quantity * $product->box_unit)
+                                                                        : (
+                                                                            $product->base_unit == 'pcs'
+                                                                                ? ($product->quantity * $product->pcs_unit)
+                                                                                : ($product->quantity * $product->kg_unit)
+                                                                        )
+                                                                )
+                                                                : 'Pcs'
+                                                        }}{{ $product->base_unit ? $product->base_unit : '' }}
+                                                    </span>
+                                                    </td>
                                             <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}}{{ App\Helpers\CurrencyConverter::convert($product->price) }}</td>
                                             <td class="text-right">{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($product->price * $product->quantity )}}</td>
                                         </tr>

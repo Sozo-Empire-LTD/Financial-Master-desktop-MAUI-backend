@@ -58,6 +58,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('/{status}', [BusinessController::class, 'update'])->name('status.update');
             Route::post('rate/{status}', [BusinessController::class, 'updateRateChange'])->name('rate.update');
             Route::post('splitsale/{status}', [BusinessController::class, 'updateSplitSale'])->name('splitsale.update');
+            Route::post('use_product_unit/{status}', [BusinessController::class, 'updateUseProductUnit'])->name('useprodunit.update');
             Route::post('stockborrow/{status}', [BusinessController::class, 'updateStockBorrow'])->name('stockborrow.update');
             Route::post('companies_debts/{status}', [BusinessController::class, 'updateCompaniesDebtsAllow'])->name('allowcomdebts.update');
             Route::post('accounting/{status}', [BusinessController::class, 'updateAccounting'])->name('accounting.update');
@@ -372,3 +373,4 @@ Route::get('/user/roles', [UserController::class, 'roles'])->name('user.roles');
 Route::post('/toggle-status', [AttendantController::class, 'toggleStatus'])->name('toggleStatus');
 
 Route::post('/invitations/delete-all', [VendorUserController::class, 'delallInv'])->name('invitations.delete-all');
+Route::get('/getProductUnit/{id}', [ProductController::class, 'getProductUnit']);

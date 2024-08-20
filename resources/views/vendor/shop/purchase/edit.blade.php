@@ -73,7 +73,8 @@
                                 <th>@lang("general.Quantity")</th>
                                 <th >@lang("general.Total") ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
                                 <th >@lang("general.Date")</th>
-                                <th >@lang("general.Total") ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
+                                <th ></th>
+                               
 
                             </tr>
                             </thead>
@@ -110,15 +111,36 @@
 
 
         @foreach($purchase->purchaseProduct as $product)
-            addToCart('{{$product->product->id}}',
-                        '{{$product->product->name}}',
-                        '{{App\Helpers\CurrencyConverter::convert($product->price)}}',
-                        '',
-                        '',
-                        '{{$product->product->slug}}',
-                        '{{$product->product->C_quantity()}}',
-                        '{{$product->quantity}}',
-                        '{{$product->expires_on}}');
+        @php
+                // Fetch the product unit
+                $unit = $product->product->unit;
+                
+                // Initialize adjusted quantity
+                $adjusted_quantity = $product->quantity;
+                
+                // Apply unit conversion based on base_unit
+                switch ($unit->base_unit) {
+                    case 'box':
+                        $adjusted_quantity *= $unit->box_unit;
+                        break;
+                    case 'kg':
+                        $adjusted_quantity *= $unit->kg_unit;
+                        break;
+                    case 'pcs':
+                        $adjusted_quantity *= $unit->pcs_unit;
+                        break;
+                }
+            @endphp
+            
+            addToCart('{{ $product->product->id }}',
+                '{{ $product->product->name }}',
+                '{{ App\Helpers\CurrencyConverter::convert($product->price) }}',
+                '',
+                '',
+                '{{ $product->product->slug }}',
+                '{{$product->product->C_quantity()}}',
+                '{{ $adjusted_quantity }}',
+                 '{{$product->expires_on}}');
         @endforeach
         refresh();
 
@@ -200,58 +222,101 @@
 
         }
 
-        function refresh(){
-            let html = "";
+        function refresh() {
+            let cart = JSON.parse(sessionStorage.getItem('purchase')) || [];
+            let items = JSON.parse(sessionStorage.getItem('items')) || [];
             let total = 0;
-            cart = JSON.parse(sessionStorage.getItem('purchase'));
-            for (let i = 0; i < cart.length; i++) {
-                item = cart[i];
-                html += "<tr>" +
-                    "<td>"+item.name+"</td>" +
-                    "<td><input  type='number' step='.01' min=0 value='"+item.price+"' onchange=upDatePrice('"+item.id+"',this.value) class='form-control'></td>" +
-                    "<td><input  type='number'  value='"+item.quantity+"' onchange=upDateQuantity('"+item.id+"',this.value) class='form-control'></td>" +
-                    "<td>"+( item.quantity * item.price)+"</td>" +
-                    "<td><input onchange=updateExpires('"+item.id+"',this.value) type='date' value='"+item.expires_on+"' placeholder='Expires On 01/01/2014' class='form-control' name='expires_on' ></td>" +
-                    "<td><button onclick=removeItem('"+item.id +"') type='button' class='btn btn-outline-light action-icon text-red'><span>@php echo __('general.Delete') @endphp</span> <i  class='mdi mdi-trash-can'></i></button>"+
-                    "</tr>"
+            let cartHtml = "";
+            let productHtml = [];
 
-                total += ( item.quantity * item.price);
-            }
-            if(  $('#purchase_body') === null){
-            }else{
-                $('#purchase_body').html(html);
-                $('#purchase_total').val(total);
-                $('#dataV').val(sessionStorage.getItem('purchase'));
-                if(cart.length == 0 || totalQuantity() == 0){
-                    if(!$('#submit').hasClass('d-none')){
-                        $('#submit').addClass('d-none')
-                    }
-                }else{
-                    if($('#submit').hasClass('d-none')){
-                        $('#submit').removeClass('d-none')
-                    }
-                }
-            }
-            items = JSON.parse(sessionStorage.getItem('items'));
-            html = "";
-            for (let i = 0; i < items.length; i++) {
-                item = items[i];
-                if(!hasItemOnCart(item.id)){
-                    html += '<tr>' +
-                        '<td><img class="rounded-circle mr-3" src="'+item.image+'" height="32" />'+item.name+'</td>' +
-                        '<td>'+item.price+'</td>' +
-                        '<td>'+item.quantity+'</td>' +
-                        '<td>' +
-                        '<span onclick=addToCart("'+item.id+'","'+item.name.replace(/ /g,"&nbsp;")+'","'+item.price+'","","","","'+item.quantity+'",1,null) class="btn btn-sm btn-primary rounded-circle">+</span>' +
-                        '</td>' +
-                        '</tr>'
-                }
+            // Update the cart body
+            cart.forEach(item => {
+                cartHtml += `<tr>
+                                <td>${item.name}</td>
+                                <td><input type='number' step='.01' min='0' value='${item.price}' onchange="upDatePrice('${item.id}', this.value)" class='form-control'></td>
+                                <td><input type='number' min='1' value='${item.quantity}' onchange="upDateQuantity('${item.id}', this.value)" class='form-control'></td>
+                                <td>${(item.quantity * item.price).toFixed(2)}</td>
+                                <td><input type='date' value='${item.expires_on}' onchange="updateExpires('${item.id}', this.value)" class='form-control' name='expires_on'></td>
+                                <td><button onclick="removeItem('${item.id}')" type='button' class='btn btn-outline-light action-icon text-red'>
+                                    <span>@php echo __('general.Delete') @endphp</span> 
+                                    <i class='mdi mdi-trash-can'></i></button>
+                                </td>
+                            </tr>`;
+                total += item.quantity * item.price;
+            });
+
+            $('#purchase_body').html(cartHtml);
+            $('#purchase_total').val(total.toFixed(2));
+            $('#dataV').val(JSON.stringify(cart));
+
+            // Show or hide submit button
+            if (cart.length === 0 || total === 0) {
+                $('#submit').addClass('d-none');
+            } else {
+                $('#submit').removeClass('d-none');
             }
 
-            if(items.length == 0){
-                html += "<tr><td colspan='4' align='center'>@php echo __('vendor/create_purchase_order.No Results found') @endphp</td> </tr>"
-            }
-            $('#product_body').html(html);
+            // Update the product body (search results)
+            let promises = items.map(item => {
+                return new Promise((resolve) => {
+                    if (!hasItemOnCart(item.id) && item.quantity > 0) {
+                        calculateAdjustedQuantity(item, (adjusted_quantity) => {
+                            let rowHtml = `<tr>
+                                            <td><img class="rounded-circle mr-3" src="${item.image}" height="32" />${item.name}</td>
+                                            <td>${item.price}</td>
+                                            <td>${adjusted_quantity}</td>
+                                            <td><span onclick="addToCart('${item.id}', '${item.name.replace(/ /g, "&nbsp;")}', '${item.price}', '', '', '', '${adjusted_quantity}', 1)" class="btn btn-sm btn-primary rounded-circle">+</span></td>
+                                        </tr>`;
+                            resolve(rowHtml);
+                        });
+                    } else {
+                        resolve(null);
+                    }
+                });
+            });
+
+            // Once all promises are resolved, update the DOM
+            Promise.all(promises).then((rows) => {
+                productHtml = rows.filter(row => row !== null);
+                if (productHtml.length === 0) {
+                    productHtml.push("<tr><td colspan='4' align='center'>@php echo __('vendor/create_purchase_order.No Results found') @endphp</td></tr>");
+                }
+                $('#product_body').html(productHtml.join(''));
+            });
+        }
+
+
+        function clearItems() {
+            sessionStorage.setItem('cart', JSON.stringify([]));
+            refresh();
+        }
+        function calculateAdjustedQuantity(item, callback) {
+            $.ajax({
+                type: "GET",
+                url: "/getProductUnit/" + item.id, // Endpoint to fetch product unit data
+                dataType: 'JSON',
+                success: function(response) {
+                    let adjusted_quantity = item.quantity;
+                    if (response.unit) {
+                        switch (response.unit.base_unit) {
+                            case 'box':
+                                adjusted_quantity *= response.unit.box_unit;
+                                break;
+                            case 'kg':
+                                adjusted_quantity *= response.unit.kg_unit;
+                                break;
+                            case 'pcs':
+                                adjusted_quantity *= response.unit.pcs_unit;
+                                break;
+                        }
+                    }
+                    callback(adjusted_quantity);
+                },
+                error: function(error) {
+                    console.error("Error fetching product unit data:", error);
+                    callback(item.quantity); // Fallback to original quantity if error occurs
+                }
+            });
         }
 
         function hasItemOnCart(item_id){
