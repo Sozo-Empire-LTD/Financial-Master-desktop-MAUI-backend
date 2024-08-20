@@ -43,6 +43,11 @@
                         <input type="text" value="{{old('cost_price')}}" class="form-control" name="cost_price" id="product-p-price" placeholder="Enter amount">
                     </div>
 
+                    @php
+                        $allowb = \App\BusinessAllow::where('business_id', get_b())->first();
+                    @endphp
+
+                    @if($allowb && $allowb->use_product_unit === 'YES')
                     <div class="form-group mb-3">
                     <label for="base-unit">@lang("general.Base Unit") <span class="text-danger">*</span></label>
                         <select class="form-control" name="base_unit" id="base-unit">
@@ -68,6 +73,7 @@
                             <input type="number" step="0.01" min="0" value="1" class="form-control" name="box_unit" id="box-unit-value">
                         </div>
                     </div>
+                    @endif
                 </div> <!-- end card-box -->
             </div> <!-- end col -->
 
