@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Product;
 use App\Purchase;
 use App\Sales;
+use App\ProductUnit;
 use App\SalesProduct;
 use App\Transactions;
 use Carbon\Carbon;
@@ -254,23 +255,41 @@ class TransferController extends Controller
                 $pProduct->sales_id = $sale->id;
                 $pProduct->product_id = $d->id;
 
+                $product = Product::findOrFail($d->id);
+                $unit = $product->unit;
+
+                $adjusted_quantity = $d->quantity;
+                if ($unit) {
+                    switch ($unit->base_unit) {
+                        case 'box':
+                            $adjusted_quantity /= $unit->box_unit;
+                            break;
+                        case 'kg':
+                            $adjusted_quantity /= $unit->kg_unit;
+                            break;
+                        case 'pcs':
+                            $adjusted_quantity /= $unit->pcs_unit;
+                            break;
+                    }
+                }
                 $tTheProduct = Product::findOrFail($pProduct->product_id);
-                $costPrice = $this->getCostPrice($date, $tTheProduct, $d->quantity);
-                if ($costPrice['quantity'] == 0) {
-                    $pProduct->quantity = $d->quantity;
+                $salePrice = $this->getCostPrice($date, $tTheProduct, $adjusted_quantity);
+
+                if ($salePrice['quantity'] == 0) {
+                    $pProduct->quantity = $adjusted_quantity;
                 } else {
-                    $pProduct->quantity = $costPrice['quantity'];
-                    $tTheProduct->quantity = $d->quantity - $costPrice['quantity'];
+                    $pProduct->$adjustedQuantity = $salePrice['quantity'];
+                    $tTheProduct->quantity = $adjusted_quantity - $salePrice['quantity'];
                     array_push($new_data, $tTheProduct);
                 }
                 if ($d->quantity > Product::find($d->id)->C_quantity()) {
                     return redirect()->back()->with('error', 'Something Went wrong, refresh page and try again');
                 }
-                $pProduct->price = $costPrice['price'];
+                $pProduct->price = $salePrice['price'];
                 $pProduct->save();
-                $pProduct->expires_on = $costPrice['expires_on'];
+                $pProduct->expires_on = $salePrice['expires_on'];
                 array_push($new_purchase, $pProduct);
-                $total += $pProduct->quantity * $costPrice['price'];
+                $total += $pProduct->quantity * $salePrice['price'];
             }
 
             $purchaseRequest = $request;
@@ -435,6 +454,7 @@ class TransferController extends Controller
                     }
 
                     $productRequest = new Request([
+                        'id' => $old_product->id,
                         'name' => $old_product->name,
                         'description' => $old_product->description,
                         'category' => $category->id,
@@ -525,6 +545,14 @@ class TransferController extends Controller
                                 'image' => $importData[6],
                             ]);
 
+
+
+                             // Create accompanying ProductUnit
+                             ProductUnit::create([
+                                'product_id' => $product->id,
+                                // Add any default values for the product unit if needed
+                            ]);
+
                             if ($importData[4] > 0) {
                                 $purchase = new Purchase();
                                 $purchase->slug = str_replace('/', '', Hash::make($request->name . $date->format('Y-m-d H:i:s')));
@@ -589,7 +617,23 @@ class TransferController extends Controller
                 $input['image'] = $image;
             }
 
-            return Product::create($input);
+                $product = Product::create($input);
+
+                $oldProductUnit = ProductUnit::where('product_id', $request->id)->first();
+
+                if ($oldProductUnit) {
+                    // Create a new ProductUnit for the new product with the same attributes
+                    ProductUnit::create([
+                        'product_id' => $product->id,
+                        'base_unit' => $oldProductUnit->base_unit,
+                        'box_unit' => $oldProductUnit->box_unit,
+                        'kg_unit' => $oldProductUnit->kg_unit,
+                        'pcs_unit' => $oldProductUnit->pcs_unit,
+                        // Copy any other attributes as needed
+                    ]);
+                }
+
+            return $product;
         }
     }
 

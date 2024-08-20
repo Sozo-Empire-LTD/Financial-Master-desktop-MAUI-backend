@@ -14,6 +14,10 @@ class PurchaseProduct extends Model
         'quantity',
         'price',
         'expires_on',
+        'base_unit',
+        'kg_unit',
+        'box_unit',
+        'pcs_unit',
     ];
 
     public function product()

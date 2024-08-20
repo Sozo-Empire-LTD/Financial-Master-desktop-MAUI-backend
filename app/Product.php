@@ -49,6 +49,13 @@ class Product extends Model
         return $this->belongsToMany(Promotion::class);
     }
 
+
+
+    public function unit()
+    {
+        return $this->hasOne(ProductUnit::class, 'product_id');
+    }
+    
     public function sales()
     {
         return $this->hasMany(SalesProduct::class, 'product_id')

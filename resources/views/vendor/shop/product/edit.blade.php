@@ -53,6 +53,37 @@
                             id="product-p-price"
                             placeholder="Enter amount">
                     </div>
+
+                    @php
+                        $allowb = \App\BusinessAllow::where('business_id', get_b())->first();
+                    @endphp
+
+                    @if($allowb && $allowb->split_sales === 'YES')
+
+                        <div class="form-group mb-3">
+                            <label for="base-unit">@lang("general.Base Unit") <span class="text-danger">*</span></label>
+                            <select class="form-control select2" name="base_unit" id="base-unit">
+                                <option value="pcs" {{ $item->unit && $item->unit->base_unit == 'pcs' ? 'selected' : '' }}>Pcs</option>
+                                <option value="kg" {{ $item->unit && $item->unit->base_unit == 'kg' ? 'selected' : '' }}>Kg</option>
+                                <option value="box" {{ $item->unit && $item->unit->base_unit == 'box' ? 'selected' : '' }}>Box</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="kg-unit">@lang("general.Kg Unit")</label>
+                            <input type="number" step="0.01" value="{{ old('kg_unit') ? old('kg_unit') : $item->unit->kg_unit }}" class="form-control" name="kg_unit" id="kg-unit" placeholder="Enter Kg unit">
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="box-unit">@lang("general.Box Unit")</label>
+                            <input type="number" step="0.01" value="{{ old('box_unit') ? old('box_unit') : $item->unit->box_unit }}" class="form-control" name="box_unit" id="box-unit" placeholder="Enter Box unit">
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="pcs-unit">@lang("general.Pcs Unit")</label>
+                            <input type="number" step="0.01" value="{{ old('pcs_unit') ? old('pcs_unit') : $item->unit->pcs_unit }}" class="form-control" name="pcs_unit" id="pcs-unit" placeholder="Enter Pcs unit">
+                        </div>
+                    @endif
                 </div> <!-- end card-box -->
             </div> <!-- end col -->
 

@@ -102,15 +102,37 @@
         sessionStorage.setItem('items', JSON.stringify(cart));
 
         @foreach ($sales->salesProduct as $product)
+            @php
+                // Fetch the product unit
+                $unit = $product->product->unit;
+                
+                // Initialize adjusted quantity
+                $adjusted_quantity = $product->quantity;
+                
+                // Apply unit conversion based on base_unit
+                switch ($unit->base_unit) {
+                    case 'box':
+                        $adjusted_quantity *= $unit->box_unit;
+                        break;
+                    case 'kg':
+                        $adjusted_quantity *= $unit->kg_unit;
+                        break;
+                    case 'pcs':
+                        $adjusted_quantity *= $unit->pcs_unit;
+                        break;
+                }
+            @endphp
+            
             addToCart('{{ $product->product->id }}',
                 '{{ $product->product->name }}',
                 '{{ App\Helpers\CurrencyConverter::convert($product->price) }}',
                 '',
                 '',
                 '{{ $product->product->slug }}',
-                '{{ $product->product->C_quantity() }}',
-                '{{ $product->quantity }}');
+                '{{$product->product->C_quantity()}}',
+                '{{ $adjusted_quantity }}');
         @endforeach
+
         refresh();
 
         function addToCart(id, name, price, image, description, slug, max, quantity) {
@@ -127,11 +149,11 @@
                 let items = JSON.parse(sessionStorage.getItem('cart'));
                 items.push(cart);
                 sessionStorage.setItem('cart', JSON.stringify(items));
-                refresh();
-            } else {
+                refresh(); // Refresh the cart and product list
 
             }
         }
+
 
         function upDateQuantity(item, input) {
             let items = JSON.parse(sessionStorage.getItem('cart'));
@@ -150,74 +172,131 @@
         }
 
         function refresh() {
-            let html = "";
+            let cart = JSON.parse(sessionStorage.getItem('cart'));
+            let items = JSON.parse(sessionStorage.getItem('items'));
             let total = 0;
-            cart = JSON.parse(sessionStorage.getItem('cart'));
-            for (let i = 0; i < cart.length; i++) {
-                item = cart[i];
-                html += "<tr>" +
-                    "<td class='first-col'>" + item.name + "</td>" +
-                    "<td><input type='number' step='.01'  value='" + item.price + "' onchange=upDatePrice('" + item
-                    .id + "',this.value) class='form-control'></td>" +
-                    "<td><input  type='number' max=" + item.max + " value='" + item.quantity +
-                    "' onchange=upDateQuantity('" + item.id + "',this.value) class='form-control'></td>" +
-                    "<td>" + (item.quantity * item.price) + "</td>" +
-                    "</tr>"
+            let cartHtml = "";
+            let productHtml = [];
 
-                total += (item.quantity * item.price);
+            // Update the sales body (cart items)
+            cart.forEach(item => {
+                cartHtml += `<tr>
+                                <td class='first-col'>${item.name}</td>
+                                <td><input type='number' step='.01' value='${item.price}' onchange="upDatePrice('${item.id}', this.value)" class='form-control'></td>
+                                <td><input type='number' max="${item.max}" value='${item.quantity}' onchange="upDateQuantity('${item.id}', this.value)" class='form-control'></td>
+                                <td>${(item.quantity * item.price).toFixed(2)}</td>
+                            </tr>`;
+                total += item.quantity * item.price;
+            });
+
+            $('#sales_body').html(cartHtml);
+            $('#sales_total').val(total.toFixed(2));
+            $('#dataV').val(sessionStorage.getItem('cart'));
+
+            // Show or hide submit button
+            if (cart.length === 0 || totalQuantity() === 0) {
+                $('#submit').addClass('d-none');
+            } else {
+                $('#submit').removeClass('d-none');
             }
-            if ($('#sales_body') === null) {} else {
-                $('#sales_body').html(html);
-                $('#sales_total').val(total);
-                $('#dataV').val(sessionStorage.getItem('cart'));
-                if (cart.length == 0 || totalQuantity() == 0) {
-                    if (!$('#submit').hasClass('d-none')) {
-                        $('#submit').addClass('d-none')
+
+            // Update the product body (search results)
+            let promises = items.map(item => {
+                return new Promise((resolve) => {
+                    if (!hasItemOnCart(item.id) && item.quantity > 0) {
+                        calculateAdjustedQuantity(item, (adjusted_quantity) => {
+                            let rowHtml = `<tr>
+                                            <td><img class="rounded-circle mr-3" src="${item.image}" height="32" />${item.name}</td>
+                                            <td>${item.price}</td>
+                                            <td>${adjusted_quantity}</td>
+                                            <td><span onclick="addToCart('${item.id}', '${item.name.replace(/ /g, "&nbsp;")}', '${item.price}', '', '', '', '${adjusted_quantity}')" class="btn btn-sm btn-primary rounded-circle">+</span></td>
+                                        </tr>`;
+                            resolve(rowHtml);
+                        });
+                    } else {
+                        resolve(null);
                     }
-                } else {
-                    if ($('#submit').hasClass('d-none')) {
-                        $('#submit').removeClass('d-none')
+                });
+            });
+
+                // Once all promises are resolved, update the DOM
+                Promise.all(promises).then((rows) => {
+                    productHtml = rows.filter(row => row !== null);
+                    if (productHtml.length === 0) {
+                        productHtml.push("<tr><td colspan='4' align='center'>@php echo __('vendor/create_purchase_order.No Results found') @endphp</td></tr>");
                     }
-                }
-            }
-            items = JSON.parse(sessionStorage.getItem('items'));
-            html = "";
-            for (let i = 0; i < items.length; i++) {
-                item = items[i];
+                    $('#product_body').html(productHtml.join(''));
 
-                if (!hasItemOnCart(item.id) && item.quantity > 0) {
-                    html += '<tr>' +
-                        '<td><img class="rounded-circle mr-3" src="' + item.image + '" height="32" />' + item.name +
-                        '</td>' +
-                        '<td>' + item.price + '</td>' +
-                        '<td>' + item.quantity + '</td>' +
-                        '<td>' +
-                        '<span onclick=addToCart("' + item.id + '","' + item.name.replace(/ /g, "&nbsp;") + '","' + item
-                        .price + '","","","","' + item.quantity +
-                        '") class="btn btn-sm btn-primary rounded-circle">+</span>' +
-                        '</td>' +
-                        '</tr>'
-                }
+                    // Update the product body (search results)
+                    let promises = items.map(item => {
+                        return new Promise((resolve) => {
+                            if (!hasItemOnCart(item.id) && item.quantity > 0) {
+                                calculateAdjustedQuantity(item, (adjusted_quantity) => {
+                                    let rowHtml = `<tr>
+                                                    <td><img class="rounded-circle mr-3" src="${item.image}" height="32" />${item.name}</td>
+                                                    <td>${item.price}</td>
+                                                    <td>${adjusted_quantity}</td>
+                                                    <td><span onclick="addToCart('${item.id}', '${item.name.replace(/ /g, "&nbsp;")}', '${item.price}', '', '', '', '${adjusted_quantity}', 1)" class="btn btn-sm btn-primary rounded-circle">+</span></td>
+                                                </tr>`;
+                                    resolve(rowHtml);
+                                });
+                            } else {
+                                resolve(null);
+                            }
+                        });
+                    });
 
-            }
+                    // Once all promises are resolved, update the DOM
+                    Promise.all(promises).then((rows) => {
+                        productHtml = rows.filter(row => row !== null);
+                        if (productHtml.length === 0) {
+                            productHtml.push("<tr><td colspan='4' align='center'>@php echo __('vendor/create_purchase_order.No Results found') @endphp</td></tr>");
+                        }
+                        $('#product_body').html(productHtml.join(''));
+                    });
+                });
 
-            if (items.length == 0) {
-                html += "<tr><td colspan='4' align='center'>@php echo __('vendor/create_purchase_order.No Results found') @endphp</td> </tr>"
-            }
-            $('#product_body').html(html);
         }
+
+        function clearItems() {
+            sessionStorage.setItem('cart', JSON.stringify([]));
+            refresh();
+        }
+        function calculateAdjustedQuantity(item, callback) {
+            $.ajax({
+                type: "GET",
+                url: "/getProductUnit/" + item.id, // Endpoint to fetch product unit data
+                dataType: 'JSON',
+                success: function(response) {
+                    let adjusted_quantity = item.quantity;
+                    if (response.unit) {
+                        switch (response.unit.base_unit) {
+                            case 'box':
+                                adjusted_quantity *= response.unit.box_unit;
+                                break;
+                            case 'kg':
+                                adjusted_quantity *= response.unit.kg_unit;
+                                break;
+                            case 'pcs':
+                                adjusted_quantity *= response.unit.pcs_unit;
+                                break;
+                        }
+                    }
+                    callback(adjusted_quantity);
+                },
+                error: function(error) {
+                    console.error("Error fetching product unit data:", error);
+                    callback(item.quantity); // Fallback to original quantity if error occurs
+                }
+            });
+        }
+
 
         function hasItemOnCart(item_id) {
             let items = JSON.parse(sessionStorage.getItem('cart'));
-            let exist = false;
-            for (let i = 0; i < items.length; i++) {
-                let item = items[i];
-                if (item.id == item_id) {
-                    exist = true;
-                }
-            }
-            return exist;
+            return items.some(item => item.id == item_id);  // Use some() for a more concise check
         }
+
 
         function upDatePrice(item, input) {
             let items = JSON.parse(sessionStorage.getItem('cart'));
@@ -242,25 +321,22 @@
         }
 
         function search(name) {
-            if (name != '') {
-                $.ajax({
-                    type: "GET",
-                    url: "{{ route('search.product') }}",
-                    dataType: 'JSON',
-                    data: {
-                        'param': name
-                    },
-                    success: function(response) {
-                        let html = "";
-                        items = response.data;
-                        sessionStorage.setItem('items', JSON.stringify(items));
-                        refresh();
-                    },
-                    error: function(e) {
-                        console.log(e);
-                    }
-                });
+    if (name !== '') {
+        $.ajax({
+            type: "GET",
+            url: "{{ route('search.product') }}",
+            dataType: 'JSON',
+            data: { 'param': name },
+            success: function(response) {
+                sessionStorage.setItem('items', JSON.stringify(response.data));
+                refresh();
+            },
+            error: function(e) {
+                console.log(e);
             }
-        }
+        });
+    }
+}
+
     </script>
 @endsection

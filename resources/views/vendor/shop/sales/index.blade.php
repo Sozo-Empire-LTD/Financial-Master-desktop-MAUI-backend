@@ -133,19 +133,42 @@
                                         </td>
                                         <td class="align-items-center">
                                             @php
-                                                $totalQuantity = 0;
+                                                $totals = [
+                                                    'box' => 0,
+                                                    'pcs' => 0,
+                                                    'kg' => 0,
+                                                ];
                                             @endphp
 
                                             @foreach ($sale->salesProduct as $product)
                                                 @if ($product->product)
                                                     @php
-                                                        $totalQuantity += $product->quantity;
+                                                        $unit = $product->product->unit->base_unit;
+
+                                                        if ($unit == 'box') {
+                                                            $totals['box'] += $product->quantity * $product->product->unit->box_unit;
+                                                        } elseif ($unit == 'pcs') {
+                                                            $totals['pcs'] += $product->quantity * $product->product->unit->pcs_unit;
+                                                        } elseif ($unit == 'kg') {
+                                                            $totals['kg'] += $product->quantity * $product->product->unit->kg_unit;
+                                                        }
                                                     @endphp
                                                 @endif
                                             @endforeach
 
-                                            <span>{{ $totalQuantity }}</span>
+                                            <span>
+                                                @php
+                                                    $output = [];
+                                                    foreach ($totals as $unit => $total) {
+                                                        if ($total > 0) {
+                                                            $output[] = "{$total} {$unit}";
+                                                        }
+                                                    }
+                                                    echo implode(', ', $output);
+                                                @endphp
+                                            </span>
                                         </td>
+
                                         <td>
 
                                             {{ $sale->created_at->format('d/m/Y') }}

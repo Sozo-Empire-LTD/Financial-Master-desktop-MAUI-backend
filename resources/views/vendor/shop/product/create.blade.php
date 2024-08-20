@@ -34,7 +34,7 @@
                     </div>
 
                     <div class="form-group mb-3">
-                        <label for="product-price">@lang("general.Price") <span class="text-danger">*</span></label>
+                        <label for="product-price">@lang("general.Cost Price") <span class="text-danger">*</span></label>
                         <input type="text" value="{{old('price')}}" class="form-control" name="price" id="product-price" placeholder="Enter amount">
                     </div>
 
@@ -43,6 +43,31 @@
                         <input type="text" value="{{old('cost_price')}}" class="form-control" name="cost_price" id="product-p-price" placeholder="Enter amount">
                     </div>
 
+                    <div class="form-group mb-3">
+                    <label for="base-unit">@lang("general.Base Unit") <span class="text-danger">*</span></label>
+                        <select class="form-control" name="base_unit" id="base-unit">
+                            <option value="">@lang("general.Select Base Unit")</option>
+                            <option value="pcs">@lang("general.Pcs")</option>
+                            <option value="kg">@lang("general.Kg")</option>
+                            <option value="box">@lang("general.Box")</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group mb-3" id="other-units">
+                        <label>@lang("general.Other Units")</label>
+                        <div id="pcs-unit" >
+                            <label for="pcs-unit-value">@lang("general.Pcs Unit")</label>
+                            <input type="number" step="0.01" min="0" value="1" class="form-control" name="pcs_unit" id="pcs-unit-value">
+                        </div>
+                        <div id="kg-unit">
+                            <label for="kg-unit-value">@lang("general.Kg Unit")</label>
+                            <input type="number" step="0.01" min="0" value="1" class="form-control" name="kg_unit" id="kg-unit-value">
+                        </div>
+                        <div id="box-unit">
+                            <label for="box-unit-value">@lang("general.Box Unit")</label>
+                            <input type="number" step="0.01" min="0" value="1" class="form-control" name="box_unit" id="box-unit-value">
+                        </div>
+                    </div>
                 </div> <!-- end card-box -->
             </div> <!-- end col -->
 
@@ -120,6 +145,14 @@
             submitButton.disabled = true;
             submitButton.innerHTML = 'Processing...'; // Optionally change the button text to indicate processing
             submitButton.form.submit(); // Ensure the form is still submitted
+        }
+
+        function showUnitFields() {
+            const baseUnit = document.getElementById('base-unit').value;
+            document.getElementById('other-units').style.display = baseUnit ? 'block' : 'none';
+            document.getElementById('pcs-unit').style.display = baseUnit === 'pcs' ? 'none' : 'block';
+            document.getElementById('kg-unit').style.display = baseUnit === 'kg' ? 'none' : 'block';
+            document.getElementById('box-unit').style.display = baseUnit === 'box' ? 'none' : 'block';
         }
     </script>
     <script src="{{ url('/assets') }}/libs/dropzone/dropzone.min.js"></script>

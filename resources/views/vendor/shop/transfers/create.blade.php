@@ -72,7 +72,7 @@
                             @lang('vendor/shop/transfers/index.Search Item by Name , Category or Description')
                         </p>
                         <div class="col-md-6 form-group">
-                            <input onchange="search(this.value)" on onkeypress="search(this.value)" type="text"
+                            <input onchange="search(this.value)" onkeypress="search(this.value)" type="text"
                                 placeholder="@lang('general.Type to search')" class="form-control">
                         </div>
 
@@ -150,7 +150,7 @@
 
 @section('script')
     <script>
-         $(document).ready(function() {
+        $(document).ready(function() {
             $('[data-toggle="tooltip"]').tooltip();
             deleteAllItems();
             generateSubmissionToken();
@@ -184,12 +184,9 @@
 
         function clearItems() {
             sessionStorage.setItem('items', JSON.stringify([]));
-
         }
 
         function addToCart(id, name, price, image, description, slug, max, promotion) {
-            console.log('promo oo')
-            console.dir(promotion)
             if (!hasItemOnCart(id)) {
                 var cart = {};
                 cart.id = id;
@@ -204,12 +201,8 @@
                 items.push(cart);
                 sessionStorage.setItem('cart', JSON.stringify(items));
                 refresh();
-            } else {
-
             }
         }
-
-        // function checkPromo()
 
         function upDateQuantity(item, input) {
             let items = JSON.parse(sessionStorage.getItem('cart'));
@@ -235,18 +228,18 @@
         function removeItem(id) {
             cart = JSON.parse(sessionStorage.getItem('cart'));
             let item_index = cart.map((product) => {
-                return product.id
+                return product.id;
             }).indexOf(`${id}`);
-            cart.splice(item_index, 1)
+            cart.splice(item_index, 1);
             sessionStorage.setItem('cart', JSON.stringify(cart));
             refresh();
-
         }
 
         function refresh() {
             let html = "";
             let total = 0;
             cart = JSON.parse(sessionStorage.getItem('cart'));
+
             for (let i = 0; i < cart.length; i++) {
                 item = cart[i];
                 html += "<tr>" +
@@ -262,6 +255,7 @@
 
                 total += (item.quantity * item.price);
             }
+
             if ($('#sales_body') === null) {} else {
                 $('#sales_body').html(html);
                 $('#sales_total').val(total);
@@ -282,29 +276,33 @@
                     }
                 }
             }
+
             items = JSON.parse(sessionStorage.getItem('items'));
             html = "";
             for (let i = 0; i < items.length; i++) {
                 item = items[i];
 
                 if (!hasItemOnCart(item.id) && item.quantity > 0) {
-                    name = item.name;
-                    console.dir('item.promotions')
-                    console.dir(item.promotions)
-                    html += '<tr>' +
-                        '<td><img class="rounded-circle mr-3" src="' + item.image + '" width="32" height="32" />' + item
-                        .name + '</td>' +
-                        '<td>' + item.price + '</td>' +
-                        '<td>' + promos(item) + '</td>' +
-                        '<td>' + item.quantity + '</td>' +
-                        '<td>' +
-                        '<span onclick=addToCart("' + item.id + '","' + item.name.replace(/ /g, "&nbsp;") + '","' + item
-                        .price + '","","","","' + item.quantity + '","' + promos(item) +
-                        '") class="btn btn-sm btn-primary rounded-circle">+</span>' +
-                        '</td>' +
-                        '</tr>'
-                }
+                    calculateAdjustedQuantity(item, function(adjusted_quantity) {
+                                html += '<tr>' +
+                                    '<td><img class="rounded-circle mr-3" src="' + item.image + '" width="32" height="32" />' + item.name + '</td>' +
+                                    '<td>' + item.price + '</td>' +
+                                    '<td>' + promos(item) + '</td>' +
+                                    '<td>' + adjusted_quantity + '</td>' +
+                                    '<td>' +
+                                    '<span onclick=addToCart("' + item.id + '","' + item.name.replace(/ /g, "&nbsp;") + '","' + item.price + '","","","","' + item.quantity + '","' + promos(item) +
+                                    '") class="btn btn-sm btn-primary rounded-circle">+</span>' +
+                                    '</td>' +
+                                    '</tr>';
 
+                                if (i === items.length - 1) {
+                                    if (items.length == 0) {
+                                        html += "<tr><td colspan='5' align='center'>@php echo __('vendor/create_purchase_order.No Results found') @endphp</td> </tr>";
+                                    }
+                                    $('#product_body').html(html);
+                                }
+                            });
+                }
             }
 
             if (items.length == 0) {
@@ -313,6 +311,38 @@
             $('#product_body').html(html);
         }
 
+function clearItems() {
+    sessionStorage.setItem('cart', JSON.stringify([]));
+    refresh();
+}
+function calculateAdjustedQuantity(item, callback) {
+    $.ajax({
+        type: "GET",
+        url: "/getProductUnit/" + item.id, // Endpoint to fetch product unit data
+        dataType: 'JSON',
+        success: function(response) {
+            let adjusted_quantity = item.quantity;
+            if (response.unit) {
+                switch (response.unit.base_unit) {
+                    case 'box':
+                        adjusted_quantity *= response.unit.box_unit;
+                        break;
+                    case 'kg':
+                        adjusted_quantity *= response.unit.kg_unit;
+                        break;
+                    case 'pcs':
+                        adjusted_quantity *= response.unit.pcs_unit;
+                        break;
+                }
+            }
+            callback(adjusted_quantity);
+        },
+        error: function(error) {
+            console.error("Error fetching product unit data:", error);
+            callback(item.quantity); // Fallback to original quantity if error occurs
+        }
+    });
+}
         function promos(item) {
             if (item.promotions && item.promotions.length > 0) {
                 let promo = item.promotions[0];
@@ -330,34 +360,23 @@
             }
         }
 
-
         function calculator(price, promo) {
-            console.dir(promo)
             if (promo) {
                 if (promo.percentage && Number(promo.percentage) > 0) {
-
-                    return price - (Math.ceil(promo.percentage / 100 * price))
+                    return price - (Math.ceil(promo.percentage / 100 * price));
                 } else {
                     if (price - promo.amount <= 0)
-                        return 0
+                        return 0;
                     else
-                        return price - promo.amount
+                        return price - promo.amount;
                 }
             } else
-                return price
-            // refresh()
+                return price;
         }
 
         function hasItemOnCart(item_id) {
             let items = JSON.parse(sessionStorage.getItem('cart'));
-            let exist = false;
-            for (let i = 0; i < items.length; i++) {
-                let item = items[i];
-                if (item.id == item_id) {
-                    exist = true;
-                }
-            }
-            return exist;
+            return items.some(item => item.id == item_id);
         }
 
         function upDatePrice(item, input) {
@@ -382,9 +401,11 @@
             return total;
         }
 
-        function search(name) {
+         function search(name) {
+            clearItems();
             if (name != '') {
-                $.ajax({
+                searchString = name;
+                searchValue = $.ajax({
                     type: "GET",
                     url: "{{ route('search.product') }}",
                     dataType: 'JSON',
@@ -394,12 +415,13 @@
                     success: function(response) {
                         let html = "";
                         items = response.data;
-                        sessionStorage.setItem('items', JSON.stringify(items));
-                        refresh();
+
+                        if (response.query == searchString) {
+                            sessionStorage.setItem('items', JSON.stringify(items));
+                            refresh();
+                        }
                     },
-                    error: function(e) {
-                        console.log(e);
-                    }
+                    error: function(e) {}
                 });
             }
         }
@@ -417,18 +439,10 @@
                         let html = "";
                         items = response.data;
                         sessionStorage.setItem('items', JSON.stringify(items));
-                        console.log(response.data[0]);
-                        console.log(response.data[0].id);
-                        console.log(response.data[0].name);
-                        console.log(response.data[0].price);
-                        console.log(response.data[0].image);
-                        console.log('promos(response.data[0])');
-                        console.log(promos(response.data[0]));
                         let final_price = promos(response.data[0]);
                         refresh();
-                        addToCart(response.data[0].id, response.data[0].name, promos(response.data[0]), response
-                            .data[0].image, '', '', response.data[0].quantity, final_price);
-                        document.getElementById('qrcode').value = ''
+                        addToCart(response.data[0].id, response.data[0].name, final_price, response.data[0].image, '', '', response.data[0].quantity, final_price);
+                        document.getElementById('qrcode').value = '';
                     },
                     error: function(e) {
                         console.log(e);
