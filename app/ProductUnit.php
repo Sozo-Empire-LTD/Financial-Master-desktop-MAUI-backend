@@ -15,7 +15,7 @@ class ProductUnit extends Model
         'base_unit',
         'kg_unit',
         'box_unit',
-        'pcs_unit'
+        'pcs_unit',
     ];
 
     // Define the relationship to the Product model
