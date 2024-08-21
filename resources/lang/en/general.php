@@ -295,6 +295,7 @@ return [
     'Customer' => 'Customer',
     'Parent Category' => 'Parent Category',
     'Unit Price' => 'Unit Price',
+    'Restore Units' => 'Restore Units',
     'Insurance' => 'Insurance',
     'Category Name' => 'Category Name',
     'Add Category' => 'Add Category',

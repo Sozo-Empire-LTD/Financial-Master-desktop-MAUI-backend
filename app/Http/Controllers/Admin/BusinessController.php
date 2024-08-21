@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Business;
+use App\ProductUnit;
+use App\Product;
 use App\Currency;
 use App\Http\Controllers\Controller;
 use App\Mail\Businesses;
@@ -317,4 +319,33 @@ class BusinessController extends Controller
 
         return redirect()->route('admin.business.all');
     }
+
+    public function unitRestore($id)
+    {
+        // Find the business by its ID
+        $business = Business::findOrFail($id);
+    
+        // Get the associated products for the business
+        $products = Product::where('shop_id', $business->id)->get();
+    
+        // Loop through each product
+        foreach ($products as $product) {
+            // Get the associated units for the product
+            $units = ProductUnit::where('product_id', $product->id)->get();
+    
+            // Loop through each unit record and update the values
+            foreach ($units as $unit) {
+                $unit->update([
+                    'base_unit' => 'pcs',
+                    'kg_unit' => 1,
+                    'pcs_unit' => 1,
+                    'box_unit' => 1
+                ]);
+            }
+        }
+        session()->flash('success', 'Units restored to 1 successfully.');
+        return redirect()->back();
+    }
+    
+    
 }
