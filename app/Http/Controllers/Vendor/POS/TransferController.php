@@ -6,9 +6,9 @@ use App\Business;
 use App\Category;
 use App\Http\Controllers\Controller;
 use App\Product;
+use App\ProductUnit;
 use App\Purchase;
 use App\Sales;
-use App\ProductUnit;
 use App\SalesProduct;
 use App\Transactions;
 use Carbon\Carbon;
@@ -545,12 +545,10 @@ class TransferController extends Controller
                                 'image' => $importData[6],
                             ]);
 
-
-
-                             // Create accompanying ProductUnit
-                             ProductUnit::create([
-                                'product_id' => $product->id,
-                                // Add any default values for the product unit if needed
+                            // Create accompanying ProductUnit
+                            ProductUnit::create([
+                               'product_id' => $product->id,
+                               // Add any default values for the product unit if needed
                             ]);
 
                             if ($importData[4] > 0) {
@@ -617,21 +615,21 @@ class TransferController extends Controller
                 $input['image'] = $image;
             }
 
-                $product = Product::create($input);
+            $product = Product::create($input);
 
-                $oldProductUnit = ProductUnit::where('product_id', $request->id)->first();
+            $oldProductUnit = ProductUnit::where('product_id', $request->id)->first();
 
-                if ($oldProductUnit) {
-                    // Create a new ProductUnit for the new product with the same attributes
-                    ProductUnit::create([
-                        'product_id' => $product->id,
-                        'base_unit' => $oldProductUnit->base_unit,
-                        'box_unit' => $oldProductUnit->box_unit,
-                        'kg_unit' => $oldProductUnit->kg_unit,
-                        'pcs_unit' => $oldProductUnit->pcs_unit,
-                        // Copy any other attributes as needed
-                    ]);
-                }
+            if ($oldProductUnit) {
+                // Create a new ProductUnit for the new product with the same attributes
+                ProductUnit::create([
+                    'product_id' => $product->id,
+                    'base_unit' => $oldProductUnit->base_unit,
+                    'box_unit' => $oldProductUnit->box_unit,
+                    'kg_unit' => $oldProductUnit->kg_unit,
+                    'pcs_unit' => $oldProductUnit->pcs_unit,
+                    // Copy any other attributes as needed
+                ]);
+            }
 
             return $product;
         }
