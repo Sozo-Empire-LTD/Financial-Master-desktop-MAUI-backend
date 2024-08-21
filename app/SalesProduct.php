@@ -10,7 +10,7 @@ class SalesProduct extends Model
     public $table = 'sales_product';
 
     protected $fillable = [
-        'sales_id', 'product_id', 'quantity', 'amount', 'percentage','base_unit',
+        'sales_id', 'product_id', 'quantity', 'amount', 'percentage', 'base_unit',
         'kg_unit',
         'box_unit',
         'pcs_unit',
