@@ -297,7 +297,8 @@
                         <thead class="thead-light">
                             <tr>
                                 <th>SN</th>
-                                <th>@lang('general.Date')</th>
+                                <th>@lang('general.Created Date')</th>
+                                <th>@lang('general.Actual Date')</th>
                                 <th>@lang('general.Price')</th>
                                 <th>@lang('general.Quantity')</th>
                                 <th>@lang('general.Total')</th>
@@ -307,11 +308,17 @@
                             @foreach ($transactions as $k => $transaction)
                                 <tr>
                                     <td>{{ $k + 1 }}</td>
-                                    <td>{{ \Carbon\Carbon::createFromTimestamp($transaction->created_at)->format('d/m/Y, ') }}
+                                    <td>{{ ($transaction->sale->updated_at)->format('d/m/Y, ') }}
                                         <b>
-                                            {{ \Carbon\Carbon::createFromTimestamp($transaction->created_at)->format('H:i') }}
+                                            {{ ($transaction->sale->updated_at)->format('H:i') }}
                                         </b>
                                     </td>
+                                    <td>{{ ($transaction->sale->created_at)->format('d/m/Y, ') }}
+                                        <b>
+                                            {{ ($transaction->sale->created_at)->format('H:i') }}
+                                        </b>
+                                    </td>
+
                                     <td>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
                                         {{ App\Helpers\CurrencyConverter::convert($transaction->price) }}</td>
                                     <td>
@@ -338,7 +345,8 @@
                         <thead class="thead-light">
                             <tr>
                                 <th>SN</th>
-                                <th>@lang('general.Date')</th>
+                                <th>@lang('general.Created Date')</th>
+                                <th>@lang('general.Actual Date')</th>
                                 <th>@lang('general.Agent')</th>
                                 <th>@lang('general.Type')</th>
                                 <th>@lang('general.Price')</th>
@@ -351,11 +359,45 @@
                             @foreach ($movements as $k => $transaction)
                                 <tr>
                                     <td>{{ $k + 1 }}</td>
-                                    <td>{{ \Carbon\Carbon::createFromTimestamp($transaction->created_at)->format('d/m/Y, ') }}
-                                        <b>
-                                            {{ \Carbon\Carbon::createFromTimestamp($transaction->created_at)->format('H:i') }}
-                                        </b>
-                                    </td>
+
+               
+                                    @if ($transaction->sales_id)
+                                        <td>{{ ($transaction->sale->updated_at)->format('d/m/Y, ') }}
+                                            <b>
+                                                {{ ($transaction->sale->updated_at)->format('H:i') }}
+                                            </b>
+                                        </td>
+                                        <td>{{ ($transaction->sale->created_at)->format('d/m/Y, ') }}
+                                            <b>
+                                                {{ ($transaction->sale->created_at)->format('H:i') }}
+                                            </b>
+                                        </td>
+                                    @elseif ($transaction->purchase_id)
+                                        <td>{{($transaction->purchase->updated_at)->format('d/m/Y, ') }}
+                                            <b>
+                                                {{ ($transaction->purchase->updated_at)->format('H:i') }}
+                                            </b>
+                                        </td>
+                                        <td>{{($transaction->purchase->created_at)->format('d/m/Y, ') }}
+                                            <b>
+                                                {{ ($transaction->purchase->created_at)->format('H:i') }}
+                                            </b>
+                                        </td>
+                                    @else
+                                        <td>{{ ($transaction->defect->updated_at)->format('d/m/Y, ') }}
+                                            <b>
+                                                {{ ($transaction->defect->updated_at)->format('H:i') }}
+                                            </b>
+                                        </td>
+                                        <td>{{ ($transaction->defect->created_at)->format('d/m/Y, ') }}
+                                            <b>
+                                                {{($transaction->defect->created_at)->format('H:i') }}
+                                            </b>
+                                        </td>
+                                    @endif
+                                   
+
+                                   
                                     <td>
 
                                         @if ($transaction->sales_id)

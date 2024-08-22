@@ -1,10 +1,10 @@
 <?php
 
+use App\Product;
+use App\ProductUnit;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use App\Product;
-use App\ProductUnit;
 
 class CreateProductUnitsTableAndPopulate extends Migration
 {
