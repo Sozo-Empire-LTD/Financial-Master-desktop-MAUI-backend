@@ -241,7 +241,7 @@
                                                     )
                                             )
                                             : 'Pcs'
-                                    }}{{ $product->unit->base_unit ? $product->unit->base_unit : '' }}
+                                    }}{{ $product->unit->base_unit ? $product->unit->base_unit : 'pcs' }}
                                 </span>
                             </h5>
                             </div>

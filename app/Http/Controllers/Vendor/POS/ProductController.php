@@ -259,6 +259,16 @@ class ProductController extends Controller
                         'created_at' => $request->date . ' 00:00:00',
                     ]);
 
+                   
+
+                    ProductUnit::create([
+                        'product_id' => $products->id,
+                        'base_unit' => $request->filled('base_unit') ? $request->base_unit : 'pcs',
+                        'pcs_unit' => $request->filled('pcs_unit') ? $request->pcs_unit : 1,
+                        'kg_unit' => $request->filled('kg_unit') ? $request->kg_unit : 1,
+                        'box_unit' => $request->filled('box_unit') ? $request->box_unit : 1,
+                    ]);
+
                     if ($product['quantity'] > 0) {
                         $purchase = new Purchase();
                         $purchase->slug = str_replace('/', '', Hash::make($request->name . $date->format('Y-m-d H:i:s')));
@@ -350,7 +360,7 @@ class ProductController extends Controller
 
             ProductUnit::create([
                 'product_id' => $product->id,
-                'base_unit' => $request->base_unit,
+               'base_unit' => $request->filled('base_unit') ? $request->base_unit : 'pcs',
                 'pcs_unit' => $request->filled('pcs_unit') ? $request->pcs_unit : 1,
                 'kg_unit' => $request->filled('kg_unit') ? $request->kg_unit : 1,
                 'box_unit' => $request->filled('box_unit') ? $request->box_unit : 1,
