@@ -50,11 +50,12 @@ class UserController extends Controller
 
         return view('admin.users.show')->with($data);
     }
+
     public function verifyuse($id)
     {
         // Find the user by ID
         $user = User::findOrFail($id);
-        
+
         // Update the user's status to 'verified'
         $user->status = 'active';
         $user->save();
@@ -67,7 +68,7 @@ class UserController extends Controller
     {
         // Find the user by ID
         $user = User::findOrFail($id);
-        
+
         // Update the user's status to 'verified'
         $user->status = 'suspended';
         $user->save();
@@ -75,7 +76,6 @@ class UserController extends Controller
         // Redirect back with a success message
         return redirect()->back()->with('success', 'User has been Suspended.');
     }
-
 
     public function update()
     {

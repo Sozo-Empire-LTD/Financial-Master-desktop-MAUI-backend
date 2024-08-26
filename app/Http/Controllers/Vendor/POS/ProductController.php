@@ -190,7 +190,6 @@ class ProductController extends Controller
         DB::beginTransaction();
         $current_product = Product::where('shop_id', get_b())->count();
         $business_max = Business::findOrFail(get_b())->max_product;
-        
 
         if ($request->action == 1) {
             $file = $request->file('file');
@@ -316,23 +315,23 @@ class ProductController extends Controller
 
             $products = Product::where('shop_id', get_b())->get();
             $similarProduct = null;
-        
+
             foreach ($products as $existingProduct) {
                 $similarity = $this->calculateSimilarity($request->name, $existingProduct->name);
-        
+
                 if ($similarity >= 70) { // Adjust the threshold as needed
                     $similarProduct = $existingProduct;
                     $similarityPercentage = $similarity;
                     break;
                 }
             }
-        
+
             if ($similarProduct) {
                 // Store the information in the session to be accessed after user confirmation
                 $request->session()->put('new_product_data', $request->all());
                 $request->session()->put('similar_product', $similarProduct);
                 $request->session()->put('similarity_percentage', $similarityPercentage);
-        
+
                 // Redirect to a confirmation page
                 return redirect()->route('product.confirmprod');
             }
@@ -389,28 +388,23 @@ class ProductController extends Controller
             ]);
             DB::commit();
 
-          
-
             return redirect()->to(route('user.shop.products.index'))->with('success', 'Product created successfully');
         }
     }
 
-    public function calculateSimilarity($str1, $str2) {
+    public function calculateSimilarity($str1, $str2)
+    {
         // Normalize the strings: convert to lowercase, replace multiple spaces with a single space, and trim
         $str1 = strtolower(preg_replace('/\s+/', ' ', trim($str1)));
         $str2 = strtolower(preg_replace('/\s+/', ' ', trim($str2)));
-    
+
         // Compute the Levenshtein distance
         $lev = levenshtein($str1, $str2);
         $max_len = max(strlen($str1), strlen($str2));
-    
+
         // Calculate similarity percentage
         return ($max_len == 0) ? 0 : (1 - ($lev / $max_len)) * 100;
     }
-    
-    
-    
-    
 
     public function confirmprod(Request $request)
     {
@@ -427,6 +421,7 @@ class ProductController extends Controller
             $newProductData = $request->session()->get('new_product_data');
             $this->createProduct(new Request($newProductData)); // Call the product creation logic
             DB::commit();
+
             return redirect()->to(route('user.shop.products.index'))->with('success', 'Product created successfully');
         }
 
@@ -502,8 +497,6 @@ class ProductController extends Controller
             throw $e; // Or handle the exception as needed
         }
     }
-
-    
 
     public function edit(Request $request, $slug)
     {

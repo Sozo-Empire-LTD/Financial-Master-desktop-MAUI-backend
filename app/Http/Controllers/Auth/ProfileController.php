@@ -54,7 +54,7 @@ class ProfileController extends Controller
         ]);
 
         $user = \Auth::user();
-       
+
         if ($request->hasFile('id_front')) {
             $image = explode('/', $request->id_front->store('files'))[1];
             $user->id_front = $image;
