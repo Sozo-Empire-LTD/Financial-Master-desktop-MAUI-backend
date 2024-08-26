@@ -28,7 +28,40 @@
 
                     <h4 class="font-13 text-muted text-uppercase mb-1">@lang('general.Address') :</h4>
                     <p class="mb-3"> {{ $user->address }}</p>
+
+                    <h4 class="font-13 text-muted text-uppercase mb-1">@lang('general.Status') :</h4>
+                    <p class="mb-3"> {{ $user->status }}</p>
                 </div>
+
+                <div class="">
+                    <img class="d-flex" style="height:auto; width:100%; margin:10px;" src="{{ route('image.render', $user->id_front) }}"
+                    alt="Generic placeholder image">
+                </div>
+                <div class="">
+                    <img class="d-flex" style="height:auto; width:100%; margin:10px;" src="{{ route('image.render', $user->id_back) }}"
+                    alt="Generic placeholder image">
+                </div>
+                <div class="">
+                    <img class="d-flex" style="height:auto; width:100%; margin:10px;" src="{{ route('image.render', $user->verify_photo) }}"
+                    alt="Generic placeholder image">
+                </div>
+
+                <div style="display:flex; width:100%; ">
+                <form  method="POST" action="{{ route('admin.users.verifyuse', $user->id) }}">
+                    @csrf
+                    @method('PATCH')
+                    <button  type="submit" class="btn m-2 btn-success">Verify</button>
+                </form>
+                <form method="POST" action="{{ route('admin.users.verifyause', $user->id) }}">
+                    @csrf
+                    @method('PATCH')
+                    <button type="submit" class="btn m-2 btn-danger">Suspend</button>
+                </form>
+
+                </div>
+              
+
+
 
             </div> <!-- end card-box-->
         </div>

@@ -172,6 +172,81 @@
                             <button data-toggle="modal" data-target="#modalReset"
                                 class="btn btn-danger waves-effect waves-light mt-2"> Reset Password</button>
                         </div>
+
+                        @if(Auth::user()->status == 'unconfirmed' && Auth::user()->id_front && Auth::user()->id_back && Auth::user()->verify_photo)
+
+                            <br/>
+                            <br/>
+                            <h5>Your Verification Is Pending</h5>
+                        @elseif(Auth::user()->status == 'unconfirmed')
+                            <form method="post" action="{{ route('profilever') }}" enctype="multipart/form-data">
+                                @csrf
+                                <br/><br/>
+                                <h5 class="mb-4 text-uppercase"><i class="mdi mdi-account-circle mr-1"></i>Profile Verification</h5>
+                            
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Front Of ID Card</label>
+                                        <div class="input-group">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text"><i class="mdi mdi-face-profile"></i></span>
+                                            </div>
+                                            <input type="file" class="form-control" name="id_front">
+                                            @error('id_front')
+                                                <span class="invalid-feedback">{{ $message }}</span>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                </div> <!-- end col -->
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Back Of ID Card</label>
+                                        <div class="input-group">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text"><i class="mdi mdi-face-profile"></i></span>
+                                            </div>
+                                            <input type="file" class="form-control" name="id_back">
+                                            @error('id_back')
+                                                <span class="invalid-feedback">{{ $message }}</span>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                </div> <!-- end col -->
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Selfie With ID Card in View</label>
+                                        <div class="input-group">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text"><i class="mdi mdi-face-profile"></i></span>
+                                            </div>
+                                            <input type="file" class="form-control" name="verify_photo">
+                                            @error('verify_photo')
+                                                <span class="invalid-feedback">{{ $message }}</span>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                </div> <!-- end col -->
+                            
+                                <div class="text-right">
+                                    <button type="submit" class="btn btn-success waves-effect waves-light mt-2"><i class="mdi mdi-content-save"></i> Save</button>
+                                </div>
+                            </form>
+                        @elseif(Auth::user()->status == 'active')
+                            <br/>
+                            <br/>
+                            <div>
+                                <h5 style="color: green; margin: 0;">Your Account Has Been Verified</h5>
+                            </div>
+
+                        @elseif(Auth::user()->status == 'suspended')
+                            <br/>
+                            <br/>
+                            <h5>Your Account Has Been Suspended</h5>
+                      
+                        @endif
+
                     </div>
                     <!-- end settings content-->
 
