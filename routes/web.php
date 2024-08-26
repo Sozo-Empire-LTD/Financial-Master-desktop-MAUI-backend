@@ -287,6 +287,7 @@ Route::post('pos/products/softDelete/{product_id}', [ProductController::class, '
 Route::controller(BusinessController::class)->prefix('pos')->group(function () {
     Route::post('/softDelete/{org_id}', 'softDelete')->name('shops.softDelete');
     Route::post('/softRestore/{org_id}', 'softRestore')->name('shops.softRestore');
+    Route::post('/unitRestore/{org_id}', 'unitRestore')->name('shops.unitRestore');
 });
 
 Route::get('/image/{filename}', [ImageController::class, 'renderImage'])->name('image.render');
