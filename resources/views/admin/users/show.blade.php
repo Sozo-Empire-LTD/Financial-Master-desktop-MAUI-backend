@@ -34,17 +34,21 @@
                 </div>
 
                 <div class="">
-                    <img class="d-flex" style="height:auto; width:100%; margin:10px;" src="{{ route('image.render', $user->id_front) }}"
-                    alt="Generic placeholder image">
+                    <img class="d-flex" style="height:auto; width:100%; margin:10px;" 
+                        src="{{ $user->id_front ? route('image.render', $user->id_front) : asset('images/placeholder.png') }}"
+                        alt="Front of ID Card">
                 </div>
                 <div class="">
-                    <img class="d-flex" style="height:auto; width:100%; margin:10px;" src="{{ route('image.render', $user->id_back) }}"
-                    alt="Generic placeholder image">
+                    <img class="d-flex" style="height:auto; width:100%; margin:10px;" 
+                        src="{{ $user->id_back ? route('image.render', $user->id_back) : asset('images/placeholder.png') }}"
+                        alt="Back of ID Card">
                 </div>
                 <div class="">
-                    <img class="d-flex" style="height:auto; width:100%; margin:10px;" src="{{ route('image.render', $user->verify_photo) }}"
-                    alt="Generic placeholder image">
+                    <img class="d-flex" style="height:auto; width:100%; margin:10px;" 
+                        src="{{ $user->verify_photo ? route('image.render', $user->verify_photo) : asset('images/placeholder.png') }}"
+                        alt="Verification Photo">
                 </div>
+
 
                 <div style="display:flex; width:100%; ">
                 <form  method="POST" action="{{ route('admin.users.verifyuse', $user->id) }}">
