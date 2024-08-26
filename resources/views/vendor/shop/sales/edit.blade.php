@@ -180,10 +180,11 @@
 
             // Update the sales body (cart items)
             cart.forEach(item => {
+                maxit = item.max + item.quantity;
                 cartHtml += `<tr>
                                 <td class='first-col'>${item.name}</td>
                                 <td><input type='number' step='.01' value='${item.price}' onchange="upDatePrice('${item.id}', this.value)" class='form-control'></td>
-                                <td><input type='number' max="${item.max}" value='${item.quantity}' onchange="upDateQuantity('${item.id}', this.value)" class='form-control'></td>
+                                <td><input type='number' max="${maxit}" value='${item.quantity}' onchange="upDateQuantity('${item.id}', this.value)" class='form-control'></td>
                                 <td>${(item.quantity * item.price).toFixed(2)}</td>
                             </tr>`;
                 total += item.quantity * item.price;

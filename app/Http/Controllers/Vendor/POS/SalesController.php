@@ -252,7 +252,7 @@ class SalesController extends Controller
 
                 $pProduct->price = CurrencyConverter::invert($d->price);
                 $pProduct->save();
-                $total += $d->quantity * (CurrencyConverter::invert($d->price));
+                $total += $adjusted_quantity * (CurrencyConverter::invert($d->price));
             }
 
             $sale->amount = $total;
