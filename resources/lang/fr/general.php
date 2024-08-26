@@ -244,6 +244,7 @@ return [
     'Customer' => 'Client',
     'Parent Category' => 'Catégorie parente',
     'Unit Price' => 'Prix unitaire',
+
     'Insurance' => 'Assurance',
     'Category Name' => 'Nom de la catégorie',
     'Add Category' => 'Ajouter une catégorie',

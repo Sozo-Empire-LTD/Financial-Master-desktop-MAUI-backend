@@ -211,27 +211,68 @@
             }
             items = JSON.parse(sessionStorage.getItem('items'));
             html = "";
-            for (let i = 0; i < items.length; i++) {
-                item = items[i];
 
-                if(!hasItemOndefect(item.id)&& item.quantity > 0){
-                    name = item.name;
-                    html += '<tr>' +
-                        '<td><img class="rounded-circle mr-3" src="'+item.image+'" height="32" />'+item.name+'</td>' +
-                        '<td>'+item.price+'</td>' +
-                        '<td>'+item.quantity+'</td>' +
-                        '<td>' +
-                        '<span onclick=addTodefect("'+item.id+'","'+item.name.replace(/ /g,"&nbsp;")+'","'+item.price+'","","","","'+item.quantity+'") class="btn btn-sm btn-primary rounded-circle">+</span>' +
-                        '</td>' +
-                        '</tr>'
+            // Create an array of promises to handle the async operations
+            let promises = items.map(item => {
+                if (!hasItemOndefect(item.id) && item.quantity > 0) {
+                    // Calculate the adjusted quantity for each item
+                    return calculateAdjustedQuantity(item).then(adjusted_quantity => {
+                        // Build the HTML once the adjusted quantity is calculated
+                        html += '<tr>' +
+                            '<td><img class="rounded-circle mr-3" src="' + item.image + '" height="32" />' + item.name + '</td>' +
+                            '<td>' + item.price + '</td>' +
+                            '<td>' + adjusted_quantity + '</td>' +
+                            '<td>' +
+                            '<span onclick=addTodefect("' + item.id + '","' + item.name.replace(/ /g, "&nbsp;") + '","' + item.price + '","","","","' + adjusted_quantity + '") class="btn btn-sm btn-primary rounded-circle">+</span>' +
+                            '</td>' +
+                            '</tr>';
+                    });
                 }
+            });
 
-            }
+            // Once all promises are resolved, update the HTML content
+            Promise.all(promises).then(() => {
+                if (html === "") {
+                    html += "<tr><td colspan='4' align='center'>@php echo __('vendor/create_purchase_order.No Results found') @endphp</td></tr>";
+                }
+                $('#product_body').html(html);
+            });
 
             if(items.length == 0){
                 html += "<tr><td colspan='4' align='center'>@php echo __('vendor/create_purchase_order.No Results found') @endphp</td> </tr>"
             }
             $('#product_body').html(html);
+        }
+
+        function calculateAdjustedQuantity(item) {
+            return new Promise((resolve, reject) => {
+                $.ajax({
+                    type: "GET",
+                    url: "/getProductUnit/" + item.id, // Endpoint to fetch product unit data
+                    dataType: 'JSON',
+                    success: function(response) {
+                        let adjusted_quantity = item.quantity;
+                        if (response.unit) {
+                            switch (response.unit.base_unit) {
+                                case 'box':
+                                    adjusted_quantity *= response.unit.box_unit;
+                                    break;
+                                case 'kg':
+                                    adjusted_quantity *= response.unit.kg_unit;
+                                    break;
+                                case 'pcs':
+                                    adjusted_quantity *= response.unit.pcs_unit;
+                                    break;
+                            }
+                        }
+                        resolve(adjusted_quantity);
+                    },
+                    error: function(error) {
+                        console.error("Error fetching product unit data:", error);
+                        resolve(item.quantity); // Fallback to original quantity if error occurs
+                    }
+                });
+            });
         }
 
         function hasItemOndefect(item_id){
