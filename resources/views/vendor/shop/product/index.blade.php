@@ -229,19 +229,22 @@
                             <div class="col-6">
                                <h5 class="m-0">
                                 <span class="text-muted">
-                                    {{ 
-                                        $product->unit->base_unit != null 
-                                            ? ( 
-                                                $product->unit->base_unit == 'box'
-                                                    ? ($product->C_quantity() * $product->unit->box_unit)
-                                                    : (
-                                                        $product->unit->base_unit == 'pcs'
-                                                            ? ($product->C_quantity() * $product->unit->pcs_unit)
-                                                            : ($product->C_quantity() * $product->unit->kg_unit)
-                                                    )
-                                            )
-                                            : 'Pcs'
-                                    }}{{ $product->unit->base_unit ? $product->unit->base_unit : 'pcs' }}
+                                {{ 
+                                    $product->unit && $product->unit->base_unit 
+                                        ? ( 
+                                            $product->unit->base_unit == 'box'
+                                                ? ($product->C_quantity() * $product->unit->box_unit)
+                                                : (
+                                                    $product->unit->base_unit == 'pcs'
+                                                        ? ($product->C_quantity() * $product->unit->pcs_unit)
+                                                        : ($product->C_quantity() * $product->unit->kg_unit)
+                                                )
+                                        ): $product->C_quantity()
+                                }}
+                                {{ 
+                                    $product->unit && $product->unit->base_unit ? $product->unit->base_unit : 'pcs' 
+                                  
+                                }}
                                 </span>
                             </h5>
                             </div>

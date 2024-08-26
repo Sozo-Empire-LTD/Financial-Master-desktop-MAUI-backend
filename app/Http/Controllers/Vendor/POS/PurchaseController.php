@@ -7,8 +7,8 @@ use App\Helpers\CurrencyConverter;
 use App\Http\Controllers\Controller;
 use App\Notifications\ProductExpired;
 use App\Product;
-use App\Purchase;
 use App\ProductUnit;
+use App\Purchase;
 use App\PurchaseOrder;
 use App\PurchaseProduct;
 use App\Transactions;
@@ -246,121 +246,119 @@ class PurchaseController extends Controller
     }
 
     public function update(Request $request, $slug)
-{
-    $purchase = Purchase::whereSlug($slug)->first();
+    {
+        $purchase = Purchase::whereSlug($slug)->first();
 
-    // Check permissions
-    if ((Auth::user()->hasPermissions(get_b(), 'update_purchases') && $purchase->created_at->isToday()) || Business::find(get_b())->isMine()) {
-        $this->validate($request, [
-            'date' => 'nullable',
-            'name' => 'nullable',
-            'data' => 'required',
-        ]);
+        // Check permissions
+        if ((Auth::user()->hasPermissions(get_b(), 'update_purchases') && $purchase->created_at->isToday()) || Business::find(get_b())->isMine()) {
+            $this->validate($request, [
+                'date' => 'nullable',
+                'name' => 'nullable',
+                'data' => 'required',
+            ]);
 
-        // Check if data contains at least one product
-        if (count(json_decode($request->data)) == 0) {
-            return redirect()->back()->with('error', 'Add at least one product to cart');
-        }
-
-        try {
-            \DB::beginTransaction();
-
-            // Update purchase information
-            if ($request->name) {
-                $purchase->supplier = $request->name;
+            // Check if data contains at least one product
+            if (count(json_decode($request->data)) == 0) {
+                return redirect()->back()->with('error', 'Add at least one product to cart');
             }
 
-            if ($request->date) {
-                $purchase->created_at = $request->date . ' 00:00:00';
-            }
+            try {
+                \DB::beginTransaction();
 
-            $purchase->edited_date = now();
-            $purchase->save();
+                // Update purchase information
+                if ($request->name) {
+                    $purchase->supplier = $request->name;
+                }
 
-            // Delete existing purchase products
-            foreach ($purchase->purchaseProduct as $product) {
-                $product->delete();
-            }
+                if ($request->date) {
+                    $purchase->created_at = $request->date . ' 00:00:00';
+                }
 
-            $data = json_decode($request->data);
-            $total = 0;
+                $purchase->edited_date = now();
+                $purchase->save();
 
-            foreach ($data as $d) {
-                $product = Product::findOrFail($d->id);
-                $unit = $product->unit; // Fetch unit within loop
+                // Delete existing purchase products
+                foreach ($purchase->purchaseProduct as $product) {
+                    $product->delete();
+                }
 
-                $adjusted_quantity = $d->quantity;
-                if ($unit) {
-                    switch ($unit->base_unit) {
-                        case 'box':
-                            $adjusted_quantity /= $unit->box_unit;
-                            break;
-                        case 'kg':
-                            $adjusted_quantity /= $unit->kg_unit;
-                            break;
-                        case 'pcs':
-                            $adjusted_quantity /= $unit->pcs_unit;
-                            break;
+                $data = json_decode($request->data);
+                $total = 0;
+
+                foreach ($data as $d) {
+                    $product = Product::findOrFail($d->id);
+                    $unit = $product->unit; // Fetch unit within loop
+
+                    $adjusted_quantity = $d->quantity;
+                    if ($unit) {
+                        switch ($unit->base_unit) {
+                            case 'box':
+                                $adjusted_quantity /= $unit->box_unit;
+                                break;
+                            case 'kg':
+                                $adjusted_quantity /= $unit->kg_unit;
+                                break;
+                            case 'pcs':
+                                $adjusted_quantity /= $unit->pcs_unit;
+                                break;
+                        }
+                    }
+
+                    // Check if adjusted quantity is valid
+                    if (a_borrow() && ($adjusted_quantity > $product->C_quantity())) {
+                        return redirect()->back()->with('error', 'Quantity is greater than remaining stock');
+                    }
+
+                    // Create and save PurchaseProduct
+                    $pProduct = new PurchaseProduct();
+                    $pProduct->purchase_id = $purchase->id;
+                    $pProduct->product_id = $d->id;
+                    $pProduct->base_unit = ProductUnit::where('product_id', $d->id)->value('base_unit');
+                    $pProduct->kg_unit = ProductUnit::where('product_id', $d->id)->value('kg_unit');
+                    $pProduct->box_unit = ProductUnit::where('product_id', $d->id)->value('box_unit');
+                    $pProduct->pcs_unit = ProductUnit::where('product_id', $d->id)->value('pcs_unit');
+                    $pProduct->quantity = $adjusted_quantity; // Corrected
+                    $pProduct->expires_on = $d->expires_on;
+                    $pProduct->price = CurrencyConverter::invert($d->price);
+
+                    if ($request->date) {
+                        $pProduct->created_at = $request->date . ' 00:00:00';
+                    }
+                    $pProduct->save();
+
+                    $total += $adjusted_quantity * CurrencyConverter::invert($d->price);
+                }
+
+                // Update transaction and purchase total
+                $transaction = Transactions::where('slug', $slug)->first();
+                $transaction->amount = $total;
+                $transaction->save();
+
+                $purchase->amount = $total;
+                $purchase->save();
+
+                // Update product cost prices
+                foreach ($data as $dc) {
+                    $product = Product::find($dc->id);
+                    if ($product) {
+                        $product->update(['cost_price' => $dc->price]);
                     }
                 }
 
-                // Check if adjusted quantity is valid
-                if (a_borrow() && ($adjusted_quantity > $product->C_quantity())) {
-                    return redirect()->back()->with('error', 'Quantity is greater than remaining stock');
-                }
-
-                // Create and save PurchaseProduct
-                $pProduct = new PurchaseProduct();
-                $pProduct->purchase_id = $purchase->id;
-                $pProduct->product_id = $d->id;
-                $pProduct->base_unit = ProductUnit::where('product_id', $d->id)->value('base_unit');
-                $pProduct->kg_unit = ProductUnit::where('product_id', $d->id)->value('kg_unit');
-                $pProduct->box_unit = ProductUnit::where('product_id', $d->id)->value('box_unit');
-                $pProduct->pcs_unit = ProductUnit::where('product_id', $d->id)->value('pcs_unit');
-                $pProduct->quantity = $adjusted_quantity; // Corrected
-                $pProduct->expires_on = $d->expires_on;
-                $pProduct->price = CurrencyConverter::invert($d->price);
-                
-                if ($request->date) {
-                    $pProduct->created_at = $request->date . ' 00:00:00';
-                }
-                $pProduct->save();
-
-                $total += $adjusted_quantity * CurrencyConverter::invert($d->price);
+                \DB::commit();
+                $request->session()->flash('success', 'Purchase updated successfully');
+            } catch (\Exception $e) {
+                \DB::rollback();
+                // Log the exception or handle it appropriately
+                \Log::error('Error updating purchase: ' . $e->getMessage());
+                $request->session()->flash('error', 'An error occurred while updating the purchase.');
             }
-
-            // Update transaction and purchase total
-            $transaction = Transactions::where('slug', $slug)->first();
-            $transaction->amount = $total;
-            $transaction->save();
-
-            $purchase->amount = $total;
-            $purchase->save();
-
-            // Update product cost prices
-            foreach ($data as $dc) {
-                $product = Product::find($dc->id);
-                if ($product) {
-                    $product->update(['cost_price' => $dc->price]);
-                }
-            }
-
-            \DB::commit();
-            $request->session()->flash('success', 'Purchase updated successfully');
-        } catch (\Exception $e) {
-            \DB::rollback();
-            // Log the exception or handle it appropriately
-            \Log::error('Error updating purchase: ' . $e->getMessage());
-            $request->session()->flash('error', 'An error occurred while updating the purchase.');
+        } else {
+            $request->session()->flash('error', 'Not permitted to perform this action');
         }
-    } else {
-        $request->session()->flash('error', 'Not permitted to perform this action');
+
+        return redirect()->to(route('user.shop.purchase.show', $purchase->slug));
     }
-
-    return redirect()->to(route('user.shop.purchase.show', $purchase->slug));
-}
-
-    
 
     public function destroy(Request $request, $slug)
     {

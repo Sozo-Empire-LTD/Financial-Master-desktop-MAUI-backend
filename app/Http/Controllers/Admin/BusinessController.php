@@ -97,6 +97,7 @@ class BusinessController extends Controller
 
         return redirect()->back()->with('success', 'Reports updated successfully!');
     }
+
     public function updateUseProductUnit(Request $request, $id)
     {
         $orgsid = $id;
