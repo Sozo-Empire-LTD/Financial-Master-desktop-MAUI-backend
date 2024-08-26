@@ -10,8 +10,8 @@ use App\Imports\ProductImport;
 use App\Notifications\ProductExpired;
 use App\Notifications\ProductFinish;
 use App\Product;
-use App\Purchase;
 use App\ProductUnit;
+use App\Purchase;
 use App\PurchaseProduct;
 use App\User;
 use Carbon\Carbon;
@@ -375,11 +375,11 @@ class ProductController extends Controller
     public function getProductUnit($id)
     {
         $productUnit = ProductUnit::where('product_id', $id)->first();
+
         return response()->json([
-            'unit' => $productUnit
+            'unit' => $productUnit,
         ]);
     }
-
 
     /**
      * Summary of Show function.
@@ -471,7 +471,7 @@ class ProductController extends Controller
 
     public function update(Request $request, $slug)
     {
-       
+
         $this->validate($request, [
             'name' => 'required',
             'description' => 'nullable',
@@ -520,7 +520,7 @@ class ProductController extends Controller
                 'pcs_unit' => $request->pcs_unit ?? 1,
             ]
         );
-        
+
         return redirect()->to(route('user.shop.products.show', $slug))->with('success', 'Product Updated Successfully !');
     }
 
