@@ -568,19 +568,20 @@ class ProductController extends Controller
         $data['sub_title'] = $search['type'] . ' ' . 'history for ' . $product->name . ' from   ' . Carbon::make($search['from'])->format('d M, Y') . '   to   '
             . Carbon::make($search['to'])->format('d M, Y');
 
-        $data['transactions'] = $transactions->orderBy('created_at')->paginate($search['limit']);
+        $data['transactions'] = $transactions->orderBy('updated_at', 'desc')->paginate($search['limit']);
 
         /** Movements Start */
         // Retrieve the movements data
-        $movement1 = $product->sale()->with(['sale.user']);
-        $movement2 = $product->purchase()->with(['purchase.user']);
-        $movement3 = $product->defect()->with(['defect.user']);
+        $movement1 = $product->sale()->with(['sale.user'])->orderBy('updated_at', 'desc');
+        $movement2 = $product->purchase()->with(['purchase.user'])->orderBy('updated_at', 'desc');
+        $movement3 = $product->defect()->with(['defect.user'])->orderBy('updated_at', 'desc');
 
         $movement_collection = collect($movement1->get())->merge($movement2->get())->merge($movement3->get());
 
         // Filter and sort the movements collection based on the updated_at attribute
         $filtered_movements = $movement_collection->where('updated_at', '>=', Carbon::make($search['from']))
-            ->where('updated_at', '<=', Carbon::make($search['to'])->addDay())->sortBy('created_at');
+            ->where('updated_at', '<=', Carbon::make($search['to'])->addDay())->sortBy('created_at')
+            ->sortByDesc('updated_at');
 
         // Re-index the movements collection
         $data['movements'] = $filtered_movements->values();
