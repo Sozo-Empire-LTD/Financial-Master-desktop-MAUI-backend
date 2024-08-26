@@ -75,6 +75,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::group(['prefix' => '/users', 'as' => 'users.'], function () {
 
             Route::post('/{id}', [UserController::class, 'update'])->name('status.update');
+            Route::patch('/user/{id}/verify', [UserController::class, 'verifyuse'])->name('verifyuse');
+            Route::patch('/user/{id}/suspend', [UserController::class, 'verifysus'])->name('verifyause');
             Route::get('/{id}', [UserController::class, 'status'])->name('status');
             Route::get('', [UserController::class, 'index'])->name('all');
         });
@@ -295,6 +297,7 @@ Route::get('/document/{filename}', [DocumentController::class, 'renderDocument']
 Route::group(['middleware' => 'auth'], function () {
     Route::get('profile', ['as' => 'profile', 'uses' => 'Auth\ProfileController@index']);
     Route::post('profile', ['as' => 'profile', 'uses' => 'Auth\ProfileController@update']);
+    Route::post('profilever', ['as' => 'profilever', 'uses' => 'Auth\ProfileController@updatever']);
 });
 
 Route::get('/set_current/{slug}', function ($slug) {
