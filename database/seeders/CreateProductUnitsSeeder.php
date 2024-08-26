@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Product;
 use App\ProductUnit;
+use Illuminate\Database\Seeder;
 
 class CreateProductUnitsSeeder extends Seeder
 {

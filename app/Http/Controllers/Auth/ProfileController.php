@@ -45,6 +45,36 @@ class ProfileController extends Controller
         return redirect(route('profile'));
     }
 
+    public function updatever(Request $request)
+    {
+        $this->validate($request, [
+            'id_front' => 'nullable|image|mimes:jpeg,png,jpg,gif,jpg|max:1024',
+            'id_back' => 'nullable|image|mimes:jpeg,png,jpg,gif,jpg|max:1024',
+            'verify_photo' => 'nullable|image|mimes:jpeg,png,jpg,gif,jpg|max:1024',
+        ]);
+
+        $user = \Auth::user();
+
+        if ($request->hasFile('id_front')) {
+            $image = explode('/', $request->id_front->store('files'))[1];
+            $user->id_front = $image;
+        }
+        if ($request->hasFile('id_back')) {
+            $image = explode('/', $request->id_back->store('files'))[1];
+            $user->id_back = $image;
+        }
+        if ($request->hasFile('verify_photo')) {
+            $image = explode('/', $request->verify_photo->store('files'))[1];
+            $user->verify_photo = $image;
+        }
+
+        $user->save();
+
+        $request->session()->flash('success', 'Verification Request sent successfully');
+
+        return redirect(route('profile'));
+    }
+
     public function resetPwd(Request $request)
     {
 

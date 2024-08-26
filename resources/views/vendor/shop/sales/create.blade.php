@@ -532,35 +532,35 @@
 
 
         function calculateAdjustedQuantity(item) {
-    return new Promise((resolve, reject) => {
-        $.ajax({
-            type: "GET",
-            url: "/getProductUnit/" + item.id, // Endpoint to fetch product unit data
-            dataType: 'JSON',
-            success: function(response) {
-                let adjusted_quantity = item.quantity;
-                if (response.unit) {
-                    switch (response.unit.base_unit) {
-                        case 'box':
-                            adjusted_quantity *= response.unit.box_unit;
-                            break;
-                        case 'kg':
-                            adjusted_quantity *= response.unit.kg_unit;
-                            break;
-                        case 'pcs':
-                            adjusted_quantity *= response.unit.pcs_unit;
-                            break;
+            return new Promise((resolve, reject) => {
+                $.ajax({
+                    type: "GET",
+                    url: "/getProductUnit/" + item.id, // Endpoint to fetch product unit data
+                    dataType: 'JSON',
+                    success: function(response) {
+                        let adjusted_quantity = item.quantity;
+                        if (response.unit) {
+                            switch (response.unit.base_unit) {
+                                case 'box':
+                                    adjusted_quantity *= response.unit.box_unit;
+                                    break;
+                                case 'kg':
+                                    adjusted_quantity *= response.unit.kg_unit;
+                                    break;
+                                case 'pcs':
+                                    adjusted_quantity *= response.unit.pcs_unit;
+                                    break;
+                            }
+                        }
+                        resolve(adjusted_quantity);
+                    },
+                    error: function(error) {
+                        console.error("Error fetching product unit data:", error);
+                        resolve(item.quantity); // Fallback to original quantity if error occurs
                     }
-                }
-                resolve(adjusted_quantity);
-            },
-            error: function(error) {
-                console.error("Error fetching product unit data:", error);
-                resolve(item.quantity); // Fallback to original quantity if error occurs
-            }
-        });
-    });
-}
+                });
+            });
+        }
 
 
         function refreshCustomers() {

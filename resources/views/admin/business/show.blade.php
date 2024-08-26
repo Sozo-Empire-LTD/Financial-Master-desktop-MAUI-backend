@@ -35,8 +35,13 @@
                                     class="btn btn-primary waves-effect waves-light border-radius-fix mt-2 text-white"> <i
                                         class="mdi mdi-delete"></i> @lang('general.Restore')</button>
                             @endif
+                            <br>
+                            <button data-toggle="modal" data-target="#modalsTempB{{ $org->id }}"
+                                class="btn btn-primary waves-effect waves-light border-radius-fix mt-2 text-white"> <i
+                                    class="mdi mdi-delete"></i> @lang('general.Restore Units')</button>
                         <br>
                         <br>
+
 
                         @if(\App\Business::find($org->id)->isShop())
                         <form id="rateChangeForm" action="{{ route('admin.business.rate.update', $org->id) }}" method="post">
@@ -160,6 +165,29 @@
                             <div class="modal-footer">
 
                                 <form action="{{ url('pos/softRestore/' . $org->id) }}" method="POST">
+                                    @csrf
+                                    <button class="button btn-primary btn-md" type="submit">@lang('general.Restore')</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @endif
+            @if (\Auth::user()->hasPermissionTo(get_b(), 'update_shops'))
+                <div class="modal fade" id="modalsTempB{{ $org->id }}" role="dialog">
+                    <div class="modal-dialog">
+                        <!-- Modal content-->
+                        <div class="modal-content">
+                            <div class="modal-header d-flex justify-content-between">
+                                <h4 class="modal-title">@lang('general.Confirm action')</h4>
+                                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                            </div>
+                            <div class="modal-body">
+                                <p>@lang('general.Are you sure about this ?')</p>
+                            </div>
+                            <div class="modal-footer">
+
+                                <form action="{{ url('pos/unitRestore/' . $org->id) }}" method="POST">
                                     @csrf
                                     <button class="button btn-primary btn-md" type="submit">@lang('general.Restore')</button>
                                 </form>

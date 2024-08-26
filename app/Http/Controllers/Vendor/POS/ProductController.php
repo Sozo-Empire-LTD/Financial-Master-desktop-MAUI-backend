@@ -10,8 +10,8 @@ use App\Imports\ProductImport;
 use App\Notifications\ProductExpired;
 use App\Notifications\ProductFinish;
 use App\Product;
-use App\Purchase;
 use App\ProductUnit;
+use App\Purchase;
 use App\PurchaseProduct;
 use App\User;
 use Carbon\Carbon;
@@ -259,6 +259,14 @@ class ProductController extends Controller
                         'created_at' => $request->date . ' 00:00:00',
                     ]);
 
+                    ProductUnit::create([
+                        'product_id' => $products->id,
+                        'base_unit' => $request->filled('base_unit') ? $request->base_unit : 'pcs',
+                        'pcs_unit' => $request->filled('pcs_unit') ? $request->pcs_unit : 1,
+                        'kg_unit' => $request->filled('kg_unit') ? $request->kg_unit : 1,
+                        'box_unit' => $request->filled('box_unit') ? $request->box_unit : 1,
+                    ]);
+
                     if ($product['quantity'] > 0) {
                         $purchase = new Purchase();
                         $purchase->slug = str_replace('/', '', Hash::make($request->name . $date->format('Y-m-d H:i:s')));
@@ -303,6 +311,29 @@ class ProductController extends Controller
 
                     return redirect()->back()->withInput();
                 }
+            }
+
+            $products = Product::where('shop_id', get_b())->get();
+            $similarProduct = null;
+
+            foreach ($products as $existingProduct) {
+                $similarity = $this->calculateSimilarity($request->name, $existingProduct->name);
+
+                if ($similarity >= 70) { // Adjust the threshold as needed
+                    $similarProduct = $existingProduct;
+                    $similarityPercentage = $similarity;
+                    break;
+                }
+            }
+
+            if ($similarProduct) {
+                // Store the information in the session to be accessed after user confirmation
+                $request->session()->put('new_product_data', $request->all());
+                $request->session()->put('similar_product', $similarProduct);
+                $request->session()->put('similarity_percentage', $similarityPercentage);
+
+                // Redirect to a confirmation page
+                return redirect()->route('product.confirmprod');
             }
 
             $this->validate($request, [
@@ -350,7 +381,7 @@ class ProductController extends Controller
 
             ProductUnit::create([
                 'product_id' => $product->id,
-                'base_unit' => $request->base_unit,
+               'base_unit' => $request->filled('base_unit') ? $request->base_unit : 'pcs',
                 'pcs_unit' => $request->filled('pcs_unit') ? $request->pcs_unit : 1,
                 'kg_unit' => $request->filled('kg_unit') ? $request->kg_unit : 1,
                 'box_unit' => $request->filled('box_unit') ? $request->box_unit : 1,
@@ -358,6 +389,112 @@ class ProductController extends Controller
             DB::commit();
 
             return redirect()->to(route('user.shop.products.index'))->with('success', 'Product created successfully');
+        }
+    }
+
+    public function calculateSimilarity($str1, $str2)
+    {
+        // Normalize the strings: convert to lowercase, replace multiple spaces with a single space, and trim
+        $str1 = strtolower(preg_replace('/\s+/', ' ', trim($str1)));
+        $str2 = strtolower(preg_replace('/\s+/', ' ', trim($str2)));
+
+        // Compute the Levenshtein distance
+        $lev = levenshtein($str1, $str2);
+        $max_len = max(strlen($str1), strlen($str2));
+
+        // Calculate similarity percentage
+        return ($max_len == 0) ? 0 : (1 - ($lev / $max_len)) * 100;
+    }
+
+    public function confirmprod(Request $request)
+    {
+        $newProductData = $request->session()->get('new_product_data');
+        $similarProduct = $request->session()->get('similar_product');
+        $similarityPercentage = $request->session()->get('similarity_percentage');
+
+        return view('vendor.shop.product.confirm', compact('newProductData', 'similarProduct', 'similarityPercentage'));
+    }
+
+    public function handleConfirmprod(Request $request)
+    {
+        if ($request->input('action') == 'proceed') {
+            $newProductData = $request->session()->get('new_product_data');
+            $this->createProduct(new Request($newProductData)); // Call the product creation logic
+            DB::commit();
+
+            return redirect()->to(route('user.shop.products.index'))->with('success', 'Product created successfully');
+        }
+
+        // If user chooses not to proceed, redirect back with a message
+        return redirect()->to(route('user.shop.products.index'))->with('warning', 'Product creation cancelled.');
+    }
+
+    public function createProduct(Request $request)
+    {
+        // Validate the request
+        $this->validate($request, [
+            'name' => [
+                'required',
+                Rule::unique('products', 'name')
+                    ->where(function ($query) {
+                        return $query->where('shop_id', get_b())
+                            ->whereNull('deleted_at');
+                    })
+                    ->ignore($request->id),
+            ],
+            'price' => 'required',
+            'category' => 'required',
+            'pcs_unit' => 'nullable|numeric|min:0',
+            'kg_unit' => 'nullable|numeric|min:0',
+            'box_unit' => 'nullable|numeric|min:0',
+            'description' => 'nullable',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,jpg|max:1024',
+            // ... (other validation rules)
+        ]);
+
+        // Prepare data
+        $date = new DateTime();
+        $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
+        $input = $request->all();
+        $input['slug'] = str_replace('/', '', $slug);
+        $input['logged_by'] = Auth::user()->id;
+        $input['shop_id'] = get_b();
+        $input['category_id'] = $request->category;
+        $input['min'] = $request->filled('min') ? $request->min : 0;
+        $input['max'] = $request->filled('max') ? $request->max : 1;
+        $input['location'] = $request->location;
+        $input['code'] = $request->code;
+        $input['signal'] = $request->signal;
+        $input['price'] = CurrencyConverter::invert($request->price);
+        $input['cost_price'] = CurrencyConverter::invert($request->cost_price);
+
+        if ($request->file('image') != null) {
+            $image = explode('/', $request->image->store('public/files'))[1];
+            $input['image'] = $image;
+        }
+
+        // Start database transaction
+        DB::beginTransaction();
+
+        try {
+            // Create product
+            $product = Product::create($input);
+
+            // Create product unit
+            ProductUnit::create([
+                'product_id' => $product->id,
+                'base_unit' => $request->filled('base_unit') ? $request->base_unit : 'pcs',
+                'pcs_unit' => $request->filled('pcs_unit') ? $request->pcs_unit : 1,
+                'kg_unit' => $request->filled('kg_unit') ? $request->kg_unit : 1,
+                'box_unit' => $request->filled('box_unit') ? $request->box_unit : 1,
+            ]);
+
+            // Commit transaction
+            DB::commit();
+        } catch (\Exception $e) {
+            // Rollback transaction on error
+            DB::rollback();
+            throw $e; // Or handle the exception as needed
         }
     }
 
@@ -375,11 +512,11 @@ class ProductController extends Controller
     public function getProductUnit($id)
     {
         $productUnit = ProductUnit::where('product_id', $id)->first();
+
         return response()->json([
-            'unit' => $productUnit
+            'unit' => $productUnit,
         ]);
     }
-
 
     /**
      * Summary of Show function.
@@ -432,19 +569,20 @@ class ProductController extends Controller
         $data['sub_title'] = $search['type'] . ' ' . 'history for ' . $product->name . ' from   ' . Carbon::make($search['from'])->format('d M, Y') . '   to   '
             . Carbon::make($search['to'])->format('d M, Y');
 
-        $data['transactions'] = $transactions->orderBy('created_at')->paginate($search['limit']);
+        $data['transactions'] = $transactions->orderBy('updated_at', 'desc')->paginate($search['limit']);
 
         /** Movements Start */
         // Retrieve the movements data
-        $movement1 = $product->sale()->with(['sale.user']);
-        $movement2 = $product->purchase()->with(['purchase.user']);
-        $movement3 = $product->defect()->with(['defect.user']);
+        $movement1 = $product->sale()->with(['sale.user'])->orderBy('updated_at', 'desc');
+        $movement2 = $product->purchase()->with(['purchase.user'])->orderBy('updated_at', 'desc');
+        $movement3 = $product->defect()->with(['defect.user'])->orderBy('updated_at', 'desc');
 
         $movement_collection = collect($movement1->get())->merge($movement2->get())->merge($movement3->get());
 
         // Filter and sort the movements collection based on the updated_at attribute
         $filtered_movements = $movement_collection->where('updated_at', '>=', Carbon::make($search['from']))
-            ->where('updated_at', '<=', Carbon::make($search['to'])->addDay())->sortBy('created_at');
+            ->where('updated_at', '<=', Carbon::make($search['to'])->addDay())->sortBy('created_at')
+            ->sortByDesc('updated_at');
 
         // Re-index the movements collection
         $data['movements'] = $filtered_movements->values();
@@ -471,7 +609,7 @@ class ProductController extends Controller
 
     public function update(Request $request, $slug)
     {
-       
+
         $this->validate($request, [
             'name' => 'required',
             'description' => 'nullable',
@@ -520,7 +658,7 @@ class ProductController extends Controller
                 'pcs_unit' => $request->pcs_unit ?? 1,
             ]
         );
-        
+
         return redirect()->to(route('user.shop.products.show', $slug))->with('success', 'Product Updated Successfully !');
     }
 

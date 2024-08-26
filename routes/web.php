@@ -75,6 +75,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::group(['prefix' => '/users', 'as' => 'users.'], function () {
 
             Route::post('/{id}', [UserController::class, 'update'])->name('status.update');
+            Route::patch('/user/{id}/verify', [UserController::class, 'verifyuse'])->name('verifyuse');
+            Route::patch('/user/{id}/suspend', [UserController::class, 'verifysus'])->name('verifyause');
             Route::get('/{id}', [UserController::class, 'status'])->name('status');
             Route::get('', [UserController::class, 'index'])->name('all');
         });
@@ -287,6 +289,7 @@ Route::post('pos/products/softDelete/{product_id}', [ProductController::class, '
 Route::controller(BusinessController::class)->prefix('pos')->group(function () {
     Route::post('/softDelete/{org_id}', 'softDelete')->name('shops.softDelete');
     Route::post('/softRestore/{org_id}', 'softRestore')->name('shops.softRestore');
+    Route::post('/unitRestore/{org_id}', 'unitRestore')->name('shops.unitRestore');
 });
 
 Route::get('/image/{filename}', [ImageController::class, 'renderImage'])->name('image.render');
@@ -295,6 +298,7 @@ Route::get('/document/{filename}', [DocumentController::class, 'renderDocument']
 Route::group(['middleware' => 'auth'], function () {
     Route::get('profile', ['as' => 'profile', 'uses' => 'Auth\ProfileController@index']);
     Route::post('profile', ['as' => 'profile', 'uses' => 'Auth\ProfileController@update']);
+    Route::post('profilever', ['as' => 'profilever', 'uses' => 'Auth\ProfileController@updatever']);
 });
 
 Route::get('/set_current/{slug}', function ($slug) {
@@ -374,3 +378,5 @@ Route::post('/toggle-status', [AttendantController::class, 'toggleStatus'])->nam
 
 Route::post('/invitations/delete-all', [VendorUserController::class, 'delallInv'])->name('invitations.delete-all');
 Route::get('/getProductUnit/{id}', [ProductController::class, 'getProductUnit']);
+Route::get('product/confirmprod', [ProductController::class, 'confirmprod'])->name('product.confirmprod');
+Route::post('product/confirmprod', [ProductController::class, 'handleConfirmprod'])->name('product.handleConfirmprod');

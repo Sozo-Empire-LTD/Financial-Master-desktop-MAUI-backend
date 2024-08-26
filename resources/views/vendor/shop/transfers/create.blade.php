@@ -239,7 +239,6 @@
             let html = "";
             let total = 0;
             cart = JSON.parse(sessionStorage.getItem('cart'));
-
             for (let i = 0; i < cart.length; i++) {
                 item = cart[i];
                 html += "<tr>" +
@@ -255,7 +254,6 @@
 
                 total += (item.quantity * item.price);
             }
-
             if ($('#sales_body') === null) {} else {
                 $('#sales_body').html(html);
                 $('#sales_total').val(total);
@@ -276,73 +274,90 @@
                     }
                 }
             }
-
             items = JSON.parse(sessionStorage.getItem('items'));
-            html = "";
-            for (let i = 0; i < items.length; i++) {
-                item = items[i];
+html = "";
+let processedItems = 0;  // Counter to track processed items
 
-                if (!hasItemOnCart(item.id) && item.quantity > 0) {
-                    calculateAdjustedQuantity(item, function(adjusted_quantity) {
-                                html += '<tr>' +
-                                    '<td><img class="rounded-circle mr-3" src="' + item.image + '" width="32" height="32" />' + item.name + '</td>' +
-                                    '<td>' + item.price + '</td>' +
-                                    '<td>' + promos(item) + '</td>' +
-                                    '<td>' + adjusted_quantity + '</td>' +
-                                    '<td>' +
-                                    '<span onclick=addToCart("' + item.id + '","' + item.name.replace(/ /g, "&nbsp;") + '","' + item.price + '","","","","' + item.quantity + '","' + promos(item) +
-                                    '") class="btn btn-sm btn-primary rounded-circle">+</span>' +
-                                    '</td>' +
-                                    '</tr>';
+for (let i = 0; i < items.length; i++) {
+    item = items[i];
 
-                                if (i === items.length - 1) {
-                                    if (items.length == 0) {
-                                        html += "<tr><td colspan='5' align='center'>@php echo __('vendor/create_purchase_order.No Results found') @endphp</td> </tr>";
-                                    }
-                                    $('#product_body').html(html);
-                                }
-                            });
+    if (!hasItemOnCart(item.id) && item.quantity > 0) {
+
+        calculateAdjustedQuantity(item, function(adjusted_quantity) {
+            // Use adjusted_quantity instead of item.quantity
+            name = item.name;
+            console.dir('item.promotions');
+            console.dir(item.promotions);
+            html += '<tr>' +
+                '<td><img class="rounded-circle mr-3" src="' + item.image + '" width="32" height="32" />' + item.name + '</td>' +
+                '<td>' + item.price + '</td>' +
+                '<td>' + promos(item) + '</td>' +
+                '<td>' + adjusted_quantity + '</td>' +  // Adjusted quantity here
+                '<td>' +
+                '<span onclick=addToCart("' + item.id + '","' + item.name.replace(/ /g, "&nbsp;") + '","' + item.price + '","","","","' + adjusted_quantity + '","' + promos(item) +
+                '") class="btn btn-sm btn-primary rounded-circle">+</span>' +
+                '</td>' +
+                '</tr>';
+
+            processedItems++;  // Increment counter
+
+            // Check if all items have been processed
+            if (processedItems === items.length) {
+                // Update the HTML once all items are processed
+                if (html === "") {
+                    html = "<tr><td colspan='4' align='center'>@php echo __('vendor/create_purchase_order.No Results found') @endphp</td></tr>";
                 }
+                $('#product_body').html(html);
             }
+        });
+    } else {
+        processedItems++;  // Increment counter for items that don't meet the condition
 
-            if (items.length == 0) {
-                html += "<tr><td colspan='4' align='center'>@php echo __('vendor/create_purchase_order.No Results found') @endphp</td> </tr>"
+        // Check if all items have been processed
+        if (processedItems === items.length) {
+            // Update the HTML once all items are processed
+            if (html === "") {
+                html = "<tr><td colspan='4' align='center'>@php echo __('vendor/create_purchase_order.No Results found') @endphp</td></tr>";
             }
             $('#product_body').html(html);
         }
+    }
+}
 
-function clearItems() {
-    sessionStorage.setItem('cart', JSON.stringify([]));
-    refresh();
-}
-function calculateAdjustedQuantity(item, callback) {
-    $.ajax({
-        type: "GET",
-        url: "/getProductUnit/" + item.id, // Endpoint to fetch product unit data
-        dataType: 'JSON',
-        success: function(response) {
-            let adjusted_quantity = item.quantity;
-            if (response.unit) {
-                switch (response.unit.base_unit) {
-                    case 'box':
-                        adjusted_quantity *= response.unit.box_unit;
-                        break;
-                    case 'kg':
-                        adjusted_quantity *= response.unit.kg_unit;
-                        break;
-                    case 'pcs':
-                        adjusted_quantity *= response.unit.pcs_unit;
-                        break;
-                }
-            }
-            callback(adjusted_quantity);
-        },
-        error: function(error) {
-            console.error("Error fetching product unit data:", error);
-            callback(item.quantity); // Fallback to original quantity if error occurs
         }
-    });
-}
+
+        function clearItems() {
+            sessionStorage.setItem('cart', JSON.stringify([]));
+            refresh();
+        }
+        function calculateAdjustedQuantity(item, callback) {
+            $.ajax({
+                type: "GET",
+                url: "/getProductUnit/" + item.id, // Endpoint to fetch product unit data
+                dataType: 'JSON',
+                success: function(response) {
+                    let adjusted_quantity = item.quantity;
+                    if (response.unit) {
+                        switch (response.unit.base_unit) {
+                            case 'box':
+                                adjusted_quantity *= response.unit.box_unit;
+                                break;
+                            case 'kg':
+                                adjusted_quantity *= response.unit.kg_unit;
+                                break;
+                            case 'pcs':
+                                adjusted_quantity *= response.unit.pcs_unit;
+                                break;
+                        }
+                    }
+                    callback(adjusted_quantity);
+                },
+                error: function(error) {
+                    console.error("Error fetching product unit data:", error);
+                    callback(item.quantity); // Fallback to original quantity if error occurs
+                }
+            });
+        }
         function promos(item) {
             if (item.promotions && item.promotions.length > 0) {
                 let promo = item.promotions[0];

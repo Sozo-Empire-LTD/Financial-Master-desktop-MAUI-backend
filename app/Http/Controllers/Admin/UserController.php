@@ -51,6 +51,32 @@ class UserController extends Controller
         return view('admin.users.show')->with($data);
     }
 
+    public function verifyuse($id)
+    {
+        // Find the user by ID
+        $user = User::findOrFail($id);
+
+        // Update the user's status to 'verified'
+        $user->status = 'active';
+        $user->save();
+
+        // Redirect back with a success message
+        return redirect()->back()->with('success', 'User has been verified.');
+    }
+
+    public function verifysus($id)
+    {
+        // Find the user by ID
+        $user = User::findOrFail($id);
+
+        // Update the user's status to 'verified'
+        $user->status = 'suspended';
+        $user->save();
+
+        // Redirect back with a success message
+        return redirect()->back()->with('success', 'User has been Suspended.');
+    }
+
     public function update()
     {
         $data['title'] = 'Organisation';
