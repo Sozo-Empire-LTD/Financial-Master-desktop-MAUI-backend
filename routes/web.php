@@ -375,3 +375,5 @@ Route::post('/toggle-status', [AttendantController::class, 'toggleStatus'])->nam
 
 Route::post('/invitations/delete-all', [VendorUserController::class, 'delallInv'])->name('invitations.delete-all');
 Route::get('/getProductUnit/{id}', [ProductController::class, 'getProductUnit']);
+Route::get('product/confirmprod', [ProductController::class, 'confirmprod'])->name('product.confirmprod');
+Route::post('product/confirmprod', [ProductController::class, 'handleConfirmprod'])->name('product.handleConfirmprod');
