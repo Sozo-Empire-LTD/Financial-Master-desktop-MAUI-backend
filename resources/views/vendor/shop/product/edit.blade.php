@@ -60,14 +60,15 @@
 
                     @if($allowb && $allowb->use_product_unit === 'YES')
 
-                        <div class="form-group mb-3">
-                            <label for="base-unit">@lang("general.Base Unit") <span class="text-danger">*</span></label>
-                            <select class="form-control select2" name="base_unit" id="base-unit">
-                                <option value="pcs" {{ $item->unit && $item->unit->base_unit == 'pcs' ? 'selected' : '' }}>Pcs</option>
-                                <option value="kg" {{ $item->unit && $item->unit->base_unit == 'kg' ? 'selected' : '' }}>Kg</option>
-                                <option value="box" {{ $item->unit && $item->unit->base_unit == 'box' ? 'selected' : '' }}>Box</option>
-                            </select>
-                        </div>
+                    <div class="form-group mb-3">
+                        <label for="base-unit">@lang("general.Base Unit") <span class="text-danger">*</span></label>
+                        <select class="form-control select2" name="base_unit" id="base-unit" required>
+                            <option value="pcs" {{ $item->unit && $item->unit->base_unit == 'pcs' ? 'selected' : '' }}>Pcs</option>
+                            <option value="kg" {{ $item->unit && $item->unit->base_unit == 'kg' ? 'selected' : '' }}>Kg</option>
+                            <option value="box" {{ $item->unit && $item->unit->base_unit == 'box' ? 'selected' : '' }}>Box</option>
+                        </select>
+                    </div>
+
 
                         <div class="form-group mb-3">
                             <label for="kg-unit">@lang("general.Kg Unit")</label>
