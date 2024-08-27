@@ -348,10 +348,6 @@ class ProductController extends Controller
                 ],
                 'price' => 'required',
                 'category' => 'required',
-                'base_unit' => 'required',
-                'pcs_unit' => 'nullable|numeric|min:0',
-                'kg_unit' => 'nullable|numeric|min:0',
-                'box_unit' => 'nullable|numeric|min:0',
                 'description' => 'nullable',
                 'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,jpg|max:1024',
                 // ... (other validation rules)
@@ -615,10 +611,6 @@ class ProductController extends Controller
             'description' => 'nullable',
             'category' => 'required',
             'price' => 'required|numeric',
-            'base_unit' => 'required|in:pcs,kg,box',
-            'kg_unit' => 'nullable|numeric',
-            'box_unit' => 'nullable|numeric',
-            'pcs_unit' => 'nullable|numeric',
         ]);
 
         $item = Product::whereSlug($slug)->first();
@@ -652,7 +644,7 @@ class ProductController extends Controller
         $productUnit = ProductUnit::updateOrCreate(
             ['product_id' => $item->id],
             [
-                'base_unit' => $request->base_unit,
+                'base_unit' => $request->base_unit ?? 'pcs',
                 'kg_unit' => $request->kg_unit ?? 1,
                 'box_unit' => $request->box_unit ?? 1,
                 'pcs_unit' => $request->pcs_unit ?? 1,
