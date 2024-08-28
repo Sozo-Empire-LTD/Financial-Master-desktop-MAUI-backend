@@ -22,6 +22,7 @@ const filesToCache = [
     //purchase routes
     "/pos/purchase",
     "/pos/purchase/create",
+    "pos/balance_sheet",
 
     //others
     "/pos/products",
