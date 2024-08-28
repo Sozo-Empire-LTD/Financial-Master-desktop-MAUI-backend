@@ -25,6 +25,7 @@ const filesToCache = [
     "pos/balance_sheet",
 
     //others
+    "reports/sales",
     "/pos/products",
     "/pos/transfers",
     "/report/sales",
