@@ -380,3 +380,5 @@ Route::post('/invitations/delete-all', [VendorUserController::class, 'delallInv'
 Route::get('/getProductUnit/{id}', [ProductController::class, 'getProductUnit']);
 Route::get('product/confirmprod', [ProductController::class, 'confirmprod'])->name('product.confirmprod');
 Route::post('product/confirmprod', [ProductController::class, 'handleConfirmprod'])->name('product.handleConfirmprod');
+
+Route::get('reports/sales', [ReportController::class, 'sales'])->name('user.sales_report_tect');
