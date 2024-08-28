@@ -24,7 +24,6 @@
                                         </button>
                                     </form>
 
-
                                     <form action="{{ route('user.roles.mergeSales') }}" class="d-inline-block" method="POST">
                                         @csrf
                                         <button type="submit" class="btn btn-secondary" data-toggle="tooltip" title="Merge Sales">
@@ -33,11 +32,6 @@
                                     </form>
                                 @endif
                             @endif
-
-                            <a href="{{ route('user.sales_report_tect') }}">
-                                        <i class="fe-shopping-cart"></i>
-                                        <span> @lang('general.Sales Report')</span>
-                                    </a>
                         </div>
                     </div><!-- end col-->
                 </div>
