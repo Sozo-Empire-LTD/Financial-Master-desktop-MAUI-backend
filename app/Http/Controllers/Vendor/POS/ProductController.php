@@ -213,7 +213,7 @@ class ProductController extends Controller
                     return redirect()->back()->withInput();
                 }
                 foreach ($collection[0] as $product) {
-                    Log::debug($product);
+              
 
                     $price = 0;
                     if ($product['cost_price']) {
