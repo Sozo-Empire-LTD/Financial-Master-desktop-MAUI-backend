@@ -43,65 +43,65 @@ class ReportController extends Controller
      * @return \Illuminate\View\View|mixed
      */
     public function expenses(Request $request)
-    {
-        $search = [
-            'q' => $request->get('q', ''),
-            'category' => $request->get('category', 'All Categories'),
-            'limit' => $request->get('limit', 20),
-            'to' => $request->get('to', Carbon::now()->toDateString()),
-            'from' => $request->get('from', Carbon::now()->startOfWeek()->subWeek()->toDateString()),
-            'month' => $request->get('month'),
-            'year' => $request->get('year'),
-            'date_filter_type' => $request->get('date_filter_type', 'range'),
-            'business' => $request->get('business', [get_b()]),
-        ];
-        $data['business'] = get_b();
+{
+    // Initialize search parameters
+    $search = [
+        'q' => $request->get('q', ''),
+        'category' => $request->get('category', 'All Categories'),
+        'limit' => $request->get('limit', 20),
+        'to' => $request->get('to', Carbon::now()->toDateString()),
+        'from' => $request->get('from', Carbon::now()->startOfWeek()->subWeek()->toDateString()),
+        'month' => $request->get('month'),
+        'year' => $request->get('year'),
+        'date_filter_type' => $request->get('date_filter_type', 'range'),
+        'business' => $request->get('business', [get_b()]),
+    ];
 
-        $expenses = Business::find(get_b())->expenses();
+    $businessId = get_b();
+    $expensesQuery = Business::find($businessId)->expenses();
 
-        // Filter by category if specified and not 'All Categories'
-
-        if ($request->has('category') && $request->get('category') !== 'All Categories') {
-            $search['category'] = $request->get('category');
-            $expenses->where('expenses_category', $search['category']);
-        }
-
-        if ($request->has('q')) {
-            $search['q'] = $request->get('q');
-            $expenses->where(function ($query) use ($search) {
-                $query->where('title', 'like', '%' . $search['q'] . '%')
-                    ->orWhere('comment', 'like', '%' . $search['q'] . '%');
-            });
-        }
-
-        if ($search['date_filter_type'] == 'period' && $search['month'] && $search['year']) {
-            // Filter by period (month and year)
-            $search['from'] = Carbon::create($search['year'], $search['month'], 1)->startOfMonth()->toDateString();
-            $search['to'] = Carbon::create($search['year'], $search['month'], 1)->endOfMonth()->toDateString();
-            $expenses->whereBetween('created_at', [$search['from'], $search['to']]);
-        } else {
-            // Filter by range (from and to dates)
-            if ($request->has('from') && $request->get('from')) {
-                $search['from'] = $request->get('from');
-                // Adjusted the date comparison by using 'greater than or equal to' operator and start of day for the 'from' date
-                $expenses->whereDate('created_at', '>=', Carbon::parse($search['from'])->startOfDay());
-            }
-
-            // Filter by 'to' date if specified and not null
-            if ($request->has('to') && $request->get('to')) {
-                $search['to'] = $request->get('to');
-                // Adjusted the date comparison by using 'less than or equal to' operator and end of day for the 'to' date
-                $expenses->whereDate('created_at', '<=', Carbon::parse($search['to'])->endOfDay());
-            }
-        }
-
-        // Apply pagination and retrieve the filtered expenses
-        $data['search'] = $search;
-        $data['title'] = 'All Expenses from ';
-        $data['expenses'] = $expenses->paginate($search['limit']);
-
-        return view('vendor.report.expense_report')->with($data);
+    // Filter by category if specified and not 'All Categories'
+    if ($search['category'] !== 'All Categories') {
+        $expensesQuery->where('expenses_category', $search['category']);
     }
+
+    // Filter by search query
+    if (!empty($search['q'])) {
+        $expensesQuery->where(function ($query) use ($search) {
+            $query->where('title', 'like', '%' . $search['q'] . '%')
+                ->orWhere('comment', 'like', '%' . $search['q'] . '%');
+        });
+    }
+
+    // Filter by date
+    if ($search['date_filter_type'] == 'period' && !empty($search['month']) && !empty($search['year'])) {
+        // Filter by period (month and year)
+        $startOfMonth = Carbon::create($search['year'], $search['month'], 1)->startOfMonth();
+        $endOfMonth = Carbon::create($search['year'], $search['month'], 1)->endOfMonth();
+        $expensesQuery->whereBetween('created_at', [$startOfMonth, $endOfMonth]);
+    } else {
+        // Filter by range (from and to dates)
+        if (!empty($search['from'])) {
+            $startDate = Carbon::parse($search['from'])->startOfDay();
+            $expensesQuery->whereDate('created_at', '>=', $startDate);
+        }
+
+        if (!empty($search['to'])) {
+            $endDate = Carbon::parse($search['to'])->endOfDay();
+            $expensesQuery->whereDate('created_at', '<=', $endDate);
+        }
+    }
+
+    // Prepare data for view
+    $data['business'] = $businessId;
+    $data['search'] = $search;
+    $data['title'] = 'All Expenses from ' . Carbon::parse($search['from'])->format('d M, Y')
+        . ' to ' . Carbon::parse($search['to'])->format('d M, Y');
+    $data['expenses'] = $expensesQuery->paginate($search['limit']);
+
+    return view('vendor.report.expense_report')->with($data);
+}
+
 
     /**
      * Summary of income.
