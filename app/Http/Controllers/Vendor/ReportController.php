@@ -703,106 +703,117 @@ class ReportController extends Controller
     public function daily_sales(Request $request)
     {
         Log::debug($request);
-    
-        $data['date'] = $request->date ?: date('Y-m-d');
-        $data['business'] = $request->business ?: [get_b()];
-        $data['title'] = 'Daily Sales ' . ($request->sort ? 'sorted by ' : '') . $request->sort;
-    
-        // Base query for products
-        $productsQuery = Product::whereIn('shop_id', $data['business']);
-    
-        // Sort and filter based on request
-        switch ($request->sort) {
-            case 'name':
-            case 'quantity':
-                $productsQuery = $productsQuery
-                    ->orderBy('name', 'ASC')
-                    ->groupBy('name')
-                    ->selectRaw('name, group_concat(id) as ids');
-                break;
-    
-            case 'sold':
-                $productsQuery = $productsQuery
-                    ->leftJoin('sales_product', 'products.id', '=', 'sales_product.product_id')
-                    ->groupBy('products.name')
-                    ->selectRaw('products.name as name, group_concat(products.id) as ids, COALESCE(sum(sales_product.quantity), 0) as total')
-                    ->orderBy('total', 'desc');
-                break;
-    
-            case 'purchase':
-                $productsQuery = $productsQuery
-                    ->leftJoin('purchase_product', 'products.id', '=', 'purchase_product.product_id')
-                    ->groupBy('products.name')
-                    ->selectRaw('products.name as name, group_concat(products.id) as ids, COALESCE(sum(purchase_product.quantity), 0) as total')
-                    ->orderBy('total', 'desc');
-                break;
-    
-            default:
-                $productsQuery = $productsQuery
-                    ->orderBy('name', 'ASC')
-                    ->groupBy('name')
-                    ->selectRaw('name, group_concat(id) as ids');
-                break;
+        $data['date'] = date('Y-m-d');
+        $data['business'] = [get_b()];
+        if ($request->date) {
+            $data['date'] = $request->date;
         }
-    
-        $products = $productsQuery->get();
-    
-        // Initialize data for calculations
-        $totals = [
-            'sales' => ['quantity' => 0, 'price' => 0],
-            'purchase' => ['quantity' => 0, 'price' => 0],
-            'transfer_in' => ['quantity' => 0, 'price' => 0],
-            'transfer_out' => ['quantity' => 0, 'price' => 0],
-        ];
-    
-        // Process each product
-        foreach ($products as $productGroup) {
-            $productIds = explode(',', $productGroup->ids);
-    
-            $productData = Product::whereIn('id', $productIds)
-                ->with(['sale' => function($query) use ($data) {
-                    $query->whereDate('created_at', $data['date']);
-                }, 'purchase' => function($query) use ($data) {
-                    $query->whereDate('created_at', $data['date']);
-                }])
-                ->get();
-    
-            foreach ($productData as $product) {
-                // Sales calculations
-                $salesQuantity = $product->sale->sum('quantity');
-                $salesPrice = $product->sale->sum('price');
-                $totals['sales']['quantity'] += $salesQuantity;
-                $totals['sales']['price'] += $salesPrice;
-    
-                // Purchase calculations
-                $purchaseQuantity = $product->purchase->sum('quantity');
-                $purchasePrice = $product->purchase->sum('price');
-                $totals['purchase']['quantity'] += $purchaseQuantity;
-                $totals['purchase']['price'] += $purchasePrice;
-    
-                // Transfer calculations
-                foreach ($product->sale as $sale) {
-                    if ($sale->sales->type === 'TRANSFER') {
-                        $totals['transfer_out']['quantity'] += $sale->quantity;
-                        $totals['transfer_out']['price'] += $sale->price;
+
+        $data['title'] = 'Daily Sales ' . ($request->sort ? 'sorted by ' : '') . $request->sort;
+        if (!empty($request->business)) {
+            $data['business'] = [];
+
+            foreach ($request->business as $id) {
+                array_push($data['business'], $id);
+            }
+        }
+        $products = Product::whereIn('shop_id', $data['business']);
+
+        if ($request->sort == 'name') {
+            $products = $products->orderBy('name', 'ASC')
+            ->groupBy('products.name')
+            ->whereIn('shop_id', $data['business'])
+            ->selectRaw('name as name')
+            ->selectRaw('group_concat(id) as ids')
+            ->get();
+        } elseif ($request->sort == 'quantity') {
+            $products = $products->orderBy('name', 'ASC')
+            ->whereIn('shop_id', $data['business'])
+            ->selectRaw('group_concat(id) as ids')
+            ->groupBy('products.name')
+            ->selectRaw('name as name')
+            ->whereIn('shop_id', $data['business'])
+            ->get();
+        } elseif ($request->sort == 'sold') {
+            $products = $products = Product::whereIn('shop_id', $data['business'])
+            ->groupBy('products.name')
+            ->leftJoin('sales_product', 'products.id', '=', 'sales_product.product_id')
+            ->selectRaw('products.*, COALESCE(sum(sales_product.quantity),0) total')
+            ->selectRaw('name as names')
+            ->selectRaw('group_concat(products.id) as ids')
+            ->orderBy('total', 'desc')->get();
+        } elseif ($request->sort == 'purchase') {
+            $products = $products->leftJoin('purchase_product', 'products.id', '=', 'purchase_product.product_id')
+            ->selectRaw('products.*, COALESCE(sum(purchase_product.quantity),0) total')
+            ->selectRaw('group_concat(products.id) as ids')
+            ->groupBy('products.name')
+            ->orderBy('total', 'desc')
+            ->selectRaw('name as name')
+            ->whereIn('shop_id', $data['business'])
+            ->get();
+        } else {
+            $products = $products->orderBy('name', 'ASC')
+            ->selectRaw('group_concat(id) as ids')
+            ->selectRaw('name as name')
+            ->groupBy('products.name')
+            ->whereIn('shop_id', $data['business'])
+            ->get();
+        }
+
+        $data['sort'] = $request->sort;
+        $data['products'] = $products;
+        $loss = 0;
+        $sales = ['quantity' => 0, 'price' => 0];
+        $purchase = ['quantity' => 0, 'price' => 0];
+        $defect = ['quantity' => 0, 'price' => 0];
+        $totalPQuantity = 0;
+        $loss = 0;
+        $profit = 0;
+        $sales = (object) $sales;
+        $purchase = (object) $purchase;
+        $defect = (object) $defect;
+        $transfer_in = (object) ['quantity' => 0, 'price' => 0];
+        $transfer_out = (object) ['quantity' => 0, 'price' => 0];
+        foreach ($products as $k => $product) {
+            $ids = collect(explode(',', $product->ids));
+            $ids = $ids->unique()->all();
+
+            foreach ($ids as $index => $id) {
+                $product = Product::find($id);
+                $salesW = $product->t_sales($data['date']);
+                $sales->quantity += $salesW->quantity;
+                $sales->price += $salesW->price;
+
+                $salesProductEntries = SalesProduct::where('product_id', $id)->get();
+                $salesIds = $salesProductEntries->pluck('sales_id')->toArray();
+                foreach ($salesIds as $salemId) {
+                    $sale = \App\Sales::find($salemId);
+
+                    if ($sale && $sale->type === 'TRANSFER') {
+                        $transfer_out->quantity += $salesW->quantity;
+                        $transfer_out->price += $salesW->price;
                     }
                 }
-    
-                foreach ($product->purchase as $purchase) {
-                    if ($purchase->purchase->type === 'TRANSFER') {
-                        $totals['transfer_in']['quantity'] += $purchase->quantity;
-                        $totals['transfer_in']['price'] += $purchase->price;
+
+                $purchaseW = $product->t_purchase($data['date']);
+                $purchase->quantity += $purchaseW->quantity;
+                $purchase->price += $purchaseW->price;
+
+                $purchaseProductEntries = PurchaseProduct::where('product_id', $id)->get();
+                $purchaseIds = $purchaseProductEntries->pluck('purchase_id')->toArray();
+                foreach ($purchaseIds as $purchaseId) {
+                    $purchasez = \App\Purchase::find($purchaseId);
+
+                    if ($purchasez && $purchasez->type === 'TRANSFER') {
+                        $transfer_in->quantity += $purchaseW->quantity;
+                        $transfer_in->price += $purchaseW->price;
                     }
                 }
             }
         }
-    
-        $data['totals'] = $totals;
-        $data['products'] = $products;
-        $data['sort'] = $request->sort;
-    
+        $data['transfer_in'] = $transfer_in;
+        $data['transfer_out'] = $transfer_out;
+
         return view('vendor.report.daily_sales_report')->with($data);
     }
-    
-    
 }
