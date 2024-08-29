@@ -35,7 +35,7 @@
                         @php
                             $total = 0;
                             $products = \Illuminate\Support\Facades\Session::get('purchase_order');
-                            \Illuminate\Support\Facades\Log::debug($products);
+                            
                         @endphp
 
                             @foreach($products as $k=>$product)
