@@ -141,7 +141,7 @@ class PurchaseOrderController extends Controller
             $purchase_order = PurchaseOrder::findOrFail($purchase_order_id);
 
             foreach ($purchase_order->products as $product) {
-                Log::debug($product->pivot);
+
                 $product->price = $product->pivot->price;
                 $product->quantity = $product->pivot->quantity;
                 $product->sum_price = $product->pivot->sum_price;
@@ -162,7 +162,7 @@ class PurchaseOrderController extends Controller
         $purchase_order = PurchaseOrder::findOrFail($purchase_order_id);
 
         foreach ($purchase_order->products as $product) {
-            Log::debug($product->pivot);
+         
             $product->price = $product->pivot->price;
             $product->quantity = $product->pivot->quantity;
             $product->sum_price = $product->pivot->sum_price;
@@ -214,7 +214,7 @@ class PurchaseOrderController extends Controller
         $purchase_order = PurchaseOrder::findOrFail($purchase_order_id);
         $total = 0;
         foreach ($purchase_order->products as $product) {
-            Log::debug($product->pivot);
+
             $product->price = $product->pivot->price;
             $product->quantity = $product->pivot->quantity;
             $product->sum_price = $product->pivot->sum_price;
