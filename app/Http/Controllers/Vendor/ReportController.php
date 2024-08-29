@@ -714,12 +714,6 @@ class ReportController extends Controller
         // Sort and filter based on request
         switch ($request->sort) {
             case 'name':
-                $productsQuery = $productsQuery
-                    ->orderBy('name', 'ASC')
-                    ->groupBy('name')
-                    ->selectRaw('name, group_concat(id) as ids');
-                break;
-    
             case 'quantity':
                 $productsQuery = $productsQuery
                     ->orderBy('name', 'ASC')
@@ -731,7 +725,7 @@ class ReportController extends Controller
                 $productsQuery = $productsQuery
                     ->leftJoin('sales_product', 'products.id', '=', 'sales_product.product_id')
                     ->groupBy('products.name')
-                    ->selectRaw('products.name as name, group_concat(products.id) as ids, COALESCE(sum(sales_product.quantity),0) as total')
+                    ->selectRaw('products.name as name, group_concat(products.id) as ids, COALESCE(sum(sales_product.quantity), 0) as total')
                     ->orderBy('total', 'desc');
                 break;
     
@@ -739,7 +733,7 @@ class ReportController extends Controller
                 $productsQuery = $productsQuery
                     ->leftJoin('purchase_product', 'products.id', '=', 'purchase_product.product_id')
                     ->groupBy('products.name')
-                    ->selectRaw('products.name as name, group_concat(products.id) as ids, COALESCE(sum(purchase_product.quantity),0) as total')
+                    ->selectRaw('products.name as name, group_concat(products.id) as ids, COALESCE(sum(purchase_product.quantity), 0) as total')
                     ->orderBy('total', 'desc');
                 break;
     
@@ -766,34 +760,35 @@ class ReportController extends Controller
             $productIds = explode(',', $productGroup->ids);
     
             $productData = Product::whereIn('id', $productIds)
-                ->with(['salesProducts', 'purchaseProducts'])
+                ->with(['sale' => function($query) use ($data) {
+                    $query->whereDate('created_at', $data['date']);
+                }, 'purchase' => function($query) use ($data) {
+                    $query->whereDate('created_at', $data['date']);
+                }])
                 ->get();
     
             foreach ($productData as $product) {
-                $salesData = $product->salesProducts->where('created_at', $data['date']);
-                $purchaseData = $product->purchaseProducts->where('created_at', $data['date']);
-    
                 // Sales calculations
-                $salesQuantity = $salesData->sum('quantity');
-                $salesPrice = $salesData->sum('price');
+                $salesQuantity = $product->sale->sum('quantity');
+                $salesPrice = $product->sale->sum('price');
                 $totals['sales']['quantity'] += $salesQuantity;
                 $totals['sales']['price'] += $salesPrice;
     
                 // Purchase calculations
-                $purchaseQuantity = $purchaseData->sum('quantity');
-                $purchasePrice = $purchaseData->sum('price');
+                $purchaseQuantity = $product->purchase->sum('quantity');
+                $purchasePrice = $product->purchase->sum('price');
                 $totals['purchase']['quantity'] += $purchaseQuantity;
                 $totals['purchase']['price'] += $purchasePrice;
     
                 // Transfer calculations
-                foreach ($salesData as $sale) {
+                foreach ($product->sale as $sale) {
                     if ($sale->sales->type === 'TRANSFER') {
                         $totals['transfer_out']['quantity'] += $sale->quantity;
                         $totals['transfer_out']['price'] += $sale->price;
                     }
                 }
     
-                foreach ($purchaseData as $purchase) {
+                foreach ($product->purchase as $purchase) {
                     if ($purchase->purchase->type === 'TRANSFER') {
                         $totals['transfer_in']['quantity'] += $purchase->quantity;
                         $totals['transfer_in']['price'] += $purchase->price;
@@ -808,5 +803,6 @@ class ReportController extends Controller
     
         return view('vendor.report.daily_sales_report')->with($data);
     }
+    
     
 }
