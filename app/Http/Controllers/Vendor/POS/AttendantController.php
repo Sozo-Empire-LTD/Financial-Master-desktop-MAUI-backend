@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use App\Product;
 use App\Purchase;
 use App\Sales;
+use App\User;
 use App\SalesProduct;
 use App\Transactions;
 use Carbon\Carbon;
@@ -32,121 +33,65 @@ class AttendantController extends Controller
     }
 
     public function index(Request $request)
-    {
-        $search = [
-            'q' => null,
-            'limit' => 20,
-            'to' => Carbon::now(),
-            'from' => Carbon::now()->subWeek(),
-        ];
+{
+    $search = [
+        'q' => $request->get('q'),
+        'limit' => $request->get('limit') ?? Session::get('per_page', 20),
+        'from' => $request->get('from') ? Carbon::make($request->get('from')) : Carbon::now()->subWeek(),
+        'to' => $request->get('to') ? Carbon::make($request->get('to'))->endOfDay() : Carbon::now()->endOfDay(),
+        'agent_name' => $request->input('agent_name')
+    ];
 
-        $sales = Business::find(get_b())->sales();
-        $salesAgents = Business::find(get_b())->sales()
-            ->where('type', 'NORMAL')
-            ->join('users', 'sales.agent_id', '=', 'users.id')
-            ->select('users.*')
-            ->distinct()
-            ->get();
+    $business = Business::find(get_b());
+    $sales = $business->sales()->with(['user', 'products'])->where('type', 'NORMAL');
 
-        if ($request->get('q')) {
-            $search['q'] = $request->get('q');
-            $search[''] = $request->get('');
-            $sales = $sales->with(['user', 'products'])
-                ->where('type', 'NORMAL')
-                ->where(function ($query) use ($search) {
-                    $columns = ['client_name', 'amount'];
-                    foreach ($columns as $column) {
-                        $query->orWhere($column, 'LIKE', '%' . $search['q'] . '%');
-                    }
-                    $query->orWhereHas('products', function ($q) use ($search) {
-                        $q->where('name', 'like', '%' . $search['q'] . '%');
-                    });
-
-                    // Search by agent name using agent_id
-                    $agentName = $search['q'];
-
-                    // Split the input into separate first and last names
-                    $nameParts = explode(' ', $agentName);
-                    $firstName = $nameParts[0];
-                    $lastName = isset($nameParts[1]) ? $nameParts[1] : '';
-
-                    // Search by both first and last names
-                    if ($firstName && $lastName) {
-                        $query->orWhereHas('user', function ($q) use ($firstName, $lastName) {
-                            $q->where('first_name', 'like', '%' . $firstName . '%')
-                                ->where('last_name', 'like', '%' . $lastName . '%');
-                        });
-                    }
-                    // Search by first name only
-                    elseif ($firstName) {
-                        $query->orWhereHas('user', function ($q) use ($firstName) {
-                            $q->where('first_name', 'like', '%' . $firstName . '%');
-                        });
-                    }
-                    // Search by last name only
-                    elseif ($lastName) {
-                        $query->orWhereHas('user', function ($q) use ($lastName) {
-                            $q->where('last_name', 'like', '%' . $lastName . '%');
-                        });
-                    } else {
-                        $query->orWhereHas('user', function ($q) use ($agentName) {
-                            $q->where('first_name', 'like', '%' . $agentName . '%')
-                                ->orWhere('last_name', 'like', '%' . $agentName . '%');
-                        })
-                            ->orWhereHas('user', function ($q) use ($search) {
-                                $q->whereIn('id', function ($query) use ($search) {
-                                    $agentName = $search['q'];
-                                    $query->select('id')
-                                        ->from('users')
-                                        ->where('first_name', 'like', '%' . $agentName . '%')
-                                        ->orWhere('last_name', 'like', '%' . $agentName . '%');
-                                });
-                            });
-                    }
-
-                    // Search by Client Name using first or last name
-                    $query->orWhereHas('user', function ($q) use ($search) {
-                        $q->where('first_name', 'like', '%' . $search['q'] . '%')
-                            ->orWhere('last_name', 'like', '%' . $search['q'] . '%');
-                    });
+    // Filter by query search term
+    if ($search['q']) {
+        $sales->where(function ($query) use ($search) {
+            $query->where('client_name', 'LIKE', '%' . $search['q'] . '%')
+                ->orWhere('amount', 'LIKE', '%' . $search['q'] . '%')
+                ->orWhereHas('products', function ($q) use ($search) {
+                    $q->where('name', 'like', '%' . $search['q'] . '%');
+                })
+                ->orWhereHas('user', function ($q) use ($search) {
+                    $q->where('first_name', 'like', '%' . $search['q'] . '%')
+                        ->orWhere('last_name', 'like', '%' . $search['q'] . '%');
                 });
-        }
-
-        if ($request->get('from')) {
-            $search['from'] = $request->get('from');
-            $sales = $sales->where('updated_at', '>=', Carbon::make($search['from']));
-        }
-
-        if ($request->get('to')) {
-            $search['to'] = $request->get('to');
-            $sales = $sales->where('updated_at', '<=', Carbon::make($search['to'])->addDay());
-        }
-
-        if ($request->filled('agent_name')) {
-            $search['agent_name'] = $request->input('agent_name');
-            $sales = $sales->where('agent_id', $search['agent_name']);
-        }
-
-        if ($request->get('limit')) {
-            $search['limit'] = $request->get('limit');
-            Session::put('per_page', $request->limit);
-        } else {
-            if (!empty(Session::get('per_page'))) {
-                $search['limit'] = Session::get('per_page');
-            }
-        }
-
-        $status = session('status', 'Paid'); // Retrieve the status from session or default to 'Paid'
-        $sales = $sales->where('status', $status);
-
-        $data['agents'] = $salesAgents;
-        $data['search'] = $search;
-        $data['title'] = ucwords(__('general.All Sales from ')) . Carbon::make($search['from'])->format('d M, Y')
-            . ' to ' . Carbon::make($search['to'])->format('d M, Y');
-        $data['sales'] = $sales->where('type', 'NORMAL')->orderBy('updated_at', 'DESC')->paginate($search['limit']);
-
-        return view('vendor.shop.attendant.index')->with($data);
+        });
     }
+
+    // Filter by date range
+    $sales->whereBetween('updated_at', [$search['from'], $search['to']]);
+
+    // Filter by agent name
+    if ($search['agent_name']) {
+        $sales->where('agent_id', $search['agent_name']);
+    }
+
+    // Filter by status
+    $status = session('status', 'Paid');
+    $sales->where('status', $status);
+
+    // Paginate results
+    $sales = $sales->orderBy('updated_at', 'DESC')->paginate($search['limit']);
+
+    // Get distinct sales agents
+    $salesAgents = $sales->pluck('agent_id')->unique()->map(function ($agentId) {
+        return User::find($agentId);
+    });
+
+    // Prepare data for the view
+    $data = [
+        'agents' => $salesAgents,
+        'search' => $search,
+        'title' => ucwords(__('general.All Sales from ')) . $search['from']->format('d M, Y')
+            . ' to ' . $search['to']->format('d M, Y'),
+        'sales' => $sales,
+    ];
+
+    return view('vendor.shop.attendant.index')->with($data);
+}
+
 
     public function toggleStatus()
     {
