@@ -241,7 +241,7 @@
                                     <th></th>
                                     <th></th>
                                     <th>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
-                                        {{ App\Helpers\CurrencyConverter::convert($total) }}</th>
+                                        {{ App\Helpers\CurrencyConverter::convert($grandTotal) }}</th>
                                     <th style="width: 125px;"></th>
                                 </tr>
 
