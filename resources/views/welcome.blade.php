@@ -1014,9 +1014,7 @@
                                         <div id="collapseOne" class="panel-collapse collapse in" role="tabpanel"
                                             aria-labelledby="headingOne">
                                             <div class="panel-body">
-                                                <p>Anim pariatur cliche reprehenderit, enim eiusmod high life accusamus
-                                                    terry richardson ad squid. 3 wolf moon officia aute, non cupidatat
-                                                    skateboard dolor brunch.</p>
+                                                <p>Financial Master is a retail management system (basic accounting, inventory management, point of sales, reporting)</p>
                                             </div>
                                         </div>
                                     </div>
@@ -1027,16 +1025,17 @@
                                                     href="#collapseTwo" aria-expanded="true"
                                                     aria-controls="collapseOne" class="collapsed">
                                                     <i class="more-less glyphicon glyphicon-plus"></i>
-                                                    How it works?
+                                                    What type of businesses can use Financial Master?
                                                 </a>
                                             </h4>
                                         </div>
                                         <div id="collapseTwo" class="panel-collapse collapse" role="tabpanel"
                                             aria-labelledby="headingTwo">
                                             <div class="panel-body">
-                                                <p>Anim pariatur cliche reprehenderit, enim eiusmod high life accusamus
-                                                    terry richardson ad squid. 3 wolf moon officia aute, non cupidatat
-                                                    skateboard dolor brunch.</p>
+                                                <p>Financial Master is designed for small and medium sized businesses and organizations 
+                                                    to enable them achieve proper financial recording, speed up report generation, 
+                                                    perform accurate calculations, and experience seamless stock management and present 
+                                                    different types of reports in real- time.</p>
                                             </div>
                                         </div>
                                     </div>
@@ -1047,19 +1046,187 @@
                                                     href="#collapseThree" aria-expanded="true"
                                                     aria-controls="collapseOne" class="collapsed">
                                                     <i class="more-less glyphicon glyphicon-plus"></i>
-                                                    How to use?
+                                                    Can I have different employees perform different roles?
                                                 </a>
                                             </h4>
                                         </div>
                                         <div id="collapseThree" class="panel-collapse collapse" role="tabpanel"
                                             aria-labelledby="headingThree">
                                             <div class="panel-body">
-                                                <p>Anim pariatur cliche reprehenderit, enim eiusmod high life accusamus
-                                                    terry richardson ad squid. 3 wolf moon officia aute, non cupidatat
-                                                    skateboard dolor brunch.</p>
+                                                <p>Unless you are a one-person operation, chances are, you will have multiple 
+                                                    people working in your shop account. The software allows you to create a 
+                                                    user for each of them with different roles or tasks to perform so that you 
+                                                    can track transactions every person makes. This feature ultimately allows 
+                                                    you to set sales goals. The system equally allows you to password protect each user.</p>
                                             </div>
                                         </div>
                                     </div>
+                                
+                                    <div class="panel panel-default">
+                                        <div class="panel-heading" role="tab" id="headingThree">
+                                            <h4 class="panel-title">
+                                                <a role="button" data-toggle="collapse" data-parent="#accordion"
+                                                    href="#collapseFour" aria-expanded="true"
+                                                    aria-controls="collapseOne" class="collapsed">
+                                                    <i class="more-less glyphicon glyphicon-plus"></i>
+                                                    How can a sales and inventory software benefit my business?
+                                                </a>
+                                            </h4>
+                                        </div>
+                                        <div id="collapseFour" class="panel-collapse collapse" role="tabpanel"
+                                            aria-labelledby="headingThree">
+                                            <div class="panel-body">
+                                                <p>By implementing a sales and inventory software, you can experience several advantages.
+                                                     These include improved efficiency in managing stock levels, accurate forecasting of
+                                                      demand, faster order processing, reduced manual errors, enhanced customer satisfaction 
+                                                      through timely deliveries, and better overall control over your business operations.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="panel panel-default">
+                                        <div class="panel-heading" role="tab" id="headingThree">
+                                            <h4 class="panel-title">
+                                                <a role="button" data-toggle="collapse" data-parent="#accordion"
+                                                    href="#collapseFive" aria-expanded="true"
+                                                    aria-controls="collapseOne" class="collapsed">
+                                                    <i class="more-less glyphicon glyphicon-plus"></i>
+                                                    Is the software user-friendly/ Do I need technical expertise to use it?
+                                                </a>
+                                            </h4>
+                                        </div>
+                                        <div id="collapseFive" class="panel-collapse collapse" role="tabpanel"
+                                            aria-labelledby="headingThree">
+                                            <div class="panel-body">
+                                                <p>The software is designed to be used by any smartphone or computer user – making it easy to use,
+                                                     and requiring very basic training or self-learning.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="panel panel-default">
+                                        <div class="panel-heading" role="tab" id="headingThree">
+                                            <h4 class="panel-title">
+                                                <a role="button" data-toggle="collapse" data-parent="#accordion"
+                                                    href="#collapseSix" aria-expanded="true"
+                                                    aria-controls="collapseOne" class="collapsed">
+                                                    <i class="more-less glyphicon glyphicon-plus"></i>
+                                                    Is there customer support available?
+                                                </a>
+                                            </h4>
+                                        </div>
+                                        <div id="collapseSix" class="panel-collapse collapse" role="tabpanel"
+                                            aria-labelledby="headingThree">
+                                            <div class="panel-body">
+                                                <p>We understand that technical issues or questions may arise during 
+                                                    your journey with our software. That is why we provide dedicated 
+                                                    customer support to address any concerns promptly. Our team is just 
+                                                    a phone call or email away!</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="panel panel-default">
+                                        <div class="panel-heading" role="tab" id="headingThree">
+                                            <h4 class="panel-title">
+                                                <a role="button" data-toggle="collapse" data-parent="#accordion"
+                                                    href="#collapseSeven" aria-expanded="true"
+                                                    aria-controls="collapseOne" class="collapsed">
+                                                    <i class="more-less glyphicon glyphicon-plus"></i>
+                                                    How secure is my data in the system?
+                                                </a>
+                                            </h4>
+                                        </div>
+                                        <div id="collapseSeven" class="panel-collapse collapse" role="tabpanel"
+                                            aria-labelledby="headingThree">
+                                            <div class="panel-body">
+                                                <p>Data security is our top priority! Our software employs robust encryption 
+                                                    protocols to safeguard your sensitive business information. Regular backups 
+                                                    and secure cloud storage ensure that your data is protected from loss or unauthorized access.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="panel panel-default">
+                                        <div class="panel-heading" role="tab" id="headingThree">
+                                            <h4 class="panel-title">
+                                                <a role="button" data-toggle="collapse" data-parent="#accordion"
+                                                    href="#collapseEight" aria-expanded="true"
+                                                    aria-controls="collapseOne" class="collapsed">
+                                                    <i class="more-less glyphicon glyphicon-plus"></i>
+                                                    Can I customize the software according to my business needs?
+                                                </a>
+                                            </h4>
+                                        </div>
+                                        <div id="collapseEight" class="panel-collapse collapse" role="tabpanel"
+                                            aria-labelledby="headingThree">
+                                            <div class="panel-body">
+                                                <p>We are constantly upgrading our software and as such new features 
+                                                    that meet the needs of your business can be requested for and our 
+                                                    team will be available to satisfy you.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="panel panel-default">
+                                        <div class="panel-heading" role="tab" id="headingThree">
+                                            <h4 class="panel-title">
+                                                <a role="button" data-toggle="collapse" data-parent="#accordion"
+                                                    href="#collapseNine" aria-expanded="true"
+                                                    aria-controls="collapseOne" class="collapsed">
+                                                    <i class="more-less glyphicon glyphicon-plus"></i>
+                                                    What kind of extra support/services do you provide?
+                                                </a>
+                                            </h4>
+                                        </div>
+                                        <div id="collapseNine" class="panel-collapse collapse" role="tabpanel"
+                                            aria-labelledby="headingThree">
+                                            <div class="panel-body">
+                                                <p>In addition to the software, our team offers multiple hands-on services 
+                                                    to give your business or organization a complete and seamless performance 
+                                                    and management, at costs that are highly tailored to suit your budget. 
+                                                    These services include Periodic Inventory, tax declarations, accounting as a service, 
+                                                    financial management as a service, business management as a service, customized software solutions.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="panel panel-default">
+                                        <div class="panel-heading" role="tab" id="headingThree">
+                                            <h4 class="panel-title">
+                                                <a role="button" data-toggle="collapse" data-parent="#accordion"
+                                                    href="#collapseTen" aria-expanded="true"
+                                                    aria-controls="collapseOne" class="collapsed">
+                                                    <i class="more-less glyphicon glyphicon-plus"></i>
+                                                    Is the software suitable for my industry or business size?
+                                                </a>
+                                            </h4>
+                                        </div>
+                                        <div id="collapseTen" class="panel-collapse collapse" role="tabpanel"
+                                            aria-labelledby="headingThree">
+                                            <div class="panel-body">
+                                                <p>Financial Master is designed for small and medium sized businesses and 
+                                                    organizations to enable them achieve proper financial recording but we 
+                                                    will be happy to provide a customized software solution (ERP solution) 
+                                                    that suits your business.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="panel panel-default">
+                                        <div class="panel-heading" role="tab" id="headingThree">
+                                            <h4 class="panel-title">
+                                                <a role="button" data-toggle="collapse" data-parent="#accordion"
+                                                    href="#collapseEleven" aria-expanded="true"
+                                                    aria-controls="collapseOne" class="collapsed">
+                                                    <i class="more-less glyphicon glyphicon-plus"></i>
+                                                    Can I try the software before purchasing?
+                                                </a>
+                                            </h4>
+                                        </div>
+                                        <div id="collapseEleven" class="panel-collapse collapse" role="tabpanel"
+                                            aria-labelledby="headingThree">
+                                            <div class="panel-body">
+                                                <p>Yes, you can have a one-month trial of the software, during which we will 
+                                                    be available to answer any of your questions.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                   
+                                  
                                 </div>
                             </div>
                             <div class="col-md-4 col-md-offset-1 col-sm-5">
