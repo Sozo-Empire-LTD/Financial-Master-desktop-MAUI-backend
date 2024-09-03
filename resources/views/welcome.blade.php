@@ -859,6 +859,29 @@
                             </div>
                             <div class="profile-img"><img alt="" src="image/profile-img-3.jpg"></div>
                         </div>
+                        <div class="quote-item">
+                            <div class="quote-text bg-gray">
+                                <div class="rating">
+                                    <ul class="rating-list">
+                                        <li><i class="fa fa-star" aria-hidden="true"></i></li>
+                                        <li><i class="fa fa-star" aria-hidden="true"></i></li>
+                                        <li><i class="fa fa-star" aria-hidden="true"></i></li>
+                                        <li><i class="fa fa-star" aria-hidden="true"></i></li>
+                                        <li><i class="fa fa-star" aria-hidden="true"></i></li>
+                                        <li>
+                                            <p>(5)</p>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <p>“I was shocked and happy at the same time to be able to sit in the house and see how business was going, to know how much had been sold and the exact quantities of what was left in my shop.”</p>
+                                <div class="spce"></div>
+                                <div class="profile clearfix">
+                                    <h6 class="heading">Becky</h6>
+                                    <p>Convenience store owner</p>
+                                </div>
+                            </div>
+                            <div class="profile-img"><img alt="" src="image/profile-img-3.jpg"></div>
+                        </div>
                     </div>
                 </div>
             </div>
