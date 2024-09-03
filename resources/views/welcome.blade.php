@@ -776,7 +776,7 @@
     <!-- End Pricing -->
 
     <!-- Testimonial -->
-    <section class="sec-pad-lg pt-0">
+    <!-- <section class="sec-pad-lg pt-0">
         <div class="container">
             <div class="row">
                 <div class="row">
@@ -886,7 +886,7 @@
                 </div>
             </div>
         </div>
-    </section>
+    </section> -->
     <!-- End testimonial -->
 
     <!-- download-section -->
