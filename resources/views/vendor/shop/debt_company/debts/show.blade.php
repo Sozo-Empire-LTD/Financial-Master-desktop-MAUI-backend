@@ -4,7 +4,7 @@
 
     <!-- end row -->
 
-    <div class="row">
+    <div id="layout" class="row">
         <div class="col-12">
             <div class="card-box">
                 <div class="row">
@@ -62,8 +62,13 @@
                                 </tbody>
                             </table>
                         </div>
-
+                       
                     </div> <!-- end col -->
+                </div>
+                <div class="mt-4 mb-1">
+                    <div class="text-right d-print-none">
+                         <button onclick="print()" class="btn btn-primary waves-effect waves-light"><i class="mdi mdi-printer mr-1"></i> Print</button>
+                    </div>
                 </div>
             </div> <!-- end card-->
         </div> <!-- end col-->

@@ -161,7 +161,9 @@
                     </div>
                     <div class="container">
                         {{ $debts->withPath(url()->full())->links('vendor.pagination.default') }}
+
                     </div>
+                    
                 </div> <!-- end card-body-->
             </div> <!-- end card-->
         </div>

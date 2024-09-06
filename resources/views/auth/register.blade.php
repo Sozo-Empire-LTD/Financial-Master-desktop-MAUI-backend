@@ -87,6 +87,9 @@
                 document.write(CurrentYear)
             </script> Sozo Empire Ltd. All Rights Reserved.
         </footer>
+        <!-- Start of HubSpot Embed Code -->
+        <script type="text/javascript" id="hs-script-loader" async defer src="//js-eu1.hs-scripts.com/143874535.js"></script>
+        <!-- End of HubSpot Embed Code -->
         <script src="{{ url('/assets') }}/js/vendor.min.js"></script>
         <script src="{{ url('/assets') }}/js/app.min.js"></script>
         <script src="{{ url('/assets') }}/libs/toastr/toastr.min.js"></script>

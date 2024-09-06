@@ -146,7 +146,7 @@
                                         {{ $income->updated_at->format('d/m/Y') }}
                                     </td>
                                     <td>
-                                        @if (\Auth::user()->hasPermissions(get_b(), 'delete_income' && \Auth::user()->isAdmin()))
+                                        @if (\Auth::user()->hasPermissions(get_b(), 'delete_income'))
                                             <button data-toggle="modal" data-target="#modals{{ $income->id }}"
                                                 class="btn btn-outline-light action-icon text-red">
                                                 <span>@lang('general.Delete')</span> <i class="mdi mdi-trash-can"></i>

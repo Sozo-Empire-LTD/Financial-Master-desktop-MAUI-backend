@@ -45,7 +45,7 @@
                     </div>
 
                     <div class="form-group mb-3">
-                        <label for="product-p-price">@lang("general.Cost Price") <span class="text-danger">*</span></label>
+                        <label for="product-p-price">@lang("general.Purchase Price") <span class="text-danger">*</span></label>
                         <input type="text" 
                             value="{{ old('cost_price') ? App\Helpers\CurrencyConverter::convert(old('cost_price')) : App\Helpers\CurrencyConverter::convert($item->cost_price) }}"
                             class="form-control"
