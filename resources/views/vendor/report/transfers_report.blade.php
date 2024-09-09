@@ -39,10 +39,10 @@
                         <div class="text-right">
                             <h3 class="text-dark mt-1">{{App\Helpers\CurrencyConverter::getCurrencyCode()}} <span data-plugin="counterup"> {{ round(App\Helpers\CurrencyConverter::convert($value1), 2) }}</span>
                             </h3>
-                            <p class="text-muted mb-1 text-truncate">Today's Transfers In</p>
+                            <p class="text-muted mb-1 text-truncate">Today's Transfers Out</p>
                             <h3 class="text-dark mt-1">{{App\Helpers\CurrencyConverter::getCurrencyCode()}} <span data-plugin="counterup"> {{ round(App\Helpers\CurrencyConverter::convert($value4), 2) }}</span>
                             </h3>
-                            <p class="text-muted mb-1 text-truncate">Today's Transfers Out</p>
+                            <p class="text-muted mb-1 text-truncate">Today's Transfers In</p>
                         </div>
                     </div>
                 </div> <!-- end row-->
@@ -86,10 +86,10 @@
                         <div class="text-right">
                             <h3 class="text-dark mt-1">{{App\Helpers\CurrencyConverter::getCurrencyCode()}} <span data-plugin="counterup"> {{ round(App\Helpers\CurrencyConverter::convert($value2), 2) }}</span>
                             </h3>
-                            <p class="text-muted mb-1 text-truncate">This Week Transfers In</p>
+                            <p class="text-muted mb-1 text-truncate">This Week Transfers Out</p>
                             <h3 class="text-dark mt-1">{{App\Helpers\CurrencyConverter::getCurrencyCode()}} <span data-plugin="counterup"> {{ round(App\Helpers\CurrencyConverter::convert($value5), 2) }}</span>
                             </h3>
-                            <p class="text-muted mb-1 text-truncate">This Week Transfers Out</p>
+                            <p class="text-muted mb-1 text-truncate">This Week Transfers In</p>
                         </div>
                     </div>
                 </div> <!-- end row-->
@@ -133,10 +133,10 @@
                         <div class="text-right">
                             <h3 class="text-dark mt-1">{{App\Helpers\CurrencyConverter::getCurrencyCode()}} <span data-plugin="counterup"> {{ round(App\Helpers\CurrencyConverter::convert($value3), 2) }}</span>
                             </h3>
-                            <p class="text-muted mb-1 text-truncate">This Month Transfers In</p>
+                            <p class="text-muted mb-1 text-truncate">This Month Transfers Out</p>
                             <h3 class="text-dark mt-1">{{App\Helpers\CurrencyConverter::getCurrencyCode()}} <span data-plugin="counterup"> {{ round(App\Helpers\CurrencyConverter::convert($value6), 2) }}</span>
                             </h3>
-                            <p class="text-muted mb-1 text-truncate">This Month Transfers Out</p>
+                            <p class="text-muted mb-1 text-truncate">This Month Transfers In</p>
                         </div>
                     </div>
                 </div> <!-- end row-->
