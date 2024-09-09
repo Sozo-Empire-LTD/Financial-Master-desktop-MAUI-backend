@@ -169,7 +169,7 @@
                                         <td>{{ $income->category->name }}</td>
                                         <td>{{ $income->title }}</td>
                                         <td>{{ $income->created_at->format('d/m/Y') }}</td>
-                                        <td>{{ $income->created_at->format('d/m/Y') }}</td>
+                                        <td>{{ $income->updated_at->format('d/m/Y') }}</td>
                                         <td class="text-right">{{ App\Helpers\CurrencyConverter::convert($income->amount) }} {{App\Helpers\CurrencyConverter::getCurrencyCode()}}</td>
                                     </tr>
                                     @php

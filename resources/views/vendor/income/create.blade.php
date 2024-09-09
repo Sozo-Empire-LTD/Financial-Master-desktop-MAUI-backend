@@ -51,13 +51,18 @@
                          <div class="mt-3">
                         <input type="file" name="image" id="image" class="dropify" data-max-file-size="1M" />
                     </div>
-</div>
+                    </div>
 
                     <div class="row">
                         <div class="col-xl-5">
                             <div class="text-start mb-2 mt-3">
+
                                 <span id="add-to-cart" class="btn btn-sm btn-primary waves-effect waves-light">Add to
                                     Cart</span>
+                            </div>
+                            <div class="text-start mb-2 mt-3">
+                                
+                                <span  class="btn btn-sm btn-primary waves-effect waves-light">You Can't Add to Cart Without Creating Categories</span>
                             </div>
                         </div>
                     </div>

@@ -57,6 +57,32 @@
                                 <li>
                                     <a href="#pricing">@lang('welcome.Pricing')</a>
                                 </li>
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" id="languageDropdown" role="button"
+                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        <i class="mdi mdi-translate"></i> Language
+                                    </a>
+                                    <div class="dropdown-menu" aria-labelledby="languageDropdown">
+                                        @php
+                                            $locale = \Illuminate\Support\Facades\App::getLocale();
+                                        @endphp
+                                       
+                                        <a href="/language/en" class="dropdown-item notify-item">
+                                            @if ($locale == 'en')
+                                                <h6 style="color:blue; margin-left: 10px;">EN</h5>
+                                            @else
+                                            <h6 style="color:red; margin-left: 10px;">EN</h5>
+                                            @endif
+                                        </a>
+                                        <a href="/language/fr" class="dropdown-item notify-item">
+                                            @if ($locale == 'fr')
+                                                <h6 style="color:blue; margin-left: 10px;">FR</h5>
+                                            @else
+                                                <h6 style="color:red; margin-left: 10px;">FR</h5>
+                                            @endif
+                                        </a>
+                                    </div>
+                                </li>
                             </ul>
                             <div class="nav-btn">
                                 <a href="{{ route('user.register') }}" class="btn btn-border">@lang('welcome.Create Account')</a>
@@ -65,6 +91,7 @@
                                 <a href="{{ route('user.login') }}" class="btn btn-border">@lang('welcome.Sign In')</a>
                             </div>
 
+                            
                         </div>
                     </div>
                 </div>
@@ -1428,6 +1455,9 @@
     <!-- End Footer -->
 
     <!-- script -->
+      <!-- Start of HubSpot Embed Code -->
+    <script type="text/javascript" id="hs-script-loader" async defer src="//js-eu1.hs-scripts.com/143874535.js"></script>
+    <!-- End of HubSpot Embed Code -->
     <script src="{{ url('/js/vendor.bundle.js') }}"></script>
     <script src="{{ url('/js/script.js') }}"></script>
     <script src="{{ asset('/sw.js') }}"></script>

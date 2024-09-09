@@ -34,7 +34,7 @@
                     </div>
 
                     <div class="form-group mb-3">
-                        <label for="product-price">@lang("general.Cost Price") <span class="text-danger">*</span></label>
+                        <label for="product-price">@lang("general.Sale Price") <span class="text-danger">*</span></label>
                         <input type="text" value="{{old('price')}}" class="form-control" name="price" id="product-price" placeholder="Enter amount">
                     </div>
 
