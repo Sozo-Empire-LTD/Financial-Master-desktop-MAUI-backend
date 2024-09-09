@@ -174,56 +174,64 @@ class ReportController extends Controller
      */
     public function sales(Request $request)
     {
-        // Initialize search parameters
-        $now = Carbon::now();
+
         $search = [
-            'to' => $request->get('to', $now->format('Y-m-d')),
-            'from' => $request->get('from', $now->subWeek()->format('Y-m-d')),
+            'to' => Carbon::now()->format('Y-m-d'),
+            'from' => Carbon::now()->subWeek()->format('Y-m-d'),
         ];
-    
-        // Fetch the net sales values
-        $data['value1'] = $this->net_sales2($now);
-        $data['value2'] = $this->net_sales3($now->endOfWeek()->subWeek()->toDateString(), $now->addDay()->toDateString());
-        $data['value3'] = $this->net_sales3($now->startOfMonth()->toDateString(), $now->toDateString());
-    
-        // Business and product filtering setup
-        $businessIds = $request->get('business', [get_b()]);
-        $data['business'] = $businessIds;
-        $data['busdat'] = $businessIds;
-    
-        // Products query with filters applied
-        $productsQuery = Product::whereIn('shop_id', $businessIds);
-    
-        // Apply date filters
-        if (!empty($search['from'])) {
-            $productsQuery->whereDate('created_at', '>=', Carbon::parse($search['from']));
+
+        $now = Carbon::now()->addDay()->toDateString();
+        $data['value1'] = $this->net_sales2(Carbon::now());
+        $data['value2'] = $this->net_sales3(Carbon::now()->endOfWeek()->subWeek()->toDateString(), $now);
+        $data['value3'] = $this->net_sales3(Carbon::now()->startOfMonth()->toDateString(), $now);
+
+        $data['business'] = [get_b()];
+        $data['busdat'] = [get_b()];
+        $products = Product::whereIn('shop_id', $data['business']);
+
+        if (!empty($request->from)) {
+            $search['from'] = $request->get('from');
+            $products = $products->whereDate('created_at', '>=', $search['from']);
         }
-    
-        if (!empty($search['to'])) {
-            $productsQuery->whereDate('created_at', '<=', Carbon::parse($search['to']));
+
+        if (!empty($request->to)) {
+            $search['to'] = $request->get('to');
+            $products = $products->whereDate('created_at', '<=', $search['to']);
         }
-    
-        // Log the search parameters
+
         Log::debug($search);
-    
-        // Set the search and title data
+
         $data['search'] = $search;
-        $data['title'] = 'Sales report from ' . Carbon::parse($search['from'])->format('d M, Y') . ' to ' . Carbon::parse($search['to'])->format('d M, Y');
-    
-        // Get the aggregated product data
-        $data['products'] = $productsQuery
+        if (!empty($request->business)) {
+            $data['business'] = [];
+            $data['busdat'] = [];
+
+            foreach ($request->business as $id) {
+                array_push($data['business'], $id);
+                array_push($data['busdat'], $id);
+            }
+        }
+
+        $data['title'] = ucwords('Sales report from ') . Carbon::createFromFormat('Y-m-d', $search['from'])->format('d M, Y') . ' to ' .
+            Carbon::createFromFormat('Y-m-d', $search['to'])->format('d M, Y');
+
+        $data['products'] = Product::whereIn('shop_id', $data['business'])
             ->groupBy('name')
             ->orderBy('name', 'ASC')
-            ->get([
-                DB::raw('name'),
-                DB::raw('shop_id'),
-                DB::raw('DATE(created_at) as date'),
-                DB::raw('GROUP_CONCAT(id) as ids'),
-                DB::raw('COUNT(*) as "number"'),
-                DB::raw('SUM(quantity) as "quantity"'),
-                DB::raw('SUM(price) as "price"'),
-            ]);
-    
+            ->get(
+                [
+                    DB::raw('name as name'),
+                    DB::raw('shop_id as shop_id'),
+                    DB::raw('date(created_at) as date'),
+                    DB::raw('group_concat(id) as ids'),
+                    DB::raw('COUNT(*) as "number"'),
+                    DB::raw('SUM(quantity) as "quantity"'),
+                    DB::raw('SUM(price) as "price"'),
+                ]
+            );
+
+        // dd($search);
+        // return $data['products'];
         return view('vendor.report.sales_report')->with($data);
     }
     
@@ -448,73 +456,75 @@ class ReportController extends Controller
      */
     public function purchase(Request $request)
     {
+        // Define default search dates
+        $defaultFrom = Carbon::now()->subWeek()->format('Y-m-d');
+        $defaultTo = Carbon::now()->format('Y-m-d');
+    
+        // Get search dates from request or use defaults
         $search = [
-            'to' => Carbon::now()->format('Y-m-d'),
-            'from' => Carbon::now()->subWeek()->format('Y-m-d'),
+            'from' => $request->get('from', $defaultFrom),
+            'to' => $request->get('to', $defaultTo),
         ];
-
-        $data['business'] = [get_b()];
-
-        Product::whereIn('shop_id', $data['business']);
-
-        if (!empty($request->business)) {
-            $data['business'] = [];
-
-            foreach ($request->business as $id) {
-                array_push($data['business'], $id);
-            }
-        }
-
-        if ($request->get('from')) {
-            $search['from'] = $request->get('from');
-        }
-
-        if ($request->get('to')) {
-            $search['to'] = $request->get('to');
-        }
+    
+        // Get business IDs from request or default
+        $businessIds = $request->get('business', [get_b()]);
+    
+        // Calculate necessary values
         $selectedDayNumeric = Business::getSelectedDayNumeric();
         $carbonStartOfWeek = Carbon::now()->startOfWeek($selectedDayNumeric);
-
-        $data['search'] = $search;
-
+    
         $data['value1'] = $this->net_purchase2(Carbon::now());
         $data['value2'] = $this->net_purchase($carbonStartOfWeek->subWeek()->format('d/m/Y'));
         $data['value3'] = $this->net_purchase(Carbon::now()->startOfMonth()->subMonth()->format('d/m/Y'));
-
+    
         $data['title'] = ucwords('Purchase report from ') . Carbon::createFromFormat('Y-m-d', $search['from'])->format('d M, Y') . ' to ' .
             Carbon::createFromFormat('Y-m-d', $search['to'])->format('d M, Y');
-
+    
         $startDate = Carbon::createFromFormat('Y-m-d', $search['from'])->format('Y-m-d');
-        // Replace with your desired start date
-        $endDate = Carbon::createFromFormat('Y-m-d', $search['to'])->format('Y-m-d');
-        // Replace with your desired end date
-
-        $data['products'] = Product::where('shop_id', $data['business'])
+        // Set endDate to end of the specified day
+        $endDate = Carbon::createFromFormat('Y-m-d', $search['to'])->endOfDay()->format('Y-m-d H:i:s');
+    
+        // Fetch and process products
+        $products = Product::whereIn('shop_id', $businessIds)
+            ->whereBetween('created_at', [$startDate, $endDate])
             ->groupBy('name')
             ->orderBy('name', 'ASC')
             ->get([
-                DB::raw('name as name'),
-                DB::raw('date(created_at) as date'),
-                DB::raw('group_concat(id) as ids'),
-                DB::raw('COUNT(*) as "number"'),
-                DB::raw('SUM(quantity) as "quantity"'),
-                DB::raw('SUM(price) as "price"'),
-            ])
-            ->map(function ($product) use ($startDate, $endDate) {
-
-                $purchasedWithinDateRange = $product->where('created_at', '>=', $startDate)->where('created_at', '<=', $endDate)->
-                    whereDate(DB::raw('DATE(created_at)'), [$startDate, $endDate])
-                    ->get();
-                $product->quantity = $purchasedWithinDateRange->sum('pivot.quantity');
-                $product->price = $purchasedWithinDateRange->sum('pivot.price');
-                $product->number = $purchasedWithinDateRange->count('pivot.number');
-                $product->id = $purchasedWithinDateRange->find('pivot.id');
-
-                return $product;
-            });
-
+                'name',
+                DB::raw('DATE(created_at) as date'),
+                DB::raw('GROUP_CONCAT(id) as ids'),
+                DB::raw('COUNT(*) as number'),
+                DB::raw('SUM(quantity) as quantity'),
+                DB::raw('SUM(price) as price'),
+            ]);
+    
+        // Process additional data for each product
+        $data['products'] = $products->map(function ($product) use ($startDate, $endDate) {
+            $productIds = explode(',', $product->ids);
+    
+            // Fetch purchase data within date range
+            $purchasedWithinDateRange = PurchaseProduct::whereIn('product_id', $productIds)
+                ->whereBetween('created_at', [$startDate, $endDate])
+                ->whereHas('purchase', function ($query) {
+                    $query->where('type', 'Purchase');
+                })
+                ->get();
+    
+            // Calculate aggregated data
+            $product->quantity = $purchasedWithinDateRange->sum('quantity');
+            $product->price = $purchasedWithinDateRange->sum('price');
+            $product->number = $purchasedWithinDateRange->count();
+    
+            return $product;
+        });
+    
+        $data['search'] = $search;
+        $data['business'] = $businessIds;
+    
+        // Return view with data
         return view('vendor.report.purchase_report')->with($data);
     }
+    
 
     /**
      * Summary of net_purchase.
@@ -565,37 +575,28 @@ class ReportController extends Controller
      */
     public function general(Request $request)
     {
+        // Initialize search parameters
+        $now = Carbon::now();
         $search = [
-            'to' => date('d/m/Y'),
-            'from' => Carbon::now()->subWeek()->format('d/m/Y'),
+            'to' => $request->get('to', $now->format('d/m/Y')),
+            'from' => $request->get('from', $now->subWeek()->format('d/m/Y')),
         ];
-        $data['business_a'] = [get_b()];
-        if (!empty($request->business)) {
-            Log::debug($request->business);
-            $data['business_a'] = [];
-            foreach ($request->business as $id) {
-                array_push($data['business_a'], $id);
-            }
-        }
-        $data['business'] = [get_b()];
-        if (!empty($request->business)) {
-            $data['business'] = [];
-
-            foreach ($request->business as $id) {
-                array_push($data['business'], $id);
-            }
-        }
-        if ($request->get('from')) {
-            $search['from'] = $request->get('from');
-        }
-        if ($request->get('to')) {
-            $search['to'] = $request->get('to');
-        }
-        $data['results'] = TransactionType::all();
-        $data['title'] = 'General report';
-
-        return view('vendor.report.general_report')->with($data);
+    
+        // Fetch business IDs from request or use default
+        $businessIds = $request->get('business', [get_b()]);
+    
+        // Prepare data for view
+        $data = [
+            'business_a' => $businessIds,
+            'business' => $businessIds,
+            'results' => TransactionType::all(),
+            'title' => 'General report',
+            'search' => $search,
+        ];
+    
+        return view('vendor.report.general_report', $data);
     }
+    
 
     /**
      * Summary of category.
@@ -663,138 +664,116 @@ class ReportController extends Controller
      */
     public function valuation(Request $request)
     {
-        $data['date'] = date('Y-m-d');
-
-        if ($request->date) {
-            $data['date'] = $request->date;
-        }
-        $data['business'] = [get_b()];
-        if (!empty($request->business)) {
-            $data['business'] = [];
-
-            foreach ($request->business as $id) {
-                array_push($data['business'], $id);
-            }
-        }
-        $data['title'] = 'Valuation Report ' . ($request->sort ? 'sorted by ' : '') . $request->sort;
-        $products = $products = Product::whereIn('shop_id', $data['business'])
+        // Initialize date
+        $data['date'] = $request->get('date', date('Y-m-d'));
+    
+        // Fetch business IDs from request or use default
+        $data['business'] = $request->get('business', [get_b()]);
+    
+        // Prepare title based on sorting
+        $sort = $request->get('sort');
+        $data['title'] = 'Valuation Report' . ($sort ? ' sorted by ' . $sort : '');
+    
+        // Prepare query
+        $productsQuery = Product::whereIn('shop_id', $data['business'])
             ->leftJoin('sales_product', 'products.id', '=', 'sales_product.product_id')
-            ->selectRaw('products.*, COALESCE(sum(sales_product.quantity),0) total')
             ->leftJoin('purchase_product', 'products.id', '=', 'purchase_product.product_id')
-            ->groupBy('products.name')
-            ->selectRaw('group_concat(products.id) as ids')
-            ->orderBy('products.name', 'ASC')->get();
-
-        $data['products'] = $products;
-
-        //        return $data['products'];
-        return view('vendor.report.valuation')->with($data);
+            ->selectRaw('products.*, COALESCE(SUM(sales_product.quantity), 0) AS total, GROUP_CONCAT(products.id) AS ids')
+            ->groupBy('products.id', 'products.name')
+            ->orderBy('products.name', 'ASC');
+    
+        // Fetch products
+        $data['products'] = $productsQuery->get();
+    
+        // Return view with data
+        return view('vendor.report.valuation', $data);
     }
+    
 
     public function daily_sales(Request $request)
     {
         Log::debug($request);
-        $data['date'] = date('Y-m-d');
-        $data['business'] = [get_b()];
-        if ($request->date) {
-            $data['date'] = $request->date;
+    
+        // Initialize date and business parameters
+        $data['date'] = $request->date ?: date('Y-m-d');
+        $data['business'] = !empty($request->business) ? $request->business : [get_b()];
+        $data['title'] = 'Daily Sales ' . ($request->sort ? 'sorted by ' . $request->sort : '');
+    
+        // Initialize query for products
+        $productsQuery = Product::whereIn('shop_id', $data['business']);
+    
+        // Apply sorting and grouping based on the request
+        switch ($request->sort) {
+            case 'name':
+                $productsQuery->orderBy('name', 'ASC')
+                              ->groupBy('products.name')
+                              ->selectRaw('name as name, group_concat(id) as ids');
+                break;
+    
+            case 'quantity':
+                $productsQuery->orderBy('name', 'ASC')
+                              ->groupBy('products.name')
+                              ->selectRaw('group_concat(id) as ids, name as name');
+                break;
+    
+            case 'sold':
+                $productsQuery->leftJoin('sales_product', 'products.id', '=', 'sales_product.product_id')
+                              ->selectRaw('products.*, COALESCE(sum(sales_product.quantity),0) as total, name as name, group_concat(products.id) as ids')
+                              ->groupBy('products.name')
+                              ->orderBy('total', 'desc');
+                break;
+    
+            case 'purchase':
+                $productsQuery->leftJoin('purchase_product', 'products.id', '=', 'purchase_product.product_id')
+                              ->selectRaw('products.*, COALESCE(sum(purchase_product.quantity),0) as total, group_concat(products.id) as ids, name as name')
+                              ->groupBy('products.name')
+                              ->orderBy('total', 'desc');
+                break;
+    
+            default:
+                $productsQuery->orderBy('name', 'ASC')
+                              ->groupBy('products.name')
+                              ->selectRaw('name as name, group_concat(id) as ids');
+                break;
         }
-
-        $data['title'] = 'Daily Sales ' . ($request->sort ? 'sorted by ' : '') . $request->sort;
-        if (!empty($request->business)) {
-            $data['business'] = [];
-
-            foreach ($request->business as $id) {
-                array_push($data['business'], $id);
-            }
-        }
-        $products = Product::whereIn('shop_id', $data['business']);
-
-        if ($request->sort == 'name') {
-            $products = $products->orderBy('name', 'ASC')
-            ->groupBy('products.name')
-            ->whereIn('shop_id', $data['business'])
-            ->selectRaw('name as name')
-            ->selectRaw('group_concat(id) as ids')
-            ->get();
-        } elseif ($request->sort == 'quantity') {
-            $products = $products->orderBy('name', 'ASC')
-            ->whereIn('shop_id', $data['business'])
-            ->selectRaw('group_concat(id) as ids')
-            ->groupBy('products.name')
-            ->selectRaw('name as name')
-            ->whereIn('shop_id', $data['business'])
-            ->get();
-        } elseif ($request->sort == 'sold') {
-            $products = $products = Product::whereIn('shop_id', $data['business'])
-            ->groupBy('products.name')
-            ->leftJoin('sales_product', 'products.id', '=', 'sales_product.product_id')
-            ->selectRaw('products.*, COALESCE(sum(sales_product.quantity),0) total')
-            ->selectRaw('name as names')
-            ->selectRaw('group_concat(products.id) as ids')
-            ->orderBy('total', 'desc')->get();
-        } elseif ($request->sort == 'purchase') {
-            $products = $products->leftJoin('purchase_product', 'products.id', '=', 'purchase_product.product_id')
-            ->selectRaw('products.*, COALESCE(sum(purchase_product.quantity),0) total')
-            ->selectRaw('group_concat(products.id) as ids')
-            ->groupBy('products.name')
-            ->orderBy('total', 'desc')
-            ->selectRaw('name as name')
-            ->whereIn('shop_id', $data['business'])
-            ->get();
-        } else {
-            $products = $products->orderBy('name', 'ASC')
-            ->selectRaw('group_concat(id) as ids')
-            ->selectRaw('name as name')
-            ->groupBy('products.name')
-            ->whereIn('shop_id', $data['business'])
-            ->get();
-        }
-
-        $data['sort'] = $request->sort;
-        $data['products'] = $products;
-        $loss = 0;
-        $sales = ['quantity' => 0, 'price' => 0];
-        $purchase = ['quantity' => 0, 'price' => 0];
-        $defect = ['quantity' => 0, 'price' => 0];
-        $totalPQuantity = 0;
-        $loss = 0;
-        $profit = 0;
-        $sales = (object) $sales;
-        $purchase = (object) $purchase;
-        $defect = (object) $defect;
+    
+        $data['products'] = $productsQuery->get();
+    
+        // Initialize values for calculations
+        $sales = (object) ['quantity' => 0, 'price' => 0];
+        $purchase = (object) ['quantity' => 0, 'price' => 0];
+        $defect = (object) ['quantity' => 0, 'price' => 0];
         $transfer_in = (object) ['quantity' => 0, 'price' => 0];
         $transfer_out = (object) ['quantity' => 0, 'price' => 0];
-        foreach ($products as $k => $product) {
-            $ids = collect(explode(',', $product->ids));
-            $ids = $ids->unique()->all();
-
-            foreach ($ids as $index => $id) {
-                $product = Product::find($id);
-                $salesW = $product->t_sales($data['date']);
+    
+        // Calculate sales, purchases, and transfers
+        foreach ($data['products'] as $product) {
+            $ids = collect(explode(',', $product->ids))->unique();
+    
+            foreach ($ids as $id) {
+                $productModel = Product::find($id);
+                $salesW = $productModel->t_sales($data['date']);
                 $sales->quantity += $salesW->quantity;
                 $sales->price += $salesW->price;
-
+    
                 $salesProductEntries = SalesProduct::where('product_id', $id)->get();
                 $salesIds = $salesProductEntries->pluck('sales_id')->toArray();
-                foreach ($salesIds as $salemId) {
-                    $sale = \App\Sales::find($salemId);
-
+                foreach ($salesIds as $saleId) {
+                    $sale = \App\Sales::find($saleId);
                     if ($sale && $sale->type === 'TRANSFER') {
                         $transfer_out->quantity += $salesW->quantity;
                         $transfer_out->price += $salesW->price;
                     }
                 }
-
-                $purchaseW = $product->t_purchase($data['date']);
+    
+                $purchaseW = $productModel->t_purchase($data['date']);
                 $purchase->quantity += $purchaseW->quantity;
                 $purchase->price += $purchaseW->price;
-
+    
                 $purchaseProductEntries = PurchaseProduct::where('product_id', $id)->get();
                 $purchaseIds = $purchaseProductEntries->pluck('purchase_id')->toArray();
                 foreach ($purchaseIds as $purchaseId) {
                     $purchasez = \App\Purchase::find($purchaseId);
-
                     if ($purchasez && $purchasez->type === 'TRANSFER') {
                         $transfer_in->quantity += $purchaseW->quantity;
                         $transfer_in->price += $purchaseW->price;
@@ -802,9 +781,13 @@ class ReportController extends Controller
                 }
             }
         }
+    
+        // Pass the calculated data to the view
         $data['transfer_in'] = $transfer_in;
         $data['transfer_out'] = $transfer_out;
-
+        $data['sort'] = $request->sort;
+    
         return view('vendor.report.daily_sales_report')->with($data);
     }
+    
 }
