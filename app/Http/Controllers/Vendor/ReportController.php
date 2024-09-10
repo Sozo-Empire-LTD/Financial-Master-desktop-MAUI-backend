@@ -706,11 +706,11 @@ class ReportController extends Controller
     
         $title = 'Daily Sales For ' . Carbon::parse($date)->format('j F Y');
     
-        // Retrieve sales for the specified date
+        // Retrieve sales for the specified date, eager load products to avoid N+1 issue
         $sales = Sales::whereDate('created_at', $date)
-        ->where('status', 'paid')
-        ->get();
-    
+            ->where('status', 'paid')
+            ->with('products')
+            ->get();
     
         // Define time ranges
         $timeRanges = [
@@ -719,49 +719,53 @@ class ReportController extends Controller
             'night' => ['21:00:00', '07:00:00'],
         ];
     
-        // Filter sales based on time ranges
-        $salesMorning = $sales->filter(function ($sale) use ($date, $timeRanges) {
-            $saleTime = Carbon::parse($sale->created_at)->format('H:i:s');
-            return $saleTime >= $timeRanges['morning'][0] && $saleTime < $timeRanges['morning'][1];
-        });
+        // Filter sales based on time ranges using one-time Carbon parsing
+        $salesByTimeRange = function($sales, $startTime, $endTime) {
+            return $sales->filter(function ($sale) use ($startTime, $endTime) {
+                $saleTime = Carbon::parse($sale->created_at)->format('H:i:s');
+                if ($startTime < $endTime) {
+                    return $saleTime >= $startTime && $saleTime < $endTime;
+                } else {
+                    return $saleTime >= $startTime || $saleTime < $endTime;
+                }
+            });
+        };
     
-        $salesAfternoon = $sales->filter(function ($sale) use ($date, $timeRanges) {
-            $saleTime = Carbon::parse($sale->created_at)->format('H:i:s');
-            return $saleTime >= $timeRanges['afternoon'][0] && $saleTime < $timeRanges['afternoon'][1];
-        });
+        $salesMorning = $salesByTimeRange($sales, $timeRanges['morning'][0], $timeRanges['morning'][1]);
+        $salesAfternoon = $salesByTimeRange($sales, $timeRanges['afternoon'][0], $timeRanges['afternoon'][1]);
+        $salesNight = $salesByTimeRange($sales, $timeRanges['night'][0], $timeRanges['night'][1]);
     
-        $salesNight = $sales->filter(function ($sale) use ($date, $timeRanges) {
-            $saleTime = Carbon::parse($sale->created_at)->format('H:i:s');
-            return ($saleTime >= $timeRanges['night'][0] || $saleTime < $timeRanges['night'][1]);
-        });
-    
-        // Define function to get product details and calculate totals
+        // Define function to get product details and calculate totals in one query
         $getProductDetailsAndTotals = function ($sales) use ($date) {
             $productIds = $sales->flatMap(function ($sale) {
                 return $sale->products->pluck('id');
             })->unique();
     
-            $products = Product::whereIn('id', $productIds)->get()->map(function ($product) use ($date, $sales) {
-                $averagePrice = SalesProduct::whereDate('created_at', $date)
-                    ->where('product_id', $product->id)
-                    ->average('price'); 
+            // Bulk query to get sales, purchases, and defects for the products
+            $salesData = SalesProduct::whereIn('product_id', $productIds)
+                ->whereDate('created_at', $date)
+                ->selectRaw('product_id, COUNT(*) as sales_count, AVG(price) as avg_price')
+                ->groupBy('product_id')
+                ->get()->keyBy('product_id');
     
-                $numberOfSales = $sales->flatMap(function ($sale) use ($product) {
-                    return $sale->products->where('id', $product->id);
-                })->count();
+            $purchasesData = PurchaseProduct::whereIn('product_id', $productIds)
+                ->whereDate('created_at', $date)
+                ->selectRaw('product_id, COUNT(*) as purchase_count')
+                ->groupBy('product_id')
+                ->get()->keyBy('product_id');
     
-                $numberOfPurchases = PurchaseProduct::whereDate('created_at', $date)
-                    ->where('product_id', $product->id)
-                    ->count();
+            $defectsData = DefectsProduct::whereIn('product_id', $productIds)
+                ->whereDate('created_at', $date)
+                ->selectRaw('product_id, COUNT(*) as defects_count')
+                ->groupBy('product_id')
+                ->get()->keyBy('product_id');
     
-                $numberOfDefects = DefectsProduct::whereDate('created_at', $date)
-                    ->where('product_id', $product->id)
-                    ->count();
-    
-                $product->average_price = $averagePrice;
-                $product->number_of_sales = $numberOfSales;
-                $product->number_of_purchases = $numberOfPurchases;
-                $product->number_of_defects = $numberOfDefects;
+            // Create product details with totals
+            $products = Product::whereIn('id', $productIds)->get()->map(function ($product) use ($salesData, $purchasesData, $defectsData) {
+                $product->average_price = optional($salesData->get($product->id))->avg_price;
+                $product->number_of_sales = optional($salesData->get($product->id))->sales_count ?? 0;
+                $product->number_of_purchases = optional($purchasesData->get($product->id))->purchase_count ?? 0;
+                $product->number_of_defects = optional($defectsData->get($product->id))->defects_count ?? 0;
     
                 return $product;
             });
@@ -808,5 +812,6 @@ class ReportController extends Controller
         // Return the view with the data
         return view('vendor.report.daily_sales_report')->with($data);
     }
+    
     
 }
