@@ -138,6 +138,7 @@
                         </tbody>
                        
                         <tfoot>
+                            
                             <tr>
                                 <th colspan="4">@lang('general.Final Total Of The Day')</th>
                                 <th>{{ $totalSoldNight + $totalSoldAfternoon + $totalSoldMorning }}</th>
@@ -145,7 +146,7 @@
                                 <th>{{ $totalDefectsNight + $totalDefectsAfternoon + $totalDefectsMorning }}</th>
                             </tr>
                         </tfoot>
-
+    
                         <tfoot>
                             <tr>
                                 <th colspan="4">@lang('general.Total')</th>
