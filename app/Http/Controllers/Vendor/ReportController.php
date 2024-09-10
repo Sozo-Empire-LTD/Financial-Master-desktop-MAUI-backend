@@ -709,6 +709,7 @@ class ReportController extends Controller
         // Retrieve sales for the specified date, eager load products to avoid N+1 issue
         $sales = Sales::whereDate('created_at', $date)
             ->where('status', 'paid')
+            ->where('shop_id', get_b())
             ->with('products')
             ->get();
     
