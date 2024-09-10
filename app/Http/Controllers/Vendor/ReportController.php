@@ -8,9 +8,12 @@ use App\Category;
 use App\Expenses;
 use App\Http\Controllers\Controller;
 use App\Income;
+use App\Sales;
+use App\Purchase;
 use App\Product;
 use App\PurchaseProduct;
 use App\SalesProduct;
+use App\DefectsProduct;
 use App\TransactionType;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -692,101 +695,117 @@ class ReportController extends Controller
 
     public function daily_sales(Request $request)
     {
-        Log::debug($request);
+        // Fetch the date from the request
+        $date = $request->input('date', date('Y-m-d'));
+        $data['date'] = $date;
+        $data['business'] = [get_b()];
     
-        // Initialize date and business parameters
-        $data['date'] = $request->date ?: date('Y-m-d');
-        $data['business'] = !empty($request->business) ? $request->business : [get_b()];
-        $data['title'] = 'Daily Sales ' . ($request->sort ? 'sorted by ' . $request->sort : '');
-    
-        // Initialize query for products
-        $productsQuery = Product::whereIn('shop_id', $data['business']);
-    
-        // Apply sorting and grouping based on the request
-        switch ($request->sort) {
-            case 'name':
-                $productsQuery->orderBy('name', 'ASC')
-                              ->groupBy('products.name')
-                              ->selectRaw('name as name, group_concat(id) as ids');
-                break;
-    
-            case 'quantity':
-                $productsQuery->orderBy('name', 'ASC')
-                              ->groupBy('products.name')
-                              ->selectRaw('group_concat(id) as ids, name as name');
-                break;
-    
-            case 'sold':
-                $productsQuery->leftJoin('sales_product', 'products.id', '=', 'sales_product.product_id')
-                              ->selectRaw('products.*, COALESCE(sum(sales_product.quantity),0) as total, name as name, group_concat(products.id) as ids')
-                              ->groupBy('products.name')
-                              ->orderBy('total', 'desc');
-                break;
-    
-            case 'purchase':
-                $productsQuery->leftJoin('purchase_product', 'products.id', '=', 'purchase_product.product_id')
-                              ->selectRaw('products.*, COALESCE(sum(purchase_product.quantity),0) as total, group_concat(products.id) as ids, name as name')
-                              ->groupBy('products.name')
-                              ->orderBy('total', 'desc');
-                break;
-    
-            default:
-                $productsQuery->orderBy('name', 'ASC')
-                              ->groupBy('products.name')
-                              ->selectRaw('name as name, group_concat(id) as ids');
-                break;
+        if ($request->has('business')) {
+            $data['business'] = $request->input('business');
         }
     
-        $data['products'] = $productsQuery->get();
+        $title = 'Daily Sales For ' . Carbon::parse($date)->format('j F Y');
     
-        // Initialize values for calculations
-        $sales = (object) ['quantity' => 0, 'price' => 0];
-        $purchase = (object) ['quantity' => 0, 'price' => 0];
-        $defect = (object) ['quantity' => 0, 'price' => 0];
-        $transfer_in = (object) ['quantity' => 0, 'price' => 0];
-        $transfer_out = (object) ['quantity' => 0, 'price' => 0];
+        // Retrieve sales for the specified date
+        $sales = Sales::whereDate('created_at', $date)
+        ->where('status', 'paid')
+        ->get();
     
-        // Calculate sales, purchases, and transfers
-        foreach ($data['products'] as $product) {
-            $ids = collect(explode(',', $product->ids))->unique();
     
-            foreach ($ids as $id) {
-                $productModel = Product::find($id);
-                $salesW = $productModel->t_sales($data['date']);
-                $sales->quantity += $salesW->quantity;
-                $sales->price += $salesW->price;
+        // Define time ranges
+        $timeRanges = [
+            'morning' => ['07:00:00', '14:00:00'],
+            'afternoon' => ['14:00:00', '21:00:00'],
+            'night' => ['21:00:00', '07:00:00'],
+        ];
     
-                $salesProductEntries = SalesProduct::where('product_id', $id)->get();
-                $salesIds = $salesProductEntries->pluck('sales_id')->toArray();
-                foreach ($salesIds as $saleId) {
-                    $sale = \App\Sales::find($saleId);
-                    if ($sale && $sale->type === 'TRANSFER') {
-                        $transfer_out->quantity += $salesW->quantity;
-                        $transfer_out->price += $salesW->price;
-                    }
-                }
+        // Filter sales based on time ranges
+        $salesMorning = $sales->filter(function ($sale) use ($date, $timeRanges) {
+            $saleTime = Carbon::parse($sale->created_at)->format('H:i:s');
+            return $saleTime >= $timeRanges['morning'][0] && $saleTime < $timeRanges['morning'][1];
+        });
     
-                $purchaseW = $productModel->t_purchase($data['date']);
-                $purchase->quantity += $purchaseW->quantity;
-                $purchase->price += $purchaseW->price;
+        $salesAfternoon = $sales->filter(function ($sale) use ($date, $timeRanges) {
+            $saleTime = Carbon::parse($sale->created_at)->format('H:i:s');
+            return $saleTime >= $timeRanges['afternoon'][0] && $saleTime < $timeRanges['afternoon'][1];
+        });
     
-                $purchaseProductEntries = PurchaseProduct::where('product_id', $id)->get();
-                $purchaseIds = $purchaseProductEntries->pluck('purchase_id')->toArray();
-                foreach ($purchaseIds as $purchaseId) {
-                    $purchasez = \App\Purchase::find($purchaseId);
-                    if ($purchasez && $purchasez->type === 'TRANSFER') {
-                        $transfer_in->quantity += $purchaseW->quantity;
-                        $transfer_in->price += $purchaseW->price;
-                    }
-                }
-            }
-        }
+        $salesNight = $sales->filter(function ($sale) use ($date, $timeRanges) {
+            $saleTime = Carbon::parse($sale->created_at)->format('H:i:s');
+            return ($saleTime >= $timeRanges['night'][0] || $saleTime < $timeRanges['night'][1]);
+        });
     
-        // Pass the calculated data to the view
-        $data['transfer_in'] = $transfer_in;
-        $data['transfer_out'] = $transfer_out;
-        $data['sort'] = $request->sort;
+        // Define function to get product details and calculate totals
+        $getProductDetailsAndTotals = function ($sales) use ($date) {
+            $productIds = $sales->flatMap(function ($sale) {
+                return $sale->products->pluck('id');
+            })->unique();
     
+            $products = Product::whereIn('id', $productIds)->get()->map(function ($product) use ($date, $sales) {
+                $averagePrice = SalesProduct::whereDate('created_at', $date)
+                    ->where('product_id', $product->id)
+                    ->average('price'); 
+    
+                $numberOfSales = $sales->flatMap(function ($sale) use ($product) {
+                    return $sale->products->where('id', $product->id);
+                })->count();
+    
+                $numberOfPurchases = PurchaseProduct::whereDate('created_at', $date)
+                    ->where('product_id', $product->id)
+                    ->count();
+    
+                $numberOfDefects = DefectsProduct::whereDate('created_at', $date)
+                    ->where('product_id', $product->id)
+                    ->count();
+    
+                $product->average_price = $averagePrice;
+                $product->number_of_sales = $numberOfSales;
+                $product->number_of_purchases = $numberOfPurchases;
+                $product->number_of_defects = $numberOfDefects;
+    
+                return $product;
+            });
+    
+            // Calculate totals
+            $totalSold = $products->sum('number_of_sales');
+            $totalPurchased = $products->sum('number_of_purchases');
+            $totalDefects = $products->sum('number_of_defects');
+    
+            return [
+                'products' => $products,
+                'totalSold' => $totalSold,
+                'totalPurchased' => $totalPurchased,
+                'totalDefects' => $totalDefects,
+            ];
+        };
+    
+        // Get product details and totals for each time range
+        $morningData = $getProductDetailsAndTotals($salesMorning);
+        $afternoonData = $getProductDetailsAndTotals($salesAfternoon);
+        $nightData = $getProductDetailsAndTotals($salesNight);
+    
+        // Prepare the data to be passed to the view
+        $data = [
+            'salesMorning' => $salesMorning,
+            'salesAfternoon' => $salesAfternoon,
+            'salesNight' => $salesNight,
+            'productsMorning' => $morningData['products'],
+            'productsAfternoon' => $afternoonData['products'],
+            'productsNight' => $nightData['products'],
+            'totalSoldMorning' => $morningData['totalSold'],
+            'totalPurchasedMorning' => $morningData['totalPurchased'],
+            'totalDefectsMorning' => $morningData['totalDefects'],
+            'totalSoldAfternoon' => $afternoonData['totalSold'],
+            'totalPurchasedAfternoon' => $afternoonData['totalPurchased'],
+            'totalDefectsAfternoon' => $afternoonData['totalDefects'],
+            'totalSoldNight' => $nightData['totalSold'],
+            'totalPurchasedNight' => $nightData['totalPurchased'],
+            'totalDefectsNight' => $nightData['totalDefects'],
+            'date' => $date,
+            'title' => $title,
+        ];
+    
+        // Return the view with the data
         return view('vendor.report.daily_sales_report')->with($data);
     }
     
