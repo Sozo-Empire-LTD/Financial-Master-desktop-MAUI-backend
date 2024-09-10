@@ -233,18 +233,7 @@ Route::name('user.')->group(function () {
             Route::resource('shop_assets', AssetsController::class);
 
             /*==================== ENDPOINTS FOR REPORTS ROUTES ====================*/
-            Route::controller(ReportController::class)->prefix('report')->group(function () {
-
-                Route::get('expenses', 'expenses')->name('expense_report');
-                Route::get('income', 'income')->name('income_report');
-                Route::get('sales', 'sales')->name('sales_report');
-                Route::get('daily_sales', 'daily_sales')->name('daily_sales_report');
-                Route::get('transfers', 'transfers')->name('transfers_report');
-                Route::get('purchase', 'purchase')->name('purchase_report');
-                Route::get('general', 'general')->name('general_report');
-                Route::get('valuation', 'valuation')->name('valuation_report');
-                Route::get('category', 'category')->name('category_report');
-            });
+          
 
             Route::get('role/users', [VendorUserController::class, 'roleindex'])->name('users.roleindex');
 
@@ -380,3 +369,16 @@ Route::post('/invitations/delete-all', [VendorUserController::class, 'delallInv'
 Route::get('/getProductUnit/{id}', [ProductController::class, 'getProductUnit']);
 Route::get('product/confirmprod', [ProductController::class, 'confirmprod'])->name('product.confirmprod');
 Route::post('product/confirmprod', [ProductController::class, 'handleConfirmprod'])->name('product.handleConfirmprod');
+
+Route::controller(ReportController::class)->group(function () {
+
+    Route::get('report/expenses', 'expenses')->name('user.expense_report');
+    Route::get('report/income', 'income')->name('user.income_report');
+    Route::get('report/sales', 'sales')->name('user.sales_report');
+    Route::get('report/daily_sales', 'daily_sales')->name('user.daily_sales_report');
+    Route::get('report/transfers', 'transfers')->name('user.transfers_report');
+    Route::get('report/purchase', 'purchase')->name('user.purchase_report');
+    Route::get('report/general', 'general')->name('user.general_report');
+    Route::get('report/valuation', 'valuation')->name('user.valuation_report');
+    Route::get('report/category', 'category')->name('user.category_report');
+});
