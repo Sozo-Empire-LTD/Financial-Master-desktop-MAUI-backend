@@ -59,25 +59,25 @@ class ReportController extends Controller
             'date_filter_type' => $request->get('date_filter_type', 'range'),
             'business' => $request->get('business', [get_b()]),
         ];
-    
+
         $businessId = get_b();
-        $businessa = Business::find(get_b());
+        $businessa = Business::find($businessId);
         $expensesQuery = $businessa->expenses();
-    
+
         // Filter by category if specified
         if ($search['category'] !== 'All Categories') {
             $expensesQuery->where('expenses_category', $search['category']);
         }
-    
+
         // Filter by search query (optimize with full-text search if possible)
         if (!empty($search['q'])) {
             $expensesQuery->where(function ($query) use ($search) {
                 $query->where('title', 'like', '%' . $search['q'] . '%')
-                      ->orWhere('comment', 'like', '%' . $search['q'] . '%');
+                    ->orWhere('comment', 'like', '%' . $search['q'] . '%');
             });
         }
-        
-        // Handle date filtering first
+
+        // Handle date filtering
         if ($search['date_filter_type'] == 'period' && !empty($search['month']) && !empty($search['year'])) {
             $startOfMonth = Carbon::create($search['year'], $search['month'])->startOfMonth();
             $endOfMonth = Carbon::create($search['year'], $search['month'])->endOfMonth();
@@ -87,14 +87,16 @@ class ReportController extends Controller
             $toDate = Carbon::parse($search['to'])->endOfDay();
             $expensesQuery->whereBetween('created_at', [$fromDate, $toDate]);
         }
-    
-        
 
-        $total = $expensesQuery->paginate($search['limit'])->sum('amount');
-        $expensecata = Business::find(get_b())->x_categories;
+        // Calculate total amount before pagination
+        $total = $expensesQuery->clone()->sum('amount'); // Clone to avoid modifying the original query
 
+        // Paginate expenses
         $expenses = $expensesQuery->paginate($search['limit']);
-    
+
+        // Get expense categories
+        $expensecata = $businessa->x_categories;
+
         // Prepare data for the view
         $data = [
             'business' => $businessId,
@@ -106,9 +108,10 @@ class ReportController extends Controller
             'total' => $total,
             'expensecata' => $expensecata,
         ];
-    
+
         return view('vendor.report.expense_report')->with($data);
     }
+
     
     
     
