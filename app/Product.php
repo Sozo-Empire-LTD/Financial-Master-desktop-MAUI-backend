@@ -247,47 +247,7 @@ class Product extends Model
         }
     }
 
-    public function t_morning_sales($date)
-    {
-        $current_date = Carbon::make($date);
-        if ($current_date->gt(Carbon::yesterday())) {
-            Log::debug('today');
-
-            return $this->total_morning_sales_range(Carbon::today(), Carbon::today());
-        } else {
-            Log::debug('other day ');
-
-            return $this->total_morning_sales_range($date, $date);
-        }
-    }
-
-    public function t_noon_sales($date)
-    {
-        $current_date = Carbon::make($date);
-        if ($current_date->gt(Carbon::yesterday())) {
-            Log::debug('today');
-
-            return $this->total_noon_sales_range(Carbon::today(), Carbon::today());
-        } else {
-            Log::debug('other day ');
-
-            return $this->total_noon_sales_range($date, $date);
-        }
-    }
-
-    public function t_night_sales($date)
-    {
-        $current_date = Carbon::make($date);
-        if ($current_date->gt(Carbon::yesterday())) {
-            Log::debug('today');
-
-            return $this->total_night_sales_range(Carbon::today(), Carbon::today());
-        } else {
-            Log::debug('other day ');
-
-            return $this->total_night_sales_range($date, $date);
-        }
-    }
+    
 
     public function t_purchase($date)
     {
@@ -478,42 +438,7 @@ class Product extends Model
         return $sale;
     }
 
-    public function total_night_sales_range($start, $end)
-    {
-        $sale = DB::select('SELECT sum(quantity*price) as price, sum(quantity) as quantity
-                FROM sales_product
-                WHERE product_id = ' . $this->id . "
-                AND Date(created_at) >= '" . $start . "'
-                AND Date(created_at) <= '" . $end . "'
-                AND Hour(created_at) >= 21
-                AND MINUTE(created_at) > 01
-                AND SECOND(created_at) > 01
-                AND Hour(created_at) <= 6
-                AND MINUTE(created_at) <= 59
-                AND SECOND(created_at) <= 59")[0];
-        $sale->price = $sale->price == null ? 0 : $sale->price;
-        $sale->quantity = $sale->quantity == null ? 0 : $sale->quantity;
-
-        return $sale;
-    }
-
-    public function total_sales_rangeWT($start, $end)
-    {
-        $sale = DB::select('SELECT sum(quantity*price) as price, sum(quantity) as quantity FROM sales_product where product_id = ' . $this->id . " && Date(created_at) >= '" . $start . "' " . " && Date(created_at) <= '" . $end . "'")[0];
-        $sale->price = $sale->price == null ? 0 : $sale->price;
-        $sale->quantity = $sale->quantity == null ? 0 : $sale->quantity;
-
-        return $sale;
-    }
-
-    public function total_purchases_range($start, $end)
-    {
-        $sale = DB::select('SELECT sum(quantity*price) as price, sum(quantity) as quantity FROM purchase_product where product_id = ' . $this->id . " && Date(created_at) >= '" . $start . "' " . " && Date(created_at) <= '" . $end . "'")[0];
-        $sale->price = $sale->price == null ? 0 : $sale->price;
-        $sale->quantity = $sale->quantity == null ? 0 : $sale->quantity;
-
-        return $sale == null ? 0 : $sale;
-    }
+    
 
     public function total_purchases($date)
     {
