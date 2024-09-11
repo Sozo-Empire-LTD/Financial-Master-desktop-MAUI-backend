@@ -62,18 +62,7 @@ class ReportController extends Controller
     
         $businessId = get_b();
         $businessa = Business::find(get_b());
-        $expensesQuery = Expenses::where('business_id', $businessId);
-    
-        // Handle date filtering first
-        if ($search['date_filter_type'] == 'period' && !empty($search['month']) && !empty($search['year'])) {
-            $startOfMonth = Carbon::create($search['year'], $search['month'])->startOfMonth();
-            $endOfMonth = Carbon::create($search['year'], $search['month'])->endOfMonth();
-            $expensesQuery->whereBetween('created_at', [$startOfMonth, $endOfMonth]);
-        } else {
-            $fromDate = Carbon::parse($search['from'])->startOfDay();
-            $toDate = Carbon::parse($search['to'])->endOfDay();
-            $expensesQuery->whereBetween('created_at', [$fromDate, $toDate]);
-        }
+        $expensesQuery = $businessa->expenses();
     
         // Filter by category if specified
         if ($search['category'] !== 'All Categories') {
@@ -87,6 +76,19 @@ class ReportController extends Controller
                       ->orWhere('comment', 'like', '%' . $search['q'] . '%');
             });
         }
+        
+        // Handle date filtering first
+        if ($search['date_filter_type'] == 'period' && !empty($search['month']) && !empty($search['year'])) {
+            $startOfMonth = Carbon::create($search['year'], $search['month'])->startOfMonth();
+            $endOfMonth = Carbon::create($search['year'], $search['month'])->endOfMonth();
+            $expensesQuery->whereBetween('created_at', [$startOfMonth, $endOfMonth]);
+        } else {
+            $fromDate = Carbon::parse($search['from'])->startOfDay();
+            $toDate = Carbon::parse($search['to'])->endOfDay();
+            $expensesQuery->whereBetween('created_at', [$fromDate, $toDate]);
+        }
+    
+        
 
         $total = $expensesQuery->paginate($search['limit'])->sum('amount');
         $expensecata = Business::find(get_b())->x_categories;
