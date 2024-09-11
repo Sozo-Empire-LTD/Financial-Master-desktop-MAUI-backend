@@ -196,63 +196,58 @@
                         </div>
                     </div>
                     <div id="layout" class="table-responsive">
-                        <table id="datatable-buttons" class="table table-striped dt-responsive nowrap">
-                            <thead>
-                                <tr>
-                                    <th>SN</th>
-                                    <th>@lang('general.Product Name')</th>
-                                    <th>@lang('general.Quantity Sold')</th>
-                                    <th>@lang('general.Average Selling Price')</th>
-                                    <th class="text-right">@lang('general.Total')</th>
-                                </tr>
-                                </tr>
-                            </thead>
-                            <tbody>
+                    <table id="datatable-buttons" class="table table-striped dt-responsive nowrap">
+                        <thead>
+                            <tr>
+                                <th>SN</th>
+                                <th>@lang('general.Product Name')</th>
+                                <th>@lang('general.Quantity Sold')</th>
+                                <th>@lang('general.Average Selling Price')</th>
+                                <th class="text-right">@lang('general.Total')</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @php
+                                $total = 0;
+                                $i = 0;
+                            @endphp
+
+                            @foreach ($productsData as $data)
                                 @php
-                                    $total = 0;
-                                    $i = 0;
+                                    $product = $data['product'];
+                                    $quantity = $data['total_quantity'];
+                                    $avgPrice = $data['avg_price'];
+                                    $totalSales = $data['total_sales'];
+                                    
+                                    $total += $totalSales;
+                                    $i++;
                                 @endphp
-                                @foreach ($products as $k => $product)
-                                    @php
-                                        $sales_id = explode(',', $product->ids);
-                                        $sales = ['quantity' => 0, 'total' => 0];
-                                        $sales = (object) $sales;
 
-                                        foreach ($sales_id as $id) {
-                                            $salesS = sales($id, $search['from'], $search['to'], $business_ids);
-                                            $sales->quantity += $salesS->quantity;
-                                            $sales->total += $salesS->total;
-                                        }
-                                        $total += $sales->total;
-                                    @endphp
+                                @if ($quantity > 0)
+                                    <tr>
+                                        <td>{{ $i }}</td>
+                                        <td>{{ $product->name }}</td>
+                                        <td>{{ $quantity }}</td>
+                                        <td>{{ round((float) App\Helpers\CurrencyConverter::convert($avgPrice, 2, '.', ''), 2) }}</td>
+                                        <td class="text-right">
+                                            {{ round(App\Helpers\CurrencyConverter::convert($totalSales), 2) }}
+                                        </td>
+                                    </tr>
+                                @endif
+                            @endforeach
 
-                                    @if ($sales->quantity > 0)
-                                        @php
-                                            $i++;
+                            <tr>
+                                <th></th>
+                                <th></th>
+                                <th></th>
+                                <th>@lang('general.Total')</th>
+                                <th class="text-right">
+                                    {{ round(App\Helpers\CurrencyConverter::convert($total), 2) }}
+                                </th>
+                            </tr>
+                        </tbody>
+                    </table>
 
-                                        @endphp
-                                        <tr>
-                                            <td>{{ $i }}</td>
-                                            <td>{{ $product->name }}</td>
-                                            <td>{{ $sales->quantity }}</td>
-                                            <td>{{ round((float) App\Helpers\CurrencyConverter::convert($sales->quantity > 0 ? $sales->total / $sales->quantity : 0, 2, '.', ''), 2) }}
-                                            </td>
-                                            <td class="text-right">
-                                                {{ round(App\Helpers\CurrencyConverter::convert($sales->total), 2) }}</td>
-                                        </tr>
-                                    @endif
-                                @endforeach
-
-                                <tr>
-                                    <th></th>
-                                    <th></th>
-                                    <th></th>
-                                    <th>@lang('general.Total')</th>
-                                    <th class="text-right">{{ round(App\Helpers\CurrencyConverter::convert($total), 2) }}
-                                    </th>
-                                </tr>
-                            </tbody>
-                        </table>
                     </div>
 
                 </div> <!-- end card body-->
