@@ -177,64 +177,75 @@ class ReportController extends Controller
      */
     public function sales(Request $request)
     {
-
         $search = [
             'to' => Carbon::now()->format('Y-m-d'),
             'from' => Carbon::now()->subWeek()->format('Y-m-d'),
         ];
+    
+        if (!empty($request->from)) {
+            $search['from'] = $request->get('from');
+        }
+    
+        if (!empty($request->to)) {
+            $search['to'] = $request->get('to');
+        }
+    
+        $data['business'] = [get_b()];
+    
+        if (!empty($request->business)) {
+            $data['business'] = $request->business;
+        }
+    
+        // Fetch sales within the date range and businesses
+        $sales = Sales::whereIn('shop_id', $data['business'])
+        ->whereDate('created_at', '>=', $search['from'])
+        ->whereDate('created_at', '<=', $search['to'])
+        ->with(['salesProduct.product']) // Eager load the associated products
+        ->get();
 
+        // Extract unique product IDs from sales records
+        $productIds = $sales->flatMap(function ($sale) {
+            return $sale->salesProduct->pluck('product_id');
+        })->unique();
+    
+        // Fetch associated products, ensuring no duplicates
+        $products = Product::whereIn('id', $productIds)->get();
+    
+        // Fetch SalesProduct records within the period for each product
+        $salesProducts = SalesProduct::whereIn('product_id', $productIds)
+            ->whereHas('sale', function ($query) use ($search) {
+                $query->whereDate('created_at', '>=', $search['from'])
+                      ->whereDate('created_at', '<=', $search['to']);
+            })
+            ->get()
+            ->groupBy('product_id');
+    
+        // Aggregate sales data for each product
+        $aggregatedData = $products->map(function ($product) use ($salesProducts) {
+            $productSales = $salesProducts->get($product->id, collect());
+    
+            return [
+                'product' => $product,
+                'total_quantity' => $productSales->sum('quantity'),
+                'avg_price' => $productSales->avg('price'),
+                'total_sales' => $productSales->sum(function ($saleProduct) {
+                    return $saleProduct->price * $saleProduct->quantity;
+                }),
+            ];
+        });
+    
+        // Prepare data for the view
+        $data['search'] = $search;
+        $data['title'] = ucwords('Sales report from ') . Carbon::createFromFormat('Y-m-d', $search['from'])->format('d M, Y') . ' to ' .
+            Carbon::createFromFormat('Y-m-d', $search['to'])->format('d M, Y');
+        $data['productsData'] = $aggregatedData;
+      
         $now = Carbon::now()->addDay()->toDateString();
         $data['value1'] = $this->net_sales2(Carbon::now());
         $data['value2'] = $this->net_sales3(Carbon::now()->endOfWeek()->subWeek()->toDateString(), $now);
         $data['value3'] = $this->net_sales3(Carbon::now()->startOfMonth()->toDateString(), $now);
-
-        $data['business'] = [get_b()];
-        $data['busdat'] = [get_b()];
-        $products = Product::whereIn('shop_id', $data['business']);
-
-        if (!empty($request->from)) {
-            $search['from'] = $request->get('from');
-            $products = $products->whereDate('created_at', '>=', $search['from']);
-        }
-
-        if (!empty($request->to)) {
-            $search['to'] = $request->get('to');
-            $products = $products->whereDate('created_at', '<=', $search['to']);
-        }
-
-        Log::debug($search);
-
-        $data['search'] = $search;
-        if (!empty($request->business)) {
-            $data['business'] = [];
-            $data['busdat'] = [];
-
-            foreach ($request->business as $id) {
-                array_push($data['business'], $id);
-                array_push($data['busdat'], $id);
-            }
-        }
-
-        $data['title'] = ucwords('Sales report from ') . Carbon::createFromFormat('Y-m-d', $search['from'])->format('d M, Y') . ' to ' .
-            Carbon::createFromFormat('Y-m-d', $search['to'])->format('d M, Y');
-
-        $data['products'] = Product::whereIn('shop_id', $data['business'])
-            ->groupBy('name')
-            ->orderBy('name', 'ASC')
-            ->get(
-                [
-                    DB::raw('name as name'),
-                    DB::raw('shop_id as shop_id'),
-                    DB::raw('date(created_at) as date'),
-                    DB::raw('group_concat(id) as ids'),
-                    DB::raw('COUNT(*) as "number"'),
-                    DB::raw('SUM(quantity) as "quantity"'),
-                    DB::raw('SUM(price) as "price"'),
-                ]
-            );
-
-        // dd($search);
-        // return $data['products'];
+        $data['busdat'] = $data['business'];
+    
         return view('vendor.report.sales_report')->with($data);
     }
     
