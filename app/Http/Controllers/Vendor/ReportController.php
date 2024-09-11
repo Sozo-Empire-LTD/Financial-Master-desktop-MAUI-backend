@@ -51,7 +51,7 @@ class ReportController extends Controller
         $search = [
             'q' => $request->get('q', ''),
             'category' => $request->get('category', 'All Categories'),
-            'limit' => $request->get('limit', 20),
+            'limit' => min($request->get('limit', 20), 50), // Limit to a max of 50
             'to' => $request->get('to', Carbon::now()->toDateString()),
             'from' => $request->get('from', Carbon::now()->startOfWeek()->subWeek()->toDateString()),
             'month' => $request->get('month'),
@@ -61,9 +61,10 @@ class ReportController extends Controller
         ];
     
         $businessId = get_b();
+        $businessa = Business::find(get_b());
         $expensesQuery = Expenses::where('business_id', $businessId);
     
-        // Handle date filtering first (this narrows down the largest dataset)
+        // Handle date filtering first
         if ($search['date_filter_type'] == 'period' && !empty($search['month']) && !empty($search['year'])) {
             $startOfMonth = Carbon::create($search['year'], $search['month'])->startOfMonth();
             $endOfMonth = Carbon::create($search['year'], $search['month'])->endOfMonth();
@@ -74,30 +75,39 @@ class ReportController extends Controller
             $expensesQuery->whereBetween('created_at', [$fromDate, $toDate]);
         }
     
-        // Filter by category if specified and not 'All Categories'
+        // Filter by category if specified
         if ($search['category'] !== 'All Categories') {
             $expensesQuery->where('expenses_category', $search['category']);
         }
     
-        // Filter by search query (title or comment)
+        // Filter by search query (optimize with full-text search if possible)
         if (!empty($search['q'])) {
             $expensesQuery->where(function ($query) use ($search) {
                 $query->where('title', 'like', '%' . $search['q'] . '%')
                       ->orWhere('comment', 'like', '%' . $search['q'] . '%');
             });
         }
+
+        $total = $expensesQuery->paginate($search['limit'])->sum('amount');
+        $expensecata = Business::find(get_b())->x_categories;
+
+        $expenses = $expensesQuery->paginate($search['limit']);
     
         // Prepare data for the view
         $data = [
             'business' => $businessId,
+            'businessa' => $businessa,
             'search' => $search,
             'title' => 'All Expenses from ' . Carbon::parse($search['from'])->format('d M, Y')
                         . ' to ' . Carbon::parse($search['to'])->format('d M, Y'),
-            'expenses' => $expensesQuery->paginate($search['limit']),
+            'expenses' => $expenses,
+            'total' => $total,
+            'expensecata' => $expensecata,
         ];
     
         return view('vendor.report.expense_report')->with($data);
     }
+    
     
     
 

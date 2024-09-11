@@ -79,6 +79,21 @@ class CurrencyConverter
 
         return $business->business_currency;
     }
+    public static function getCurrencyIcon($currencyCode)
+    {
+        switch ($currencyCode) {
+            case 'XAF':
+                return 'fe-dollar-sign';
+            case 'NGN':
+                return 'fe-dollar-signa';
+            case 'USD':
+                return 'fe-dollar-signb';
+            case 'EUR':
+                return 'fe-dollar-signc';
+            default:
+                return 'fe-dollar-sign';
+        }
+    }
 
     public static function invert($amount)
     {
