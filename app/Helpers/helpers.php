@@ -37,6 +37,7 @@ if (!function_exists('get_r')) {
     }
 }
 
+
 if (!function_exists('net_income')) {
     function net_income($id)
     {

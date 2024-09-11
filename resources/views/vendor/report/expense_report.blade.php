@@ -7,36 +7,12 @@
         <div class="col-md-6 col-xl-4">
             <div class="widget-rounded-circle card-box">
                 <div class="row">
-                    <div class="col-6">
-                        <div class="avatar-lg rounded-circle bg-soft-danger border-danger border">
-                            @php
-                                $businessId = get_b();
-                                $business = App\Business::find(get_b());
-                                $currencyCode = $business->business_currency;
-                            @endphp
-
-                            @switch($currencyCode)
-                                @case('XAF')
-                                    <i class="fe-dollar-sign font-22 avatar-title text-danger"></i>
-                                @break
-
-                                @case('NGN')
-                                    <i class="fe-dollar-signa font-22 avatar-title text-danger"></i>
-                                @break
-
-                                @case('USD')
-                                    <i class="fe-dollar-signb font-22 avatar-title text-danger"></i>
-                                @break
-
-                                @case('EUR')
-                                    <i class="fe-dollar-signc font-22 avatar-title text-danger"></i>
-                                @break
-
-                                @default
-                                    <i class="fe-dollar-sign font-22 avatar-title text-danger"></i>
-                            @endswitch
-                        </div>
+                <div class="col-6">
+                    <div class="avatar-lg rounded-circle bg-soft-danger border-danger border">
+                        <i class="{{ \App\Helpers\CurrencyConverter::getCurrencyIcon($businessa->business_currency) }} font-22 avatar-title text-danger"></i>
                     </div>
+                </div>
+
                     <div class="col-6">
                         <div class="text-right">
                             <h3 class="text-dark mt-1">{{ App\Helpers\CurrencyConverter::getCurrencyCode() }} <span
@@ -53,36 +29,12 @@
         <div class="col-md-6 col-xl-4">
             <div class="widget-rounded-circle card-box">
                 <div class="row">
-                    <div class="col-6">
-                        <div class="avatar-lg rounded-circle bg-soft-warning border-warning border">
-                            @php
-                                $businessId = get_b();
-                                $business = App\Business::find(get_b());
-                                $currencyCode = $business->business_currency;
-                            @endphp
-
-                            @switch($currencyCode)
-                                @case('XAF')
-                                    <i class="fe-dollar-sign font-22 avatar-title text-warning"></i>
-                                @break
-
-                                @case('NGN')
-                                    <i class="fe-dollar-signa font-22 avatar-title text-warning"></i>
-                                @break
-
-                                @case('USD')
-                                    <i class="fe-dollar-signb font-22 avatar-title text-warning"></i>
-                                @break
-
-                                @case('EUR')
-                                    <i class="fe-dollar-signc font-22 avatar-title text-warning"></i>
-                                @break
-
-                                @default
-                                    <i class="fe-dollar-sign font-22 avatar-title text-warning"></i>
-                            @endswitch
-                        </div>
+                <div class="col-6">
+                    <div class="avatar-lg rounded-circle bg-soft-danger border-danger border">
+                        <i class="{{ \App\Helpers\CurrencyConverter::getCurrencyIcon($businessa->business_currency) }} font-22 avatar-title text-danger"></i>
                     </div>
+                </div>
+
                     <div class="col-6">
                         <div class="text-right">
                             <h3 class="text-dark mt-1">{{ App\Helpers\CurrencyConverter::getCurrencyCode() }} <span
@@ -99,40 +51,15 @@
         <div class="col-md-6 col-xl-4">
             <div class="widget-rounded-circle card-box">
                 <div class="row">
-                    <div class="col-6">
-                        <div class="avatar-lg rounded-circle bg-soft-primary border-primary border">
-                            @php
-                                $businessId = get_b();
-                                $business = App\Business::find(get_b());
-                                $currencyCode = $business->business_currency;
-                            @endphp
-
-                            @switch($currencyCode)
-                                @case('XAF')
-                                    <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
-                                @break
-
-                                @case('NGN')
-                                    <i class="fe-dollar-signa font-22 avatar-title text-primary"></i>
-                                @break
-
-                                @case('USD')
-                                    <i class="fe-dollar-signb font-22 avatar-title text-primary"></i>
-                                @break
-
-                                @case('EUR')
-                                    <i class="fe-dollar-signc font-22 avatar-title text-primary"></i>
-                                @break
-
-                                @default
-                                    <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
-                            @endswitch
-                        </div>
+                <div class="col-6">
+                    <div class="avatar-lg rounded-circle bg-soft-danger border-danger border">
+                        <i class="{{ \App\Helpers\CurrencyConverter::getCurrencyIcon($businessa->business_currency) }} font-22 avatar-title text-danger"></i>
                     </div>
+                </div>
+
                     <div class="col-6">
                         <div class="text-right">
-                            <h3 class="text-dark mt-1">{{ App\Helpers\CurrencyConverter::getCurrencyCode() }} <span
-                                    data-plugin="counterup">
+                            <h3 class="text-dark mt-1">{{ App\Helpers\CurrencyConverter::getCurrencyCode() }} <span data-plugin="counterup">
                                     {{ App\Helpers\CurrencyConverter::convert(net_purchases(get_b()) + net_expense(get_b())) }}</span>
                             </h3>
                             <p class="text-muted mb-1 text-truncate">Total Expenses</p>
@@ -171,14 +98,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @php
-                                    $total = 0;
-                                @endphp
-
                                 @foreach ($expenses as $k => $expense)
-                                    @php
-                                        $total += $expense->amount;
-                                    @endphp
                                     <tr>
                                         <td>{{ $k + 1 }}</td>
                                         <td>{{ $expense->category->name }}</td>
@@ -187,7 +107,8 @@
                                         <td>{{ $expense->updated_at->format('d/m/Y') }}</td>
                                         <td class="text-right">
                                             {{ App\Helpers\CurrencyConverter::convert($expense->amount) }}
-                                            {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}</td>
+                                            {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                                        </td>
                                     </tr>
                                 @endforeach
                                 <tr>
@@ -199,6 +120,7 @@
                                     <th class="text-right">{{ App\Helpers\CurrencyConverter::convert($total) }}</th>
                                 </tr>
                             </tbody>
+
                         </table>
                     </div>
 
@@ -237,7 +159,7 @@
                                                 data-style="btn-white text-dark" data-live-search="true"
                                                 data-live-search-placeholder="Search" name="category" id="example-select">
                                                 <option selected>All Categories</option>
-                                                @foreach (\App\Business::find(get_b())->x_categories as $expenseCat)
+                                                @foreach ($expensecata as $expenseCat)
                                                     <option {{ $search['category'] == $expenseCat->id ? 'selected' : '' }}
                                                         value="{{ $expenseCat->id }}">{{ $expenseCat->name }}</option>
                                                 @endforeach
