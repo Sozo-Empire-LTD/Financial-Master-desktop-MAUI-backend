@@ -61,14 +61,25 @@ class ReportController extends Controller
         ];
     
         $businessId = get_b();
-        $expensesQuery = Business::find($businessId)->expenses();
+        $expensesQuery = Expenses::where('business_id', $businessId);
+    
+        // Handle date filtering first (this narrows down the largest dataset)
+        if ($search['date_filter_type'] == 'period' && !empty($search['month']) && !empty($search['year'])) {
+            $startOfMonth = Carbon::create($search['year'], $search['month'])->startOfMonth();
+            $endOfMonth = Carbon::create($search['year'], $search['month'])->endOfMonth();
+            $expensesQuery->whereBetween('created_at', [$startOfMonth, $endOfMonth]);
+        } else {
+            $fromDate = Carbon::parse($search['from'])->startOfDay();
+            $toDate = Carbon::parse($search['to'])->endOfDay();
+            $expensesQuery->whereBetween('created_at', [$fromDate, $toDate]);
+        }
     
         // Filter by category if specified and not 'All Categories'
         if ($search['category'] !== 'All Categories') {
             $expensesQuery->where('expenses_category', $search['category']);
         }
     
-        // Filter by search query
+        // Filter by search query (title or comment)
         if (!empty($search['q'])) {
             $expensesQuery->where(function ($query) use ($search) {
                 $query->where('title', 'like', '%' . $search['q'] . '%')
@@ -76,20 +87,7 @@ class ReportController extends Controller
             });
         }
     
-        // Handle date filtering
-        if ($search['date_filter_type'] == 'period' && !empty($search['month']) && !empty($search['year'])) {
-            // Filter by period (month and year)
-            $startOfMonth = Carbon::create($search['year'], $search['month'])->startOfMonth();
-            $endOfMonth = Carbon::create($search['year'], $search['month'])->endOfMonth();
-            $expensesQuery->whereBetween('created_at', [$startOfMonth, $endOfMonth]);
-        } else {
-            // Filter by range (from and to dates)
-            $startDate = Carbon::parse($search['from'])->startOfDay();
-            $endDate = Carbon::parse($search['to'])->endOfDay();
-            $expensesQuery->whereBetween('created_at', [$startDate, $endDate]);
-        }
-    
-        // Prepare data for view
+        // Prepare data for the view
         $data = [
             'business' => $businessId,
             'search' => $search,
@@ -100,6 +98,7 @@ class ReportController extends Controller
     
         return view('vendor.report.expense_report')->with($data);
     }
+    
     
 
 
