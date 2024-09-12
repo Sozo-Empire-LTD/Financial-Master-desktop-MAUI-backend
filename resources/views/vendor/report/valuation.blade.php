@@ -59,7 +59,31 @@
                                 </tr>
                             </thead>
                             <tbody>
-                               
+                                @php $i = 1; @endphp
+                                @foreach ($products as $product)
+                                    <tr>
+                                        <td>{{ $i++ }}</td>
+                                        <td>{{ $product->name }}</td>
+                                        <td>{{ round($product->average_cp, 2) }}</td>
+                                        <td>{{ round($product->average_sp, 2) }}</td>
+                                        <td>{{ $product->quantity_available }}</td>
+                                        <td>{{ $product->quantity_sold }}</td>
+                                        <td>{{ $product->quantity_purchased }}</td>
+                                        <td>{{ $product->quantity_defected }}</td>
+                                        <td>{{ round($product->valuation_cost, 2) }}</td>
+                                        <td>{{ round($product->valuation_selling, 2) }}</td>
+                                    </tr>
+                                @endforeach
+
+                                <tr>
+                                    <td colspan="4"><b>@lang('general.Total')</b></td>
+                                    <td><b>{{ $totals['quantity'] }}</b></td>
+                                    <td><b>{{ $totals['sold'] }}</b></td>
+                                    <td><b>{{ $totals['purchased'] }}</b></td>
+                                    <td><b>{{ $totals['defected'] }}</b></td>
+                                    <td><b>{{ round($totals['valuation'], 2) }}</b></td>
+                                    <td><b>{{ round($totals['selling_valuation'], 2) }}</b></td>
+                                </tr>
                             </tbody>
                         </table>
                     </div>
