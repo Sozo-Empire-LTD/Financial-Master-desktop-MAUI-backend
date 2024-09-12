@@ -12,10 +12,10 @@
                     </div>
                     <div class="col-8">
                         <div class="text-right">
-                            <h3 class="text-dark mt-1">{{$currencyCode}} <span data-plugin="counterup"> {{ round(App\Helpers\CurrencyConverter::convert($value1), 2) }}</span>
+                            <h3 class="text-dark mt-1">{{$currencyCode}} <span data-plugin="counterup"> {{ round($value1, 2) }}</span>
                             </h3>
                             <p class="text-muted mb-1 text-truncate">Today's Transfers Out</p>
-                            <h3 class="text-dark mt-1">{{$currencyCode}} <span data-plugin="counterup"> {{ round(App\Helpers\CurrencyConverter::convert($value4), 2) }}</span>
+                            <h3 class="text-dark mt-1">{{$currencyCode}} <span data-plugin="counterup"> {{ round($value4, 2) }}</span>
                             </h3>
                             <p class="text-muted mb-1 text-truncate">Today's Transfers In</p>
                         </div>
@@ -34,10 +34,10 @@
                     </div>
                     <div class="col-8">
                         <div class="text-right">
-                            <h3 class="text-dark mt-1">{{$currencyCode}} <span data-plugin="counterup"> {{ round(App\Helpers\CurrencyConverter::convert($value2), 2) }}</span>
+                            <h3 class="text-dark mt-1">{{$currencyCode}} <span data-plugin="counterup"> {{ round($value2, 2) }}</span>
                             </h3>
                             <p class="text-muted mb-1 text-truncate">This Week Transfers Out</p>
-                            <h3 class="text-dark mt-1">{{$currencyCode}} <span data-plugin="counterup"> {{ round(App\Helpers\CurrencyConverter::convert($value5), 2) }}</span>
+                            <h3 class="text-dark mt-1">{{$currencyCode}} <span data-plugin="counterup"> {{ round($value5, 2) }}</span>
                             </h3>
                             <p class="text-muted mb-1 text-truncate">This Week Transfers In</p>
                         </div>
@@ -56,10 +56,10 @@
                     </div>
                     <div class="col-8">
                         <div class="text-right">
-                            <h3 class="text-dark mt-1">{{$currencyCode}} <span data-plugin="counterup"> {{ round(App\Helpers\CurrencyConverter::convert($value3), 2) }}</span>
+                            <h3 class="text-dark mt-1">{{$currencyCode}} <span data-plugin="counterup"> {{ round($value3, 2) }}</span>
                             </h3>
                             <p class="text-muted mb-1 text-truncate">This Month Transfers Out</p>
-                            <h3 class="text-dark mt-1">{{$currencyCode}} <span data-plugin="counterup"> {{ round(App\Helpers\CurrencyConverter::convert($value6), 2) }}</span>
+                            <h3 class="text-dark mt-1">{{$currencyCode}} <span data-plugin="counterup"> {{ round($value6, 2) }}</span>
                             </h3>
                             <p class="text-muted mb-1 text-truncate">This Month Transfers In</p>
                         </div>
@@ -95,7 +95,7 @@
                                                     name="business[]" value="[4,1]" id="business">
                                                     @php
                                                        
-                                                        $business_ids = \Auth::user()->business()->get();
+                                                        $business_ids = $businessa;
                                                     @endphp
                                                     @foreach (\Auth::user()->business()->get() as $business)
                                                         @if ($business->business_type == 2)
