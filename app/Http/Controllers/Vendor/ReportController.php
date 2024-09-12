@@ -15,6 +15,7 @@ use App\PurchaseProduct;
 use App\SalesProduct;
 use App\DefectsProduct;
 use App\TransactionType;
+use App\Helpers\CurrencyConverter;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -96,6 +97,10 @@ class ReportController extends Controller
 
         // Get expense categories
         $expensecata = $businessa->x_categories;
+        $currencyCode = CurrencyConverter::getCurrencyCode();
+        $netPurch = CurrencyConverter::convert(net_purchases(get_b()));
+        $netExp = CurrencyConverter::convert(net_expense(get_b()));
+        $totExp = $netPurch +  $netExp;
 
         // Prepare data for the view
         $data = [
@@ -107,6 +112,10 @@ class ReportController extends Controller
             'expenses' => $expenses,
             'total' => $total,
             'expensecata' => $expensecata,
+            'currencyCode' => $currencyCode,
+            'netPurch' => $netPurch,
+            'netExp' => $netExp,
+            'totExp' => $totExp,
         ];
 
         return view('vendor.report.expense_report')->with($data);
