@@ -7,37 +7,12 @@
                 <div class="row">
                     <div class="col-4">
                         <div class="avatar-lg rounded-circle bg-soft-success border-success border">
-                            @php
-                                $businessId = get_b();
-                                $business = App\Business::find(get_b());
-                                $currencyCode = $business->business_currency == null ? 'XAF' : $business->business_currency ;
-                            @endphp
-
-                            @switch($currencyCode)
-                                @case('XAF')
-                                    <i class="fe-dollar-sign font-22 avatar-title text-success"></i>
-                                @break
-
-                                @case('NGN')
-                                    <i class="fe-dollar-signa font-22 avatar-title text-success"></i>
-                                @break
-
-                                @case('USD')
-                                    <i class="fe-dollar-signb font-22 avatar-title text-success"></i>
-                                @break
-
-                                @case('EUR')
-                                    <i class="fe-dollar-signc font-22 avatar-title text-success"></i>
-                                @break
-
-                                @default
-                                    <i class="fe-dollar-sign font-22 avatar-title text-success"></i>
-                            @endswitch
+                            <i class="{{ \App\Helpers\CurrencyConverter::getCurrencyIcon($businessa->business_currency) }} font-22 avatar-title text-success"></i>
                         </div>
                     </div>
                     <div class="col-8">
                         <div class="text-right">
-                            <h3 class="text-dark mt-1">{{ App\Helpers\CurrencyConverter::getCurrencyCode() }} <span
+                            <h3 class="text-dark mt-1">{{ $currencyCode }} <span
                                     data-plugin="counterup">
                                     {{ round(App\Helpers\CurrencyConverter::convert($value1), 2) }}</span>
                             </h3>
@@ -52,38 +27,13 @@
             <div class="widget-rounded-circle card-box">
                 <div class="row">
                     <div class="col-4">
-                        <div class="avatar-lg rounded-circle bg-soft-primary border-primary border">
-                            @php
-                                $businessId = get_b();
-                                $business = App\Business::find(get_b());
-                                $currencyCode = $business->business_currency == null ? 'XAF' : $business->business_currency ;
-                            @endphp
-
-                            @switch($currencyCode)
-                                @case('XAF')
-                                    <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
-                                @break
-
-                                @case('NGN')
-                                    <i class="fe-dollar-signa font-22 avatar-title text-primary"></i>
-                                @break
-
-                                @case('USD')
-                                    <i class="fe-dollar-signb font-22 avatar-title text-primary"></i>
-                                @break
-
-                                @case('EUR')
-                                    <i class="fe-dollar-signc font-22 avatar-title text-primary"></i>
-                                @break
-
-                                @default
-                                    <i class="fe-dollar-sign font-22 avatar-title text-primary"></i>
-                            @endswitch
+                        <div class="avatar-lg rounded-circle bg-soft-success border-success border">
+                            <i class="{{ \App\Helpers\CurrencyConverter::getCurrencyIcon($businessa->business_currency) }} font-22 avatar-title text-success"></i>
                         </div>
                     </div>
                     <div class="col-8">
                         <div class="text-right">
-                            <h3 class="text-dark mt-1">{{ App\Helpers\CurrencyConverter::getCurrencyCode() }} <span
+                            <h3 class="text-dark mt-1">{{ $currencyCode }} <span
                                     data-plugin="counterup">
                                     {{ round(App\Helpers\CurrencyConverter::convert($value2), 2) }}</span>
                             </h3>
@@ -98,38 +48,13 @@
             <div class="widget-rounded-circle card-box">
                 <div class="row">
                     <div class="col-4">
-                        <div class="avatar-lg rounded-circle bg-soft-warning border-warning border">
-                            @php
-                                $businessId = get_b();
-                                $business = App\Business::find(get_b());
-                                $currencyCode = $business->business_currency == null ? 'XAF' : $business->business_currency ;
-                            @endphp
-
-                            @switch($currencyCode)
-                                @case('XAF')
-                                    <i class="fe-dollar-sign font-22 avatar-title text-warning"></i>
-                                @break
-
-                                @case('NGN')
-                                    <i class="fe-dollar-signa font-22 avatar-title text-warning"></i>
-                                @break
-
-                                @case('USD')
-                                    <i class="fe-dollar-signb font-22 avatar-title text-warning"></i>
-                                @break
-
-                                @case('EUR')
-                                    <i class="fe-dollar-signc font-22 avatar-title text-warning"></i>
-                                @break
-
-                                @default
-                                    <i class="fe-dollar-sign font-22 avatar-title text-warning"></i>
-                            @endswitch
+                        <div class="avatar-lg rounded-circle bg-soft-success border-success border">
+                            <i class="{{ \App\Helpers\CurrencyConverter::getCurrencyIcon($businessa->business_currency) }} font-22 avatar-title text-success"></i>
                         </div>
                     </div>
                     <div class="col-8">
                         <div class="text-right">
-                            <h3 class="text-dark mt-1">{{ App\Helpers\CurrencyConverter::getCurrencyCode() }} <span
+                            <h3 class="text-dark mt-1">{{ $currencyCode }} <span
                                     data-plugin="counterup">
                                     {{ round(App\Helpers\CurrencyConverter::convert($value3), 2) }}</span>
                             </h3>
