@@ -62,14 +62,20 @@ if (!function_exists('net_expense')) {
 if (!function_exists('net_sales')) {
     function net_sales($id)
     {
-        // Get the total sales amount by summing up quantity * price directly in the query
-        $total = App\SaleProduct::whereHas('sale', function ($query) use ($id) {
-            $query->where('business_id', $id); // Filter sales by business
-        })->sum(DB::raw('quantity * price'));
+        // Sum up the total directly via the related sales and salesProduct
+        $total = App\Sales::where('shop_id', $id)
+            ->with('salesProduct')
+            ->get()
+            ->sum(function($sale) {
+                return $sale->salesProduct->sum(function($product) {
+                    return $product->quantity * $product->price;
+                });
+            });
 
         return $total;
     }
 }
+
 
 
 if (!function_exists('sales')) {
