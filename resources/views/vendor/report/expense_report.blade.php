@@ -8,14 +8,16 @@
             <div class="widget-rounded-circle card-box">
                 <div class="row">
                 <div class="col-6">
-                   
+                    <div class="avatar-lg rounded-circle bg-soft-success border-success border">
+                        <i class="{{ \App\Helpers\CurrencyConverter::getCurrencyIcon($businessa->business_currency) }} font-22 avatar-title text-success"></i>
+                    </div>
                 </div>
 
                     <div class="col-6">
                         <div class="text-right">
                             <h4 class="text-dark mt-1">{{ $currencyCode }} <span
                                     data-plugin="counterup">
-                                    </span>
+                                    {{ $netPurch }}</span>
                             </h4>
                             <p class="text-muted mb-1 text-truncate">@lang('general.Purchases')</p>
                         </div>
@@ -28,14 +30,16 @@
             <div class="widget-rounded-circle card-box">
                 <div class="row">
                 <div class="col-6">
-                   
+                    <div class="avatar-lg rounded-circle bg-soft-success border-success border">
+                        <i class="{{ \App\Helpers\CurrencyConverter::getCurrencyIcon($businessa->business_currency) }} font-22 avatar-title text-success"></i>
+                    </div>
                 </div>
 
                     <div class="col-6">
                         <div class="text-right">
                             <h4 class="text-dark mt-1">{{ $currencyCode }} <span
                                     data-plugin="counterup">
-                                   </span>
+                                    {{ $netExp }}</span>
                             </h4>
                             <p class="text-muted mb-1 text-truncate">Other Expenses</p>
                         </div>
@@ -48,13 +52,15 @@
             <div class="widget-rounded-circle card-box">
                 <div class="row">
                 <div class="col-6">
-                  
+                    <div class="avatar-lg rounded-circle bg-soft-success border-success border">
+                        <i class="{{ \App\Helpers\CurrencyConverter::getCurrencyIcon($businessa->business_currency) }} font-22 avatar-title text-success"></i>
+                    </div>
                 </div>
 
                     <div class="col-6">
                         <div class="text-right">
                             <h4 class="text-dark mt-1">{{ $currencyCode }} <span data-plugin="counterup">
-                                   </span>
+                                    {{ $totExp }}</span>
                             </h4>
                             <p class="text-muted mb-1 text-truncate">Total Expenses</p>
                         </div>

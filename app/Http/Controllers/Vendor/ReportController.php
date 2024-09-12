@@ -98,7 +98,9 @@ class ReportController extends Controller
         // Get expense categories
         $expensecata = $businessa->x_categories;
         $currencyCode = CurrencyConverter::getCurrencyCode();
-       
+        $netPurch = CurrencyConverter::convert(net_purchases(get_b()));
+        $netExp = CurrencyConverter::convert(net_expense(get_b()));
+        $totExp = $netPurch +  $netExp;
 
         // Prepare data for the view
         $data = [
@@ -111,7 +113,9 @@ class ReportController extends Controller
             'total' => $total,
             'expensecata' => $expensecata,
             'currencyCode' => $currencyCode,
-            
+            'netPurch' => $netPurch,
+            'netExp' => $netExp,
+            'totExp' => $totExp,
         ];
 
         return view('vendor.report.expense_report')->with($data);
