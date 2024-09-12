@@ -60,15 +60,7 @@
                             </thead>
                             
 
-                                <tr>
-                                    <td colspan="4"><b>@lang('general.Total')</b></td>
-                                    <td><b>{{ $totals['quantity'] }}</b></td>
-                                    <td><b>{{ $totals['sold'] }}</b></td>
-                                    <td><b>{{ $totals['purchased'] }}</b></td>
-                                    <td><b>{{ $totals['defected'] }}</b></td>
-                                    <td><b>{{ App\Helpers\CurrencyConverter::convert($totals['valuation']) }}</b></td>
-                                    <td><b>{{ App\Helpers\CurrencyConverter::convert($totals['selling_valuation']) }}</b></td>
-                                </tr>
+                                
                             </tbody>
                         </table>
                     </div>
