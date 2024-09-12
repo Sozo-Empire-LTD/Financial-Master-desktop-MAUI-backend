@@ -41,12 +41,8 @@ if (!function_exists('get_r')) {
 if (!function_exists('net_income')) {
     function net_income($id)
     {
-        $business = App\Business::find($id);
-        $incomes = $business->incomes;
-        $total = 0;
-        foreach ($incomes as $income) {
-            $total += $income->amount;
-        }
+        // Directly sum the 'amount' field for incomes related to the given business ID
+        $total = App\Income::where('business_id', $id)->sum('amount');
 
         return $total;
     }
@@ -66,18 +62,15 @@ if (!function_exists('net_expense')) {
 if (!function_exists('net_sales')) {
     function net_sales($id)
     {
-        $business = App\Business::find($id);
-        $sales = $business->sales;
-        $total = 0;
-        foreach ($sales as $sale) {
-            foreach ($sale->salesProduct as $s) {
-                $total += $s->quantity * $s->price;
-            }
-        }
+        // Get the total sales amount by summing up quantity * price directly in the query
+        $total = App\SaleProduct::whereHas('sale', function ($query) use ($id) {
+            $query->where('business_id', $id); // Filter sales by business
+        })->sum(DB::raw('quantity * price'));
 
         return $total;
     }
 }
+
 
 if (!function_exists('sales')) {
     function sales($id, $from, $to, $business)

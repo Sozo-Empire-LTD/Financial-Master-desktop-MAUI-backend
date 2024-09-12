@@ -143,14 +143,14 @@ class ReportController extends Controller
             'month' => $request->get('month'),
             'year' => $request->get('year'),
             'date_filter_type' => $request->get('date_filter_type', 'range'),
-            'business' => $request->get('business', [get_b()]),
+            'business' => $request->get('business', [get_b()]), // Simplified to reuse businessId
         ];
 
         // Store business ID once
         $businessId = get_b();
         $data['business'] = $businessId;
 
-        // Start the query for incomes
+        // Start the query for incomes (optional: eager load relationships if necessary)
         $incomes = Business::find($businessId)->incomes();
 
         // Filter by category if specified and not 'All Categories'
@@ -186,13 +186,21 @@ class ReportController extends Controller
         }
 
         // Apply pagination and retrieve the filtered incomes
+        $data['value1'] = $this->net_sales2(Carbon::now());
+
+        $data['currencyCode'] = CurrencyConverter::getCurrencyCode();
+        $data['netSales'] = CurrencyConverter::convert(net_sales(get_b()));
+        $data['netIncome'] = CurrencyConverter::convert(net_income(get_b()));
+        $data['todIncome'] = CurrencyConverter::convert($data['value1']);
+        
         $data['search'] = $search;
         $data['title'] = 'All Income from ';
-        $data['value1'] = $this->net_sales2(Carbon::now());
+       
         $data['incomes'] = $incomes->paginate($search['limit']);
 
         return view('vendor.report.income_report')->with($data);
     }
+
 
     /**
      * @param Request $request
@@ -214,6 +222,7 @@ class ReportController extends Controller
         }
     
         $data['business'] = [get_b()];
+        $data['businessa'] = Business::find(get_b());
     
         if (!empty($request->business)) {
             $data['business'] = $request->business;
@@ -256,6 +265,8 @@ class ReportController extends Controller
                 }),
             ];
         });
+
+        $data['currencyCode'] = CurrencyConverter::getCurrencyCode();
     
         // Prepare data for the view
         $data['search'] = $search;
@@ -287,6 +298,9 @@ class ReportController extends Controller
     
         $startDate = $search['from'];
         $endDate = $search['to'];
+        $data['businessa'] = Business::find(get_b());
+        $data['currencyCode'] = CurrencyConverter::getCurrencyCode();
+
     
         // Calculate necessary values
         $now = Carbon::now()->addDay()->toDateString();
@@ -300,6 +314,7 @@ class ReportController extends Controller
         $data['value4'] = $this->net_transfer_out2(Carbon::now());
         $data['value5'] = $this->net_transfer_out1($carbonStartOfWeek->subWeek()->format('d/m/Y'));
         $data['value6'] = $this->net_transfer_out1(Carbon::now()->startOfMonth()->subMonth()->format('d/m/Y'));
+       
     
         // Get business IDs from request or default
         $businessIds = $request->get('business', [get_b()]);
