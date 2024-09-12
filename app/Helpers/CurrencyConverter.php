@@ -79,7 +79,7 @@ class CurrencyConverter
 
         return $business->business_currency;
     }
-    public static function getCurrencyIcon($currencyCode)
+     public static function getCurrencyIcon($currencyCode)
     {
         switch ($currencyCode) {
             case 'XAF':
