@@ -727,20 +727,69 @@ class ReportController extends Controller
         $sort = $request->get('sort');
         $data['title'] = 'Valuation Report' . ($sort ? ' sorted by ' . $sort : '');
     
-        // Prepare query
-        $productsQuery = Product::whereIn('shop_id', $data['business'])
+        // Prepare query for products
+        $products = Product::whereIn('shop_id', $data['business'])
             ->leftJoin('sales_product', 'products.id', '=', 'sales_product.product_id')
             ->leftJoin('purchase_product', 'products.id', '=', 'purchase_product.product_id')
-            ->selectRaw('products.*, COALESCE(SUM(sales_product.quantity), 0) AS total, GROUP_CONCAT(products.id) AS ids')
-            ->groupBy('products.id', 'products.name')
-            ->orderBy('products.name', 'ASC');
+            ->selectRaw('products.*, COALESCE(SUM(sales_product.quantity), 0) AS total')
+            ->groupBy('products.id')
+            ->orderBy('products.name', 'ASC')
+            ->get();
     
-        // Fetch products
-        $data['products'] = $productsQuery->get();
+        // Initialize totals
+        $totals = [
+            'quantity' => 0,
+            'sold' => 0,
+            'purchased' => 0,
+            'defected' => 0,
+            'valuation' => 0,
+            'selling_valuation' => 0,
+        ];
     
-        // Return view with data
+        // Process each product for valuation report
+        foreach ($products as $product) {
+            $productModel = Product::find($product->id);
+    
+            // Calculate average cost and selling price
+            $cp = $productModel->cp();
+            $sp = $productModel->sp();
+    
+            // Get current available quantity
+            $quantity = $productModel->C_quantity();
+    
+            // Get sales, purchases, and defects for the product
+            $sales = $productModel->total_sales_valuation($data['date']);
+            $purchase = $productModel->total_purchases_valuation($data['date']);
+            $defect = $productModel->total_defects($data['date']);
+    
+            if ($quantity > 0) {
+                // Update totals
+                $totals['quantity'] += $quantity;
+                $totals['sold'] += $sales->quantity;
+                $totals['purchased'] += $purchase->quantity;
+                $totals['defected'] += $defect->quantity;
+                $totals['valuation'] += $cp * $quantity;
+                $totals['selling_valuation'] += $sp * $quantity;
+            }
+    
+            // Attach calculated data to each product
+            $product->average_cp = $cp;
+            $product->average_sp = $sp;
+            $product->quantity_available = $quantity;
+            $product->quantity_sold = $sales->quantity;
+            $product->quantity_purchased = $purchase->quantity;
+            $product->quantity_defected = $defect->quantity;
+            $product->valuation_cost = $cp * $quantity;
+            $product->valuation_selling = $sp * $quantity;
+        }
+    
+        // Pass processed products and totals to the view
+        $data['products'] = $products;
+        $data['totals'] = $totals;
+    
         return view('vendor.report.valuation', $data);
     }
+    
     
 
     public function daily_sales(Request $request)
