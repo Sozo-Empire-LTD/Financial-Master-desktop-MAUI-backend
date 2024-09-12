@@ -308,13 +308,13 @@ class ReportController extends Controller
         $selectedDayNumeric = Business::getSelectedDayNumeric();
         $carbonStartOfWeek = Carbon::now()->startOfWeek($selectedDayNumeric);
     
-        $data['value1'] = $this->net_transfer_in2(Carbon::now());
-        $data['value2'] = $this->net_transfer_in1(Carbon::now()->endOfWeek()->subWeek()->toDateString(), $now);
-        $data['value3'] = $this->net_transfer_in1(Carbon::now()->startOfMonth()->toDateString(), $now);
+        $data['value1'] = CurrencyConverter::convert($this->net_transfer_in2(Carbon::now()));
+        $data['value2'] = CurrencyConverter::convert($this->net_transfer_in1(Carbon::now()->endOfWeek()->subWeek()->toDateString(), $now));
+        $data['value3'] = CurrencyConverter::convert($this->net_transfer_in1(Carbon::now()->startOfMonth()->toDateString(), $now));
     
-        $data['value4'] = $this->net_transfer_out2(Carbon::now());
-        $data['value5'] = $this->net_transfer_out1($carbonStartOfWeek->subWeek()->format('d/m/Y'));
-        $data['value6'] = $this->net_transfer_out1(Carbon::now()->startOfMonth()->subMonth()->format('d/m/Y'));
+        $data['value4'] = CurrencyConverter::convert($this->net_transfer_out2(Carbon::now()));
+        $data['value5'] = CurrencyConverter::convert($this->net_transfer_out1($carbonStartOfWeek->subWeek()->format('d/m/Y')));
+        $data['value6'] = CurrencyConverter::convert($this->net_transfer_out1(Carbon::now()->startOfMonth()->subMonth()->format('d/m/Y')));
        
     
         // Get business IDs from request or default
