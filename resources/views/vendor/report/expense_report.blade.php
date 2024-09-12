@@ -60,7 +60,7 @@
                     <div class="col-6">
                         <div class="text-right">
                             <h4 class="text-dark mt-1">{{ $currencyCode }} <span data-plugin="counterup">
-                                    {{ App\Helpers\CurrencyConverter::convert(net_purchases(get_b()) + net_expense(get_b())) }}</span>
+                                    {{ $totExp }}</span>
                             </h4>
                             <p class="text-muted mb-1 text-truncate">Total Expenses</p>
                         </div>
