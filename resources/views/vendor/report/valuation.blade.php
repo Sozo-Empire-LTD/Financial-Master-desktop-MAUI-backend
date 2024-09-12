@@ -1,4 +1,5 @@
 @extends('layout.vendor')
+
 @section('section')
     <x-bread stitle="Report" route="user.shop.categories.index" :title="$title" />
 
@@ -15,15 +16,13 @@
                                 </div>
                                 <div style="width: 50%;" class="input-group mx-sm-2 mb-2">
                                     <select class="selectpicker show-tick border border-4 rounded" multiple
-                                        data-style="btn-white text-dark" data-live-search="true" name="business[]" value="[4,1]"
-                                        id="business" class="form-control">
-                                        @php
-                                            $business_ids = $business;
-                                        @endphp
-                                        @foreach (\Auth::user()->business()->get() as $business)
-                                          
-                                            @if ($business->business_type == 2)
-                                                <option value="{{ $business->id }}">{{ $business->name }}</option>
+                                        data-style="btn-white text-dark" data-live-search="true" name="business[]" id="business"
+                                        class="form-control">
+                                        @foreach (\Auth::user()->business()->get() as $businessOption)
+                                            @if ($businessOption->business_type == 2)
+                                                <option value="{{ $businessOption->id }}" {{ in_array($businessOption->id, $business) ? 'selected' : '' }}>
+                                                    {{ $businessOption->name }}
+                                                </option>
                                             @endif
                                         @endforeach
                                     </select>
@@ -60,58 +59,20 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @php
-                                    $totals = [
-                                        'quantity' => 0,
-                                        'sold' => 0,
-                                        'purchased' => 0,
-                                        'defected' => 0,
-                                        'valuation' => 0,
-                                        'selling_valuation' => 0
-                                    ];
-                                    $i = 1;
-                                @endphp
-
+                                @php $i = 1; @endphp
                                 @foreach ($products as $product)
-                                    @php
-                                        $cp = $sp = $quantity = 0;
-                                        $sales = $purchase = $defect = (object)['quantity' => 0, 'price' => 0];
-
-                                        $product = \App\Product::find($product->id);
-                                        if ($product) {
-                                            $cp = $product->cp();
-                                            $sp = $product->sp();
-                                            $quantity = $product->C_quantity();
-
-                                            $sales = $product->total_sales_valuation($date);
-                                            $purchase = $product->total_purchases_valuation($date);
-                                            $defect = $product->total_defects($date);
-                                        }
-
-                                        if ($quantity > 0) {
-                                            $totals['quantity'] += $quantity;
-                                            $totals['sold'] += $sales->quantity;
-                                            $totals['purchased'] += $purchase->quantity;
-                                            $totals['defected'] += $defect->quantity;
-                                            $totals['valuation'] += $cp * $quantity;
-                                            $totals['selling_valuation'] += $sp * $quantity;
-                                    @endphp
-
                                     <tr>
                                         <td>{{ $i++ }}</td>
                                         <td>{{ $product->name }}</td>
-                                        <td>{{ App\Helpers\CurrencyConverter::convert($cp) }}</td>
-                                        <td>{{ App\Helpers\CurrencyConverter::convert($sp) }}</td>
-                                        <td>{{ $quantity }}</td>
-                                        <td>{{ $sales->quantity }}</td>
-                                        <td>{{ $purchase->quantity }}</td>
-                                        <td>{{ $defect->quantity }}</td>
-                                        <td>{{ App\Helpers\CurrencyConverter::convert($cp * $quantity) }}</td>
-                                        <td>{{ App\Helpers\CurrencyConverter::convert($sp * $quantity) }}</td>
+                                        <td>{{ App\Helpers\CurrencyConverter::convert($product->average_cp) }}</td>
+                                        <td>{{ App\Helpers\CurrencyConverter::convert($product->average_sp) }}</td>
+                                        <td>{{ $product->quantity_available }}</td>
+                                        <td>{{ $product->quantity_sold }}</td>
+                                        <td>{{ $product->quantity_purchased }}</td>
+                                        <td>{{ $product->quantity_defected }}</td>
+                                        <td>{{ App\Helpers\CurrencyConverter::convert($product->valuation_cost) }}</td>
+                                        <td>{{ App\Helpers\CurrencyConverter::convert($product->valuation_selling) }}</td>
                                     </tr>
-                                    @php
-                                        }
-                                    @endphp
                                 @endforeach
 
                                 <tr>
@@ -126,36 +87,25 @@
                             </tbody>
                         </table>
                     </div>
-                </div> <!-- end card-body-->
-            </div> <!-- end card-->
-        </div> <!-- end col -->
+                </div>
+            </div>
+        </div>
     </div>
-    <!-- end row -->
-@endsection
-
-@section('style')
 @endsection
 
 @section('script')
     <script>
-        let business_ids = {!! json_encode($business_ids) !!};
+        let business_ids = {!! json_encode($business) !!};
         $("#business").val(business_ids);
 
         function print() {
             var printContents = $('#layout').html();
-            var thisYear = new Date().getFullYear();
-            var copyrightText = '<div class="d-flex justify-content-center" style="font-size: 20px;">&copy; ' + thisYear +
-                ' Sozo Empire Ltd. All Rights Reserved.</div>';
-
             var w = window.open();
             w.document.write('<html><head>');
-            w.document.write('<link rel="stylesheet" href="{{ url('/assets') }}/css/bootstrap.min.css" type="text/css" />');
-            w.document.write('<link rel="stylesheet" href="{{ url('/assets') }}/css/app.min.css" type="text/css" />');
-            w.document.write('<style> .btn,a,button{ display: none} </style>');
+            w.document.write('<link rel="stylesheet" href="{{ url("/assets/css/bootstrap.min.css") }}" />');
+            w.document.write('<link rel="stylesheet" href="{{ url("/assets/css/app.min.css") }}" />');
             w.document.write('</head><body>');
-            w.document.write('<div><img src="{{ url('public/image/logo-clr.png') }}" alt="" height="35"></div>');
             w.document.write(printContents);
-            w.document.write(copyrightText);
             w.document.write('</body></html>');
             w.document.close();
             w.focus();
