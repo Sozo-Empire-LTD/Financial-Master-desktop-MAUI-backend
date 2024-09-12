@@ -729,6 +729,9 @@ class ReportController extends Controller
     
         // Fetch products with their related sales, purchases, and defects
         $products = Product::whereIn('shop_id', $businessIds)
+            ->whereHas('purchase', function ($query) {
+                $query->where('quantity', '>', 0);
+            })
             ->with([
                 'sale' => function ($query) use ($date) {
                     $query->whereDate('created_at', '<=', $date);
