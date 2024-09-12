@@ -741,44 +741,10 @@ class ReportController extends Controller
         ];
     
         // Process each product for valuation report
-        foreach ($products as $product) {
-            
-    
-            // Calculate average cost and selling price
-            $cp = $product->cp();
-            $sp = $product->sp();
-    
-            // Get current available quantity
-            $quantity = $product->C_quantity();
-    
-            // Get sales, purchases, and defects for the product
-            $sales = $product->total_sales_valuation($data['date']);
-            $purchase = $product->total_purchases_valuation($data['date']);
-            $defect = $product->total_defects_valuation($data['date']);
-    
-            if ($sales->quantity > 0) {
-                // Update totals
-                $totals['quantity'] += $quantity;
-                $totals['sold'] += $sales->quantity;
-                $totals['purchased'] += $purchase->quantity;
-                $totals['defected'] += $defect->quantity;
-                $totals['valuation'] += $cp * $quantity;
-                $totals['selling_valuation'] += $sp * $quantity;
-            }
-    
-            // Attach calculated data to each product
-            $product->average_cp = $cp;
-            $product->average_sp = $sp;
-            $product->quantity_available = $quantity;
-            $product->quantity_sold = $sales->quantity;
-            $product->quantity_purchased = $purchase->quantity;
-            $product->quantity_defected = $defect->quantity;
-            $product->valuation_cost = $cp * $quantity;
-            $product->valuation_selling = $sp * $quantity;
-        }
+     
     
         // Pass processed products and totals to the view
-        $data['products'] = $products;
+      
         $data['totals'] = $totals;
     
         return view('vendor.report.valuation', $data);
