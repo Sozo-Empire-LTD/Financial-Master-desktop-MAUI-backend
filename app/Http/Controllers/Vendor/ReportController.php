@@ -152,6 +152,7 @@ class ReportController extends Controller
 
         // Start the query for incomes (optional: eager load relationships if necessary)
         $incomes = Business::find($businessId)->incomes();
+        $data['businessa'] = Business::find($businessId);
 
         // Filter by category if specified and not 'All Categories'
         if ($search['category'] !== 'All Categories') {
@@ -192,7 +193,7 @@ class ReportController extends Controller
         $data['netSales'] = CurrencyConverter::convert(net_sales(get_b()));
         $data['netIncome'] = CurrencyConverter::convert(net_income(get_b()));
         $data['todIncome'] = CurrencyConverter::convert($data['value1']);
-        
+
         $data['search'] = $search;
         $data['title'] = 'All Income from ';
        
