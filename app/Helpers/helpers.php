@@ -55,16 +55,13 @@ if (!function_exists('net_income')) {
 if (!function_exists('net_expense')) {
     function net_expense($id)
     {
-        $business = App\Business::find($id);
-        $expenses = $business->expenses;
-        $total = 0;
-        foreach ($expenses as $expense) {
-            $total += $expense->amount;
-        }
+        // Use eager loading and sum directly in the database query
+        $total = App\Expenses::where('business_id', $id)->sum('amount');
 
         return $total;
     }
 }
+
 
 if (!function_exists('net_sales')) {
     function net_sales($id)
@@ -118,18 +115,20 @@ if (!function_exists('purchase')) {
 if (!function_exists('net_purchases')) {
     function net_purchases($id)
     {
-        $business = App\Business::find($id);
-        $purchases = $business->purchases;
-        $total = 0;
-        foreach ($purchases as $purchase) {
-            foreach ($purchase->purchaseProduct as $s) {
-                $total += $s->quantity * $s->price;
-            }
-        }
+        // Eager load purchases and purchaseProduct in a single query
+        $business = App\Business::with('purchases.purchaseProduct')->find($id);
+
+        // Use the sum directly in the database query to reduce PHP processing
+        $total = $business->purchases->sum(function ($purchase) {
+            return $purchase->purchaseProduct->sum(function ($s) {
+                return $s->quantity * $s->price;
+            });
+        });
 
         return $total;
     }
 }
+
 
 if (!function_exists('getCategory')) {
     function getCategory($name)
