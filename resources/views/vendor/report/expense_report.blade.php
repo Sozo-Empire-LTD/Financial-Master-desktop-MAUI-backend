@@ -8,9 +8,7 @@
             <div class="widget-rounded-circle card-box">
                 <div class="row">
                 <div class="col-6">
-                    <div class="avatar-lg rounded-circle bg-soft-success border-success border">
-                        <i class="{{ \App\Helpers\CurrencyConverter::getCurrencyIcon($businessa->business_currency) }} font-22 avatar-title text-success"></i>
-                    </div>
+                   
                 </div>
 
                     <div class="col-6">
@@ -30,9 +28,7 @@
             <div class="widget-rounded-circle card-box">
                 <div class="row">
                 <div class="col-6">
-                    <div class="avatar-lg rounded-circle bg-soft-success border-success border">
-                        <i class="{{ \App\Helpers\CurrencyConverter::getCurrencyIcon($businessa->business_currency) }} font-22 avatar-title text-success"></i>
-                    </div>
+                   
                 </div>
 
                     <div class="col-6">
@@ -52,9 +48,7 @@
             <div class="widget-rounded-circle card-box">
                 <div class="row">
                 <div class="col-6">
-                    <div class="avatar-lg rounded-circle bg-soft-success border-success border">
-                        <i class="{{ \App\Helpers\CurrencyConverter::getCurrencyIcon($businessa->business_currency) }} font-22 avatar-title text-success"></i>
-                    </div>
+                  
                 </div>
 
                     <div class="col-6">
