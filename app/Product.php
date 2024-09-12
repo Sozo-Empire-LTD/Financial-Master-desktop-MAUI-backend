@@ -366,21 +366,29 @@ class Product extends Model
 
     public function total_defects($date)
     {
-        $sale = DB::select('SELECT sum(quantity*amount) as price, sum(quantity) as quantity FROM defects_products where product_id = ' . $this->id . " && Date(created_at) = '" . $date . "'")[0];
-        $sale->price = $sale->price == null ? 0 : $sale->price;
-        $sale->quantity = $sale->quantity == null ? 0 : $sale->quantity;
+        $defects = DB::table('defects_products')
+            ->selectRaw('COALESCE(SUM(quantity * amount), 0) as price')
+            ->selectRaw('COALESCE(SUM(quantity), 0) as quantity')
+            ->where('product_id', $this->id)
+            ->whereDate('created_at', $date)
+            ->first();
 
-        return $sale;
+        return $defects;
     }
+
 
     public function total_defects_valuation($date)
     {
-        $sale = DB::select('SELECT sum(quantity*amount) as price, sum(quantity) as quantity FROM defects_products where product_id = ' . $this->id . " && Date(created_at) <= '" . $date . "'")[0];
-        $sale->price = $sale->price == null ? 0 : $sale->price;
-        $sale->quantity = $sale->quantity == null ? 0 : $sale->quantity;
+        $defects = DB::table('defects_products')
+            ->selectRaw('COALESCE(SUM(quantity * amount), 0) as price')
+            ->selectRaw('COALESCE(SUM(quantity), 0) as quantity')
+            ->where('product_id', $this->id)
+            ->whereDate('created_at', '<=', $date)
+            ->first();
 
-        return $sale;
+        return $defects;
     }
+
 
     public function total_defects_range($start, $end)
     {
@@ -451,11 +459,15 @@ class Product extends Model
 
     public function total_purchases_valuation($date)
     {
-        $sale = DB::select('SELECT sum(quantity*price) as price, sum(quantity) as quantity FROM purchase_product where product_id = ' . $this->id . " && Date(created_at) <= '" . $date . "'")[0];
-        $sale->price = $sale->price == null ? 0 : $sale->price;
-        $sale->quantity = $sale->quantity == null ? 0 : $sale->quantity;
+        // Use Query Builder for better readability and security
+        $purchase = DB::table('purchase_product')
+            ->selectRaw('COALESCE(SUM(quantity * price), 0) as price')
+            ->selectRaw('COALESCE(SUM(quantity), 0) as quantity')
+            ->where('product_id', $this->id)
+            ->whereDate('created_at', '<=', $date)
+            ->first();
 
-        return $sale;
+        return $purchase;
     }
 
     public function total_sales($date)
@@ -469,12 +481,17 @@ class Product extends Model
 
     public function total_sales_valuation($date)
     {
-        $sale = DB::select('SELECT sum(quantity*price) as price, sum(quantity) as quantity FROM sales_product where product_id = ' . $this->id . " && Date(created_at) <= '" . $date . "'")[0];
-        $sale->price = $sale->price == null ? 0 : $sale->price;
-        $sale->quantity = $sale->quantity == null ? 0 : $sale->quantity;
+        // Use Query Builder for better readability and security
+        $sale = DB::table('sales_product')
+            ->selectRaw('COALESCE(SUM(quantity * price), 0) as price')
+            ->selectRaw('COALESCE(SUM(quantity), 0) as quantity')
+            ->where('product_id', $this->id)
+            ->whereDate('created_at', '<=', $date)
+            ->first();
 
         return $sale;
     }
+
 
     public function cp()
     {
