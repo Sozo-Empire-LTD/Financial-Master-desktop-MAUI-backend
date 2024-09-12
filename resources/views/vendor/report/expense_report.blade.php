@@ -15,7 +15,7 @@
                         <div class="text-right">
                             <h4 class="text-dark mt-1">{{ $currencyCode }} <span
                                     data-plugin="counterup">
-                                    {{ $netPurch }}</span>
+                                    </span>
                             </h4>
                             <p class="text-muted mb-1 text-truncate">@lang('general.Purchases')</p>
                         </div>
@@ -35,7 +35,7 @@
                         <div class="text-right">
                             <h4 class="text-dark mt-1">{{ $currencyCode }} <span
                                     data-plugin="counterup">
-                                    {{ $netExp }}</span>
+                                   </span>
                             </h4>
                             <p class="text-muted mb-1 text-truncate">Other Expenses</p>
                         </div>
@@ -54,7 +54,7 @@
                     <div class="col-6">
                         <div class="text-right">
                             <h4 class="text-dark mt-1">{{ $currencyCode }} <span data-plugin="counterup">
-                                    {{ $totExp }}</span>
+                                   </span>
                             </h4>
                             <p class="text-muted mb-1 text-truncate">Total Expenses</p>
                         </div>
