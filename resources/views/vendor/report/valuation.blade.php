@@ -58,22 +58,7 @@
                                     <th>Valuation by Selling Price</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                @php $i = 1; @endphp
-                                @foreach ($products as $product)
-                                    <tr>
-                                        <td>{{ $i++ }}</td>
-                                        <td>{{ $product->name }}</td>
-                                        <td>{{ App\Helpers\CurrencyConverter::convert($product->average_cp) }}</td>
-                                        <td>{{ App\Helpers\CurrencyConverter::convert($product->average_sp) }}</td>
-                                        <td>{{ $product->quantity_available }}</td>
-                                        <td>{{ $product->quantity_sold }}</td>
-                                        <td>{{ $product->quantity_purchased }}</td>
-                                        <td>{{ $product->quantity_defected }}</td>
-                                        <td>{{ App\Helpers\CurrencyConverter::convert($product->valuation_cost) }}</td>
-                                        <td>{{ App\Helpers\CurrencyConverter::convert($product->valuation_selling) }}</td>
-                                    </tr>
-                                @endforeach
+                            
 
                                 <tr>
                                     <td colspan="4"><b>@lang('general.Total')</b></td>
