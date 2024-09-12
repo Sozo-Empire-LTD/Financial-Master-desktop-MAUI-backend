@@ -718,45 +718,25 @@ class ReportController extends Controller
     public function valuation(Request $request)
     {
         // Initialize date
-        $date = $request->get('date', date('Y-m-d'));
-        
+        $data['date'] = $request->get('date', date('Y-m-d'));
+    
         // Fetch business IDs from request or use default
-        $businessIds = $request->get('business', [get_b()]);
-        
+        $data['business'] = $request->get('business', [get_b()]);
+    
         // Prepare title based on sorting
         $sort = $request->get('sort');
-        $title = 'Valuation Report' . ($sort ? ' sorted by ' . $sort : '');
-        
-        // Prepare query for products with aggregated data
-      
-        
+        $data['title'] = 'Valuation Report' . ($sort ? ' sorted by ' . $sort : '');
+    
+        // Prepare query
+        $productsQuery = Product::whereIn('shop_id', $data['business']);
+         
+    
         // Fetch products
-       
-        
-        // Initialize totals
-        $totals = [
-            'quantity' => 0,
-            'sold' => 0,
-            'purchased' => 0,
-            'defected' => 0,
-            'valuation' => 0,
-            'selling_valuation' => 0,
-        ];
-        
-        // Process each product for valuation report
-       
-        
-        // Pass processed products and totals to the view
-        return view('vendor.report.valuation', [
-            'date' => $date,
-            'business' => $businessIds,
-            'title' => $title,
-            'products' => $products,
-            'totals' => $totals,
-        ]);
+        $data['products'] = $productsQuery->get();
+    
+        // Return view with data
+        return view('vendor.report.valuation', $data);
     }
-    
-    
     
 
     public function daily_sales(Request $request)
