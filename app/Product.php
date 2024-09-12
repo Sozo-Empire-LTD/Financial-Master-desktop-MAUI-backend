@@ -478,15 +478,20 @@ class Product extends Model
 
     public function cp()
     {
-        $p = $this->purchase()->orderBy('created_at', 'DESC')->first();
+        // Fetch the most recent purchase record efficiently
+        $p = $this->purchase()->latest('created_at')->first();
 
+        // Return the price or 0 if no purchase record is found
         return $p ? $p->price : 0;
     }
 
     public function sp()
     {
-        $p = $this->sale()->orderBy('created_at', 'DESC')->first();
+        // Fetch the most recent sale record efficiently
+        $p = $this->sale()->latest('created_at')->first();
 
+        // Return the price or fallback to the product's own price if no sale record is found
         return $p ? $p->price : $this->price;
     }
+
 }
