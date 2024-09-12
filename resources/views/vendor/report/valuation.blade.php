@@ -59,31 +59,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @php $i = 1; @endphp
-                                @foreach ($products as $product)
-                                    <tr>
-                                        <td>{{ $i++ }}</td>
-                                        <td>{{ $product->name }}</td>
-                                        <td>{{ App\Helpers\CurrencyConverter::convert($product->average_cp) }}</td>
-                                        <td>{{ App\Helpers\CurrencyConverter::convert($product->average_sp) }}</td>
-                                        <td>{{ $product->quantity_available }}</td>
-                                        <td>{{ $product->quantity_sold }}</td>
-                                        <td>{{ $product->quantity_purchased }}</td>
-                                        <td>{{ $product->quantity_defected }}</td>
-                                        <td>{{ App\Helpers\CurrencyConverter::convert($product->valuation_cost) }}</td>
-                                        <td>{{ App\Helpers\CurrencyConverter::convert($product->valuation_selling) }}</td>
-                                    </tr>
-                                @endforeach
-
-                                <tr>
-                                    <td colspan="4"><b>@lang('general.Total')</b></td>
-                                    <td><b>{{ $totals['quantity'] }}</b></td>
-                                    <td><b>{{ $totals['sold'] }}</b></td>
-                                    <td><b>{{ $totals['purchased'] }}</b></td>
-                                    <td><b>{{ $totals['defected'] }}</b></td>
-                                    <td><b>{{ App\Helpers\CurrencyConverter::convert($totals['valuation']) }}</b></td>
-                                    <td><b>{{ App\Helpers\CurrencyConverter::convert($totals['selling_valuation']) }}</b></td>
-                                </tr>
+                               
                             </tbody>
                         </table>
                     </div>
