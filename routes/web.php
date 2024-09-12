@@ -370,10 +370,10 @@ Route::get('/getProductUnit/{id}', [ProductController::class, 'getProductUnit'])
 Route::get('product/confirmprod', [ProductController::class, 'confirmprod'])->name('product.confirmprod');
 Route::post('product/confirmprod', [ProductController::class, 'handleConfirmprod'])->name('product.handleConfirmprod');
 
-Route::get('report/expenses', [ReportController::class, 'expenses'])->name('user.expense_report');
 
 Route::controller(ReportController::class)->group(function () {
 
+    Route::get('report/expenses', 'expenses')->name('user.expense_report');
     Route::get('report/income', 'income')->name('user.income_report');
     Route::get('report/sales', 'sales')->name('user.sales_report');
     Route::get('report/daily_sales', 'daily_sales')->name('user.daily_sales_report');
