@@ -718,17 +718,29 @@ class ReportController extends Controller
     public function valuation(Request $request)
     {
         // Initialize date
-        $data['date'] = $request->get('date', date('Y-m-d'));
+        $date = $request->get('date', date('Y-m-d'));
     
         // Fetch business IDs from request or use default
-        $data['business'] = $request->get('business', [get_b()]);
+        $businessIds = $request->get('business', [get_b()]);
     
         // Prepare title based on sorting
         $sort = $request->get('sort');
-        $data['title'] = 'Valuation Report' . ($sort ? ' sorted by ' . $sort : '');
+        $title = 'Valuation Report' . ($sort ? ' sorted by ' . $sort : '');
     
-        // Prepare query for products
-        $products = Product::whereIn('shop_id', $data['business'])->get();
+        // Fetch products with their related sales, purchases, and defects
+        $products = Product::whereIn('shop_id', $businessIds)
+            ->with([
+                'sale' => function ($query) use ($date) {
+                    $query->whereDate('created_at', '<=', $date);
+                },
+                'purchase' => function ($query) use ($date) {
+                    $query->whereDate('created_at', '<=', $date);
+                },
+                'defect' => function ($query) use ($date) {
+                    $query->whereDate('created_at', '<=', $date);
+                }
+            ])
+            ->get();
     
         // Initialize totals
         $totals = [
@@ -742,26 +754,32 @@ class ReportController extends Controller
     
         // Process each product for valuation report
         foreach ($products as $product) {
-            
-    
-            // Calculate average cost and selling price
             $cp = $product->cp();
             $sp = $product->sp();
-    
-            // Get current available quantity
             $quantity = $product->C_quantity();
     
-            // Get sales, purchases, and defects for the product
-            $sales = $product->total_sales_valuation($data['date']);
-            $purchase = $product->total_purchases_valuation($data['date']);
-            $defect = $product->total_defects_valuation($data['date']);
+            // Aggregate sales, purchases, and defects
+            $salesTotal = $product->sale->sum(function ($sale) {
+                return $sale->quantity * $sale->price;
+            });
+            $salesQuantity = $product->sale->sum('quantity');
+    
+            $purchasesTotal = $product->purchase->sum(function ($purchase) {
+                return $purchase->quantity * $purchase->price;
+            });
+            $purchasesQuantity = $product->purchase->sum('quantity');
+    
+            $defectsTotal = $product->defect->sum(function ($defect) {
+                return $defect->quantity * $defect->amount;
+            });
+            $defectsQuantity = $product->defect->sum('quantity');
     
             if ($quantity > 0) {
                 // Update totals
                 $totals['quantity'] += $quantity;
-                $totals['sold'] += $sales->quantity;
-                $totals['purchased'] += $purchase->quantity;
-                $totals['defected'] += $defect->quantity;
+                $totals['sold'] += $salesQuantity;
+                $totals['purchased'] += $purchasesQuantity;
+                $totals['defected'] += $defectsQuantity;
                 $totals['valuation'] += CurrencyConverter::convert($cp * $quantity);
                 $totals['selling_valuation'] += CurrencyConverter::convert($sp * $quantity);
             }
@@ -770,19 +788,26 @@ class ReportController extends Controller
             $product->average_cp = CurrencyConverter::convert($cp);
             $product->average_sp = CurrencyConverter::convert($sp);
             $product->quantity_available = $quantity;
-            $product->quantity_sold = $sales->quantity;
-            $product->quantity_purchased = $purchase->quantity;
-            $product->quantity_defected = $defect->quantity;
+            $product->quantity_sold = $salesQuantity;
+            $product->quantity_purchased = $purchasesQuantity;
+            $product->quantity_defected = $defectsQuantity;
             $product->valuation_cost = CurrencyConverter::convert($cp * $quantity);
             $product->valuation_selling = CurrencyConverter::convert($sp * $quantity);
         }
     
         // Pass processed products and totals to the view
-        $data['products'] = $products;
-        $data['totals'] = $totals;
+        $data = [
+            'date' => $date,
+            'business' => $businessIds,
+            'title' => $title,
+            'products' => $products,
+            'totals' => $totals,
+        ];
     
         return view('vendor.report.valuation', $data);
     }
+    
+    
     
     
 
