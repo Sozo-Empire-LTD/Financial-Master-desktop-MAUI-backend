@@ -12,63 +12,50 @@ class CurrencyConverter
 {
     public static function convert($amount)
     {
+        // Get the business ID
         $businessId = get_b();
-
+    
+        // Default currency
+        $defaultCurrency = 'XAF';
+        $toCurrency = $defaultCurrency;
+    
         if ($businessId) {
+            // Fetch the business and determine target currency
             $business = Business::find($businessId);
-
-            $toCurrency = $business->business_currency ?? 'XAF'; // Default to USD if business_currency is not available
-
+            $toCurrency = $business->business_currency ?? $defaultCurrency;
+    
+            // Retrieve existing rates from the database
             $existingRates = BusinessRate::where('business_id', $businessId)
                 ->whereIn('currency_id', [1, 2, 3, 4])
-                ->get();
-
-            if ($existingRates->isNotEmpty()) {
-                $matchingRate = $existingRates->first(function ($rate) use ($toCurrency) {
-                    $currencyName = '';
-
-                    switch ($rate->currency_id) {
-                        case 1:
-                            $currencyName = 'XAF';
-                            break;
-                        case 2:
-                            $currencyName = 'NGN';
-                            break;
-                        case 3:
-                            $currencyName = 'USD';
-                            break;
-                        case 4:
-                            $currencyName = 'EUR';
-                            break;
-                            // Add more cases as needed
-                    }
-
-                    return $currencyName === $toCurrency;
-                });
-
-                $conversionRate = $matchingRate ? $matchingRate->rate : Currency::where('name', $toCurrency)->value('rate');
+                ->pluck('rate', 'currency_id'); // Use pluck for better performance
+    
+            // Map currency IDs to names for quick lookup
+            $currencyMap = [
+                1 => 'XAF',
+                2 => 'NGN',
+                3 => 'USD',
+                4 => 'EUR',
+                // Add more mappings as needed
+            ];
+    
+            $currencyId = array_search($toCurrency, $currencyMap);
+    
+            if ($currencyId !== false && isset($existingRates[$currencyId])) {
+                // Use the rate from existing rates
+                $conversionRate = $existingRates[$currencyId];
             } else {
+                // Fetch the rate from the Currency model
                 $conversionRate = Currency::where('name', $toCurrency)->value('rate');
             }
-
-            return $conversionRate ? round($amount * $conversionRate, 2) : round($amount, 2);
         } else {
-            // If no business ID is found, default to 'XAF'
-            $toCurrency = 'XAF';
-            $conversionRate = Currency::where('name', $toCurrency)->value('rate');
-
-            if ($conversionRate) {
-                // Convert using the fetched rate
-                $convertedAmount = $amount * $conversionRate;
-
-                return round($convertedAmount, 2);
-            } else {
-                logger()->warning('Default currency rate not found in the database.');
-
-                return round($amount, 2);
-            }
+            // No business ID found, default to 'XAF'
+            $conversionRate = Currency::where('name', $defaultCurrency)->value('rate');
         }
+    
+        // Convert amount or use default if rate is not found
+        return round($amount * ($conversionRate ?? 1), 2);
     }
+    
 
     // Remove the static property with manual rates
     public static function getCurrencyCode()
