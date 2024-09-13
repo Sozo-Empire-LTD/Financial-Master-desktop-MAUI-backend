@@ -102,101 +102,110 @@
 
                                 ?>
 
-                                @foreach ($products as $k => $product)
-                                    <?php
-                                    $loss = 0;
-                                    $sales = ['quantity' => 0, 'price' => 0];
-                                    $purchase = ['quantity' => 0, 'price' => 0];
-                                    $defect = ['quantity' => 0, 'price' => 0];
-                                    $totalPQuantity = 0;
-                                    $loss = 0;
-                                    $profit = 0;
-                                    $sales = (object) $sales;
-                                    $purchase = (object) $purchase;
-                                    $defect = (object) $defect;
-                                    $transfer_in = (object) ['quantity' => 0, 'price' => 0];
-                                    $transfer_out = (object) ['quantity' => 0, 'price' => 0];
+@foreach ($products as $k => $product)
+    <?php
+    $loss = 0;
+    $sales = ['quantity' => 0, 'price' => 0];
+    $purchase = ['quantity' => 0, 'price' => 0];
+    $defect = ['quantity' => 0, 'price' => 0];
+    $totalPQuantity = 0;
+    $profit = 0;
 
-                                    $ids = collect(explode(',', $product->ids));
-                                    $ids = $ids->unique()->all();
-                                    foreach ($ids as $index => $id) {
-                                        $product = \App\Product::find($id);
-                                        $salesW = $product->total_sales_range($start, $end);
-                                        $sales->quantity += $salesW->quantity;
-                                        $sales->price += $salesW->price;
-                                        $defectW = $product->total_defects_range($start, $end);
-                                        $defect->quantity += $defectW->quantity;
-                                        $defect->price += $defectW->price;
+    $sales = (object) $sales;
+    $purchase = (object) $purchase;
+    $defect = (object) $defect;
+    $transfer_in = (object) ['quantity' => 0, 'price' => 0];
+    $transfer_out = (object) ['quantity' => 0, 'price' => 0];
 
-                                        $profit += getRangeProfit($start, $end, $product);
-                                        $totalPQuantity += $product->C_quantityDatedRange($start, $end);
-                                    }
-                                    if ($profit < 0) {
-                                        $loss = -$profit;
-                                        $totalLoss += -$profit;
-                                        $profit = 0;
-                                    } else {
-                                        $totalProfit += $profit;
-                                    }
-                                    ?>
-                                    @if ($sales->quantity > 0)
-                                        <tr>
-                                            <td>
-                                                @php
-                                                    echo $i;
-                                                    $i++;
-                                                @endphp
-                                            </td>
-                                            <td>{{ $product->name }}</td>
-                                            <td>{{ App\Helpers\CurrencyConverter::convert($product->price) }}</td>
-                                            <td>{{ $totalPQuantity }}</td>
+    $ids = collect(explode(',', $product->ids));
+    $ids = $ids->unique()->all();
+    foreach ($ids as $index => $id) {
+        $product = \App\Product::find($id);
 
-                                            <td><b>{{ $transfer_in->quantity }}</b>
-                                                <div>
-                                                    {{ round(App\Helpers\CurrencyConverter::convert($transfer_in->price), 2) }}
-                                                </div>
-                                            </td>
+        if ($product) { // Check if the product exists
+            $salesW = $product->total_sales_range($start, $end);
+            $sales->quantity += $salesW->quantity;
+            $sales->price += $salesW->price;
+            
+            $defectW = $product->total_defects_range($start, $end);
+            $defect->quantity += $defectW->quantity;
+            $defect->price += $defectW->price;
 
-                                            <td><b>{{ $sales->quantity }}</b>
-                                                <div> {{ round(App\Helpers\CurrencyConverter::convert($sales->price), 2) }}
-                                                </div>
-                                            </td>
-                                            <td><b>{{ $purchase->quantity }}</b>
-                                                <div>
-                                                    {{ round(App\Helpers\CurrencyConverter::convert($purchase->price), 2) }}
-                                                </div>
-                                            </td>
-                                            <td><b>{{ $defect->quantity }}</b>
-                                                <div>
-                                                    {{ round(App\Helpers\CurrencyConverter::convert($defect->price), 2) }}
-                                                </div>
-                                            </td>
-                                            <td><b>{{ $transfer_out->quantity }}</b>
-                                                <div>
-                                                    {{ round(App\Helpers\CurrencyConverter::convert($transfer_out->price), 2) }}
-                                                </div>
-                                            </td>
-                                            <td>{{ round(App\Helpers\CurrencyConverter::convert($profit), 2) }}</td>
-                                            <td>{{ round(App\Helpers\CurrencyConverter::convert($loss), 2) }}</td>
-                                        </tr>
-                                    @endif
+            $profit += getRangeProfit($start, $end, $product);
+            $totalPQuantity += $product->C_quantityDatedRange($start, $end);
+        } else {
+            // Optionally handle the case where the product is not found
+            // For example, log an error or continue
+        }
+    }
 
-                                    <?php
-                                    if ($sales->quantity > 0) {
-                                        $totalQuantity += $totalPQuantity;
-                                        $totalQuantitySoled += $sales->quantity;
-                                        $totalTransferInQ += $transfer_in->quantity;
-                                        $totalTransferInP += $transfer_in->price;
-                                        $totalTransferOutQ += $transfer_out->quantity;
-                                        $totalTransferOutP += $transfer_out->price;
-                                        $totalQuantityPurchased += $purchase->quantity;
-                                        $totalQuantityDefected += $defect->quantity;
-                                        $totalSales += $sales->price;
-                                        $totalPurchases += $purchase->price;
-                                        $totalDefects += $defect->price;
-                                    }
-                                    ?>
-                                @endforeach
+    if ($profit < 0) {
+        $loss = -$profit;
+        $totalLoss += -$profit;
+        $profit = 0;
+    } else {
+        $totalProfit += $profit;
+    }
+    ?>
+    @if ($sales->quantity > 0)
+        <tr>
+            <td>
+                @php
+                    echo $i;
+                    $i++;
+                @endphp
+            </td>
+            <td>{{ $product->name }}</td>
+            <td>{{ App\Helpers\CurrencyConverter::convert($product->price) }}</td>
+            <td>{{ $totalPQuantity }}</td>
+
+            <td><b>{{ $transfer_in->quantity }}</b>
+                <div>
+                    {{ round(App\Helpers\CurrencyConverter::convert($transfer_in->price), 2) }}
+                </div>
+            </td>
+
+            <td><b>{{ $sales->quantity }}</b>
+                <div> {{ round(App\Helpers\CurrencyConverter::convert($sales->price), 2) }}
+                </div>
+            </td>
+            <td><b>{{ $purchase->quantity }}</b>
+                <div>
+                    {{ round(App\Helpers\CurrencyConverter::convert($purchase->price), 2) }}
+                </div>
+            </td>
+            <td><b>{{ $defect->quantity }}</b>
+                <div>
+                    {{ round(App\Helpers\CurrencyConverter::convert($defect->price), 2) }}
+                </div>
+            </td>
+            <td><b>{{ $transfer_out->quantity }}</b>
+                <div>
+                    {{ round(App\Helpers\CurrencyConverter::convert($transfer_out->price), 2) }}
+                </div>
+            </td>
+            <td>{{ round(App\Helpers\CurrencyConverter::convert($profit), 2) }}</td>
+            <td>{{ round(App\Helpers\CurrencyConverter::convert($loss), 2) }}</td>
+        </tr>
+    @endif
+
+    <?php
+    if ($sales->quantity > 0) {
+        $totalQuantity += $totalPQuantity;
+        $totalQuantitySoled += $sales->quantity;
+        $totalTransferInQ += $transfer_in->quantity;
+        $totalTransferInP += $transfer_in->price;
+        $totalTransferOutQ += $transfer_out->quantity;
+        $totalTransferOutP += $transfer_out->price;
+        $totalQuantityPurchased += $purchase->quantity;
+        $totalQuantityDefected += $defect->quantity;
+        $totalSales += $sales->price;
+        $totalPurchases += $purchase->price;
+        $totalDefects += $defect->price;
+    }
+    ?>
+@endforeach
+
 
                                 <tr>
                                     <td colspan="3"><b>@lang('general.Total')</b></td>
