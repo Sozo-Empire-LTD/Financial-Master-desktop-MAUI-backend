@@ -65,7 +65,7 @@
                             <thead class="thead-light">
                                 <tr>
                                     <th>#</th>
-                                    <th>@lang('general.Product Name')</th>
+                                    <th>{{$productIds}}</th>
                                     <th>@lang('general.Average Cost')</th>
                                     <th>@lang('general.Quantity Available')</th>
 
