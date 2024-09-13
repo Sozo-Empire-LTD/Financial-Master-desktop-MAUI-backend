@@ -121,6 +121,10 @@ class Product extends Model
         return $sales == null ? 0 : $sales;
     }
 
+
+
+
+
     public function lesSaleDateSpecific($date)
     {
 
@@ -387,6 +391,15 @@ class Product extends Model
             ->first();
 
         return $defects;
+    }
+
+    public function total_purchases_range($start, $end)
+    {
+        $sale = DB::select('SELECT sum(quantity*price) as price, sum(quantity) as quantity FROM purchase_product where product_id = ' . $this->id . " && Date(created_at) >= '" . $start . "' " . " && Date(created_at) <= '" . $end . "'")[0];
+        $sale->price = $sale->price == null ? 0 : $sale->price;
+        $sale->quantity = $sale->quantity == null ? 0 : $sale->quantity;
+
+        return $sale == null ? 0 : $sale;
     }
 
 

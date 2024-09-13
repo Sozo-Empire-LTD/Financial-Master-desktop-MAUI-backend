@@ -17,7 +17,7 @@
                         <div class="text-right">
                             <h4 class="text-dark mt-1">{{ $currencyCode }} <span
                                     data-plugin="counterup">
-                                    {{ round($netPurch, round) }}</span>
+                                    {{ round($netPurch, 2) }}</span>
                             </h4>
                             <p class="text-muted mb-1 text-truncate">@lang('general.Purchases')</p>
                         </div>
