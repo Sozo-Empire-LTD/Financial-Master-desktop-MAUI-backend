@@ -86,9 +86,12 @@
                                 </tr>
                             </tbody>
                         </table>
+                        
                     </div>
                 </div>
             </div>
+            {{ $products->links() }}
+
         </div>
     </div>
 @endsection
