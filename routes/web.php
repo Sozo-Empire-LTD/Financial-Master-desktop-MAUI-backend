@@ -184,7 +184,8 @@ Route::name('user.')->group(function () {
                 Route::get('profit_loss', [AccountingController::class, 'PLStatement'])->name('p_l_statement');
 
                 /*=============== STOCK ROUTES ===============*/
-                Route::get('stock', [StockController::class, 'stock'])->name('stock');
+                Route::get('stock', [StockController::class, 'stock'])->name('stock'); 
+                // pos/stock
                 Route::controller(StockController::class)->prefix('stock/vendor/purchase_order')->group(function () {
                     Route::get('', 'purchaseOrder')->name('purchase_order');
                     Route::get('/create', 'createPurchaseOrder')->name('purchase_order_create');
