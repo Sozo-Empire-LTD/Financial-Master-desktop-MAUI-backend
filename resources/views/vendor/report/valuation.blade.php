@@ -9,27 +9,26 @@
                 <div class="card-body">
                     <div class="row mb-2">
                         <div class="col-lg-6">
-                            <form action="" method="GET" class="d-flex justify-content-start flex-sm-nowrap">
+                            <form action="" class="d-flex justify-content-start flex-sm-nowrap">
                                 <div class="form-group mx-sm-3 mb-2">
                                     <input type="date" name="date" value="{{ $date }}" id="basic-datepicker"
                                         class="form-control" placeholder="yyyy-mm-dd">
                                 </div>
                                 <div style="width: 50%;" class="input-group mx-sm-2 mb-2">
-                                <select class="selectpicker show-tick border border-4 rounded" multiple
-        data-style="btn-white text-dark" data-live-search="true" name="business[]" id="business"
-        class="form-control">
-    @foreach (\Auth::user()->business()->get() as $businessOption)
-        @if ($businessOption->business_type == 2)
-            <option value="{{ $businessOption->id }}" {{ in_array($businessOption->id, $business) ? 'selected' : '' }}>
-                {{ $businessOption->name }}
-            </option>
-        @endif
-    @endforeach
-</select>
-
+                                    <select class="selectpicker show-tick border border-4 rounded" multiple
+                                        data-style="btn-white text-dark" data-live-search="true" name="business[]" id="business"
+                                        class="form-control">
+                                        @foreach (\Auth::user()->business()->get() as $businessOption)
+                                            @if ($businessOption->business_type == 2)
+                                                <option value="{{ $businessOption->id }}" {{ in_array($businessOption->id, $business) ? 'selected' : '' }}>
+                                                    {{ $businessOption->name }}
+                                                </option>
+                                            @endif
+                                        @endforeach
+                                    </select>
                                 </div>
                                 <button class="btn btn-success waves-effect align-items-center waves-light form-control"
-                                    style="width: 50%;">@lang('general.Get') </button>
+                                    style="width: 50%;">@lang('general.Get')</button>
                             </form>
                         </div>
                         <div class="col-lg-6">
@@ -60,7 +59,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @php $i = ($products->currentPage() - 1) * $products->perPage() + 1; @endphp
+                                @php $i = 1; @endphp
                                 @foreach ($products as $product)
                                     <tr>
                                         <td>{{ $i++ }}</td>
@@ -75,7 +74,7 @@
                                         <td>{{ round($product->valuation_selling, 2) }}</td>
                                     </tr>
                                 @endforeach
-                                
+
                                 <tr>
                                     <td colspan="4"><b>@lang('general.Total')</b></td>
                                     <td><b>{{ $totals['quantity'] }}</b></td>
@@ -87,10 +86,12 @@
                                 </tr>
                             </tbody>
                         </table>
+                        
                     </div>
                 </div>
             </div>
             {{ $products->links() }}
+
         </div>
     </div>
 @endsection
