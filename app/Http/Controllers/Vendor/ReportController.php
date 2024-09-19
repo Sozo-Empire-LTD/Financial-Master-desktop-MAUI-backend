@@ -730,7 +730,8 @@ class ReportController extends Controller
         $page = $request->get('page', 1);
     
         // Fetch products with sales, purchases, and defects pre-aggregated
-        $products = Product::with([
+        $products = Product::whereIn('shop_id', $businessIds)
+            ->with([
             'sale' => function ($query) use ($date) {
                 $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * price) as total_amount')
                     ->whereDate('created_at', '<=', $date)
@@ -747,7 +748,6 @@ class ReportController extends Controller
                     ->groupBy('product_id');
             }
         ])
-        ->whereIn('shop_id', $businessIds)
         ->paginate($perPage, ['*'], 'page', $page);
     
         // Initialize totals
