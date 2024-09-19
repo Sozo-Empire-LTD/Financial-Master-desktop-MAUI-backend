@@ -731,12 +731,6 @@ class ReportController extends Controller
     
         // Fetch products with sales, purchases, and defects pre-aggregated
         $products = Product::whereIn('shop_id', $businessIds)
-            ->whereHas('purchase', function ($query) use ($date) {
-                $query->selectRaw('product_id, sum(quantity) as total_quantity')
-                    ->whereDate('created_at', '<=', $date)
-                    ->groupBy('product_id')
-                    ->havingRaw('sum(quantity) >= ?', [1]); // Exclude products with purchase quantity less than 1
-            })
             ->with([
                 'sale' => function ($query) use ($date) {
                     $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * price) as total_amount')
