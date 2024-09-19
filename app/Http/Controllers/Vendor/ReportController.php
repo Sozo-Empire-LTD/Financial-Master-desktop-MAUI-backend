@@ -720,7 +720,6 @@ class ReportController extends Controller
         // Initialize date and fetch business IDs
         $date = $request->get('date', date('Y-m-d'));
         $businessIds = $request->get('business', [get_b()]);
-        
     
         // Prepare title based on sorting
         $sort = $request->get('sort');
@@ -732,30 +731,34 @@ class ReportController extends Controller
     
         // Fetch products with sales, purchases, and defects pre-aggregated
         $products = Product::whereIn('shop_id', $businessIds)
-        ->with([
-            'sale' => function ($query) use ($date) {
-                $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * price) as total_amount')
+            ->whereHas('purchase', function ($query) use ($date) {
+                $query->selectRaw('product_id, sum(quantity) as total_quantity')
                     ->whereDate('created_at', '<=', $date)
-                    ->groupBy('product_id');
-            },
-            'purchase' => function ($query) use ($date) {
-                $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * price) as total_amount')
-                    ->whereDate('created_at', '<=', $date)
-                    ->groupBy('product_id');
-            },
-            'defect' => function ($query) use ($date) {
-                $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * amount) as total_amount')
-                    ->whereDate('created_at', '<=', $date)
-                    ->groupBy('product_id');
-            }
-        ])
-        ->paginate($perPage, ['*'], 'page', $page)
-        ->appends([
-            'date' => $date,
-            'business' => $businessIds
-        ]);
-       
-    
+                    ->groupBy('product_id')
+                    ->havingRaw('sum(quantity) >= ?', [1]); // Exclude products with purchase quantity less than 1
+            })
+            ->with([
+                'sale' => function ($query) use ($date) {
+                    $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * price) as total_amount')
+                        ->whereDate('created_at', '<=', $date)
+                        ->groupBy('product_id');
+                },
+                'purchase' => function ($query) use ($date) {
+                    $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * price) as total_amount')
+                        ->whereDate('created_at', '<=', $date)
+                        ->groupBy('product_id');
+                },
+                'defect' => function ($query) use ($date) {
+                    $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * amount) as total_amount')
+                        ->whereDate('created_at', '<=', $date)
+                        ->groupBy('product_id');
+                }
+            ])
+            ->paginate($perPage, ['*'], 'page', $page)
+            ->appends([
+                'date' => $date,
+                'business' => $businessIds
+            ]);
     
         // Initialize totals
         $totals = [
@@ -808,6 +811,7 @@ class ReportController extends Controller
             'totals' => $totals,
         ]);
     }
+    
     
 
     
