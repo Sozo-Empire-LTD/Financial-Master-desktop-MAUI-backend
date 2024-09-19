@@ -720,7 +720,6 @@ class ReportController extends Controller
         // Initialize date and fetch business IDs
         $date = $request->get('date', date('Y-m-d'));
         $businessIds = $request->get('business', [get_b()]);
-        
     
         // Prepare title based on sorting
         $sort = $request->get('sort');
