@@ -717,39 +717,50 @@ class ReportController extends Controller
      */
     public function valuation(Request $request)
     {
-        // Initialize date and fetch business IDs
+        // Initialize date
         $date = $request->get('date', date('Y-m-d'));
-        $businessIds = $request->get('business', [get_b()]);
-    
+
+        // Fetch the user's businesses and selected business IDs from the request
+        $userBusinessIds = \Auth::user()->business()->pluck('id')->toArray(); // User's allowed business IDs
+        $businessIds = $request->get('business', [get_b()]); // Selected business IDs from request
+
+        // Ensure businessIds contains only valid businesses for the current user
+        $businessIds = array_intersect($businessIds, $userBusinessIds);
+
+        // If no valid business IDs are selected, default to the user's first business
+        if (empty($businessIds)) {
+            $businessIds = [get_b()]; // Fallback to default business ID
+        }
+
         // Prepare title based on sorting
         $sort = $request->get('sort');
         $title = 'Valuation Report' . ($sort ? ' sorted by ' . $sort : '');
-    
+
         // Define pagination parameters
         $perPage = 20;
         $page = $request->get('page', 1);
-    
+
         // Fetch products with sales, purchases, and defects pre-aggregated
         $products = Product::whereIn('shop_id', $businessIds)
             ->with([
-            'sale' => function ($query) use ($date) {
-                $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * price) as total_amount')
-                    ->whereDate('created_at', '<=', $date)
-                    ->groupBy('product_id');
-            },
-            'purchase' => function ($query) use ($date) {
-                $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * price) as total_amount')
-                    ->whereDate('created_at', '<=', $date)
-                    ->groupBy('product_id');
-            },
-            'defect' => function ($query) use ($date) {
-                $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * amount) as total_amount')
-                    ->whereDate('created_at', '<=', $date)
-                    ->groupBy('product_id');
-            }
-        ])
-        ->paginate($perPage, ['*'], 'page', $page);
-    
+                'sale' => function ($query) use ($date) {
+                    $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * price) as total_amount')
+                        ->whereDate('created_at', '<=', $date)
+                        ->groupBy('product_id');
+                },
+                'purchase' => function ($query) use ($date) {
+                    $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * price) as total_amount')
+                        ->whereDate('created_at', '<=', $date)
+                        ->groupBy('product_id');
+                },
+                'defect' => function ($query) use ($date) {
+                    $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * amount) as total_amount')
+                        ->whereDate('created_at', '<=', $date)
+                        ->groupBy('product_id');
+                }
+            ])
+            ->paginate($perPage, ['*'], 'page', $page);
+
         // Initialize totals
         $totals = [
             'quantity' => 0,
@@ -759,18 +770,18 @@ class ReportController extends Controller
             'valuation' => 0,
             'selling_valuation' => 0,
         ];
-    
+
         // Process each product for valuation report
         foreach ($products as $product) {
             // Calculate CP, SP, and quantities once per product
             $cp = CurrencyConverter::convert($product->cp());
             $sp = CurrencyConverter::convert($product->sp());
             $quantity = $product->C_quantity();
-    
+
             $salesQuantity = $product->sale->sum('total_quantity');
             $purchasesQuantity = $product->purchase->sum('total_quantity');
             $defectsQuantity = $product->defect->sum('total_quantity');
-    
+
             // Only process products with available quantity
             if ($quantity > 0) {
                 $totals['quantity'] += $quantity;
@@ -780,7 +791,7 @@ class ReportController extends Controller
                 $totals['valuation'] += $cp * $quantity;
                 $totals['selling_valuation'] += $sp * $quantity;
             }
-    
+
             // Attach calculated data to each product
             $product->average_cp = $cp;
             $product->average_sp = $sp;
@@ -791,7 +802,7 @@ class ReportController extends Controller
             $product->valuation_cost = $cp * $quantity;
             $product->valuation_selling = $sp * $quantity;
         }
-    
+
         // Pass processed products and totals to the view
         return view('vendor.report.valuation', [
             'date' => $date,
@@ -801,6 +812,7 @@ class ReportController extends Controller
             'totals' => $totals,
         ]);
     }
+
     
 
     
