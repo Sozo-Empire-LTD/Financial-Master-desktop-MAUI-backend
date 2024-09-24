@@ -176,15 +176,7 @@ class StockController extends Controller
                         ->whereBetween('created_at', [$data['start'], $data['end']])
                         ->groupBy('product_id');
                 }
-            ])
-            // Filter products that have at least one sale, purchase, or defect
-            ->whereHas('sale', function ($query) use ($data) {
-                $query->whereBetween('created_at', [$data['start'], $data['end']]);
-            })->orWhereHas('purchase', function ($query) use ($data) {
-                $query->whereBetween('created_at', [$data['start'], $data['end']]);
-            })->orWhereHas('defect', function ($query) use ($data) {
-                $query->whereBetween('created_at', [$data['start'], $data['end']]);
-            });
+            ]);
     
         // Paginate the filtered products
         $products = $productsQuery->paginate($perPage, ['*'], 'page', $page);
