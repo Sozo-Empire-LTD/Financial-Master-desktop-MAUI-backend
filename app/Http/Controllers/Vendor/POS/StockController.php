@@ -144,92 +144,78 @@ class StockController extends Controller
 
     
 
-public function stock_range(Request $request)
-{
-    // Initialize date and fetch business IDs
-    $data['start'] = date('Y-m-d');
-    $data['end'] = date('Y-m-d');
-    $data['business'] = [get_b()]; // Default to current business ID
-
-    // Update start and end dates if provided in the request
-    if ($request->start) {
-        $data['start'] = $request->start;
-    }
-
-    if ($request->end) {
-        $data['end'] = $request->end;
-    }
-
-    // Prepare title based on sorting
-    $data['title'] = 'Date Range Report ' . ($request->sort ? 'sorted by ' : '') . $request->sort;
-
-    // Update business IDs if provided in the request
-    if (!empty($request->business)) {
-        $data['business'] = [];
-        foreach ($request->business as $id) {
-            array_push($data['business'], $id);
-        }
-    }
-
-    // Define pagination parameters
-    $perPage = 50;
-    $page = $request->get('page', 1); // Default to the first page
-
-    // Fetch products with sales, purchases, and defects pre-aggregated (without pagination)
-    $products = Product::whereIn('shop_id', $data['business'])
-        ->with([
-            'sale' => function ($query) use ($data) {
-                $query->selectRaw('product_id, sum(quantity) as total_quantity')
-                    ->whereDate('created_at', '>=', $data['start'])
-                    ->whereDate('created_at', '<=', $data['end'])
-                    ->groupBy('product_id');
-            },
-            'purchase' => function ($query) use ($data) {
-                $query->selectRaw('product_id, sum(quantity) as total_quantity')
-                    ->whereDate('created_at', '>=', $data['start'])
-                    ->whereDate('created_at', '<=', $data['end'])
-                    ->groupBy('product_id');
-            },
-            'defect' => function ($query) use ($data) {
-                $query->selectRaw('product_id, sum(quantity) as total_quantity')
-                    ->whereDate('created_at', '>=', $data['start'])
-                    ->whereDate('created_at', '<=', $data['end'])
-                    ->groupBy('product_id');
-            }
-        ])
-        ->get(); // Get all products without pagination yet
-
-    // Initialize totals
-    $totals = [
-        'quantity' => 0,
-        'sold' => 0,
-        'purchased' => 0,
-        'defected' => 0,
-        'valuation' => 0,
-        'selling_valuation' => 0,
-        'profit' => 0,
-        'loss' => 0,
-        'transfer_in' => 0,
-        'transfer_out' => 0,
-    ];
-
-    // Process each product for valuation report
-    $filteredProducts = []; // To hold products that meet the criteria
-    foreach ($products as $product) {
-        // Calculate CP, SP, and quantities
-        $quantity = $product->C_quantity();
-        if ($quantity > 0) {
-            $cp = CurrencyConverter::convert($product->cp());
-            $sp = CurrencyConverter::convert($product->sp());
-
-            $salesQuantity = $product->sale->sum('total_quantity');
-            $purchasesQuantity = $product->purchase->sum('total_quantity');
-            $defectsQuantity = $product->defect->sum('total_quantity');
-            $transferOutQuantity = $product->transferOutDates($data['start'], $data['end']);
-            $transferInQuantity = $product->transferInDates($data['start'], $data['end']);
-
-            // Only add product if there is at least one sale, purchase, or defect
-            if ($salesQuantity > 0 || $purchasesQuantity > 0 || $defectsQuantity > 0) {
+    public function stock_range(Request $request)
+    {
+        // Initialize date and fetch business IDs
+        $data['start'] = $request->start ?? date('Y-m-d');
+        $data['end'] = $request->end ?? date('Y-m-d');
+        $data['business'] = $request->business ?? [get_b()]; // Default to current business ID
+    
+        // Prepare title based on sorting
+        $data['title'] = 'Date Range Report ' . ($request->sort ? 'sorted by ' : '') . $request->sort;
+    
+        // Define pagination parameters
+        $perPage = 50;
+        $page = $request->get('page', 1); // Default to the first page
+    
+        // Fetch products with sales, purchases, and defects pre-aggregated
+        $productsQuery = Product::whereIn('shop_id', $data['business'])
+            ->with([
+                'sale' => function ($query) use ($data) {
+                    $query->selectRaw('product_id, sum(quantity) as total_quantity')
+                        ->whereBetween('created_at', [$data['start'], $data['end']])
+                        ->groupBy('product_id');
+                },
+                'purchase' => function ($query) use ($data) {
+                    $query->selectRaw('product_id, sum(quantity) as total_quantity')
+                        ->whereBetween('created_at', [$data['start'], $data['end']])
+                        ->groupBy('product_id');
+                },
+                'defect' => function ($query) use ($data) {
+                    $query->selectRaw('product_id, sum(quantity) as total_quantity')
+                        ->whereBetween('created_at', [$data['start'], $data['end']])
+                        ->groupBy('product_id');
+                }
+            ])
+            // Filter products that have at least one sale, purchase, or defect
+            ->whereHas('sale', function ($query) use ($data) {
+                $query->whereBetween('created_at', [$data['start'], $data['end']]);
+            })->orWhereHas('purchase', function ($query) use ($data) {
+                $query->whereBetween('created_at', [$data['start'], $data['end']]);
+            })->orWhereHas('defect', function ($query) use ($data) {
+                $query->whereBetween('created_at', [$data['start'], $data['end']]);
+            });
+    
+        // Paginate the filtered products
+        $products = $productsQuery->paginate($perPage, ['*'], 'page', $page);
+    
+        // Initialize totals
+        $totals = [
+            'quantity' => 0,
+            'sold' => 0,
+            'purchased' => 0,
+            'defected' => 0,
+            'valuation' => 0,
+            'selling_valuation' => 0,
+            'profit' => 0,
+            'loss' => 0,
+            'transfer_in' => 0,
+            'transfer_out' => 0,
+        ];
+    
+        // Process products and update totals
+        foreach ($products as $product) {
+            $quantity = $product->C_quantity();
+            if ($quantity > 0) {
+                $cp = CurrencyConverter::convert($product->cp());
+                $sp = CurrencyConverter::convert($product->sp());
+    
+                $salesQuantity = $product->sale->sum('total_quantity');
+                $purchasesQuantity = $product->purchase->sum('total_quantity');
+                $defectsQuantity = $product->defect->sum('total_quantity');
+                $transferOutQuantity = $product->transferOutDates($data['start'], $data['end']);
+                $transferInQuantity = $product->transferInDates($data['start'], $data['end']);
+    
                 // Update totals
                 $totals['quantity'] += $quantity;
                 $totals['sold'] += $salesQuantity;
@@ -241,7 +227,7 @@ public function stock_range(Request $request)
                 $totals['loss'] += $cp * $defectsQuantity;
                 $totals['transfer_in'] += $transferInQuantity;
                 $totals['transfer_out'] += $transferOutQuantity;
-
+    
                 // Attach calculated data to each product
                 $product->average_cp = $cp;
                 $product->average_sp = $sp;
@@ -251,37 +237,24 @@ public function stock_range(Request $request)
                 $product->quantity_defected = $defectsQuantity;
                 $product->valuation_cost = $cp * $quantity;
                 $product->valuation_selling = $sp * $quantity;
-
                 $product->transferIn = $transferInQuantity;
                 $product->transferOut = $transferOutQuantity;
                 $product->profit = ($sp - $cp) * $salesQuantity;
                 $product->loss = $cp * $defectsQuantity;
-
-                // Add product to filtered results
-                $filteredProducts[] = $product;
             }
         }
+    
+        // Pass processed products and totals to the view
+        return view('vendor.shop.range_stock', [
+            'start' => $data['start'],
+            'end' => $data['end'],
+            'business' => $data['business'],
+            'title' => $data['title'],
+            'products' => $products, // Use paginated products
+            'totals' => $totals,
+        ]);
     }
-
-    // Paginate filtered products manually
-    $paginatedProducts = new LengthAwarePaginator(
-        collect($filteredProducts)->forPage($page, $perPage), // Slice the filtered products
-        count($filteredProducts), // Total number of filtered products
-        $perPage, // Items per page
-        $page, // Current page
-        ['path' => $request->url(), 'query' => $request->query()] // Pagination query parameters
-    );
-
-    // Pass processed products and totals to the view
-    return view('vendor.shop.range_stock', [
-        'start' => $data['start'],
-        'end' => $data['end'],
-        'business' => $data['business'],
-        'title' => $data['title'],
-        'products' => $paginatedProducts, // Use paginated filtered products
-        'totals' => $totals,
-    ]);
-}
+    
 
     
   
