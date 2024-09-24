@@ -62,6 +62,74 @@ class Product extends Model
             ->sum('sales_product.quantity');
     }
 
+    public function purchases()
+    {
+        $sale = DB::select('SELECT sum(quantity) as total FROM purchase_product where product_id = ' . $this->id)[0];
+
+        return $sale->total == null ? 0 : $sale->total;
+    }
+
+    public function defects()
+    {
+        $sale = DB::select('SELECT sum(quantity) as total FROM defects_products where product_id = ' . $this->id)[0];
+
+        return $sale->total == null ? 0 : $sale->total;
+    }
+
+    // Define a custom relationship for sales with type TRANSFER
+    // public function transferOut()
+    // {
+    //     return $this->hasMany(SalesProduct::class, 'product_id')
+    //         ->join('sales', 'sales_product.sales_id', '=', 'sales.id')
+    //         ->where('sales.type', '<>', 'TRANSFER')
+    //         ->sum('sales_product.quantity');
+    // }
+
+    // // Define a custom relationship for purchases with type TRANSFER
+    // public function transferIn()
+    // {
+    //     return $this->hasMany(PurchaseProduct::class, 'product_id')
+    //         ->join('purchases', 'purchase_product.purchase_id', '=', 'purchases.id')
+    //         ->where('purchases.type', '<>', 'TRANSFER')
+    //         ->sum('purchase_product.quantity');
+    // }
+
+    // Transfer out (Sales) for a product within a date range
+    public function transferOutDates($start, $end)
+    {
+        return $this->hasMany(SalesProduct::class, 'product_id')
+            ->join('sales', 'sales_product.sales_id', '=', 'sales.id')
+            ->where('sales.type', '=', 'TRANSFER')
+            ->whereDate('sales.created_at', '>=', $start)
+            ->whereDate('sales.created_at', '<=', $end)
+            ->sum('sales_product.quantity');
+    }
+
+    // Transfer in (Purchases) for a product within a date range
+    public function transferInDates($start, $end)
+    {
+        return $this->hasMany(PurchaseProduct::class, 'product_id')
+            ->join('purchases', 'purchase_product.purchase_id', '=', 'purchases.id')
+            ->where('purchases.type', '=', 'TRANSFER')
+            ->whereDate('purchases.created_at', '>=', $start)
+            ->whereDate('purchases.created_at', '<=', $end)
+            ->sum('purchase_product.quantity');
+    }
+
+
+    // Method to get total transfer out quantity
+    public function totalTransferOutQuantity()
+    {
+        return $this->transferOut()->sum('sales_product.quantity');
+    }
+
+    // Method to get total transfer in quantity
+    public function totalTransferInQuantity()
+    {
+        return $this->transferIn()->sum('purchase_product.quantity');
+    }
+
+
     public function C_quantity()
     {
 
@@ -324,19 +392,7 @@ class Product extends Model
         return DB::table('defects_products')->whereDate('created_at', $date)->where('product_id', $this->id)->pluck('quantity')->sum();
     }
 
-    public function purchases()
-    {
-        $sale = DB::select('SELECT sum(quantity) as total FROM purchase_product where product_id = ' . $this->id)[0];
-
-        return $sale->total == null ? 0 : $sale->total;
-    }
-
-    public function defects()
-    {
-        $sale = DB::select('SELECT sum(quantity) as total FROM defects_products where product_id = ' . $this->id)[0];
-
-        return $sale->total == null ? 0 : $sale->total;
-    }
+   
 
     public function sale()
     {
