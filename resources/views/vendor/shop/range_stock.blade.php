@@ -64,12 +64,12 @@
                                         <td>{{ round($product->average_cp, 2) }}</td>
                                         <td>{{ round($product->average_sp, 2) }}</td>
                                         <td>{{ $product->quantity_available }}</td>
-                                        <td>{{ $product->transferIn }}</td>
+                                        <td>{{ $product->quantity_sold }}</td>
                                         <td>{{ $product->quantity_sold }}</td>
                                         <td>{{ $product->quantity_purchased }}</td>
                                         <td>{{ $product->quantity_defected }}</td>
 
-                                        <td>{{ $product->transferOut }}</td>
+                                        <td>{{ $product->quantity_sold }}</td>
 
                                         <td>{{ round($product->profit, 2) }}</td>
                                         <td>{{ round($product->loss, 2) }}</td>
@@ -80,11 +80,11 @@
                                 <tr>
                                     <td colspan="4"><b>@lang('general.Total')</b></td>
                                     <td><b>{{ $totals['quantity'] }}</b></td>
-                                    <td><b>{{ $totals['transfer_in'] }}</b></td>
+                                    <td><b>{{ $totals['quantity'] }}</b></td>
                                     <td><b>{{ $totals['sold'] }}</b></td>
                                     <td><b>{{ $totals['purchased'] }}</b></td>
                                     <td><b>{{ $totals['defected'] }}</b></td>
-                                    <td><b>{{ $totals['transfer_out'] }}</b></td>
+                                    <td><b>{{ $totals['quantity'] }}</b></td>
                                     <td><b>{{ round($totals['profit'], 2) }}</b></td>
                                     <td><b>{{ round($totals['loss'], 2) }}</b></td>
                                    
