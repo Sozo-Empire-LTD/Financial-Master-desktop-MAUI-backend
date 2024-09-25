@@ -150,7 +150,7 @@ class StockController extends Controller
         $data['start'] = $request->start ? Carbon::parse($request->start)->startOfDay() : Carbon::now()->subWeek()->startOfDay();
         $data['end'] = $request->end ? Carbon::parse($request->end)->endOfDay() : Carbon::now()->endOfDay();
         $data['business'] = $request->get('business', [get_b()]);
-        
+        $date = $request->get('date', date('Y-m-d'));
         $businessIds = $request->get('business', [get_b()]);
     
         // Prepare title based on sorting
@@ -189,7 +189,7 @@ class StockController extends Controller
                 'end' => $data['end'],
                 'business' => $businessIds
             ]);
-            
+    
         // Initialize totals
         $totals = [
             'quantity' => 0,
