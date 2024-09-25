@@ -191,7 +191,7 @@ Route::name('user.')->group(function () {
                     Route::get('/create', 'createPurchaseOrder')->name('purchase_order_create');
                     Route::get('/store', 'storePurchaseOrder')->name('purchase_order_store');
                     Route::get('/view/all', 'allPurchaseOrders')->name('purchase_order.all');
-                    Route::get('stock_range', 'stock_range')->name('stock_range');
+                    
                 });
 
                 Route::get('stock/vendor/purchase_order/purchase/{purchase_order_id}', [PurchaseOrderController::class, 'purchaseOrderPurchase'])->name('purchase_order_purchase');
@@ -383,4 +383,9 @@ Route::controller(ReportController::class)->group(function () {
     Route::get('report/general', 'general')->name('user.general_report');
     Route::get('report/valuation', 'valuation')->name('user.valuation_report');
     Route::get('report/category', 'category')->name('user.category_report');
+});
+
+Route::controller(StockController::class)->group(function () {
+
+    Route::get('stock_range', 'stock_range')->name('user.shop.stock_range');
 });
