@@ -183,17 +183,7 @@ class StockController extends Controller
                         ->groupBy('product_id');
                 }
             ])
-            ->where(function ($query) use ($data) {
-                $query->whereHas('sale', function ($q) use ($data) {
-                    $q->whereBetween('created_at', [$data['start'], $data['end']]);
-                })
-                ->orWhereHas('purchase', function ($q) use ($data) {
-                    $q->whereBetween('created_at', [$data['start'], $data['end']]);
-                })
-                ->orWhereHas('defect', function ($q) use ($data) {
-                    $q->whereBetween('created_at', [$data['start'], $data['end']]);
-                });
-            })
+            
             ->paginate($perPage, ['*'], 'page', $page)
             ->appends([
                 'date' => $date,
