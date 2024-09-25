@@ -164,22 +164,36 @@ class StockController extends Controller
         // Fetch products with sales, purchases, and defects pre-aggregated
         $products = Product::whereIn('shop_id', $businessIds)
             ->with([
-                'sale' => function ($query) use ($date) {
+                'sale' => function ($query) use ($data) {
                     $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * price) as total_amount')
-                        ->whereDate('created_at', '<=', $date)
+                        ->whereDate('created_at', '<=', $data['end'])
+                        ->whereDate('created_at', '>=',  $data['start'])
                         ->groupBy('product_id');
                 },
-                'purchase' => function ($query) use ($date) {
+                'purchase' => function ($query) use ($data) {
                     $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * price) as total_amount')
-                        ->whereDate('created_at', '<=', $date)
+                        ->whereDate('created_at', '<=', $data['end'])
+                        ->whereDate('created_at', '>=',  $data['start'])
                         ->groupBy('product_id');
                 },
-                'defect' => function ($query) use ($date) {
+                'defect' => function ($query) use ($data) {
                     $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * amount) as total_amount')
-                        ->whereDate('created_at', '<=', $date)
+                        ->whereDate('created_at', '<=', $data['end'])
+                        ->whereDate('created_at', '>=',  $data['start'])
                         ->groupBy('product_id');
                 }
             ])
+            ->where(function ($query) use ($data) {
+            $query->whereHas('sale', function ($q) use ($data) {
+                $q->whereBetween('created_at', [$data['start'], $data['end']]);
+            })
+            ->orWhereHas('purchase', function ($q) use ($data) {
+                $q->whereBetween('created_at', [$data['start'], $data['end']]);
+            })
+            ->orWhereHas('defect', function ($q) use ($data) {
+                $q->whereBetween('created_at', [$data['start'], $data['end']]);
+            });
+        });
             ->paginate($perPage, ['*'], 'page', $page)
             ->appends([
                 'date' => $date,
