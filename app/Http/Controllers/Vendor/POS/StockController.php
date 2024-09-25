@@ -193,7 +193,7 @@ class StockController extends Controller
             ->orWhereHas('defect', function ($q) use ($data) {
                 $q->whereBetween('created_at', [$data['start'], $data['end']]);
             });
-        });
+        })
             ->paginate($perPage, ['*'], 'page', $page)
             ->appends([
                 'date' => $date,
