@@ -164,26 +164,22 @@ class StockController extends Controller
         // Fetch products with sales, purchases, and defects pre-aggregated
         $products = Product::whereIn('shop_id', $businessIds)
             ->with([
-                'sale' => function ($query) use ($data) {
+                'sale' => function ($query) use ($date) {
                     $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * price) as total_amount')
-                        ->whereDate('created_at', '<=', $data['end'])
-                        ->whereDate('created_at', '>=',  $data['start'])
+                        ->whereDate('created_at', '<=', $date)
                         ->groupBy('product_id');
                 },
-                'purchase' => function ($query) use ($data) {
+                'purchase' => function ($query) use ($date) {
                     $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * price) as total_amount')
-                        ->whereDate('created_at', '<=', $data['end'])
-                        ->whereDate('created_at', '>=',  $data['start'])
+                        ->whereDate('created_at', '<=', $date)
                         ->groupBy('product_id');
                 },
-                'defect' => function ($query) use ($data) {
+                'defect' => function ($query) use ($date) {
                     $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * amount) as total_amount')
-                        ->whereDate('created_at', '<=', $data['end'])
-                        ->whereDate('created_at', '>=',  $data['start'])
+                        ->whereDate('created_at', '<=', $date)
                         ->groupBy('product_id');
                 }
             ])
-            
             ->paginate($perPage, ['*'], 'page', $page)
             ->appends([
                 'date' => $date,
