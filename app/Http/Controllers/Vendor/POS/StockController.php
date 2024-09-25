@@ -147,10 +147,8 @@ class StockController extends Controller
     public function stock_range(Request $request)
     {
         // Initialize date and fetch business IDs
-       
-        $data['start'] = $request->start ? Carbon::parse($request->start)->startOfDay() : Carbon::now()->subWeek()->startOfDay();
-    $data['end'] = $request->end ? Carbon::parse($request->end)->endOfDay() : Carbon::now()->endOfDay();
-
+        $data['start'] = $request->start ?? date('Y-m-d');
+        $data['end'] = $request->end ?? date('Y-m-d');
         $data['business'] = $request->get('business', [get_b()]);
         $date = $request->get('date', date('Y-m-d'));
         $businessIds = $request->get('business', [get_b()]);
@@ -165,34 +163,23 @@ class StockController extends Controller
     
         // Fetch products with sales, purchases, and defects pre-aggregated
         $products = Product::whereIn('shop_id', $businessIds)
-        ->with([
-            'sale' => function ($query) use ($date) {
-                $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * price) as total_amount')
-                    ->whereDate('created_at', '<=', $date)
-                    ->groupBy('product_id');
-            },
-            'purchase' => function ($query) use ($date) {
-                $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * price) as total_amount')
-                    ->whereDate('created_at', '<=', $date)
-                    ->groupBy('product_id');
-            },
-            'defect' => function ($query) use ($date) {
-                $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * amount) as total_amount')
-                    ->whereDate('created_at', '<=', $date)
-                    ->groupBy('product_id');
-            }
-        ])
-            ->where(function ($query) use ($data) {
-                $query->whereHas('sale', function ($q) use ($data) {
-                    $q->whereBetween('created_at', [$data['start'], $data['end']]);
-                })
-                ->orWhereHas('purchase', function ($q) use ($data) {
-                    $q->whereBetween('created_at', [$data['start'], $data['end']]);
-                })
-                ->orWhereHas('defect', function ($q) use ($data) {
-                    $q->whereBetween('created_at', [$data['start'], $data['end']]);
-                });
-            })
+            ->with([
+                'sale' => function ($query) use ($data) {
+                    $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * price) as total_amount')
+                        ->whereBetween('created_at', [$data['start'], $data['end']])
+                        ->groupBy('product_id');
+                },
+                'purchase' => function ($query) use ($data) {
+                    $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * price) as total_amount')
+                        ->whereBetween('created_at', [$data['start'], $data['end']])
+                        ->groupBy('product_id');
+                },
+                'defect' => function ($query) use ($data) {
+                    $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * amount) as total_amount')
+                        ->whereBetween('created_at', [$data['start'], $data['end']])
+                        ->groupBy('product_id');
+                }
+            ])
             ->paginate($perPage, ['*'], 'page', $page)
             ->appends([
                 'date' => $date,
@@ -254,8 +241,8 @@ class StockController extends Controller
     
         // Pass processed products and totals to the view
         return view('vendor.shop.range_stock', [
-            'start' => $data['start']->format('Y-m-d'), 
-            'end' => $data['end']->format('Y-m-d'),
+            'start' => $data['start'],
+            'end' => $data['end'],
             'business' => $data['business'],
             'title' => $data['title'],
             'products' => $products, // Use paginated products
