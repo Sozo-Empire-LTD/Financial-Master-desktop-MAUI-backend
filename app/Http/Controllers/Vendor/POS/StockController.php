@@ -185,8 +185,8 @@ class StockController extends Controller
             ])
             ->paginate($perPage, ['*'], 'page', $page)
             ->appends([
-                'start' => $data['start'],
-                'end' => $data['end'],
+                'start' => $data['start']->format('Y-m-d'),
+                'end' => $data['end']->format('Y-m-d'),
                 'business' => $businessIds
             ]);
     
