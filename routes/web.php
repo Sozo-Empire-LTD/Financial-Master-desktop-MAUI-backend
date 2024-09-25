@@ -387,5 +387,5 @@ Route::controller(ReportController::class)->group(function () {
 
 Route::controller(StockController::class)->group(function () {
 
-    Route::get('stock_range', 'stock_range')->name('user.shop.stock_range');
+    Route::get('report/stock_range', 'stock_range')->name('user.shop.stock_range');
 });
