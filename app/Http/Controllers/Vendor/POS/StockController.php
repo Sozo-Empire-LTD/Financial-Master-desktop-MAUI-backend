@@ -149,34 +149,46 @@ class StockController extends Controller
         // Initialize date and fetch business IDs
         $data['start'] = $request->start ?? date('Y-m-d');
         $data['end'] = $request->end ?? date('Y-m-d');
-        $data['business'] = $request->business ?? [get_b()]; // Default to current business ID
+        $data['business'] =$request->get('business', [get_b()]);
     
         // Prepare title based on sorting
-        $data['title'] = 'Date Range Report ' . ($request->sort ? 'sorted by ' : '') . $request->sort;
+        $data['title'] = 'Date Range Report ';
     
         // Define pagination parameters
-        $perPage = 50;
+        $perPage = 20;
         $page = $request->get('page', 1); // Default to the first page
     
         // Fetch products with sales, purchases, and defects pre-aggregated
         $productsQuery = Product::whereIn('shop_id', $data['business'])
-            ->with([
-                'sale' => function ($query) use ($data) {
-                    $query->selectRaw('product_id, sum(quantity) as total_quantity')
-                        ->whereBetween('created_at', [$data['start'], $data['end']])
-                        ->groupBy('product_id');
-                },
-                'purchase' => function ($query) use ($data) {
-                    $query->selectRaw('product_id, sum(quantity) as total_quantity')
-                        ->whereBetween('created_at', [$data['start'], $data['end']])
-                        ->groupBy('product_id');
-                },
-                'defect' => function ($query) use ($data) {
-                    $query->selectRaw('product_id, sum(quantity) as total_quantity')
-                        ->whereBetween('created_at', [$data['start'], $data['end']])
-                        ->groupBy('product_id');
-                }
-            ]);
+        ->with([
+            'sale' => function ($query) use ($data) {
+                $query->selectRaw('product_id, sum(quantity) as total_quantity')
+                    ->whereBetween('created_at', [$data['start'], $data['end']])
+                    ->groupBy('product_id');
+            },
+            'purchase' => function ($query) use ($data) {
+                $query->selectRaw('product_id, sum(quantity) as total_quantity')
+                    ->whereBetween('created_at', [$data['start'], $data['end']])
+                    ->groupBy('product_id');
+            },
+            'defect' => function ($query) use ($data) {
+                $query->selectRaw('product_id, sum(quantity) as total_quantity')
+                    ->whereBetween('created_at', [$data['start'], $data['end']])
+                    ->groupBy('product_id');
+            }
+        ])
+        ->where(function ($query) use ($data) {
+            $query->whereHas('sale', function ($q) use ($data) {
+                $q->whereBetween('created_at', [$data['start'], $data['end']]);
+            })
+            ->orWhereHas('purchase', function ($q) use ($data) {
+                $q->whereBetween('created_at', [$data['start'], $data['end']]);
+            })
+            ->orWhereHas('defect', function ($q) use ($data) {
+                $q->whereBetween('created_at', [$data['start'], $data['end']]);
+            });
+        });
+    
     
         // Paginate the filtered products
         $products = $productsQuery->paginate($perPage, ['*'], 'page', $page);
@@ -198,7 +210,7 @@ class StockController extends Controller
         // Process products and update totals
         foreach ($products as $product) {
             $quantity = $product->C_quantity();
-            if ($quantity > 0) {
+         
                 $cp = CurrencyConverter::convert($product->cp());
                 $sp = CurrencyConverter::convert($product->sp());
     
@@ -213,8 +225,7 @@ class StockController extends Controller
                 $totals['sold'] += $salesQuantity;
                 $totals['purchased'] += $purchasesQuantity;
                 $totals['defected'] += $defectsQuantity;
-                $totals['valuation'] += $cp * $quantity;
-                $totals['selling_valuation'] += $sp * $quantity;
+              
                 $totals['profit'] += ($sp - $cp) * $salesQuantity;
                 $totals['loss'] += $cp * $defectsQuantity;
                 $totals['transfer_in'] += $transferInQuantity;
@@ -227,13 +238,12 @@ class StockController extends Controller
                 $product->quantity_sold = $salesQuantity;
                 $product->quantity_purchased = $purchasesQuantity;
                 $product->quantity_defected = $defectsQuantity;
-                $product->valuation_cost = $cp * $quantity;
-                $product->valuation_selling = $sp * $quantity;
+               
                 $product->transferIn = $transferInQuantity;
                 $product->transferOut = $transferOutQuantity;
                 $product->profit = ($sp - $cp) * $salesQuantity;
                 $product->loss = $cp * $defectsQuantity;
-            }
+            
         }
     
         // Pass processed products and totals to the view
