@@ -26,7 +26,7 @@ const filesToCache = [
 
     //reports routes
     "/pos/stock",
-    "/pos/stock/vendor/purchase_order/stock_range",
+    "/report/stock_range",
     "/report/valuation",
     "/report/income",
     "/report/expenses",
