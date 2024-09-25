@@ -147,8 +147,8 @@ class StockController extends Controller
     public function stock_range(Request $request)
     {
         // Initialize date and fetch business IDs
-        $data['start'] = $request->start ? Carbon::parse($request->start)->startOfDay() : Carbon::now()->subWeek()->startOfDay();
-        $data['end'] = $request->end ? Carbon::parse($request->end)->endOfDay() : Carbon::now()->endOfDay();
+        $data['start'] = $request->start ?? date('Y-m-d');
+        $data['end'] = $request->end ?? date('Y-m-d');
         $data['business'] = $request->get('business', [get_b()]);
         $date = $request->get('date', date('Y-m-d'));
         $businessIds = $request->get('business', [get_b()]);
@@ -241,8 +241,8 @@ class StockController extends Controller
     
         // Pass processed products and totals to the view
         return view('vendor.shop.range_stock', [
-            'start' => $data['start']->format('Y-m-d'), // Format it for date input fields
-            'end' => $data['end']->format('Y-m-d'),
+            'start' => $data['start'],
+            'end' => $data['end'],
             'business' => $data['business'],
             'title' => $data['title'],
             'products' => $products, // Use paginated products
