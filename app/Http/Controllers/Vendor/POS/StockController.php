@@ -203,8 +203,7 @@ class StockController extends Controller
             'selling_valuation' => 0,
             'profit' => 0,
             'loss' => 0,
-            'transfer_in' => 0,
-            'transfer_out' => 0,
+           
         ];
     
         // Process products and update totals
@@ -217,8 +216,7 @@ class StockController extends Controller
                 $salesQuantity = $product->sale->sum('total_quantity');
                 $purchasesQuantity = $product->purchase->sum('total_quantity');
                 $defectsQuantity = $product->defect->sum('total_quantity');
-                $transferOutQuantity = $product->transferOutDates($data['start'], $data['end']);
-                $transferInQuantity = $product->transferInDates($data['start'], $data['end']);
+              
     
                 // Update totals
                 $totals['quantity'] += $quantity;
@@ -228,8 +226,7 @@ class StockController extends Controller
               
                 $totals['profit'] += ($sp - $cp) * $salesQuantity;
                 $totals['loss'] += $cp * $defectsQuantity;
-                $totals['transfer_in'] += $transferInQuantity;
-                $totals['transfer_out'] += $transferOutQuantity;
+               
     
                 // Attach calculated data to each product
                 $product->average_cp = $cp;
@@ -238,9 +235,7 @@ class StockController extends Controller
                 $product->quantity_sold = $salesQuantity;
                 $product->quantity_purchased = $purchasesQuantity;
                 $product->quantity_defected = $defectsQuantity;
-               
-                $product->transferIn = $transferInQuantity;
-                $product->transferOut = $transferOutQuantity;
+              
                 $product->profit = ($sp - $cp) * $salesQuantity;
                 $product->loss = $cp * $defectsQuantity;
             
