@@ -147,8 +147,8 @@ class StockController extends Controller
     public function stock_range(Request $request)
     {
         // Initialize date and fetch business IDs
-        $data['start'] = $request->start ?? date('Y-m-d');
-        $data['end'] = $request->end ?? date('Y-m-d');
+        $data['start'] = $request->start ? Carbon::parse($request->start)->startOfDay() : Carbon::now()->subWeek()->startOfDay();
+        $data['end'] = $request->end ? Carbon::parse($request->end)->endOfDay() : Carbon::now()->endOfDay();
         $data['business'] = $request->get('business', [get_b()]);
         $date = $request->get('date', date('Y-m-d'));
         $businessIds = $request->get('business', [get_b()]);
@@ -166,20 +166,34 @@ class StockController extends Controller
             ->with([
                 'sale' => function ($query) use ($data) {
                     $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * price) as total_amount')
-                        ->whereBetween('created_at', [$data['start'], $data['end']])
+                        ->whereDate('created_at', '<=', $data['end'])
+                        ->whereDate('created_at', '>=',  $data['start'])
                         ->groupBy('product_id');
                 },
                 'purchase' => function ($query) use ($data) {
                     $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * price) as total_amount')
-                        ->whereBetween('created_at', [$data['start'], $data['end']])
+                        ->whereDate('created_at', '<=', $data['end'])
+                        ->whereDate('created_at', '>=',  $data['start'])
                         ->groupBy('product_id');
                 },
                 'defect' => function ($query) use ($data) {
                     $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * amount) as total_amount')
-                        ->whereBetween('created_at', [$data['start'], $data['end']])
+                        ->whereDate('created_at', '<=', $data['end'])
+                        ->whereDate('created_at', '>=',  $data['start'])
                         ->groupBy('product_id');
                 }
             ])
+            ->where(function ($query) use ($data) {
+                $query->whereHas('sale', function ($q) use ($data) {
+                    $q->whereBetween('created_at', [$data['start'], $data['end']]);
+                })
+                ->orWhereHas('purchase', function ($q) use ($data) {
+                    $q->whereBetween('created_at', [$data['start'], $data['end']]);
+                })
+                ->orWhereHas('defect', function ($q) use ($data) {
+                    $q->whereBetween('created_at', [$data['start'], $data['end']]);
+                });
+            })
             ->paginate($perPage, ['*'], 'page', $page)
             ->appends([
                 'date' => $date,
@@ -241,8 +255,8 @@ class StockController extends Controller
     
         // Pass processed products and totals to the view
         return view('vendor.shop.range_stock', [
-            'start' => $data['start'],
-            'end' => $data['end'],
+            'start' => $data['start']->format('Y-m-d'), // Format it for date input fields
+            'end' => $data['end']->format('Y-m-d'),
             'business' => $data['business'],
             'title' => $data['title'],
             'products' => $products, // Use paginated products
