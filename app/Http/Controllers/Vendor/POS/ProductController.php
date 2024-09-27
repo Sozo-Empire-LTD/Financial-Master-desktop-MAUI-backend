@@ -653,7 +653,7 @@ class ProductController extends Controller
                 session()->flash('error', 'Cannot delete this product, it has some saved transactions');
             }
         } else {
-            if ($user->hasPermissions(get_b(), 'delete_product')) {
+            if ($user->hasPermissions(get_b(), 'delete_products')) {
                 $item->delete();
                 session()->flash('success', 'Product soft deleted successfully');
             } else {
@@ -666,7 +666,10 @@ class ProductController extends Controller
 
     public function restoreProduct()
     {
-        $trashedProducts = Product::onlyTrashed()->get();
+        $trashedProducts = Product::onlyTrashed()
+        ->where('shop_id', get_b())
+        ->get();
+    
         $data['title'] = 'Restore Products';
         $data['products'] = $trashedProducts;
 
