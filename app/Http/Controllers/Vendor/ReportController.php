@@ -795,6 +795,7 @@ class ReportController extends Controller
             $product->valuation_cost = $cp * $quantity;
             $product->valuation_selling = $sp * $quantity;
         }
+        $currencyCode = CurrencyConverter::getCurrencyCode();
     
         // Pass processed products and totals to the view
         return view('vendor.report.valuation', [
@@ -803,6 +804,7 @@ class ReportController extends Controller
             'title' => $title,
             'products' => $products,
             'totals' => $totals,
+            'currencyCode' => $currencyCode,
         ]);
     }
     
