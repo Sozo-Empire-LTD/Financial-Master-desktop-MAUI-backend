@@ -58,6 +58,7 @@
                                         <th>@lang('general.Expense Title')</th>
                                         <th>@lang('general.Expense Description')</th>
                                         <th style="width: 20%">@lang('general.Amount')</th>
+                                        <th>@lang('general.Expense Image')</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -67,6 +68,14 @@
                                         <td>{{ $expense->title }}</td>
                                         <td>{{ $expense->comment }}</td>
                                         <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($expense->amount )}}</td>
+                                        <td>  @if($expense->image)
+                                                <a href="{{ asset('storage/' . $expense->image) }}" target="_blank">
+                                                    <img src="{{ asset('storage/' . $expense->image) }}" alt="Expense Image" style="max-width: 100px; height: auto; cursor: pointer;">
+                                                </a>
+                                            @else
+                                                <p>No image available</p>
+                                            @endif
+                                        </td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -150,6 +159,8 @@
                                 <label for="example-textarea">Note/Comment</label>
                                 <textarea class="form-control" name="comment" id="example-textarea" rows="5">{{ old('comment', $expense->comment) }}</textarea>
                             </div>
+                            
+
                         </div>
 
                         <div class="col-lg-12 col-md-12 text-center">

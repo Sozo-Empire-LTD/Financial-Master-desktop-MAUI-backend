@@ -55,6 +55,7 @@
                                         <th>@lang('general.Income Title')</th>
                                         <th>@lang('general.Income Description')</th>
                                         <th style="width: 20%">@lang('general.Amount')</th>
+                                        <th>@lang('general.Income Image')</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -64,6 +65,15 @@
                                         <td>{{ $income->title }}</td>
                                         <td> {{ $income->comment }} </td>
                                         <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ round(App\Helpers\CurrencyConverter::convert($income->amount), 2) }}</td>
+                                      
+                                        <td>  @if($income->image)
+                                                <a href="{{ asset('storage/' . $income->image) }}" target="_blank">
+                                                    <img src="{{ asset('storage/' . $income->image) }}" alt="Income Image" style="max-width: 100px; height: auto; cursor: pointer;">
+                                                </a>
+                                            @else
+                                                <p>No image available</p>
+                                            @endif
+                                        </td>
                                     </tr>
                                 </tbody>
                             </table>
