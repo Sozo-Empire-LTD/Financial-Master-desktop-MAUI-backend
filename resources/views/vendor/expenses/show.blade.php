@@ -55,7 +55,7 @@
                                     <tr>
                                         <th style="width: 10%">#</th>
                                         <th>@lang('general.Expense Category')</th>
-                                        <th>@lang('general.Expense Title')</th>
+                                    <th>@lang('general.Expense Title')</th>
                                         <th>@lang('general.Expense Description')</th>
                                         <th style="width: 20%">@lang('general.Amount')</th>
                                         <th>@lang('general.Expense Image')</th>
