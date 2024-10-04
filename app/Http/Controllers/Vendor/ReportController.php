@@ -187,7 +187,7 @@ class ReportController extends Controller
         }
 
         // Apply pagination and retrieve the filtered incomes
-        $data['value1'] = $this->net_sales2(Carbon::now());
+        $data['value1'] = $this->net_income2(Carbon::now()) + $this->net_sales2(Carbon::now()) ;
 
         $data['currencyCode'] = CurrencyConverter::getCurrencyCode();
         $data['netSales'] = CurrencyConverter::convert(net_sales(get_b()));
@@ -422,6 +422,26 @@ class ReportController extends Controller
             return 0;
         }
     }
+
+   
+
+    public function net_income2($date)
+    {
+        Log::debug($date);
+        $business = Business::find(get_b());
+        
+        if ($business) {
+            // Fetch total income from the Income table based on the business ID and date
+            $total_income = Income::where('business_id', $business->id)
+                ->whereDate('created_at', $date)
+                ->sum('amount');
+
+            return $total_income; // Return the total income
+        } else {
+            return 0; // Return 0 if the business is not found
+        }
+    }
+
 
     public function net_transfer_in1($date, $now)
     {
@@ -866,7 +886,7 @@ class ReportController extends Controller
             // Bulk query to get sales, purchases, and defects for the products
             $salesData = SalesProduct::whereIn('product_id', $productIds)
                 ->whereDate('created_at', $date)
-                ->selectRaw('product_id, COUNT(*) as sales_count, AVG(price) as avg_price')
+                ->selectRaw('product_id, COUNT(*) as sales_count, AVG(price) as avg_price, SUM(price) as sum_price')
                 ->groupBy('product_id')
                 ->get()->keyBy('product_id');
     
@@ -888,6 +908,7 @@ class ReportController extends Controller
                 $product->number_of_sales = optional($salesData->get($product->id))->sales_count ?? 0;
                 $product->number_of_purchases = optional($purchasesData->get($product->id))->purchase_count ?? 0;
                 $product->number_of_defects = optional($defectsData->get($product->id))->defects_count ?? 0;
+                $product->num_sum_price = optional($salesData->get($product->id))->sum_price ?? 0;
     
                 return $product;
             });
@@ -896,12 +917,14 @@ class ReportController extends Controller
             $totalSold = $products->sum('number_of_sales');
             $totalPurchased = $products->sum('number_of_purchases');
             $totalDefects = $products->sum('number_of_defects');
+            $totalAmount = $products->sum('num_sum_price');
     
             return [
                 'products' => $products,
                 'totalSold' => $totalSold,
                 'totalPurchased' => $totalPurchased,
                 'totalDefects' => $totalDefects,
+                'totalAmount' => $totalAmount,
             ];
         };
     
@@ -921,12 +944,17 @@ class ReportController extends Controller
             'totalSoldMorning' => $morningData['totalSold'],
             'totalPurchasedMorning' => $morningData['totalPurchased'],
             'totalDefectsMorning' => $morningData['totalDefects'],
+            'totalAmountMorning' => $morningData['totalAmount'],
+
             'totalSoldAfternoon' => $afternoonData['totalSold'],
             'totalPurchasedAfternoon' => $afternoonData['totalPurchased'],
             'totalDefectsAfternoon' => $afternoonData['totalDefects'],
+            'totalAmountAfternoon' => $afternoonData['totalAmount'],
+
             'totalSoldNight' => $nightData['totalSold'],
             'totalPurchasedNight' => $nightData['totalPurchased'],
             'totalDefectsNight' => $nightData['totalDefects'],
+            'totalAmountNight' => $nightData['totalAmount'],
             'date' => $date,
             'title' => $title,
         ];
