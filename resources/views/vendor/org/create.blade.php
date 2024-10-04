@@ -44,6 +44,20 @@
                             <div class="form-group mb-3">
                                 <label for="address">Address*</label>
                                 <input type="text" name="address" id="address" value="{{old('address')}}" class="form-control">
+                               
+
+                            </div>
+
+                            <div class="form-group mb-3">
+                                 <select name="business_currency" class="custom-select  color-gray" style="color: gray;">
+                                    <option value="" selected disabled>Select Currency</option> <!-- Placeholder option -->
+                                    <option value="XAF">XAF</option>
+                                    <option value="NGN">NGN</option>
+                                    <option value="USD">USD</option>
+                                    <option value="EUR">EUR</option>
+                                    <!-- Add more currency options as needed -->
+                                </select>
+
                             </div>
 
                             <div class="form-row">
