@@ -49,9 +49,22 @@ class ProductController extends Controller
     {
         $search = $this->search;
 
-        $data['locationCategories'] = Category::where('business_id', get_b())
-        ->where('type', 'location')
-        ->get();
+        $locationCategories = Category::where('business_id', get_b())
+            ->where('type', 'location')
+            ->pluck('name', 'id')
+            ->map(function ($name, $id) {
+                return (object) ['id' => $id, 'name' => $name];
+            });
+
+        $productLocations = Product::where('shop_id', get_b())
+            ->whereNotNull('location')
+            ->pluck('location', 'id')
+            ->map(function ($location, $id) {
+                return (object) ['id' => $id, 'name' => $location];
+            });
+
+        $locationCategories = $locationCategories->merge($productLocations);
+        $data['locationCategories'] = $locationCategories;
 
         $baseProductsQuery = Business::find(get_b())->products()
             ->leftJoin('sales_product', 'products.id', '=', 'sales_product.product_id')
