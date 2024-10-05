@@ -45,6 +45,7 @@
                                 <th>@lang('general.Sold')</th>
                                 <th>@lang('general.Purchased')</th>
                                 <th>@lang('general.Defect')</th>
+                                <th>@lang('general.Amount')</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -57,6 +58,7 @@
                                     <td>{{ $product->number_of_sales }}</td>
                                     <td>{{ $product->number_of_purchases }}</td>
                                     <td>{{ $product->number_of_defects }}</td>
+                                    <td>{{ $product->num_sum_price}}</td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -66,6 +68,7 @@
                                 <th>{{ $totalSoldMorning }}</th>
                                 <th>{{ $totalPurchasedMorning }}</th>
                                 <th>{{ $totalDefectsMorning }}</th>
+                                <th>{{ $totalAmountMorning }}</th>
                             </tr>
                         </tfoot>
                     </table>
@@ -83,6 +86,7 @@
                                 <th>@lang('general.Sold')</th>
                                 <th>@lang('general.Purchased')</th>
                                 <th>@lang('general.Defect')</th>
+                                <th>@lang('general.Amount')</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -95,6 +99,7 @@
                                     <td>{{ $product->number_of_sales }}</td>
                                     <td>{{ $product->number_of_purchases }}</td>
                                     <td>{{ $product->number_of_defects }}</td>
+                                    <td>{{ $product->num_sum_price}}</td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -104,6 +109,7 @@
                                 <th>{{ $totalSoldAfternoon }}</th>
                                 <th>{{ $totalPurchasedAfternoon }}</th>
                                 <th>{{ $totalDefectsAfternoon }}</th>
+                                <th>{{ $totalAmountAfternoon }}</th>
                             </tr>
                         </tfoot>
                     </table>
@@ -121,6 +127,7 @@
                                 <th>@lang('general.Sold')</th>
                                 <th>@lang('general.Purchased')</th>
                                 <th>@lang('general.Defect')</th>
+                                <th>@lang('general.Amount')</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -133,6 +140,7 @@
                                     <td>{{ $product->number_of_sales }}</td>
                                     <td>{{ $product->number_of_purchases }}</td>
                                     <td>{{ $product->number_of_defects }}</td>
+                                    <td>{{ $product->num_sum_price}}</td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -153,6 +161,7 @@
                                 <th>{{ $totalSoldNight }}</th>
                                 <th>{{ $totalPurchasedNight }}</th>
                                 <th>{{ $totalDefectsNight }}</th>
+                                <th>{{ $totalAmountNight }}</th>
                             </tr>
                         </tfoot> 
                         

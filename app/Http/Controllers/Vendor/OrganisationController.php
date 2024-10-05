@@ -32,6 +32,7 @@ class OrganisationController extends Controller
         $this->validate($request, [
             'business_type' => 'required',
             'name' => 'required',
+            'business_currency' => 'required',
             'short_name' => 'nullable',
             'address' => 'required',
             'phone' => 'required',
@@ -57,6 +58,7 @@ class OrganisationController extends Controller
             $input = $request->all();
             $input['slug'] = str_replace('/', '', $slug);
             $input['logo'] = $image;
+            $input['previous_currency'] = $request->business_currency;
             $input['email'] = $request->email ? $request->email : \Auth::user()->email;
             $input['logged_by'] = \Auth::user()->id;
             $business = Business::create($input);

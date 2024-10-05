@@ -48,86 +48,127 @@ class ProductController extends Controller
     public function index(Request $request)
     {
         $search = $this->search;
-    
-        // Fetch and merge category and location names efficiently
+
         $locationCategories = Category::where('business_id', get_b())
             ->where('type', 'location')
             ->pluck('name', 'id')
             ->map(function ($name, $id) {
                 return (object) ['id' => $id, 'name' => $name];
             });
-    
+
         $productLocations = Product::where('shop_id', get_b())
             ->whereNotNull('location')
             ->pluck('location', 'id')
             ->map(function ($location, $id) {
                 return (object) ['id' => $id, 'name' => $location];
             });
-    
+
         $locationCategories = $locationCategories->merge($productLocations);
-    
+        $data['locationCategories'] = $locationCategories;
+
         $baseProductsQuery = Business::find(get_b())->products()
             ->leftJoin('sales_product', 'products.id', '=', 'sales_product.product_id')
-            ->selectRaw('products.*, COALESCE(SUM(sales_product.quantity), 0) AS total')
+            ->selectRaw('products.*, COALESCE(sum(sales_product.quantity),0) total')
             ->with('category')
             ->groupBy('products.id')
             ->orderBy('products.name');
-    
+
+        $baseProductsQuery = Business::find(get_b())->products()
+            ->leftJoin('sales_product', 'products.id', '=', 'sales_product.product_id')
+            ->selectRaw('products.*, COALESCE(sum(sales_product.quantity),0) total')
+            ->with('category')
+            ->groupBy('products.id')
+            ->orderBy('products.name');
+
         $filteredProductsQuery = clone $baseProductsQuery;
-    
+
+        // Step 1: Search by name, description, or category
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
-    
-            $filteredProductsQuery->where('products.name', 'like', '%' . $search['q'] . '%');
-    
+
             if ($request->has('sort')) {
                 $search['sort'] = $request->get('sort');
-    
+
                 switch ($search['sort']) {
                     case 'quantity':
-                        $filteredProductsQuery->orderBy('total', 'desc');
+                        // Modify the query for quantity sorting
+                        // $filteredProductsQuery = $filteredProductsQuery->where(function ($query) use ($search) {
+                        //     $query->where('products.name', 'like', '%' . $search['q'] . '%');
+                        // });
                         break;
-    
+
                     case 'price':
-                        $filteredProductsQuery->where('products.price', '=', $search['q']);
+                            // Modify the query for price sorting
+                            $filteredProductsQuery = $filteredProductsQuery->where(function ($query) use ($search) {
+                                $query->where('products.price', '=', $search['q']); // Use a single '=' for comparison
+                            });
+                            break;
+
+                        // Add more cases as needed for different sorting options
+
+                    default:
+                        // Default sorting if 'all' or an unsupported option is selected
+                        $filteredProductsQuery = $filteredProductsQuery->where(function ($query) use ($search) {
+                            $query->where('products.name', 'like', '%' . $search['q'] . '%');
+                        });
                         break;
                 }
             }
         }
-    
+
+        // Step 3: Filter by location
         if ($request->get('location')) {
             $search['location'] = $request->get('location');
-            $filteredProductsQuery->where('location', $search['location']);
+            $filteredProductsQuery = $filteredProductsQuery->where('location', $search['location']);
         }
-    
+
         if ($request->get('limit')) {
             $search['limit'] = $request->get('limit');
             Session::put('per_page', $request->limit);
         } else {
-            $search['limit'] = Session::get('per_page', 10); // Default to 10 if not set
+            if (!empty(Session::get('per_page'))) {
+                $search['limit'] = Session::get('per_page');
+            }
         }
-    
-        $categories = Category::whereIn('id', Product::where('shop_id', get_b())
+
+        $locations = $baseProductsQuery->pluck('location')->unique();
+
+        $categories_id = Product::where('shop_id', get_b())
             ->pluck('category_id')
-            ->unique()
-        )->pluck('name');
-    
+            ->unique();
+        $new_category = [];
+        $i = 0;
+        foreach ($categories_id as $id) {
+            $category[$i] = Category::where('id', $id)->first();
+            // dd( $category[$i]->name);
+            if ($category[$i]) {
+                array_push($new_category, $category[$i]->name);
+                $i++;
+            }
+        }
+        $categories = collect($new_category);
+
         if ($request->has('category')) {
             $search['category'] = $request->get('category');
-            $filteredProductsQuery->whereHas('category', function ($query) use ($search) {
-                $query->where('name', $search['category']);
-            });
+            $category = Category::where('name', $search['category'])->first();
+
+            if ($category) {
+                $categories_id = $category->id;
+                $filteredProductsQuery = $filteredProductsQuery->whereHas('category', function ($query) use ($search) {
+                    $query->where('name', $search['category']);
+                });
+            }
         }
-    
+
         $data['title'] = 'Products';
-        $data['locationCategories'] = $locationCategories;
         $data['products'] = $filteredProductsQuery->paginate($search['limit']);
-        $data['locations'] = $locationCategories->pluck('name')->unique();
+        $data['locations'] = Product::where('shop_id', get_b())->pluck('location')->unique();
         $data['search'] = $search;
         $data['categories'] = $categories;
-    
+
         return view('vendor.shop.product.index')->with($data);
     }
+
     
 
     /**
@@ -138,206 +179,214 @@ class ProductController extends Controller
     public function store(Request $request)
     {
         set_time_limit(0);
-        DB::beginTransaction();
-        $current_product = Product::where('shop_id', get_b())->count();
-        $business_max = Business::findOrFail(get_b())->max_product;
-
-        if ($request->action == 1) {
-            $file = $request->file('file');
-
-            // File Details
-            $extension = $file->getClientOriginalExtension();
-            $filename = 'Products.' . $extension;
-
-            // Valid File Extensions;
-            $valid_extension = ['csv', 'xls', 'xlsx'];
-
-            if (in_array(strtolower($extension), $valid_extension)) {
-                $collection = Excel::toArray(new ProductImport(), $file);
-
-                // $filePath = storage_path('app/files/' . $filename);
-                $file->move(storage_path('app/files'), $filename);
-
-                if ((count($collection) + $current_product) >= $business_max) {
-                    $request->session()->flash('error', __('code.Max Product Exceeded'));
-
-                    return redirect()->back()->withInput();
-                }
-                foreach ($collection[0] as $product) {
-              
-
-                    $price = 0;
-                    if ($product['cost_price']) {
-                        $price = $product['cost_price'];
-                    } else {
-                        $price = $product['price'];
+    
+        try {
+            DB::beginTransaction();
+            
+            // Fetching current product count
+            $current_product = Product::where('shop_id', get_b())->count();
+            $business_max = Business::findOrFail(get_b())->max_product;
+    
+            if ($request->action == 1) {
+                $file = $request->file('file');
+    
+                // File Details
+                $extension = $file->getClientOriginalExtension();
+                $filename = 'Products.' . $extension;
+    
+                // Valid File Extensions
+                $valid_extension = ['csv', 'xls', 'xlsx'];
+    
+                if (in_array(strtolower($extension), $valid_extension)) {
+                    $collection = Excel::toArray(new ProductImport(), $file);
+    
+                    // Move file to storage
+                    $file->move(storage_path('app/files'), $filename);
+    
+                    // Check if max products exceeded
+                    if ((count($collection) + $current_product) >= $business_max) {
+                        $request->session()->flash('error', __('code.Max Product Exceeded'));
+                        return redirect()->back()->withInput();
                     }
-
-                    // Check if product with the same name already exists
-                    $existingProduct = Product::where('name', $product['name'])
-                        ->where('shop_id', get_b())
-                        ->first();
-
-                    if ($existingProduct) {
-                        // Skip the product and log an error message
-                        Log::error("Product '{$product['name']}' already exists. Skipping...");
-                        continue;
-                    }
-
-                    $price = $product['price'];
-                    $date = new DateTime();
-                    $slug = Hash::make($product['name'] . $date->format('Y-m-d H:i:s'));
-
-                    $productMin = isset($product['min']) ? $product['min'] : 0;
-                    $productMax = isset($product['max']) ? $product['max'] : 1;
-
-                    $products = Product::create([
-                        'name' => $product['name'],
-                        'price' => round($product['price'], 2),
-                        'cost_price' => round($product['cost_price'], 2),
-                        'category_id' => getCategory($product['category_id']),
-                        'shop_id' => get_b(),
-                        'description' => $product['description'],
-                        'slug' => str_replace('/', '', $slug),
-                        'logged_by' => Auth::user()->id,
-                        'image' => $product['image'],
-                        'code' => $product['code'],
-                        'min' => $productMin,
-                        'signal' => $product['signal'],
-                        'max' => $productMax,
-                        'location' => $product['location'],
-                        // code, min, signal, max, location and category_id
-                        'created_at' => $request->date . ' 00:00:00',
-                    ]);
-
-                    ProductUnit::create([
-                        'product_id' => $products->id,
-                        'base_unit' => $request->filled('base_unit') ? $request->base_unit : 'pcs',
-                        'pcs_unit' => $request->filled('pcs_unit') ? $request->pcs_unit : 1,
-                        'kg_unit' => $request->filled('kg_unit') ? $request->kg_unit : 1,
-                        'box_unit' => $request->filled('box_unit') ? $request->box_unit : 1,
-                    ]);
-
-                    if ($product['quantity'] > 0) {
-                        $purchase = new Purchase();
-                        $purchase->slug = str_replace('/', '', Hash::make($request->name . $date->format('Y-m-d H:i:s')));
-                        $purchase->shop_id = get_b();
-                        $purchase->seller_id = Auth::user()->id;
-                        $purchase->amount = $price * $product['quantity'];
-                        if ($request->name) {
-                            $purchase->supplier = 'Import Products from Template';
+    
+                    foreach ($collection[0] as $product) {
+                        $price = $product['cost_price'] ?? $product['price'];
+    
+                        // Check for duplicate product name
+                        $existingProduct = Product::where('name', $product['name'])
+                            ->where('shop_id', get_b())
+                            ->first();
+    
+                        if ($existingProduct) {
+                            // Log the error and skip this product
+                            Log::error("Product '{$product['name']}' already exists. Skipping...");
+                            continue;
                         }
-
-                        if ($request->date) {
-                            $purchase->created_at = $request->date . ' 00:00:00';
-                        }
-                        $purchase->save();
-
-                        PurchaseProduct::create([
-                            'purchase_id' => $purchase->id,
-                            'product_id' => $products->id,
-                            'expires_on' => $product['expires_on'],
-                            'quantity' => $product['quantity'],
-                            'price' => $price,
+    
+                        $date = new DateTime();
+                        $slug = Hash::make($product['name'] . $date->format('Y-m-d H:i:s'));
+    
+                        // Create product
+                        $products = Product::create([
+                            'name' => $product['name'],
+                            'price' => round($product['price'], 2),
+                            'cost_price' => round($product['cost_price'], 2),
+                            'category_id' => getCategory($product['category_id']),
+                            'shop_id' => get_b(),
+                            'description' => $product['description'],
+                            'slug' => str_replace('/', '', $slug),
+                            'logged_by' => Auth::user()->id,
+                            'image' => $product['image'],
+                            'code' => $product['code'],
+                            'min' => $product['min'] ?? 0,
+                            'signal' => $product['signal'],
+                            'max' => $product['max'] ?? 1,
+                            'location' => $product['location'],
                             'created_at' => $request->date . ' 00:00:00',
                         ]);
+    
+                        // Create product unit
+                        ProductUnit::create([
+                            'product_id' => $products->id,
+                            'base_unit' => $request->filled('base_unit') ? $request->base_unit : 'pcs',
+                            'pcs_unit' => $request->filled('pcs_unit') ? $request->pcs_unit : 1,
+                            'kg_unit' => $request->filled('kg_unit') ? $request->kg_unit : 1,
+                            'box_unit' => $request->filled('box_unit') ? $request->box_unit : 1,
+                        ]);
+    
+                        // Handle purchase
+                        if ($product['quantity'] > 0) {
+                            $purchase = new Purchase();
+                            $purchase->slug = str_replace('/', '', Hash::make($request->name . $date->format('Y-m-d H:i:s')));
+                            $purchase->shop_id = get_b();
+                            $purchase->seller_id = Auth::user()->id;
+                            $purchase->amount = $price * $product['quantity'];
+                            $purchase->supplier = 'Import Products from Template';
+                            $purchase->created_at = $request->date . ' 00:00:00';
+                            $purchase->save();
+    
+                            PurchaseProduct::create([
+                                'purchase_id' => $purchase->id,
+                                'product_id' => $products->id,
+                                'expires_on' => $product['expires_on'],
+                                'quantity' => $product['quantity'],
+                                'price' => $price,
+                                'created_at' => $request->date . ' 00:00:00',
+                            ]);
+                        }
                     }
+    
+                    DB::commit();
+                    $request->session()->flash('success', 'Products imported successfully!');
+                    return redirect()->to(route('user.shop.products.index'));
+                } else {
+                    $request->session()->flash('error', 'Invalid File Extension.');
                 }
-                DB::commit();
-
-                return redirect()->to(route('user.shop.products.index'));
             } else {
-                Session::flash('error', 'Invalid File Extension.');
-            }
-        } else {
-            if (($current_product) >= $business_max) {
-                $request->session()->flash('error', __('code.Max Product Exceeded'));
-
-                return redirect()->back()->withInput();
-            }
-            if ($request->code) {
-                $product = Product::where('code', $request->code)->where('shop_id', get_b())->first();
-                if (!empty($product)) {
-                    $request->session()->flash('error', "Bar Code Belongs to {$product->name}");
-
+                // Manual product creation logic (without file)
+    
+                // Check if max products exceeded
+                if ($current_product >= $business_max) {
+                    $request->session()->flash('error', __('code.Max Product Exceeded'));
                     return redirect()->back()->withInput();
                 }
-            }
-
-            $products = Product::where('shop_id', get_b())->get();
-            $similarProduct = null;
-
-            foreach ($products as $existingProduct) {
-                $similarity = $this->calculateSimilarity($request->name, $existingProduct->name);
-
-                if ($similarity >= 70) { // Adjust the threshold as needed
-                    $similarProduct = $existingProduct;
-                    $similarityPercentage = $similarity;
-                    break;
+    
+                // Check if barcode already exists
+                if ($request->code) {
+                    $product = Product::where('code', $request->code)->where('shop_id', get_b())->first();
+                    if (!empty($product)) {
+                        $request->session()->flash('error', "Bar Code Belongs to {$product->name}");
+                        return redirect()->back()->withInput();
+                    }
                 }
+    
+                // Product name similarity check
+                $products = Product::where('shop_id', get_b())->get();
+                $similarProduct = null;
+    
+                foreach ($products as $existingProduct) {
+                    $similarity = $this->calculateSimilarity($request->name, $existingProduct->name);
+                    if ($similarity >= 70) {
+                        $similarProduct = $existingProduct;
+                        $similarityPercentage = $similarity;
+                        break;
+                    }
+                }
+    
+                if ($similarProduct) {
+                    // Store similar product info in session and redirect to confirmation page
+                    $request->session()->put('new_product_data', $request->all());
+                    $request->session()->put('similar_product', $similarProduct);
+                    $request->session()->put('similarity_percentage', $similarityPercentage);
+    
+                    return redirect()->route('product.confirmprod');
+                }
+    
+                // Product validation rules
+                $this->validate($request, [
+                    'name' => [
+                        'required',
+                        Rule::unique('products', 'name')
+                            ->where(function ($query) {
+                                return $query->where('shop_id', get_b())
+                                    ->whereNull('deleted_at');
+                            })
+                            ->ignore($request->id),
+                    ],
+                    'price' => 'required',
+                    'category' => 'required',
+                    'description' => 'nullable',
+                    'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,jpg|max:1024',
+                    // ... (other validation rules)
+                ]);
+    
+                // Prepare data for product creation
+                $date = new DateTime();
+                $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
+                $input = $request->all();
+                $input['slug'] = str_replace('/', '', $slug);
+                $input['logged_by'] = Auth::user()->id;
+                $input['shop_id'] = get_b();
+                $input['category_id'] = $request->category;
+                $input['min'] = $request->filled('min') ? $request->min : 0;
+                $input['max'] = $request->filled('max') ? $request->max : 1;
+                $input['location'] = $request->location;
+                $input['code'] = $request->code;
+                $input['signal'] = $request->signal;
+                $input['price'] = CurrencyConverter::invert($request->price);
+                $input['cost_price'] = CurrencyConverter::invert($request->cost_price);
+    
+                // Handle image upload
+                if ($request->file('image') != null) {
+                    $image = explode('/', $request->image->store('public/files'))[1];
+                    $input['image'] = $image;
+                }
+    
+                // Create product
+                $product = Product::create($input);
+    
+                // Create product unit
+                ProductUnit::create([
+                    'product_id' => $product->id,
+                    'base_unit' => $request->filled('base_unit') ? $request->base_unit : 'pcs',
+                    'pcs_unit' => $request->filled('pcs_unit') ? $request->pcs_unit : 1,
+                    'kg_unit' => $request->filled('kg_unit') ? $request->kg_unit : 1,
+                    'box_unit' => $request->filled('box_unit') ? $request->box_unit : 1,
+                ]);
+    
+                DB::commit();
+                $request->session()->flash('success', 'Product created successfully!');
+                return redirect()->to(route('user.shop.products.index'));
             }
-
-            if ($similarProduct) {
-                // Store the information in the session to be accessed after user confirmation
-                $request->session()->put('new_product_data', $request->all());
-                $request->session()->put('similar_product', $similarProduct);
-                $request->session()->put('similarity_percentage', $similarityPercentage);
-
-                // Redirect to a confirmation page
-                return redirect()->route('product.confirmprod');
-            }
-
-            $this->validate($request, [
-                'name' => [
-                    'required',
-                    Rule::unique('products', 'name')
-                        ->where(function ($query) {
-                            return $query->where('shop_id', get_b())
-                                ->whereNull('deleted_at');
-                        })
-                        ->ignore($request->id),
-                ],
-                'price' => 'required',
-                'category' => 'required',
-                'description' => 'nullable',
-                'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,jpg|max:1024',
-                // ... (other validation rules)
-            ]);
-
-            $date = new DateTime();
-            $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
-            $input = $request->all();
-            $input['slug'] = str_replace('/', '', $slug);
-            $input['logged_by'] = Auth::user()->id;
-            $input['shop_id'] = get_b();
-            $input['category_id'] = $request->category;
-            $input['min'] = $request->filled('min') ? $request->min : 0;
-            $input['max'] = $request->filled('max') ? $request->max : 1;
-            $input['location'] = $request->location;
-            $input['code'] = $request->code;
-            $input['signal'] = $request->signal;
-            $input['price'] = CurrencyConverter::invert($request->price);
-            $input['cost_price'] = CurrencyConverter::invert($request->cost_price);
-
-            if ($request->file('image') != null) {
-                $image = explode('/', $request->image->store('public/files'))[1];
-                $input['image'] = $image;
-            }
-
-            $product = Product::create($input);
-
-            ProductUnit::create([
-                'product_id' => $product->id,
-               'base_unit' => $request->filled('base_unit') ? $request->base_unit : 'pcs',
-                'pcs_unit' => $request->filled('pcs_unit') ? $request->pcs_unit : 1,
-                'kg_unit' => $request->filled('kg_unit') ? $request->kg_unit : 1,
-                'box_unit' => $request->filled('box_unit') ? $request->box_unit : 1,
-            ]);
-            DB::commit();
-
-            return redirect()->to(route('user.shop.products.index'))->with('success', 'Product created successfully');
+    
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error("Error creating product: " . $e->getMessage());
+            $request->session()->flash('error', 'An error occurred: ' . $e->getMessage());
+            return redirect()->back()->withInput();
         }
     }
+    
 
     public function calculateSimilarity($str1, $str2)
     {
@@ -653,7 +702,7 @@ class ProductController extends Controller
                 session()->flash('error', 'Cannot delete this product, it has some saved transactions');
             }
         } else {
-            if ($user->hasPermissions(get_b(), 'delete_product')) {
+            if ($user->hasPermissions(get_b(), 'delete_products')) {
                 $item->delete();
                 session()->flash('success', 'Product soft deleted successfully');
             } else {
@@ -666,7 +715,10 @@ class ProductController extends Controller
 
     public function restoreProduct()
     {
-        $trashedProducts = Product::onlyTrashed()->get();
+        $trashedProducts = Product::onlyTrashed()
+        ->where('shop_id', get_b())
+        ->get();
+    
         $data['title'] = 'Restore Products';
         $data['products'] = $trashedProducts;
 

@@ -4,6 +4,7 @@ use App\BusinessAllow;
 use App\Product;
 use App\ProductPromotion;
 use Carbon\Carbon;
+use App\Helpers\CurrencyConverter;
 use Illuminate\Support\Facades\Session;
 
 if (!function_exists('get_b')) {
@@ -17,6 +18,63 @@ if (!function_exists('get_b')) {
         }
     }
 }
+
+// In app/helpers.php
+
+if (!function_exists('getValuationTotals')) {
+    /**
+     * Get the valuation totals (cost and selling) for products for the given businesses.
+     *
+     * @param array $businessIds
+     * @param string $date
+     * @return array
+     */
+    function getValuationTotals(array $businessIds, string $date = null)
+    {
+        // If no date is provided, use today's date
+        $date = $date ?? date('Y-m-d');
+
+        // Initialize totals array
+        $totals = [
+            'valuation_cost' => 0,
+            'valuation_selling' => 0,
+        ];
+
+        // Fetch products for the provided business IDs
+        Product::whereIn('shop_id', $businessIds)
+            ->with([
+                'sale' => function ($query) use ($date) {
+                    $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * price) as total_amount')
+                        ->whereDate('created_at', '<=', $date)
+                        ->groupBy('product_id');
+                },
+                'purchase' => function ($query) use ($date) {
+                    $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * price) as total_amount')
+                        ->whereDate('created_at', '<=', $date)
+                        ->groupBy('product_id');
+                },
+                'defect' => function ($query) use ($date) {
+                    $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * amount) as total_amount')
+                        ->whereDate('created_at', '<=', $date)
+                        ->groupBy('product_id');
+                }
+            ])
+            ->get()
+            ->each(function ($product) use (&$totals) {
+                // Calculate CP, SP, and quantities
+                $cp = CurrencyConverter::convert($product->cp());
+                $sp = CurrencyConverter::convert($product->sp());
+                $quantity = $product->C_quantity();
+
+                // Update totals
+                $totals['valuation_cost'] += $cp * $quantity;
+                $totals['valuation_selling'] += $sp * $quantity;
+            });
+
+        return $totals;
+    }
+}
+
 
 if (!function_exists('a_borrow')) {
     function a_borrow()
