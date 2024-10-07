@@ -61,6 +61,8 @@
                                                 @lang('general.Expenses Category')</option>
                                             <option {{ $search['type'] == 'product' ? 'selected' : '' }} value="product">
                                                 @lang('general.Product Category')</option>
+                                            <option {{ $search['type'] == 'location' ? 'selected' : '' }} value="location">
+                                                @lang('general.Location Category')</option>
                                         </select>
                                     </div>
                                     <div
@@ -78,6 +80,7 @@
                                 <tr>
                                     <th>SN</th>
                                     <th>@lang('general.Category Name')</th>
+                                    <th>@lang('general.Category Type')</th>
                                     {{-- @if (!request('type'))
                                         <th>@lang('general.Categories')</th>
                                     @endif --}}
@@ -104,6 +107,13 @@
                                                 @endforeach
                                             </td>
                                         @endif --}}
+                                        <td>
+                                            @if($category->parent == 1)
+                                                <b>Parent Category</b>
+                                            @else
+                                                Normal Category
+                                            @endif
+                                        </td>
                                         <td>
                                             {{ $category->description }}
                                         </td>

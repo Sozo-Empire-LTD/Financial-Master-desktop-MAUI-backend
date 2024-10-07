@@ -115,6 +115,39 @@ class CategoriesController extends Controller
         }
     }
 
+    public function storeParent(Request $request)
+    {
+        // Validate the request for parent category
+        $request->validate([
+            'categories.0.name' => 'required|unique:categories,name', // Validate the name is unique in the categories table
+            'categories.0.description' => 'nullable|string', // Description is optional
+        ], [
+            'categories.0.name.required' => 'Category name is required.',
+            'categories.0.name.unique' => 'This category name already exists. Please choose a different name.'
+        ]);
+
+        // Store the parent category
+        $categoryData = $request->categories[0];
+        
+        $category = Category::create([
+            'name' => $categoryData['name'],
+            'description' => $categoryData['description'],
+            'business_id' => get_b(), // Get the business ID dynamically
+            'category_id' => null, // Parent category (null indicates it's a root/parent category)
+            'slug' => str_replace('/', '', \Hash::make($categoryData['name'] . now())),
+            'type' => 'product', // Set a default type, or fetch dynamically if required
+            'parent' => 1,
+            'logged_by' => \Auth::user()->id, // Logged in user ID
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Parent category created successfully!',
+            'category' => $category
+        ], 201);
+    }
+
+
     public function edit(Request $request, $slug)
     {
         $data['category'] = Category::whereSlug($slug)->first();

@@ -15,7 +15,7 @@
                     </div>
                     <div class="form-group mb-3">
                         <label for="product-description"> Description</label>
-                        <textarea class="form-control"  name="description" id="product-description" rows="5" placeholder=>@lang("general.Please enter description")<>{{old('description', $category->description)}}</textarea>
+                        <textarea class="form-control"  name="description" id="product-description" rows="5" placeholder='@lang("general.Please enter description")'>{{old('description', $category->description)}}</textarea>
                     </div>
                 </div>
             </div>
