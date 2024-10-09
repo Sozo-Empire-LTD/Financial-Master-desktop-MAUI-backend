@@ -28,42 +28,64 @@ class CategoriesController extends Controller
 
     public function index(Request $request)
     {
-        $search = $this->search;
+        $search = $this->search;  // Initialize the search array
         $categories = [];
-
-        if (\request('type') == 'income') {
+    
+        // Determine which category type to fetch based on the 'type' filter
+        if ($request->get('type') == 'income') {
             $data['title'] = 'Income Categories';
             $categories = Business::find(get_b())->i_categories();
-        } elseif (\request('type') == 'expense') {
+        } elseif ($request->get('type') == 'expense') {
             $data['title'] = 'Expense Categories';
             $categories = Business::find(get_b())->x_categories();
-        } elseif (\request('type') == 'location') {
+        } elseif ($request->get('type') == 'location') {
             $data['title'] = 'Location Categories';
             $categories = Business::find(get_b())->l_categories();
         } else {
             $data['title'] = 'Product Categories';
             $categories = Business::find(get_b())->categories();
         }
-
+    
+        // Apply the search query filter ('q')
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
-            $categories = $categories->where('name', 'like', '%' . $search['q'] . '%')
-                ->orWhere('description', 'like', '%' . $search['q'] . '%')->orderBy('name');
+            $categories = $categories->where(function($query) use ($search) {
+                $query->where('name', 'like', '%' . $search['q'] . '%')
+                      ->orWhere('description', 'like', '%' . $search['q'] . '%');
+            });
         }
-
-        if ($request->get('limit')) {
-            $search['limit'] = $request->get('limit');
+    
+        // Apply the parent category filter ('parentcat')
+        if ($request->has('parentcat')) {  // Check if 'parentcat' exists in the request
+            $search['parentcat'] = $request->get('parentcat');
+            if ($search['parentcat'] == 'parentcat') {
+                $categories = $categories->where('parent', 1);  // Filter for parent categories
+            } elseif ($search['parentcat'] == 'normalcat') {
+                $categories = $categories->where('parent', 0);  // Filter for normal categories
+            }
+        } else {
+            $search['parentcat'] = '';  // Default value if 'parentcat' is not set
         }
-
+    
+        // Apply the 'type' filter (income, expense, product, etc.)
         if ($request->get('type')) {
             $search['type'] = $request->get('type');
         }
-
+    
+        // Apply the limit filter for pagination
+        if ($request->get('limit')) {
+            $search['limit'] = $request->get('limit');
+        } else {
+            $search['limit'] = 20;  // Default value if 'limit' is not set
+        }
+    
+        // Fetch filtered and paginated results
         $data['categories'] = $categories->paginate($search['limit']);
         $data['search'] = $search;
-
+    
         return view('vendor.shop.category.index')->with($data);
     }
+    
 
     public function store(Request $request)
     {
@@ -135,7 +157,7 @@ class CategoriesController extends Controller
             'business_id' => get_b(), // Get the business ID dynamically
             'category_id' => null, // Parent category (null indicates it's a root/parent category)
             'slug' => str_replace('/', '', \Hash::make($categoryData['name'] . now())),
-            'type' => 'product', // Set a default type, or fetch dynamically if required
+            'type' => $categoryData['type'] ? $categoryData['type'] : 'product', // Set a default type, or fetch dynamically if required
             'parent' => 1,
             'logged_by' => \Auth::user()->id, // Logged in user ID
         ]);
@@ -164,16 +186,29 @@ class CategoriesController extends Controller
         return view('vendor.shop.category.show')->with($data);
     }
 
-    public function create()
+    public function create(Request $request)
     {
         $cat_type = (\request('type'));
         $data['title'] = 'Create Category';
         $data['cat_type'] = $cat_type;
 
+        if ($request->get('type') == 'income') {
+            $data['title'] = 'Create Income Categories';
+            $categories = Business::find(get_b())->i_categories();
+        } elseif ($request->get('type') == 'expense') {
+            $data['title'] = 'Create Expense Categories';
+            $categories = Business::find(get_b())->x_categories();
+        } elseif ($request->get('type') == 'location') {
+            $data['title'] = 'Create Location Categories';
+            $categories = Business::find(get_b())->l_categories();
+        } else {
+            $data['title'] = 'Create Product Categories';
+            $categories = Business::find(get_b())->categories();
+        }
+
         // Retrieve unique category IDs associated with the current shop
-        $categories_id = Category::where('business_id', get_b())
-            ->pluck('id')
-            ->unique();
+        $categories_id = $categories->pluck('id')->unique();
+
 
         $new_category = [];
         foreach ($categories_id as $id) {
@@ -185,7 +220,7 @@ class CategoriesController extends Controller
         $categories = collect($new_category);
 
         $data['categories'] = $categories;
-
+        $data['cattype'] = $request->get('type');
         return view('vendor.shop.category.create')->with($data);
     }
 

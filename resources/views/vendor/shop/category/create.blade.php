@@ -28,7 +28,9 @@
                             <label for="category-description">Description</label>
                             <textarea class="form-control" id="category-description" name="category_description" rows="3"></textarea>
                         </div>
-                    </form>
+
+                        <input type="hidden" id="category-type" name="category_type" value="{{ $cattype }}">
+                        </form>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
@@ -67,6 +69,7 @@
        $('#saveParentCategoryBtn').on('click', function() {
         const categoryName = $('#category-name').val();
         const categoryDescription = $('#category-description').val();
+        const categoryType = $('#category-type').val();
         
         $.ajax({
             url: "{{ route('categories.storeparent') }}",
@@ -77,7 +80,8 @@
                     {
                         name: categoryName,
                         description: categoryDescription,
-                        parent: null // Or set to appropriate parent ID
+                        parent: null,// Or set to appropriate parent ID
+                        type: categoryType,
                     }
                 ]
             },

@@ -17,6 +17,7 @@ class Category extends Model
         'type',
         'logged_by',
         'category_id',
+        'parent',
     ];
 
     protected $with = ['parent'];
