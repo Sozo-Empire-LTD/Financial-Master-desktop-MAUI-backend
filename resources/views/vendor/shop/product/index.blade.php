@@ -94,7 +94,6 @@
                                         data-max-options="5" data-size="s" data-live-search-style="contains"
                                         data-width="fit" data-style="btn-white" class="custom-select m-3" name="location"
                                         id="status-select">
-                                        </option>
                                         
                                         <option {{ !isset($search['location']) ? 'selected' : '' }} value="">
                                             @lang('general.Select Location')</option>
