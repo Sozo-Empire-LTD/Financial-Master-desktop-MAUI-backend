@@ -44,29 +44,30 @@ class UserController extends Controller
         $data['title'] = 'Users';
         $search = $this->search;
         $users = new User();
-
-        if ($request->get('q')) {
-            $search['q'] = $request->get('q');
+    
+        // Use $request instead of \request()
+        if ($request->input('q')) {
+            $search['q'] = $request->input('q');
             $users = $users->where('firstname', 'like', '%' . $search['q'] . '%')
-                ->where('lastname', 'like', '%' . $search['q'] . '%');
+                           ->where('lastname', 'like', '%' . $search['q'] . '%');
         }
-
-        if ($request->get('limit')) {
-            $search['limit'] = $request->get('limit');
-        }
-
-        if (\request('role')) {
-            $role = Roles::whereSlug(\request('role'))->first();
+    
+        if ($request->input('role')) {
+            $role = Roles::whereSlug($request->input('role'))->first();
             $data['users'] = $role->users(get_b())->paginate(10);
-        } elseif (\request('permission')) {
-            $permission = Permission::whereSlug(\request('permission'))->first();
+        } elseif ($request->input('permission')) {
+            $permission = Permission::whereSlug($request->input('permission'))->first();
             $data['users'] = $permission->users(get_b())->paginate(10);
         } else {
             $data['users'] = Business::find(get_b())->members()->paginate(10);
         }
-
+    
+        // Pass $request to the view if needed
+        $data['request'] = $request;
+    
         return view('vendor.members.index')->with($data);
     }
+    
 
     public function roleindex()
     {
@@ -150,14 +151,23 @@ class UserController extends Controller
         $invitation->save();
 
         $data['title'] = 'Invitation Details';
+        $input = $request->all();
+    
+        // Prepare the data for the email
+        $data['email'] = $input['email'];
+        $data['role'] = $input['role'];
+        $data['message'] = $input['message'] ?? 'You are invited to join'; // Default message
         $data['invitation'] = $invitation;
-        if ($this->sendInvitation($request->email, $data)) {
-            $request->session()->flash('success', 'Invitation sent successfully');
-        } else {
-            $request->session()->flash('error', 'Network Error');
+        try {
+            // Send the invitation email
+            Mail::to($data['email'])->send(new Invitation($data)); // Pass the complete data
+    
+            // Set success message
+            return redirect()->back()->with('success', 'Invitation sent successfully');
+        } catch (\Exception $e) {
+            // Handle any errors during the email sending
+            return redirect()->back()->with('error', 'Failed to send invitation: ' . $e->getMessage());
         }
-
-        return redirect()->back();
     }
 
     public function showInv(Request $request, $slug)
@@ -316,40 +326,55 @@ class UserController extends Controller
 
     public function rolesStore(Request $request)
     {
+        // Validate the request
         $this->validate($request, [
-            'user_id' => 'required',
-            'role_id' => 'required',
+            'user_id' => 'required|exists:users,id',  // Ensure user exists
+            'role_id' => 'required|exists:roles,id',  // Ensure role exists
         ]);
-
+    
         $user = User::find($request->user_id);
-        if (!$user->hasRole(get_b(), 'admin')) {
+        \Log::info('Attempting to assign role to user', ['user' => $user, 'role_id' => $request->role_id]);
+    
+        if (!$user->hasRole(get_b(), 'admin')) {  // Check for admin role
             $role = Roles::find($request->role_id);
+            \Log::info('Role found:', ['role' => $role]);
+    
             \DB::beginTransaction();
             try {
                 if ($user == null || $role == null) {
-                    abort(404);
+                    \Log::error('User or Role not found');
+                    abort(404, 'User or Role not found');
                 }
-
+    
+                // Delete existing roles for the business
                 foreach ($user->roleR(get_b()) as $r) {
+                    \Log::info('Deleting role:', ['role' => $r]);
                     $r->delete();
                 }
+    
+                // Assign new role to the user for this business
                 \DB::table('business_users_role')->insert([
                     'role_id' => $role->id,
                     'user_id' => $user->id,
                     'business_id' => get_b(),
                 ]);
                 \DB::commit();
-                $request->session()->flash('success', $request->role . ' Role saved successfully');
+    
+                // Flash success message
+                $request->session()->flash('success', $role->name . ' Role saved successfully');
             } catch (\Exception $e) {
                 \DB::rollback();
-                $request->session()->flash('error', $e->getMessage());
+                \Log::error('Error saving role:', ['error' => $e->getMessage()]);
+                $request->session()->flash('error', 'Error: ' . $e->getMessage());
             }
         } else {
-            $request->session()->flash('error', 'Cannot Edit this Role');
+            \Log::warning('Attempt to edit admin role', ['user' => $user]);
+            $request->session()->flash('error', 'Cannot edit this role');
         }
-
+    
         return redirect()->back();
     }
+    
 
     public function business()
     {

@@ -389,6 +389,8 @@ Route::get('/getProductUnit/{id}', [ProductController::class, 'getProductUnit'])
 Route::get('product/confirmprod', [ProductController::class, 'confirmprod'])->name('product.confirmprod');
 Route::post('product/confirmprod', [ProductController::class, 'handleConfirmprod'])->name('product.handleConfirmprod');
 Route::post('sevice/recordService', [ServiceController::class, 'storerecordServ'])->name('services.recordserv');
+Route::post('categories/parent', [CategoriesController::class, 'storeParent'])->name('categories.storeparent');
+
 
 Route::controller(ReportController::class)->group(function () {
 

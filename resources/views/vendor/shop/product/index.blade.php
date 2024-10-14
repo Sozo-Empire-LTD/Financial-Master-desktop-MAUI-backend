@@ -94,21 +94,23 @@
                                         data-max-options="5" data-size="s" data-live-search-style="contains"
                                         data-width="fit" data-style="btn-white" class="custom-select m-3" name="location"
                                         id="status-select">
-                                        <option value=""
-                                            {{ isset($search['location']) && $search['location'] === '' ? 'selected' : '' }}>
-                                            @lang('general.Select Location')
-                                        </option>
+                                        
+                                        <option {{ !isset($search['location']) ? 'selected' : '' }} value="">
+                                            @lang('general.Select Location')</option>
+
                                         @foreach ($locationCategories as $location)
                                             @if ($location != null)
-                                                <option value="{{ $location->name }}"
-                                                    {{ isset($search['location']) && $search['location'] == $location->id ? 'selected' : '' }}>
+                                                <option 
+                                                    {{ isset($search['location']) && $search['location'] == $location->id ? 'selected' : '' }}
+                                                    value="{{ $location->id }}">
                                                     {{ $location->name }}
                                                 </option>
-                                                @endif
-                                            @endforeach
+                                            @endif
+                                        @endforeach
 
                                     </select>
                                 </div>
+
 
 
                                 <div class="col-md-2 mt-3 mt-md-3">
