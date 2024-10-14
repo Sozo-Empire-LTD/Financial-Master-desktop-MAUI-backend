@@ -6,6 +6,9 @@ use App\Customer;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Customers;
 use App\Http\Resources\Products;
+use App\Http\Resources\Services;
+use App\Service;
+
 use App\Http\Resources\Sales;
 use App\Product;
 use Illuminate\Http\Request;
@@ -30,10 +33,32 @@ class SearchController extends Controller
 
         return response()->json([
             'success' => '200',
-            'data' => Sales::collection($data),
+            'data' => Services::collection($data),
             // 'query' => $param
         ]);
     }
+
+    public function topServices(Request $request)
+    {
+        // Aggregate services data
+        $data = Service::leftJoin('sales_service', 'services.id', '=', 'sales_service.service_id')
+            ->selectRaw('services.name as names') // Use fully qualified name to avoid confusion
+            ->selectRaw('GROUP_CONCAT(services.id) as ids') // Concatenate service IDs
+            ->selectRaw('COUNT(sales_service.service_id) as total') // Count sales for ordering
+            ->where('services.business_id', get_b()) // Ensure to specify table name
+            ->groupBy('services.name') // Group by service name to aggregate correctly
+            ->orderBy('total', 'desc') // Order by the total count of sales
+            ->take(5) // Limit to top 5 services
+            ->get();
+    
+        return response()->json([
+            'success' => '200',
+            'data' => $data, // Assuming Services::collection is no longer needed
+            // 'query' => $param // Uncomment if debugging is needed
+        ]);
+    }
+    
+
 
     /**
      * Summary of salesProducts.
@@ -88,6 +113,45 @@ class SearchController extends Controller
             'query' => $param,
         ]);
     }
+
+    public function services(Request $request)
+    {
+        $param = $request->param;
+
+        // Check if the request type is 'qr'
+        if ($request->type && $request->type == 'qr') {
+            // First query with 'code', 'name', or 'description'
+            $data = Service::where(function ($query) use ($param) {
+                $query->where('code', $param)
+                    ->orWhere('name', $param)
+                    ->orWhere('description', $param);
+            })->where('business_id', get_b())->get();
+
+            // Fallback query if no results
+            if ($data->isEmpty()) {
+                $data = Service::where('name', 'like', '%' . $param . '%')
+                    ->where('business_id', get_b())
+                    ->get();
+            }
+        } else {
+            // Query with wildcards for general search
+            $data = Service::where(function ($query) use ($param) {
+                $query->where('code', 'like', '%' . $param . '%')
+                    ->orWhere('name', 'like', '%' . $param . '%')
+                    ->orWhere('description', 'like', '%' . $param . '%');
+            })->where('business_id', get_b())->get();
+        }
+
+        // Return the result as a JSON response
+        return response()->json([
+            'success' => '200',
+            'data' => Services::collection($data),  // Assuming you have a ServiceResource class
+            'query' => $param,
+        ]);
+    }
+
+    
+
 
     /**
      * Summary of products.

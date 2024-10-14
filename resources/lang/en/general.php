@@ -368,6 +368,17 @@ return [
     'Update User Per Business' => 'Update User Per Business',
     'User Per Business' => 'User Per Business',
 
+    // Services
+
+    'Services' => 'Services',
+    'Add Service' => 'Add Service',
+    'Restore Service' => 'Restore Service',
+    'Record a Service' => 'Record a Service',
+    'Select Service' => 'Select Service',
+    'Service Price' => 'Service Price',
+    'Service Name' => 'Service Name',
+    'Cost' => 'Cost',
+
     // Unit
     'Kg' => 'Kg',
     'Pcs' => 'Pcs',

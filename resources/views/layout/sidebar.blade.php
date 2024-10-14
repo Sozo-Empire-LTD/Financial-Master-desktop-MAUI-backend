@@ -25,6 +25,13 @@
                                         <span>@lang('general.Products')</span>
                                     </a>
                                 </li>
+
+                                <li>
+                                    <a href="{{ route('user.shop.services.index') }}">
+                                        <i class="fas fa-shopping-cart"></i>
+                                        <span>@lang('general.Services')</span>
+                                    </a>
+                                </li>
                                 
                                 @if (Auth::user()->hasPermissions(get_b(), 'see_sales'))
                                    <li>
