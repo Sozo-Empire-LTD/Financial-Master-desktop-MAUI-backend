@@ -212,8 +212,10 @@ return [
     'General' => 'General',
     'Please enter description' => 'Please enter description',
     'Categories' => 'Categories',
+    'Category Type' => 'Category Type',
     'Extras' => 'Extras',
     'Location' => 'Location',
+    'Location Category' => 'Location Category',
     'Location Categories' => 'Location Categories',
     'Minimum Product' => 'Minimum Product',
     'Min Product before Notification' => 'Min Product before Notification',
@@ -264,6 +266,7 @@ return [
     'Created By' => 'Created By',
     'Select Your Language' => 'Select Your Language',
     'Created Date' => 'Created Date',
+    'Create Parent Category' => 'Create Parent Category',
     'Sale' => 'Sale',
     'Sales' => 'Sales',
     'Defect' => 'Defect',
@@ -364,6 +367,17 @@ return [
     'Business Admin Info' => 'Business Admin Info',
     'Update User Per Business' => 'Update User Per Business',
     'User Per Business' => 'User Per Business',
+
+    // Services
+
+    'Services' => 'Services',
+    'Add Service' => 'Add Service',
+    'Restore Service' => 'Restore Service',
+    'Record a Service' => 'Record a Service',
+    'Select Service' => 'Select Service',
+    'Service Price' => 'Service Price',
+    'Service Name' => 'Service Name',
+    'Cost' => 'Cost',
 
     // Unit
     'Kg' => 'Kg',

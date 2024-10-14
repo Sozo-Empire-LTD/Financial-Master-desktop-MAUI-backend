@@ -96,7 +96,7 @@
                                 <tr>
                                     <td class="content-cell">
                                         <div class="f-fallback">
-                                            <h1>Hi, {{ $request->name }}!</h1>
+                                            <h1>Hi, {{ $invitation->invitemember->first_name }}!</h1>
                                             <p>{{ $invitation->sender->first_name }} with
                                                 {{ $invitation->business->name }} has invited you to use
                                                 {{ env('APP_NAME', '') }} to collaborate with them. Use the button

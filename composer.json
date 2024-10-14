@@ -11,7 +11,7 @@
         "php": "^8.1",
         "ext-json": "*",
         "barryvdh/laravel-dompdf": "^2.2",
-        "doctrine/dbal": "^3.7",
+        "doctrine/dbal": "^3.9",
         "guzzlehttp/guzzle": "^7.2",
         "hepplerdotnet/flash-toastr": "5.6.1.1",
         "laravel/framework": "^10.10",
