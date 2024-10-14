@@ -31,6 +31,7 @@ use App\Http\Controllers\Vendor\POS\CashierController;
 use App\Http\Controllers\Vendor\POS\CategoriesController;
 use App\Http\Controllers\Vendor\POS\DefectController;
 use App\Http\Controllers\Vendor\POS\ProductController;
+use App\Http\Controllers\Vendor\POS\ServiceController;
 use App\Http\Controllers\Vendor\POS\PromotionController;
 use App\Http\Controllers\Vendor\POS\PurchaseController;
 use App\Http\Controllers\Vendor\POS\PurchaseOrderController;
@@ -112,6 +113,17 @@ Route::name('user.')->group(function () {
         Route::post('/{product_id}', [ProductController::class, 'restore'])->name('products.restore');
     });
 
+    // restore services
+    Route::controller(ServiceController::class)->prefix('pos/services/restore')->group(function () {
+        Route::get('', 'restoreService');
+        Route::post('/{service_id}', [ServiceController::class, 'restore'])->name('services.restore');
+    });
+    Route::controller(ServiceController::class)->prefix('pos/services/record')->group(function () {
+        Route::get('', 'recordServ');
+       
+    });
+    
+
     Route::group(['middleware' => [
         'auth:user',
         /**, 'verified'**/
@@ -124,6 +136,7 @@ Route::name('user.')->group(function () {
             Route::group(['as' => 'shop.', 'prefix' => 'pos'], function () {
 
                 Route::resource('products', ProductController::class);
+                Route::resource('services', ServiceController::class);
 
                 //============ GROUP SIMILAR ROUTE ENDPOINT ==========
                 Route::controller(ProductController::class)->prefix('products/{slug}/addSub')->group(function () {
@@ -274,6 +287,9 @@ Route::controller(VerificationController::class)->prefix('email')->group(functio
 
 // soft delete for products
 Route::post('pos/products/softDelete/{product_id}', [ProductController::class, 'softDelete'])->name('products.softDelete');
+Route::post('pos/services/softDelete/{product_id}', [ServiceController::class, 'softDelete'])->name('services.softDelete');
+
+
 
 // Software delete of org and business
 Route::controller(BusinessController::class)->prefix('pos')->group(function () {
@@ -312,8 +328,10 @@ Route::get('', ['as' => 'home', 'uses' => 'WelcomeController@index']);
 Route::controller(SearchController::class)->prefix('search')->group(function () {
     Route::get('search/product', 'products')->name('search.product');
     Route::get('search/saleproduct', 'salesProducts')->name('search.saleproduct');
+    Route::get('search/services', 'services')->name('search.services');
     Route::get('search/customers', 'customers')->name('search.customers');
-    Route::get('top/product', 'topProducts')->name('top.product');
+    Route::get('top/product', 'topServices')->name('top.product');
+    Route::get('top/services', 'topServices')->name('top.services');
     Route::get('search/product_q', 'productsQ')->name('search.productQ');
     Route::get('search/product_promotion', 'productsPromo')->name('search.product_promotion');
 });
@@ -370,7 +388,7 @@ Route::post('/invitations/delete-all', [VendorUserController::class, 'delallInv'
 Route::get('/getProductUnit/{id}', [ProductController::class, 'getProductUnit']);
 Route::get('product/confirmprod', [ProductController::class, 'confirmprod'])->name('product.confirmprod');
 Route::post('product/confirmprod', [ProductController::class, 'handleConfirmprod'])->name('product.handleConfirmprod');
-
+Route::post('sevice/recordService', [ServiceController::class, 'storerecordServ'])->name('services.recordserv');
 
 Route::controller(ReportController::class)->group(function () {
 
