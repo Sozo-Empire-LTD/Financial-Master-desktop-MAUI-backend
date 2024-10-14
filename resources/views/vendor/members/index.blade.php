@@ -15,31 +15,27 @@
 
                     <div class="row mb-2">
                         <div class="col-sm-12 text-center">
-                            <div class="text-sm-right col-sm-12 ">
+                            <div class="text-sm-right col-sm-12">
                                 @if (\Auth::user()->hasPermissionTo(get_b(), 'create_users'))
                                     <a href="#custom-modal" class="btn btn-danger waves-effect waves-light"
-                                        data-animation="fadein" data-plugin="custommodal" data-overlaycolor="#38414a"><i
+                                       data-animation="fadein" data-plugin="custommodal" data-overlaycolor="#38414a"><i
                                             class="mdi mdi-plus-circle mr-1"></i> @lang('general.Invite User') </a>
                                 @endif
                             </div>
-                            
                         </div><!-- end col-->
-                        
                     </div>
+
                     <div class="row mb-2">
                         <div class="col-sm-12 text-center">
-                            <div class="text-sm-right col-sm-12 ">
+                            <div class="text-sm-right col-sm-12">
                                 @if (\Auth::user()->hasPermissionTo(get_b(), 'create_users'))
                                     <a href="#custom-modala" class="btn btn-primary waves-effect waves-light"
-                                        data-animation="fadein" data-plugin="custommodal" data-overlaycolor="#38414a"><i
+                                       data-animation="fadein" data-plugin="custommodal" data-overlaycolor="#38414a"><i
                                             class="mdi mdi-plus-circle mr-1"></i> @lang('general.Sent Invitations') </a>
                                 @endif
                             </div>
-                            
                         </div><!-- end col-->
-                        
                     </div>
-
 
                     <table id="datatable-buttons" class="table table-responsive table-striped dt-responsive nowrap">
                         <thead>
@@ -56,38 +52,27 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr>
-                                @foreach ($users as $k => $user)
-                                    <td>
-                                        {{ $k + 1 }}
-                                    </td>
+                            @foreach ($users as $k => $user)
+                                <tr>
+                                    <td>{{ $k + 1 }}</td>
                                     <td class="table-user">
-                                        <a href="javascript:void(0);"
-                                            class="text-body font-weight-semibold">{{ ucwords($user->first_name) }}
-                                            {{ ucwords($user->last_name) }}</a>
+                                        <a href="javascript:void(0);" class="text-body font-weight-semibold">
+                                            {{ ucwords($user->first_name) }} {{ ucwords($user->last_name) }}
+                                        </a>
                                     </td>
-                                    <td>
-                                        {{ $user->phone }}
-                                    </td>
-                                    <td>
-                                        {{ $user->email }}
-                                    </td>
+                                    <td>{{ $user->phone }}</td>
+                                    <td>{{ $user->email }}</td>
                                     <td>{{ $user->bRole(get_b())->role->name }}</td>
-                                    <td>
-                                        {{ $user->address }}
-                                    </td>
-                                    <td>
-                                        {{ $user->b(get_b())->created_at->format('d/m/y') }}
-                                    </td>
+                                    <td>{{ $user->address }}</td>
+                                    <td>{{ $user->b(get_b())->created_at->format('d/m/y') }}</td>
                                     <td>
                                         <x-status :status="$user->b(get_b())->status" />
                                     </td>
                                     <td>
                                         <a href="{{ route('user.view', $user->slug) }}" title="view user"
-                                            class="btn btn-sm btn-success">
-                                            view</a>
+                                           class="btn btn-sm btn-success">View</a>
                                     </td>
-                            </tr>
+                                </tr>
                             @endforeach
                         </tbody>
                     </table>
@@ -99,6 +84,7 @@
     <!-- end row -->
 
     @if (\Auth::user()->hasPermissionTo(get_b(), 'create_users'))
+        <!-- Invite User Modal -->
         <div id="custom-modal" class="modal-demo">
             <button type="button" class="close" onclick="Custombox.modal.close();">
                 <span>&times;</span><span class="sr-only">@lang('general.Close')</span>
@@ -110,12 +96,12 @@
                     <div class="form-group">
                         <label for="name">Full Name</label>
                         <input type="text" class="form-control" required name="name" id="name"
-                            placeholder="Enter full name">
+                               placeholder="Enter full name">
                     </div>
                     <div class="form-group">
                         <label for="exampleInputEmail1">Email address</label>
                         <input type="email" class="form-control" value="{{ old('email') }}" required name="email"
-                            id="exampleInputEmail1" placeholder="Enter email">
+                               id="exampleInputEmail1" placeholder="Enter email">
                     </div>
                     <div class="form-group">
                         <label for="exampleInputEmail1">Role</label>
@@ -123,24 +109,29 @@
                             <option selected disabled>--Select role--</option>
                             @foreach (\App\Roles::where('business_id', get_b())->get() as $role)
                                 <option {{ old('role') == $role->id ? 'selected' : '' }}
-                                    {{ request('role') == $role->slug ? 'selected' : '' }} value="{{ $role->id }}">
-                                    {{ $role->name }}</option>
+                                        {{ isset($request) && $request->input('role') == $role->slug ? 'selected' : '' }}
+                                        value="{{ $role->id }}">
+                                    {{ $role->name }}
+                                </option>
                             @endforeach
                         </select>
                     </div>
                     <div class="form-group">
                         <label for="example-textarea">Message</label>
-                        <textarea class="form-control" name="message" rows="3"> {{ old('message') ? old('message') : 'You are welcome' }} </textarea>
+                        <textarea class="form-control" name="message" rows="3">
+                            {{ old('message') ? old('message') : 'You are welcome' }}
+                        </textarea>
                     </div>
                     <div class="text-right">
                         <button type="button" class="btn btn-danger waves-effect waves-light m-l-10"
-                            onclick="Custombox.modal.close();">@lang('general.Cancel')</button>
+                                onclick="Custombox.modal.close();">@lang('general.Cancel')</button>
                         <button type="submit" class="btn btn-success waves-effect waves-light">Send Invitation</button>
                     </div>
                 </form>
             </div>
         </div>
 
+        <!-- Sent Invitations Modal -->
         <div id="custom-modala" class="modal-demo">
             <button type="button" class="close" onclick="Custombox.modal.close();">
                 <span>&times;</span><span class="sr-only">@lang('general.Close')</span>
@@ -149,7 +140,6 @@
             <div class="custom-modal-text text-left">
                 <form method="post" action="{{ route('user.inv.store') }}">
                     @csrf
-
                     <tbody>
                     @foreach(\App\Invitation::where('business_id', get_b())->get() as $bizmember)
                         <tr>
@@ -159,23 +149,19 @@
                             <td> | </td>
                             <td> {{ $bizmember->invitemember->email }}</td>
                             <td> | </td>
-                            <td> {{ $bizmember->inrole->name}}</td>
+                            <td> {{ $bizmember->inrole->name }}</td>
                         </tr>
                     @endforeach
-
                     </tbody>
-                    
                     <div class="text-right">
                         <button type="button" class="btn btn-danger waves-effect waves-light m-l-10"
-                            onclick="Custombox.modal.close();">@lang('general.Cancel')</button>
-                       </div>
+                                onclick="Custombox.modal.close();">@lang('general.Cancel')</button>
+                    </div>
                 </form>
             </div>
         </div>
     @endif
 @endsection
-
-
 
 @section('script')
     <script src="{{ url('/assets') }}/libs/custombox/custombox.min.js"></script>

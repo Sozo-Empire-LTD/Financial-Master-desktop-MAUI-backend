@@ -48,12 +48,12 @@
                             <form action="{{ route('user.shop.categories.index') }}">
                                 <input type="hidden" name="limit" value="{{ $search['limit'] }}">
                                 <div class="row">
-                                    <div class="col-md-5">
+                                    <div class="col-md-4">
                                         <input type="text" name="q" value="{{ $search['q'] }}"
                                             class="form-control" placeholder="@lang('general.Type here to search')...">
                                     </div>
 
-                                    <div class="col-md-5">
+                                    <div class="col-md-3">
                                         <select class="custom-select" name="type" id="status-select">
                                             <option {{ $search['type'] == 'income' ? 'selected' : '' }} value="income">
                                                 @lang('general.Income Category')</option>
@@ -61,10 +61,22 @@
                                                 @lang('general.Expenses Category')</option>
                                             <option {{ $search['type'] == 'product' ? 'selected' : '' }} value="product">
                                                 @lang('general.Product Category')</option>
+                                            <option {{ $search['type'] == 'location' ? 'selected' : '' }} value="location">
+                                                @lang('general.Location Category')</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <select class="custom-select" name="parentcat" id="parent-select">
+                                            <option {{ $search['parentcat'] == 'normalcat' ? 'selected' : '' }} value="normalcat">
+                                                @lang('general.Normal Category')
+                                            </option>
+                                            <option {{ $search['parentcat'] == 'parentcat' ? 'selected' : '' }} value="parentcat">
+                                                @lang('general.Parent Category')
+                                            </option>
                                         </select>
                                     </div>
                                     <div
-                                        class="col-md-2 text-right d-flex align-items-end justify-content-end mt-3 mt-md-0">
+                                        class="col-md-1 text-right d-flex align-items-end justify-content-end mt-3 mt-md-0">
                                         <button class="btn btn-success btn-sm" type="submit">@lang('general.Filter')</button>
                                     </div>
                                 </div>
@@ -78,6 +90,7 @@
                                 <tr>
                                     <th>SN</th>
                                     <th>@lang('general.Category Name')</th>
+                                    <th>@lang('general.Category Type')</th>
                                     {{-- @if (!request('type'))
                                         <th>@lang('general.Categories')</th>
                                     @endif --}}
@@ -104,6 +117,13 @@
                                                 @endforeach
                                             </td>
                                         @endif --}}
+                                        <td>
+                                            @if($category->parent == 1)
+                                                <b>Parent Category</b>
+                                            @else
+                                                Normal Category
+                                            @endif
+                                        </td>
                                         <td>
                                             {{ $category->description }}
                                         </td>

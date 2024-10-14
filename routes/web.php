@@ -370,6 +370,7 @@ Route::post('/invitations/delete-all', [VendorUserController::class, 'delallInv'
 Route::get('/getProductUnit/{id}', [ProductController::class, 'getProductUnit']);
 Route::get('product/confirmprod', [ProductController::class, 'confirmprod'])->name('product.confirmprod');
 Route::post('product/confirmprod', [ProductController::class, 'handleConfirmprod'])->name('product.handleConfirmprod');
+Route::post('categories/parent', [CategoriesController::class, 'storeParent'])->name('categories.storeparent');
 
 
 Route::controller(ReportController::class)->group(function () {
