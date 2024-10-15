@@ -398,6 +398,14 @@ class Product extends Model
     {
         return $this->hasMany(SalesProduct::class, 'product_id');
     }
+    public function salez()
+    {
+        return $this->hasMany(SalesProduct::class, 'product_id')
+                    ->whereHas('sale', function ($query) {
+                        $query->where('shop_id', get_b()); // Filtering by the current shop
+                    });
+    }
+
 
     public function defect()
     {
