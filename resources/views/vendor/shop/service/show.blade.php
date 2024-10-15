@@ -69,11 +69,7 @@
                             <a href="{{ route('user.shop.products.edit', $item->slug) }}"
                                 class="btn btn-md btn-success border-radius-fix mx-2"><span><i
                                         class="fa fa-edit"></i></span>@lang('general.Edit')</a>
-                            <button
-                                onclick="addToCart('{{ $item->id }}','{{ addslashes($item->name) }}','{{ calculatePromoPrice($item->id) }}'
-                                ,'{{ $item->image() }}','{{ addslashes($item->description) }}','{{ $item->slug }}','{{ route('user.shop.sales.create') }}')"
-                                class="btn-danger  btn btn-md waves-effect waves-light"><i
-                                    class="mdi mdi-cart-plus"></i>@lang('general.Sell')</button>
+               
                         </div>
 
                         <ul class="nav nav-pills nav-justified">
@@ -86,19 +82,46 @@
                         </ul>
 
                         <div class="pl-xl-3 mt-3 mt-xl-0">
-                            <h4 class="mb-2">{{ $item->name }}</h4>
-                            {{-- <h4 class="mb-2">@lang('general.Category') : <span class="text-muted mr-2"></span>
-                                <b>{{ $item->category_id }}</b>
-                            </h4> --}}
-                            <h4 class="mb-2">@lang('general.Sale Price') : <span
-                                    class="text-muted mr-2"></span>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
-                                <b>{{ App\Helpers\CurrencyConverter::convert($item->price) }}</b>
+                            <h4 class="mb-2">@lang('general.Name') : <span
+                                    class="text-muted mr-2"></span></br>
+                                <b>{{ $item->name }}</b>
                             </h4>
-                            <h4 class="mb-2">@lang('general.Cost Price') : <span
-                                    class="text-muted mr-2"></span>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
-                                <b>{{ App\Helpers\CurrencyConverter::convert($item->cost_price) }}</b>
+
+                            <h4 class="mb-2">@lang('general.Description') : <span
+                                    class="text-muted mr-2"></span></br>
+                                <b>{{ $item->description }}</b>
                             </h4>
-                            
+                           
+                            <h4 class="mb-2">
+                                @lang('general.Prices') : 
+                                <span class="text-muted mr-2"></span>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                                <ul>
+                                    @foreach (json_decode($item->price) as $prize) <!-- Decoding JSON if it's a JSON string -->
+                                        <li><b>{{ $prize}}</b></li>
+                                    @endforeach
+                                </ul>
+                            </h4>
+
+                            <h4 class="mb-2">
+                                @lang('general.Durations') : 
+                                <span class="text-muted mr-2"></span></br>
+                                <ul>
+                                    @foreach (json_decode($item->durations) as $duration) <!-- Decoding JSON if it's a JSON string -->
+                                        <li><b>{{ $duration }}</b></li>
+                                    @endforeach
+                                </ul>
+                            </h4>
+
+                            <h4 class="mb-2">
+                                @lang('general.Locations') : 
+                                <span class="text-muted mr-2"></span></br>
+                                <ul>
+                                    @foreach (json_decode($item->locations) as $location) <!-- Decoding JSON if it's a JSON string -->
+                                        <li><b>{{ $location }}</b></li>
+                                    @endforeach
+                                </ul>
+                            </h4>
+
 
                             @if ($item->signal != null)
                                 <h4 class="mb-2">@lang('general.Signal Date') : <span class="text-muted mr-2"></span>
