@@ -142,7 +142,9 @@ class ServiceController extends Controller
                             })
                             ->ignore($request->id),
                     ],
-                    'price' => 'required',
+                    'prices' => 'required',
+                    'locations' => 'required',
+                    'durations' => 'required',
                     'category' => 'required',
                     'description' => 'nullable',
                     'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,jpg|max:1024',
@@ -158,13 +160,18 @@ class ServiceController extends Controller
                 $input['business_id'] = get_b();
                 $input['category_id'] = $request->category;
                 $input['code'] = $request->code;
-                $input['price'] = CurrencyConverter::invert($request->price);
-                $input['cost'] = CurrencyConverter::invert($request->cost_price);
+               
+                $input['cost'] = null;
     
                 // Handle image upload
                 if ($request->file('image') != null) {
                     $image = explode('/', $request->image->store('public/files'))[1];
                     $input['image'] = $image;
+                }
+                // Process dynamic inputs for prices
+                if ($request->has('prices')) {
+                    // Convert locations array to JSON or serialize it for storage
+                    $input['price'] = json_encode($request->prices);
                 }
                 // Process dynamic inputs for locations and durations
                 if ($request->has('locations')) {
@@ -418,9 +425,15 @@ class ServiceController extends Controller
                 }
 
             
-                $pProduct->price = CurrencyConverter::invert($d->price);
+                $pProduct->location = $d->locations;
+                $pProduct->duration = $d->durations;
+                $pProduct->start_date = $d->startDate;
+                $pProduct->end_date = $d->endDate;
+                $pProduct->price = floatval($d->price); // Convert price to a float
                 $pProduct->save();
-                $total += (CurrencyConverter::invert($d->price));
+
+                $total += floatval($d->price); // Convert price to a float before adding to total
+
             }
 
             $sale->amount = $total;

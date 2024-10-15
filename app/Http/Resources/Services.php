@@ -21,7 +21,10 @@ class Services extends JsonResource
             'image' => $this->image ? route('image.render', $this->image) : url('/image/product.png'),
             'description' => $this->description,
             'quantity' => 0,
-            'price' => CurrencyConverter::convert($this->price),
+            'locations' => json_decode($this->locations),  
+            'durations' => json_decode($this->durations),
+            'price' => json_decode($this->price),
+            // 'price' => CurrencyConverter::convert($this->price),
             'promotions' => null,
         ];
     }

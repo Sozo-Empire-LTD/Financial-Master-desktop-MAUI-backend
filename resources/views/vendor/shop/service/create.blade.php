@@ -24,7 +24,7 @@
                     </div>
 
                     <div class="form-group mb-3">
-                        <label for="product-category">@lang("general.Categories") <span class="text-danger">*</span></label>
+                        <label for="product-category">@lang("general.Categories") <span class="text-danger"> *</span></label>
                         <select class="form-control select2" name="category" id="product-category">
                             <option>@lang("general.Select")</option>
                             @foreach(\App\Category::where('business_id', get_b())->where('type', 'product')->get() as $category)
@@ -33,43 +33,50 @@
                         </select>
                     </div>
 
+                    <!-- Prices Input Section -->
                     <div class="form-group mb-3">
                         <label for="product-price">@lang("general.Price") <span class="text-danger">*</span></label>
-                        <input type="text" value="{{old('price')}}" class="form-control" name="price" id="product-price" placeholder="Enter amount">
+                        <div id="price-fields">
+                            <div class="input-group mb-2">
+                                <input type="text" name="prices[]" class="form-control" placeholder="Enter a price">
+                                <div class="input-group-append">
+                                    <button class="btn btn-success add-price" type="button">+</button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="form-group mb-3">
+                    <!-- Cost Input -->
+                    <!-- <div class="form-group mb-3">
                         <label for="product-c-price">@lang("general.Cost") <span class="text-danger">*</span></label>
                         <input type="text" value="{{old('cost_price')}}" class="form-control" name="cost_price" id="product-p-price" placeholder="Enter amount">
-                    </div>
+                    </div> -->
 
-                    
-                     <!-- Locations Input Section -->
-                <div class="form-group mb-3">
-                    <label for="locations">Locations</label>
-                    <div id="location-fields">
-                        <div class="input-group mb-2">
-                            <input type="text" name="locations[]" class="form-control" placeholder="Enter a location">
-                            <div class="input-group-append">
-                                <button class="btn btn-success add-location" type="button">+</button>
+                    <!-- Locations Input Section -->
+                    <div class="form-group mb-3">
+                        <label for="locations">Locations <span class="text-danger">*</span></label>
+                        <div id="location-fields">
+                            <div class="input-group mb-2">
+                                <input type="text" name="locations[]" class="form-control" placeholder="Enter a location">
+                                <div class="input-group-append">
+                                    <button class="btn btn-success add-location" type="button">+</button>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- Durations Input Section -->
-                <div class="form-group mb-3">
-                    <label for="durations">Durations</label>
-                    <div id="duration-fields">
-                        <div class="input-group mb-2">
-                            <input type="text" name="durations[]" class="form-control" placeholder="Enter a duration">
-                            <div class="input-group-append">
-                                <button class="btn btn-success add-duration" type="button">+</button>
+                    <!-- Durations Input Section -->
+                    <div class="form-group mb-3">
+                        <label for="durations">Durations <span class="text-danger">*</span></label>
+                        <div id="duration-fields">
+                            <div class="input-group mb-2">
+                                <input type="text" name="durations[]" class="form-control" placeholder="Enter a duration">
+                                <div class="input-group-append">
+                                    <button class="btn btn-success add-duration" type="button">+</button>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-
                   
                 </div> <!-- end card-box -->
             </div> <!-- end col -->
@@ -78,25 +85,10 @@
                 <div class="card-box">
                     <h5 class="text-uppercase mt-0 mb-3 bg-light p-2">@lang("general.Extras")</h5>
 
-
-                    <!-- <div class="form-group mb-3">
-                        <label for="product-description">@lang("general.Minimum Product")</label>
-                        <input class="form-control" value="{{old('min')}}" type="number" name="min" id="min-product" placeholder="@lang("vendor/shop/purchase/index.Min Product before Notification")">
-                    </div>
-
-                    <div class="form-group mb-3">
-                        <label for="product-description">@lang("general.Maximum Product")</label>
-                        <input class="form-control" value="{{old('max')}}" type="number" name="max" id="max-product" placeholder="@lang("vendor/shop/purchase/index.Max Product")">
-                    </div> -->
-
                     <div class="form-group mb-3">
                         <label for="product-description">@lang("general.BarCode")</label>
                         <input class="form-control" value="{{old('code')}}" type="number" name="code" id="min-product" placeholder="@lang("general.BarCode")">
                     </div>
-
-                    
-
-
 
                     <h5 class="text-uppercase mt-0 mb-3 bg-light p-2">@lang("general.Product Images")</h5>
                     <div class="mt-3">
@@ -110,8 +102,8 @@
         <div class="row">
             <div class="col-12">
                 <div class="text-center mb-3">
-                    <a href="{{route('user.shop.products.index')}}" type="button" class="btn w-sm btn-light waves-effect">@lang("general.Cancel")</a>
-                    <button type="submit" class="btn w-sm btn-success waves-effect waves-light" onclick="disableSubmitButton()">@lang("general.Save") </button>
+                    <a href="{{route('user.shop.services.index')}}" type="button" class="btn w-sm btn-light waves-effect">@lang("general.Cancel")</a>
+                    <button type="submit" class="btn w-sm btn-success waves-effect waves-light" onclick="disableSubmitButton()">@lang("general.Save")</button>
                 </div>
             </div> <!-- end col -->
         </div>
@@ -121,8 +113,21 @@
 @endsection
 
 @section('script')
-        <script>
-            document.addEventListener('DOMContentLoaded', function () {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Handle adding more price fields
+            document.querySelector('.add-price').addEventListener('click', function () {
+                let priceFields = document.getElementById('price-fields');
+                let newPriceInput = `
+                    <div class="input-group mb-2">
+                        <input type="text" name="prices[]" class="form-control" placeholder="Enter a price">
+                        <div class="input-group-append">
+                            <button class="btn btn-danger remove-price" type="button">-</button>
+                        </div>
+                    </div>`;
+                priceFields.insertAdjacentHTML('beforeend', newPriceInput);
+            });
+
             // Handle adding more location fields
             document.querySelector('.add-location').addEventListener('click', function () {
                 let locationFields = document.getElementById('location-fields');
@@ -149,6 +154,13 @@
                 durationFields.insertAdjacentHTML('beforeend', newDurationInput);
             });
 
+            // Handle removing price fields
+            document.addEventListener('click', function (e) {
+                if (e.target && e.target.classList.contains('remove-price')) {
+                    e.target.closest('.input-group').remove();
+                }
+            });
+
             // Handle removing location fields
             document.addEventListener('click', function (e) {
                 if (e.target && e.target.classList.contains('remove-location')) {
@@ -163,19 +175,12 @@
                 }
             });
         });
+
         function disableSubmitButton() {
             const submitButton = document.getElementById('submit');
             submitButton.disabled = true;
             submitButton.innerHTML = 'Processing...'; // Optionally change the button text to indicate processing
             submitButton.form.submit(); // Ensure the form is still submitted
-        }
-
-        function showUnitFields() {
-            const baseUnit = document.getElementById('base-unit').value;
-            document.getElementById('other-units').style.display = baseUnit ? 'block' : 'none';
-            document.getElementById('pcs-unit').style.display = baseUnit === 'pcs' ? 'none' : 'block';
-            document.getElementById('kg-unit').style.display = baseUnit === 'kg' ? 'none' : 'block';
-            document.getElementById('box-unit').style.display = baseUnit === 'box' ? 'none' : 'block';
         }
     </script>
     <script src="{{ url('/assets') }}/libs/dropzone/dropzone.min.js"></script>
