@@ -51,6 +51,7 @@ class CurrencyConverter
             // No business ID found, default to 'XAF'
             $conversionRate = Currency::where('name', $defaultCurrency)->value('rate');
         }
+        $amount = floatval($amount);
     
         // Convert amount or use default if rate is not found
         return round($amount * ($conversionRate ?? 1), 2);

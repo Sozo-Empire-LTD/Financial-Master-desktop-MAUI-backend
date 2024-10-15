@@ -30,6 +30,7 @@ return [
     'Main' => 'Main',
     'Edit' => 'Edit',
     'Price' => 'Price',
+    'Prices' => 'Prices',
     'Cost Price' => 'Cost Price',
     'Sales Price' => 'Sales Price',
     'Purchase Price' => 'Purchase Price',
@@ -215,6 +216,7 @@ return [
     'Category Type' => 'Category Type',
     'Extras' => 'Extras',
     'Location' => 'Location',
+    'Locations' => 'Locations',
     'Location Category' => 'Location Category',
     'Location Categories' => 'Location Categories',
     'Minimum Product' => 'Minimum Product',
@@ -378,6 +380,10 @@ return [
     'Service Price' => 'Service Price',
     'Service Name' => 'Service Name',
     'Cost' => 'Cost',
+    'Duration' => 'Duration',
+    'Durations' => 'Durations',
+    'Start' => 'Start',
+    'End' => 'End',
 
     // Unit
     'Kg' => 'Kg',

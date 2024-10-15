@@ -73,7 +73,7 @@
                                 <thead>
                                     <tr>
                                         <th style="width: 40%;">@lang('general.Name')</th>
-                                        <th>@lang('general.Price')</th>
+                                        <th>@lang('general.Description')</th>
 
                                         <th>@lang('general.Select Service')</th>
                                         
@@ -100,10 +100,14 @@
                             <table class=" mb-0">
                                 <thead class="thead-dark">
                                     <tr>
-                                        <th class="first-col" style="width: 30%;">@lang('general.Service Name')</th>
+                                        <th class="first-col" style="width: 15%;">@lang('general.Service Name')</th>
+                                        <th style="width: 15%;">@lang('general.Duration')</th>
+                                        <th style="width: 15%;">@lang('general.Location')</th>
                                         <th class="second-col">@lang('general.Service Price') ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
                                         <!-- <th>@lang('general.Quantity')</th> -->
-                                        <th>@lang('general.Total') ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
+                                        <!-- <th>@lang('general.Total') ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th> -->
+                                        <th style="width: 15%;">@lang('general.Start')</th>
+                                        <th style="width: 15%;">@lang('general.End')</th>
                                         <th>@lang('general.Action')</th>
                                     </tr>
                                 </thead>
@@ -160,12 +164,12 @@
                                 <td style="font-size: 70px; font-family: monospace; ">{{ $item->quantity }} </td>
                                 <td style="font-size: 70px; font-family: monospace; ">
                                     @php
-                                        $total += $item->price * $item->quantity;
+                                        $total += floatval($item->price) ;
                                     @endphp
                                     {{ App\Helpers\CurrencyConverter::convert($item->price) }}
                                 </td>
                                 <td style="font-size: 70px; font-family: monospace; ">
-                                    {{ App\Helpers\CurrencyConverter::convert($item->price * $item->quantity) }}
+                                    {{ App\Helpers\CurrencyConverter::convert(floatval($item->price )) }}
                                 </td>
                             </tr>
                         @endforeach
@@ -350,44 +354,31 @@
             return true;
         }
 
-        function addToCart(id, name, price, image, description, slug, max, promotion, quantity) {
+        function addToCart(id, name, price, image, description, slug, locations, durations) {
             if (!hasItemOnCart(id)) {
-                var isStockBorrowAllowed = {!! a_borrow() ? 'true' : 'false' !!};
-                if(isStockBorrowAllowed){
-                    if (quantity > 0 ){
-                        var cart = {};
-                        cart.id = id;
-                        cart.name = name;
-                        cart.price = promotion;
-                        cart.image = image;
-                        cart.slug = slug;
-                        cart.quantity = 1;
-                        cart.max = max;
-                        cart.description = description;
-                        let items = JSON.parse(sessionStorage.getItem('cart'));
-                        items.push(cart);
-                        sessionStorage.setItem('cart', JSON.stringify(items));
-                        refresh();
-                    }else{
-                        alert('Product "' + name + '" is out of stock.');
-                    }
-                } else {
-                    var cart = {};
-                    cart.id = id;
-                    cart.name = name;
-                    cart.price = promotion;
-                    cart.image = image;
-                    cart.slug = slug;
-                    cart.quantity = 1;
-                    cart.max = max;
-                    cart.description = description;
-                    let items = JSON.parse(sessionStorage.getItem('cart'));
-                    items.push(cart);
-                    sessionStorage.setItem('cart', JSON.stringify(items));
-                    refresh();
-                }
+            
+        
+            
+                var cart = {
+                    id: id,
+                    name: name,
+                    price: price,
+                    locations: locations, // Will be null if not provided
+                    durations: durations,  // Will be null if not provided
+                    image: image,
+                    slug: slug,
+                    quantity: 1,
+                    // max and promotion can be included if necessary
+                };
+
+                // Add the item to the cart
+                let items = JSON.parse(sessionStorage.getItem('cart')) || [];
+                items.push(cart);
+                sessionStorage.setItem('cart', JSON.stringify(items));
+                refresh();
             }
         }
+
 
         function setCustomer(item) {
             let id = item.id;
@@ -443,93 +434,135 @@
         }
 
         function refresh() {
-    let html = "";
-    let total = 0;
-    let total_removed = 0;
-    let payed = total;
-    let cart = JSON.parse(sessionStorage.getItem('cart'));
+            let html = "";
+            let total = 0;
+            let cart = JSON.parse(sessionStorage.getItem('cart'));
 
-    // Update cart items
-    for (let i = 0; i < cart.length; i++) {
-        let item = cart[i];
-        html += "<tr>" +
-            "<td class='first-col'>" + item.name + "</td>" +
-            @if (\Auth::user()->hasPermissions(get_b(), 'update_sales'))
-                "<td class='second-col'><input type='number' step='.01' min=0 value='" + item.price +
-                    "' onchange=upDatePrice('" + item.id + "',this.value) class='form-control'></td>" +
-            @else
-                "<td class='second-col'><input type='number' disabled='disabled' step='.01' min=0 value='" + item.price + "' onchange=upDatePrice('" + item.id + "',this.value) class='form-control'></td>" +
-            @endif
+            // Update cart items
+            for (let i = 0; i < cart.length; i++) {
+                let item = cart[i];
 
-            // @if (a_borrow())
-            // "<td><input type='number' max=" + item.max + " value='" + item.quantity + "' onchange=upDateQuantity('" +
-            // item.id + "',this.value) class='form-control'></td>" +
-            // @else
-            //     "<td><input type='number' value='" + item.quantity + "' onchange=upDateQuantity('" +
-            //     item.id + "',this.value) class='form-control'></td>" +
-            // @endif
+                // Split locations, durations, and prices into arrays
+                let locationsArray = item.locations ? item.locations.split(',') : [];
+                let durationsArray = item.durations ? item.durations.split(',') : [];
+                let pricesArray = item.price ? item.price.split(',') : [];
 
-            "<td>" + (item.quantity * item.price) + "</td>" +
-            "<td><button onclick=removeItem('" + item.id +
-            "') type='button' class='btn btn-outline-light action-icon text-red'><span>@php echo __('general.Delete') @endphp</span> <i  class='mdi mdi-trash-can'></i></button>" +
-            "</tr>"
+                // Generate options for locations, durations, and prices
+                let locationsOptions = locationsArray.map(location => `<option value="${location.trim()}">${location.trim()}</option>`).join('');
+                let durationsOptions = durationsArray.map(duration => `<option value="${duration.trim()}">${duration.trim()}</option>`).join('');
+                let pricesOptions = pricesArray.map(price => `<option value="${price.trim()}">${price.trim()}</option>`).join('');
 
-        total += (item.quantity * item.price);
-    }
+                // Get start and end dates from the item
+                let startDate = item.startDate || '';
+                let endDate = item.endDate || '';
 
-    let customer = JSON.parse(gCustomer);
-    if (customer != null && customer.percentage != 'null') {
-        total_removed = Math.floor(Number(customer.percentage) / 100 * total);
-        payed = total - total_removed;
-        $('#total_removed').val(total_removed);
-        $('#payed').val(payed);
-        $('#totalall').show();
-    }
+                // Add HTML to the table row
+                html += "<tr>" +
+                    "<td class='first-col'>" + item.name + "</td>" +
 
-    if ($('#service_body') !== null) {
-        $('#service_body').html(html);
-        $('#service_total').val(total);
-        $('#dataV').val(sessionStorage.getItem('cart'));
-        calculateBalance(); // Recalculate balance after refreshing total
+                    // Dropdown for durations
+                    "<td class='first-col'>" +
+                        "<select onchange='updateDuration(\"" + item.id + "\", this.value)' class='form-control'>" +
+                            durationsOptions +
+                        "</select>" +
+                    "</td>" +
 
-        if (cart.length == 0 || totalQuantity() == 0) {
-            $('#deleteAll').addClass('d-none');
-            $('#submit').addClass('d-none');
-        } else {
-            $('#deleteAll').removeClass('d-none');
-            $('#submit').removeClass('d-none');
-        }
-    }
+                    // Dropdown for locations
+                    "<td class='first-col'>" +
+                        "<select onchange='updateLocation(\"" + item.id + "\", this.value)' class='form-control'>" +
+                            locationsOptions +
+                        "</select>" +
+                    "</td>" +
 
-    // Update product search items
-    items = JSON.parse(sessionStorage.getItem('items'));
-    let htmlSearch = "";
-    
-    // Create a list of Promises
-    let promises = items.map(item => {
-        if (!hasItemOnCart(item.id)) {
-            return calculateAdjustedQuantity(item).then(adjusted_quantity => {
-                htmlSearch += '<tr>' +
-                    '<td>' + item.name + '</td>' +
-                    '<td>' + item.price + '</td>' +
-                  
-                  
-                    '<td>' +
-                    '<span onclick=addToCart("' + item.id + '","' + item.name.replace(/ /g, "&nbsp;") + '","' + item.price + '","","","","' + adjusted_quantity + '","' + promos(item) + '","' + adjusted_quantity +
-                    '") style="margin-left: 20%" class="btn btn-sm btn-primary rounded-circle">+</span>' +
-                    '</td>' +
-                    '</tr>';
-            });
-        }
-    });
+                    // Dropdown for prices
+                    "<td class='second-col'>" +
+                        "<select onchange='updatePrice(\"" + item.id + "\", this.value)' class='form-control'>" +
+                            pricesOptions +
+                        "</select>" +
+                    "</td>" +
 
-    // Wait for all Promises to resolve
-    Promise.all(promises).then(() => {
-        if (items.length == 0) {
-            htmlSearch += "<tr><td colspan='4' align='center'>@php echo __('vendor/create_purchase_order.No Results found') @endphp</td> </tr>";
-        }
-        $('#product_body').html(htmlSearch);
-    });
+                    // Calendar input for start date
+                    "<td class='start-date'>" +
+                        "<input type='datetime-local' value='" + startDate + "' onchange='updateStartDate(\"" + item.id + "\", this.value)' class='form-control' />" +
+                    "</td>" +
+
+                    // Calendar input for end date
+                    "<td class='end-date'>" +
+                        "<input type='datetime-local' value='" + endDate + "' onchange='updateEndDate(\"" + item.id + "\", this.value)' class='form-control' />" +
+                    "</td>" +
+
+                    "<td><button onclick=removeItem('" + item.id +
+                    "') type='button' class='btn btn-outline-light action-icon text-red'><span>@php echo __('general.Delete') @endphp</span> <i  class='mdi mdi-trash-can'></i></button>" +
+                    "</td>" +
+                "</tr>";
+
+                // Update the total with the initial price
+                total += parseFloat(pricesArray[0]);
+            }
+
+   
+
+
+
+
+            let customer = JSON.parse(gCustomer);
+            if (customer != null && customer.percentage != 'null') {
+                total_removed = Math.floor(Number(customer.percentage) / 100 * total);
+                payed = total - total_removed;
+                $('#total_removed').val(total_removed);
+                $('#payed').val(payed);
+                $('#totalall').show();
+            }
+
+            if ($('#service_body') !== null) {
+                $('#service_body').html(html);
+                $('#service_total').val(total);
+                $('#dataV').val(sessionStorage.getItem('cart'));
+                calculateBalance(); // Recalculate balance after refreshing total
+
+                if (cart.length == 0 || totalQuantity() == 0) {
+                    $('#deleteAll').addClass('d-none');
+                    $('#submit').addClass('d-none');
+                } else {
+                    $('#deleteAll').removeClass('d-none');
+                    $('#submit').removeClass('d-none');
+                }
+            }
+
+        // Update product search items
+        items = JSON.parse(sessionStorage.getItem('items'));
+        let htmlSearch = "";
+
+        // Create a list of Promises
+        let promises = items.map(item => {
+            if (!hasItemOnCart(item.id)) {
+                return calculateAdjustedQuantity(item).then(adjusted_quantity => {
+                    
+                    let locationsString = item.locations ? JSON.stringify(item.locations) : '[]'; // Use empty array if null
+                    let durationsString = item.durations ? JSON.stringify(item.durations) : '[]'; // Use empty array if null
+
+                    htmlSearch += `
+                        <tr>
+                            <td>${item.name}</td>
+                            <td>${item.description}</td>
+                            
+                            
+                            <td>
+                                <span onclick="addToCart('${item.id}', '${item.name.replace(/ /g, "&nbsp;")}', '${item.price}', '${item.image}', '${item.description}', '${item.slug}', '${item.locations}', '${item.durations}')" 
+                                style="margin-left: 20%" class="btn btn-sm btn-primary rounded-circle">+</span>
+                            </td>
+                        </tr>`;
+                });
+            }
+        });
+
+        // Wait for all Promises to resolve
+        Promise.all(promises).then(() => {
+            if (items.length == 0) {
+                htmlSearch += "<tr><td colspan='4' align='center'>@php echo __('vendor/create_purchase_order.No Results found') @endphp</td> </tr>";
+            }
+            $('#product_body').html(htmlSearch);
+        });
     }
 
 
@@ -629,17 +662,71 @@
             return exist;
         }
 
-        function upDatePrice(item, input) {
-            let items = JSON.parse(sessionStorage.getItem('cart'));
-            const index = items.findIndex(x => x.id == item);
-            if (input == 0) {} else {
-                if (index !== undefined) {
-                    items[index].price = input;
-                }
+        function updatePrice(itemId, selectedPrice) {
+            let cart = JSON.parse(sessionStorage.getItem('cart'));
+            const index = cart.findIndex(item => item.id == itemId);
+
+            if (index !== -1) {
+                cart[index].price = selectedPrice; // Update to selected price
             }
-            sessionStorage.setItem('cart', JSON.stringify(items));
-            refresh();
+
+            sessionStorage.setItem('cart', JSON.stringify(cart));
+            refresh(); // Call refresh to update the UI
         }
+
+        function updateLocation(itemId, selectedLocation) {
+            let cart = JSON.parse(sessionStorage.getItem('cart'));
+            const index = cart.findIndex(item => item.id == itemId);
+
+            if (index !== -1) {
+                cart[index].locations = selectedLocation; // Update to selected location
+            }
+
+            sessionStorage.setItem('cart', JSON.stringify(cart));
+            refresh(); // Call refresh to update the UI
+        }
+
+        function updateDuration(itemId, selectedDuration) {
+            let cart = JSON.parse(sessionStorage.getItem('cart'));
+            const index = cart.findIndex(item => item.id == itemId);
+
+            if (index !== -1) {
+                cart[index].durations = selectedDuration; // Update to selected duration
+            }
+
+            sessionStorage.setItem('cart', JSON.stringify(cart));
+            refresh(); // Call refresh to update the UI
+        }
+
+        function updateStartDate(itemId, selectedStartDate) {
+            let cart = JSON.parse(sessionStorage.getItem('cart'));
+            const index = cart.findIndex(item => item.id == itemId);
+
+            if (index !== -1) {
+                cart[index].startDate = selectedStartDate; // Update the start date
+            }
+
+            sessionStorage.setItem('cart', JSON.stringify(cart));
+            refresh(); // Call refresh to update the UI
+        }
+
+        function updateEndDate(itemId, selectedEndDate) {
+            let cart = JSON.parse(sessionStorage.getItem('cart'));
+            const index = cart.findIndex(item => item.id == itemId);
+
+            if (index !== -1) {
+                cart[index].endDate = selectedEndDate; // Update the end date
+            }
+
+            sessionStorage.setItem('cart', JSON.stringify(cart));
+            refresh(); // Call refresh to update the UI
+        }
+
+
+
+
+
+
 
         function totalQuantity() {
             let total = 0;

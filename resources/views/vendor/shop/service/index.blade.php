@@ -183,8 +183,10 @@
                             </h5>
                             </div>
                             <div class="col-6">
-                                {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
-                                {{ App\Helpers\CurrencyConverter::convert($service->price) }}
+                                <!-- {{ App\Helpers\CurrencyConverter::getCurrencyCode() }} -->
+                               
+                                <!-- {{ $service->price }} -->
+                                
                             </div>
                         </div> <!-- end row -->
                     </div> <!-- end service info-->
