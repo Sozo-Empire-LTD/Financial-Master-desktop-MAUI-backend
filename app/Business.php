@@ -207,6 +207,11 @@ class Business extends Model
         return $this->hasMany(Product::class, 'shop_id');
     }
 
+    public function services()
+    {
+        return $this->hasMany(Service::class, 'business_id');
+    }
+
     public function categories()
     {
         return $this->hasMany(Category::class, 'business_id')->where('type', 'product');
@@ -250,6 +255,7 @@ class Business extends Model
     {
         return $this->hasMany(Sales::class, 'shop_id');
     }
+
 
     public function salesfetch($id, $from, $to, $business_ids)
     {
