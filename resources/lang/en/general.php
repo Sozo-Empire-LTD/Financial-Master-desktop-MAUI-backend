@@ -120,6 +120,7 @@ return [
     'Sales Status' => 'Sales Status',
     'Sales Id' => 'Sales Id',
     'All Sales from ' => 'All Sales from ',
+    'All Services from ' => 'All Services from ',
     'Sale Price' => 'Sale Price',
 
     //Others
@@ -373,9 +374,11 @@ return [
     // Services
 
     'Services' => 'Services',
+    'Service' => 'Service',
+    'Total Services' => 'Total Services',
     'Add Service' => 'Add Service',
     'Restore Service' => 'Restore Service',
-    'Record a Service' => 'Record a Service',
+    'Offer a Service' => 'Offer a Service',
     'Select Service' => 'Select Service',
     'Service Price' => 'Service Price',
     'Service Name' => 'Service Name',
@@ -384,6 +387,7 @@ return [
     'Durations' => 'Durations',
     'Start' => 'Start',
     'End' => 'End',
+    'Service Sales' => 'Service Sales',
 
     // Unit
     'Kg' => 'Kg',

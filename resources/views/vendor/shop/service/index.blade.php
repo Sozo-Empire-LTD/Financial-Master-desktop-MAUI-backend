@@ -51,10 +51,20 @@
                                        class="btn btn-info m-1 waves-effect waves-light" title="Restore services">
                                         <i class="mdi mdi-plus-circle mr-1"></i> @lang('general.Restore Service')
                                     </a>
-                                    <a href="{{url('pos/services/record')}}"
-                                       class="btn btn-blue m-1 waves-effect waves-light" title="Record a service">
-                                        <i class="mdi mdi-plus-circle mr-1"></i> @lang('general.Record a Service')
+
+                                    <a href="{{ url('pos/services/service_sales') }}"
+                                       class="btn btn-blue m-1 waves-effect waves-light" title="Service Sales">
+                                       <i class="mdi mdi-plus-circle mr-1"></i> @lang('general.Service Sales')
                                     </a>
+                                  
+
+                                    <a href="{{url('pos/services/record')}}"
+                                       class="btn btn-blue m-1 waves-effect waves-light" title="Offer a service">
+                                        <i class="mdi mdi-plus-circle mr-1"></i> @lang('general.Offer a Service')
+                                    </a>
+                                 
+                                   
+                                    
                                 </div>
                             @endif
                         </div>

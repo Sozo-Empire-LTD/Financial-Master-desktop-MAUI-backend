@@ -54,59 +54,105 @@
                         <div class="table-responsive">
                             <table class="table mt-4 table-centered">
                                 <thead>
-                                    <tr>
-                                        <th style="width: 10%">#</th>
+                                <tr>
+                                    <th style="width: 10%">#</th>
+                                    
+                                    {{-- If salesProduct exists and is not empty, show Product columns --}}
+                                    @if (!empty($sales->salesProduct) && $sales->salesProduct->isNotEmpty())
                                         <th>@lang('general.Item')</th>
                                         <th style="width: 10%">@lang('general.Quantity')</th>
                                         <th style="width: 10%">@lang('general.Price')</th>
                                         <th style="width: 10%" class="text-right">@lang('general.Total')</th>
-                                    </tr>
+                                    
+                                    {{-- If salesService exists and is not empty, show Service columns --}}
+                                    @elseif (!empty($sales->salesService) && $sales->salesService->isNotEmpty())
+                                        <th>@lang('general.Service')</th>
+                                        <th style="width: 10%">@lang('general.Duration')</th>
+                                        <th style="width: 10%">@lang('general.Price')</th>
+                                        <th style="width: 10%" class="text-right">@lang('general.Total')</th>
+                                    
+                                    {{-- Default message when neither products nor services exist --}}
+                                    @else
+                                        <th colspan="4" class="text-center">@lang('general.No Items Found')</th>
+                                    @endif
+                                </tr>
+
                                 </thead>
                                 <tbody>
                                     <?php $counter = 1; ?>
-                                    @foreach ($sales->salesProduct as $product)
-                                        @if ($product->product)
-                                            <tr>
-                                                <td>{{ $counter++ }}</td>
-                                                <td>
-                                                    <a class="pr-2"
-                                                        href="{{ route('user.shop.products.show', $product->product->slug) }}">
-                                                        <img class="rounded-circle"
-                                                            src="{{ route('image.render', $product->product->image ? $product->product->image : '') }}"
-                                                            onerror="this.onerror=null; this.src='{{ url('public/') }}/image/product.png'"
-                                                            height="32" />
-                                                    </a>
 
-                                                    <b>{{ $product->product->name }}</b>
-                                                </td>
-                                                <!-- <td>{{ $product->quantity }}</td> -->
-                                                <td>
-                                                    <span>
-                                                        {{ 
-                                                            $product->product->unit->base_unit != null 
-                                                                ? ( 
-                                                                    $product->product->unit->base_unit == 'box'
-                                                                        ? ($product->quantity * $product->product->unit->box_unit)
-                                                                        : (
-                                                                            $product->product->unit->base_unit == 'pcs'
-                                                                                ? ($product->quantity * $product->product->unit->pcs_unit)
-                                                                                : ($product->quantity * $product->product->unit->kg_unit)
-                                                                        )
-                                                                )
-                                                                : 'Pcs'
-                                                        }}{{ $product->product->unit->base_unit ? $product->product->unit->base_unit : '' }}
-                                                    </span>
+                                    {{-- Case 1: If there are products in salesProduct --}}
+                                    @if (!empty($sales->salesProduct) && $sales->salesProduct->isNotEmpty())
+                                        @foreach ($sales->salesProduct as $product)
+                                            @if ($product->product)
+                                                <tr>
+                                                    <td>{{ $counter++ }}</td>
+                                                    <td>
+                                                        <a class="pr-2" href="{{ route('user.shop.products.show', $product->product->slug) }}">
+                                                            <img class="rounded-circle"
+                                                                src="{{ route('image.render', $product->product->image ? $product->product->image : '') }}"
+                                                                onerror="this.onerror=null; this.src='{{ url('public/') }}/image/product.png'"
+                                                                height="32" />
+                                                        </a>
+                                                        <b>{{ $product->product->name }}</b>
                                                     </td>
-                                                <td>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
-                                                    {{ App\Helpers\CurrencyConverter::convert($product->price) }}</td>
-                                                <td class="text-right">
-                                                    {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
-                                                    {{ App\Helpers\CurrencyConverter::convert($product->price * $product->quantity) }}
-                                                </td>
-                                            </tr>
-                                        @endif
-                                    @endforeach
+                                                    <td>
+                                                        <span>
+                                                            {{ 
+                                                                $product->product->unit->base_unit != null 
+                                                                    ? ( 
+                                                                        $product->product->unit->base_unit == 'box'
+                                                                            ? ($product->quantity * $product->product->unit->box_unit)
+                                                                            : (
+                                                                                $product->product->unit->base_unit == 'pcs'
+                                                                                    ? ($product->quantity * $product->product->unit->pcs_unit)
+                                                                                    : ($product->quantity * $product->product->unit->kg_unit)
+                                                                            )
+                                                                    )
+                                                                    : 'Pcs'
+                                                            }}{{ $product->product->unit->base_unit ? $product->product->unit->base_unit : '' }}
+                                                        </span>
+                                                    </td>
+                                                    <td>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                                                        {{ App\Helpers\CurrencyConverter::convert($product->price) }}
+                                                    </td>
+                                                    <td class="text-right">
+                                                        {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                                                        {{ App\Helpers\CurrencyConverter::convert($product->price * $product->quantity) }}
+                                                    </td>
+                                                </tr>
+                                            @endif
+                                        @endforeach
+
+                                    {{-- Case 2: If there are no products in salesProduct, check salesService --}}
+                                    @elseif (!empty($sales->salesService) && $sales->salesService->isNotEmpty())
+                                        @foreach ($sales->salesService as $service)
+                                            @if ($service->service)
+                                                <tr>
+                                                    <td>{{ $counter++ }}</td>
+                                                    <td>
+                                                        <b>{{ $service->service->name }}</b>
+                                                    </td>
+                                                    <td>
+                                                        <span>{{ $service->duration }}</span>
+                                                    </td>
+                                                    <td>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                                                        {{ App\Helpers\CurrencyConverter::convert($service->price) }}
+                                                    </td>
+                                                    <td class="text-right">
+                                                        {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                                                        {{ App\Helpers\CurrencyConverter::convert($service->price) }}
+                                                    </td>
+                                                </tr>
+                                            @endif
+                                        @endforeach
+                                    @else
+                                        <tr>
+                                            <td colspan="5" class="text-center">No products or services found.</td>
+                                        </tr>
+                                    @endif
                                 </tbody>
+
                             </table>
                         </div> <!-- end table-responsive -->
                     </div> <!-- end col -->
@@ -117,7 +163,7 @@
                     <div class="col-sm-12">
                         <div class="float-right">
                             <h3>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
-                                {{ App\Helpers\CurrencyConverter::convert($sales->total()) }}</h3>
+                                {{ App\Helpers\CurrencyConverter::convert($sales->amount) }}</h3>
                         </div>
                         <div class="clearfix"></div>
                     </div> <!-- end col -->

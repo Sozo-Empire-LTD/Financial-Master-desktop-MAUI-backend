@@ -19,6 +19,9 @@
                    @if(request('type')=="organisation")
                         <h3 class="mt-4" >Create a new Organization</h3>
                         <p class="text-muted">(Church, NGO, Groups, and more...)</p>
+                    @elseif(request('type')=="service")
+                        <h3 class="mt-4" >Create a new Service Business</h3>
+                        <p class="text-muted">(Service, Rent, Education, and Training...)</p>
                     @else
                         <h3 class="mt-4" >Create a new POS</h3>
                         <p class="text-muted">(Shop, Bar, and more...)</p>
@@ -109,7 +112,10 @@
                         </div>
 
                         <div class="col-lg-12 col-md-12 text-center">
-                            <button type="submit" class="btn btn-primary waves-effect waves-light">{{request('type')=="organisation"?"Create Organization":"Create POS"}}</button>
+                        <button type="submit" class="btn btn-primary waves-effect waves-light">
+                            {{ request('type') == "organisation" ? "Create Organization" : (request('type') == "service" ? "Create Service Business" : "Create POS") }}
+                        </button>
+
                         </div>
 
                     </div> <!-- end row-->

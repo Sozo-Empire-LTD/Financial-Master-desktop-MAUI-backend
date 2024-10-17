@@ -77,6 +77,22 @@ if (
                                         </ul>
                                     </div>
 
+                                    <div class="col-md-4 mr-4 mt-3 mb-3 ml-2"  style="display: none;">
+                                        <h5 class="text-dark mt-0">Service Business</h5>
+                                        <ul class="list-unstyled megamenu-list w-50">
+                                            @forelse(\Auth::user()->businessT(3) as $shop)
+                                                <li>
+                                                    <a
+                                                        href="{{ route('set_current', $shop->slug) }}">{{ $shop->name }}</a>
+                                                </li>
+                                            @empty
+                                                <li>
+                                                    <a href="{{ route('user.org.create') }}?type=service">Create Service Business</a>
+                                                </li>
+                                            @endforelse
+                                        </ul>
+                                    </div>
+
                                 </div>
                             </div>
 
@@ -223,6 +239,11 @@ if (
                         <a href="{{ route('user.org.create') }}?type=organisation" class="dropdown-item">
                             <i class="fe-user mr-1"></i>
                             <span>Organization</span>
+                        </a>
+
+                        <a href="{{ route('user.org.create') }}?type=service" class="dropdown-item">
+                            <i class="fe-user mr-1"></i>
+                            <span>Service Business</span>
                         </a>
 
                         <div class="dropdown-divider"></div>

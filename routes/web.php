@@ -122,6 +122,11 @@ Route::name('user.')->group(function () {
         Route::get('', 'recordServ');
        
     });
+    Route::controller(ServiceController::class)->prefix('pos/services/service_sales')->group(function () {
+        Route::get('', 'serviceSales');
+       
+    });
+   
     
 
     Route::group(['middleware' => [
@@ -389,6 +394,8 @@ Route::get('/getProductUnit/{id}', [ProductController::class, 'getProductUnit'])
 Route::get('product/confirmprod', [ProductController::class, 'confirmprod'])->name('product.confirmprod');
 Route::post('product/confirmprod', [ProductController::class, 'handleConfirmprod'])->name('product.handleConfirmprod');
 Route::post('sevice/recordService', [ServiceController::class, 'storerecordServ'])->name('services.recordserv');
+
+
 Route::post('categories/parent', [CategoriesController::class, 'storeParent'])->name('categories.storeparent');
 
 

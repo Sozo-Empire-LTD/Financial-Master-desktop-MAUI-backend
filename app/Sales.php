@@ -20,10 +20,19 @@ class Sales extends Model
     {
         return $this->belongsToMany(Product::class, 'sales_product', 'sales_id', 'product_id');
     }
+    public function services()
+    {
+        return $this->belongsToMany(Service::class, 'sales_service', 'sales_id', 'service_id');
+    }
 
     public function salesProduct()
     {
         return $this->hasMany(SalesProduct::class, 'sales_id');
+    }
+
+    public function salesService()
+    {
+        return $this->hasMany(SalesService::class, 'sales_id');
     }
 
     public function debt()
