@@ -92,6 +92,87 @@ class ServiceController extends Controller
         return view('vendor.shop.service.index')->with($data);
     }
 
+    public function serviceSales(Request $request)
+    {
+        $businessId = get_b();
+        $business = Business::find($businessId);
+
+        // Initialize search parameters
+        $search = [
+            'q' => $request->get('q', null),
+            'limit' => $request->get('limit', Session::get('per_page', 20)),
+            'to' => $request->get('to') ? Carbon::make($request->get('to'))->endOfDay() : Carbon::now()->endOfDay(),
+            'from' => $request->get('from') ? Carbon::make($request->get('from'))->startOfDay() : Carbon::now()->subWeek()->startOfDay(),
+        ];
+
+        // Fetch sales query builder
+        $sales = $business->sales()->where('type', 'SERVICE');
+
+        // Fetch distinct sales agents
+        $salesAgents = $business->sales()
+            ->where('type', 'SERVICE')
+            ->join('users', 'sales.agent_id', '=', 'users.id')
+            ->select('users.*')
+            ->distinct()
+            ->get();
+
+        // Condition for Searching
+        if ($search['q']) {
+            $sales = $sales->with('services')->where(function ($query) use ($search) {
+                $columns = ['client_name', 'amount'];
+
+                foreach ($columns as $column) {
+                    $query->orWhere($column, 'LIKE', '%' . $search['q'] . '%');
+                }
+
+                $query->orWhereHas('services', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', '%' . $search['q'] . '%');
+                });
+
+                $query->orWhereHas('user', function ($q) use ($search) {
+                    $nameParts = explode(' ', $search['q']);
+                    $firstName = $nameParts[0];
+                    $lastName = $nameParts[1] ?? '';
+
+                    $q->where('first_name', 'LIKE', '%' . $firstName . '%');
+
+                    if ($lastName) {
+                        $q->where('last_name', 'LIKE', '%' . $lastName . '%');
+                    }
+                });
+            });
+        }
+
+        // Date range filtering with table-specific column names to avoid ambiguity
+        $sales = $sales->whereBetween('sales.updated_at', [$search['from'], $search['to']]);
+
+        // Filter by agent if provided
+        if ($request->filled('agent_name')) {
+            $sales = $sales->where('agent_id', $request->input('agent_name'));
+        }
+
+        // Save limit to session
+        Session::put('per_page', $search['limit']);
+
+        // Check onboarding status for purchase
+        $onboard = \DB::table('onboarding')
+            ->where('business_id', $businessId)
+            ->where('type', 'sale')
+            ->value('dontShow');
+        $data['onboardStatus'] = $onboard ?: 0;
+
+        // Prepare data for view
+        $data['agents'] = $salesAgents;
+        $data['search'] = $search;
+        $data['title'] = ucwords(__('general.All Services from ')) . Carbon::make($search['from'])->format('d M, Y')
+            . ' to ' . Carbon::make($search['to'])->format('d M, Y');
+        $data['sales'] = $sales->orderBy('sales.updated_at', 'DESC')->paginate($search['limit']);
+
+        return view('vendor.shop.service.sales')->with($data);
+
+
+    }
+
     /**
      * Show the form for creating a new service.
      *
@@ -233,12 +314,26 @@ class ServiceController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function edit($id)
-    {
-        // Fetch the service by ID
-        $service = Service::findOrFail($id);
-        return view('services.edit', compact('service'));
-    }
+    public function edit(Request $request, $slug)
+{
+    $data['locationCategories'] = Category::where('business_id', get_b())
+        ->where('type', 'location')
+        ->get();
+
+    // Get the service by slug
+    $service = Service::whereSlug($slug)->firstOrFail();
+
+    // Decode prices, locations, and durations if they are JSON strings
+    $data['service'] = $service;
+
+    $data['service']->prices = is_string($service->prices) ? json_decode($service->prices, true) : ($service->prices ?? []);
+    $data['service']->locations = is_string($service->locations) ? json_decode($service->locations, true) : ($service->locations ?? []);
+    $data['service']->durations = is_string($service->durations) ? json_decode($service->durations, true) : ($service->durations ?? []);
+
+    $data['title'] = 'Edit ' . $data['service']->name;
+
+    return view('vendor.shop.service.edit')->with($data);
+}
 
     /**
      * Update the specified service in storage.
@@ -249,22 +344,58 @@ class ServiceController extends Controller
      */
     public function update(Request $request, $id)
     {
+        // Fetch the existing service
+        $service = Service::findOrFail($id);
+
         // Validate the incoming request
-        $request->validate([
+        $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'price' => 'required|numeric',
+            
+            'prices' => 'required|array',
+            'prices.*' => 'numeric|min:0',
+            'locations' => 'required|array',
+            'locations.*' => 'string|max:255',
+            'durations' => 'required|array',
+            'durations.*' => 'string|max:255',
+            'code' => 'nullable|numeric',
+            'image' => 'nullable|image|max:1024', // 1MB max file size for image
         ]);
 
-        // Update the service
-        $service = Service::findOrFail($id);
+        // Update service fields
         $service->name = $request->input('name');
         $service->description = $request->input('description');
-        $service->price = $request->input('price');
+        $service->category_id = $request->input('category');
+
+        // Encode arrays for prices, locations, and durations
+        $service->price = json_encode($request->input('prices'));
+        $service->locations = json_encode($request->input('locations'));
+        $service->durations = json_encode($request->input('durations'));
+
+        // Optional barcode
+        if ($request->filled('code')) {
+            $service->code = $request->input('code');
+        }
+
+        // Handle image upload if present
+        if ($request->hasFile('image')) {
+            // Delete the old image if needed
+            if ($service->image) {
+                Storage::delete($service->image); // Assuming you store images in the filesystem
+            }
+
+            // Store the new image
+            $path = $request->file('image')->store('services');
+            $service->image = $path;
+        }
+
+        // Save the updated service
         $service->save();
 
-        return redirect()->route('services.index')->with('success', 'Service updated successfully.');
+        // Redirect back with a success message
+        return redirect()->route('user.shop.services.index')->with('success', 'Service updated successfully!');
     }
+
 
     /**
      * Remove the specified service from storage.
@@ -340,6 +471,7 @@ class ServiceController extends Controller
             'date' => 'nullable',
             'name' => 'nullable',
             'data' => 'required',
+           
             'submission_token' => 'required|unique:submissions,token',
         ]);
     
@@ -394,7 +526,7 @@ class ServiceController extends Controller
             $sale->shop_id = get_b();
             $sale->status = 'Paid';
             $sale->agent_id = \Auth::user()->id;
-            $sale->type = 'Service';
+            $sale->type = 'SERVICE';
 
             $sale->amount = 0;
             if ($request->name) {
