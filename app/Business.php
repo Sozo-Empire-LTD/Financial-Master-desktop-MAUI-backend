@@ -74,6 +74,10 @@ class Business extends Model
     {
         return $this->business_type == 2;
     }
+    public function isServiceShop()
+    {
+        return $this->business_type == 3;
+    }
 
     public static function getSelectedDay()
     {
@@ -216,6 +220,10 @@ class Business extends Model
     {
         return $this->hasMany(Category::class, 'business_id')->where('type', 'product');
     }
+    public function categoriesserv()
+    {
+        return $this->hasMany(Category::class, 'business_id')->where('type', 'service');
+    }
 
     public function i_categories()
     {
@@ -225,6 +233,10 @@ class Business extends Model
     public function x_categories()
     {
         return $this->hasMany(Category::class, 'business_id')->where('type', 'expense');
+    }
+    public function s_categories()
+    {
+        return $this->hasMany(Category::class, 'business_id')->where('type', 'service');
     }
 
     public function l_categories()

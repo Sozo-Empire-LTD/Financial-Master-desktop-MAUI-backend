@@ -6,7 +6,7 @@
 @section('section')
     <x-bread stitle="Products" route="user.shop.products.index" :title="$title"/>
 
-    <form action="{{route('user.shop.services.store')}}" method="post"  enctype="multipart/form-data">
+    <form action="{{route('user.shop.services.store')}}" method="post" enctype="multipart/form-data">
         @csrf
         <div class="row">
             <div class="col-lg-6">
@@ -27,57 +27,34 @@
                         <label for="product-category">@lang("general.Categories") <span class="text-danger"> *</span></label>
                         <select class="form-control select2" name="category" id="product-category">
                             <option>@lang("general.Select")</option>
-                            @foreach(\App\Category::where('business_id', get_b())->where('type', 'product')->get() as $category)
-                                <option value="{{$category->id}}" {{(old('category')== $category->id)?'selected':''}}>{{$category->name}} {{ $category->parent?  ' --- '. $category->parent->name: '' }}</option>
+                            @foreach(\App\Category::where('business_id', get_b())->where('type', 'service')->get() as $category)
+                                <option value="{{$category->id}}" {{(old('category')== $category->id)?'selected':''}}>{{$category->name}}</option>
                             @endforeach
                         </select>
                     </div>
 
-                    <!-- Prices Input Section -->
+                    <!-- Service Plans Input Section -->
                     <div class="form-group mb-3">
-                        <label for="product-price">@lang("general.Price") <span class="text-danger">*</span></label>
-                        <div id="price-fields">
-                            <div class="input-group mb-2">
-                                <input type="text" name="prices[]" class="form-control" placeholder="Enter a price">
-                                <div class="input-group-append">
-                                    <button class="btn btn-success add-price" type="button">+</button>
+                        <label for="service-plans">Service Plans</label>
+                        <div id="service-plans">
+                            <div class="service-plan-group mb-3">
+                                <div class="input-group mb-2">
+                                    <input type="text" name="plan_names[]" class="form-control" placeholder="Service Plan Name">
                                 </div>
+                                <div class="input-group mb-2">
+                                    <input type="text" name="plan_durations[]" class="form-control" placeholder="Duration">
+                                </div>
+                                <div class="input-group mb-2">
+                                    <input type="text" name="plan_locations[]" class="form-control" placeholder="Location">
+                                </div>
+                                <div class="input-group mb-2">
+                                    <input type="text" name="plan_prices[]" class="form-control" placeholder="Price">
+                                </div>
+                                <button type="button" class="btn btn-danger remove-plan">Remove Plan</button>
                             </div>
                         </div>
+                        <button type="button" class="btn btn-success add-plan">+ Add Another Plan</button>
                     </div>
-
-                    <!-- Cost Input -->
-                    <!-- <div class="form-group mb-3">
-                        <label for="product-c-price">@lang("general.Cost") <span class="text-danger">*</span></label>
-                        <input type="text" value="{{old('cost_price')}}" class="form-control" name="cost_price" id="product-p-price" placeholder="Enter amount">
-                    </div> -->
-
-                    <!-- Locations Input Section -->
-                    <div class="form-group mb-3">
-                        <label for="locations">Locations <span class="text-danger">*</span></label>
-                        <div id="location-fields">
-                            <div class="input-group mb-2">
-                                <input type="text" name="locations[]" class="form-control" placeholder="Enter a location">
-                                <div class="input-group-append">
-                                    <button class="btn btn-success add-location" type="button">+</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Durations Input Section -->
-                    <div class="form-group mb-3">
-                        <label for="durations">Durations <span class="text-danger">*</span></label>
-                        <div id="duration-fields">
-                            <div class="input-group mb-2">
-                                <input type="text" name="durations[]" class="form-control" placeholder="Enter a duration">
-                                <div class="input-group-append">
-                                    <button class="btn btn-success add-duration" type="button">+</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                  
                 </div> <!-- end card-box -->
             </div> <!-- end col -->
 
@@ -107,7 +84,6 @@
                 </div>
             </div> <!-- end col -->
         </div>
-        <!-- end row -->
     </form>
 
 @endsection
@@ -115,63 +91,32 @@
 @section('script')
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            // Handle adding more price fields
-            document.querySelector('.add-price').addEventListener('click', function () {
-                let priceFields = document.getElementById('price-fields');
-                let newPriceInput = `
-                    <div class="input-group mb-2">
-                        <input type="text" name="prices[]" class="form-control" placeholder="Enter a price">
-                        <div class="input-group-append">
-                            <button class="btn btn-danger remove-price" type="button">-</button>
+            // Handle adding more service plan fields
+            document.querySelector('.add-plan').addEventListener('click', function () {
+                let servicePlans = document.getElementById('service-plans');
+                let newPlanGroup = `
+                    <div class="service-plan-group mb-3">
+                        <div class="input-group mb-2">
+                            <input type="text" name="plan_names[]" class="form-control" placeholder="Service Plan Name">
                         </div>
-                    </div>`;
-                priceFields.insertAdjacentHTML('beforeend', newPriceInput);
-            });
-
-            // Handle adding more location fields
-            document.querySelector('.add-location').addEventListener('click', function () {
-                let locationFields = document.getElementById('location-fields');
-                let newLocationInput = `
-                    <div class="input-group mb-2">
-                        <input type="text" name="locations[]" class="form-control" placeholder="Enter a location">
-                        <div class="input-group-append">
-                            <button class="btn btn-danger remove-location" type="button">-</button>
+                        <div class="input-group mb-2">
+                            <input type="text" name="plan_durations[]" class="form-control" placeholder="Duration">
                         </div>
-                    </div>`;
-                locationFields.insertAdjacentHTML('beforeend', newLocationInput);
-            });
-
-            // Handle adding more duration fields
-            document.querySelector('.add-duration').addEventListener('click', function () {
-                let durationFields = document.getElementById('duration-fields');
-                let newDurationInput = `
-                    <div class="input-group mb-2">
-                        <input type="text" name="durations[]" class="form-control" placeholder="Enter a duration">
-                        <div class="input-group-append">
-                            <button class="btn btn-danger remove-duration" type="button">-</button>
+                        <div class="input-group mb-2">
+                            <input type="text" name="plan_locations[]" class="form-control" placeholder="Location">
                         </div>
+                        <div class="input-group mb-2">
+                            <input type="text" name="plan_prices[]" class="form-control" placeholder="Price">
+                        </div>
+                        <button type="button" class="btn btn-danger remove-plan">Remove Plan</button>
                     </div>`;
-                durationFields.insertAdjacentHTML('beforeend', newDurationInput);
+                servicePlans.insertAdjacentHTML('beforeend', newPlanGroup);
             });
 
-            // Handle removing price fields
+            // Handle removing service plan fields
             document.addEventListener('click', function (e) {
-                if (e.target && e.target.classList.contains('remove-price')) {
-                    e.target.closest('.input-group').remove();
-                }
-            });
-
-            // Handle removing location fields
-            document.addEventListener('click', function (e) {
-                if (e.target && e.target.classList.contains('remove-location')) {
-                    e.target.closest('.input-group').remove();
-                }
-            });
-
-            // Handle removing duration fields
-            document.addEventListener('click', function (e) {
-                if (e.target && e.target.classList.contains('remove-duration')) {
-                    e.target.closest('.input-group').remove();
+                if (e.target && e.target.classList.contains('remove-plan')) {
+                    e.target.closest('.service-plan-group').remove();
                 }
             });
         });
@@ -179,8 +124,8 @@
         function disableSubmitButton() {
             const submitButton = document.getElementById('submit');
             submitButton.disabled = true;
-            submitButton.innerHTML = 'Processing...'; // Optionally change the button text to indicate processing
-            submitButton.form.submit(); // Ensure the form is still submitted
+            submitButton.innerHTML = 'Processing...';
+            submitButton.form.submit();
         }
     </script>
     <script src="{{ url('/assets') }}/libs/dropzone/dropzone.min.js"></script>

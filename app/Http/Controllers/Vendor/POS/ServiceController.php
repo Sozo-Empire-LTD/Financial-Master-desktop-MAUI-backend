@@ -19,9 +19,12 @@ use App\Product;
 use App\Purchase;
 use App\ProductUnit;
 use App\Sales;
+use App\ServicePlan;
 use App\SalesService;
 use App\Transactions;
 use Carbon\Carbon;
+use Illuminate\Support\Str;
+
 
 use App\Service;
 use App\Category;
@@ -50,23 +53,6 @@ class ServiceController extends Controller
         $filteredServicesQuery = Service::where('business_id', get_b());
 
     
-        $locationCategories = Category::where('business_id', get_b())
-            ->where('type', 'location')
-            ->pluck('name', 'id')
-            ->map(function ($name, $id) {
-                return (object) ['id' => $id, 'name' => $name];
-            });
-    
-        $productLocations = Service::where('business_id', get_b())
-            ->whereNotNull('location')
-            ->pluck('location', 'id')
-            ->map(function ($location, $id) {
-                return (object) ['id' => $id, 'name' => $location];
-            });
-        
-        
-    
-       
         if ($request->get('limit')) {
             $search['limit'] = $request->get('limit');
             Session::put('per_page', $request->limit);
@@ -198,82 +184,81 @@ class ServiceController extends Controller
     
         try {
             DB::beginTransaction();
-            
-                // Check if barcode already exists
-                if ($request->code) {
-                    $product = Service::where('code', $request->code)->where('business_id', get_b())->first();
-                    if (!empty($product)) {
-                        $request->session()->flash('error', "Bar Code Belongs to {$product->name}");
-                        return redirect()->back()->withInput();
-                    }
+    
+            // Check if barcode already exists
+            if ($request->code) {
+                $product = Service::where('code', $request->code)->where('business_id', get_b())->first();
+                if (!empty($product)) {
+                    $request->session()->flash('error', "Bar Code Belongs to {$product->name}");
+                    return redirect()->back()->withInput();
                 }
+            }
     
-                // Product name similarity check
-                $products = Service::where('business_id', get_b())->get();
-                
+            // Product name similarity check
+            $products = Service::where('business_id', get_b())->get();
     
-                // Product validation rules
-                $this->validate($request, [
-                    'name' => [
-                        'required',
-                        Rule::unique('products', 'name')
-                            ->where(function ($query) {
-                                return $query->where('shop_id', get_b())
-                                    ->whereNull('deleted_at');
-                            })
-                            ->ignore($request->id),
-                    ],
-                    'prices' => 'required',
-                    'locations' => 'required',
-                    'durations' => 'required',
-                    'category' => 'required',
-                    'description' => 'nullable',
-                    'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,jpg|max:1024',
-                    // ... (other validation rules)
-                ]);
+            // Product validation rules
+            $this->validate($request, [
+                'name' => [
+                    'required',
+                    Rule::unique('products', 'name')
+                        ->where(function ($query) {
+                            return $query->where('shop_id', get_b())
+                                ->whereNull('deleted_at');
+                        })
+                        ->ignore($request->id),
+                ],
+                'category' => 'required',
+                'description' => 'nullable',
+                'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,jpg|max:1024',
+                'plan_names' => 'required|array',
+                'plan_names.*' => 'required|string|max:255',
+                'plan_durations' => 'required|array',
+                'plan_durations.*' => 'required|string|max:255',
+                'plan_locations' => 'required|array',
+                'plan_locations.*' => 'required|string|max:255',
+                'plan_prices' => 'required|array',
+                'plan_prices.*' => 'required|numeric',
+            ]);
     
-                // Prepare data for product creation
-                $date = new DateTime();
-                $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
-                $input = $request->all();
-                $input['slug'] = str_replace('/', '', $slug);
-                $input['created_by'] = Auth::user()->id;
-                $input['business_id'] = get_b();
-                $input['category_id'] = $request->category;
-                $input['code'] = $request->code;
-               
-                $input['cost'] = null;
+            // Prepare data for service creation
+            $date = new DateTime();
+            $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
+            $input = $request->all();
+            $input['slug'] = str_replace('/', '', $slug);
+            $input['created_by'] = Auth::user()->id;
+            $input['business_id'] = get_b();
+            $input['category_id'] = $request->category;
+            $input['code'] = $request->code;
+            $input['cost'] = null;
     
-                // Handle image upload
-                if ($request->file('image') != null) {
-                    $image = explode('/', $request->image->store('public/files'))[1];
-                    $input['image'] = $image;
+            // Handle image upload
+            if ($request->file('image') != null) {
+                $image = explode('/', $request->image->store('public/files'))[1];
+                $input['image'] = $image;
+            }
+    
+            // Create service
+            $service = Service::create($input);
+    
+            // Process and create service plans
+            if ($request->has('plan_names')) {
+                foreach ($request->plan_names as $index => $planName) {
+                    // Create each service plan and associate it with the service
+                    ServicePlan::create([
+                        'service_id' => $service->id,
+                        'name' => $planName,
+                        'slug' => Str::slug($planName),
+                        'duration' => $request->plan_durations[$index],
+                        'location' => $request->plan_locations[$index],
+                        'price' => $request->plan_prices[$index],
+                    ]);
                 }
-                // Process dynamic inputs for prices
-                if ($request->has('prices')) {
-                    // Convert locations array to JSON or serialize it for storage
-                    $input['price'] = json_encode($request->prices);
-                }
-                // Process dynamic inputs for locations and durations
-                if ($request->has('locations')) {
-                    // Convert locations array to JSON or serialize it for storage
-                    $input['locations'] = json_encode($request->locations);
-                }
-
-                if ($request->has('durations')) {
-                    // Convert durations array to JSON or serialize it for storage
-                    $input['durations'] = json_encode($request->durations);
-                }
+            }
     
-                // Create product
-                $product = Service::create($input);
-    
-               
-    
-                DB::commit();
-                $request->session()->flash('success', 'Service created successfully!');
-                return redirect()->to(route('user.shop.services.index'));
-            
+            DB::commit();
+            $request->session()->flash('success', 'Service created successfully!');
+            return redirect()->to(route('user.shop.services.index'));
     
         } catch (\Exception $e) {
             DB::rollBack();
@@ -282,6 +267,7 @@ class ServiceController extends Controller
             return redirect()->back()->withInput();
         }
     }
+    
 
     /**
      * Display the specified service.
@@ -291,22 +277,13 @@ class ServiceController extends Controller
      */
     public function show(Request $request, $slug)
     {
-        $search = [
-            'limit' => 20,
-            'type' => 'sales',
-            'from' => Carbon::now(),
-            'to' => Carbon::now()->addDay(),
-        ];
-
-        // dd( $slug);
-        $product = Service::whereSlug($slug)->first();
+        $product = Service::whereSlug($slug)->with('servicePlans')->firstOrFail();
         $data['item'] = $product;
         $data['title'] = $data['item']->name;
-        $data['search'] = $search;
-        
-
+    
         return view('vendor.shop.service.show')->with($data);
     }
+    
 
     /**
      * Show the form for editing the specified service.
@@ -315,26 +292,27 @@ class ServiceController extends Controller
      * @return \Illuminate\Http\Response
      */
     public function edit(Request $request, $slug)
-{
-    $data['locationCategories'] = Category::where('business_id', get_b())
-        ->where('type', 'location')
-        ->get();
-
-    // Get the service by slug
-    $service = Service::whereSlug($slug)->firstOrFail();
-
-    // Decode prices, locations, and durations if they are JSON strings
-    $data['service'] = $service;
-
-    $data['service']->prices = is_string($service->prices) ? json_decode($service->prices, true) : ($service->prices ?? []);
-    $data['service']->locations = is_string($service->locations) ? json_decode($service->locations, true) : ($service->locations ?? []);
-    $data['service']->durations = is_string($service->durations) ? json_decode($service->durations, true) : ($service->durations ?? []);
-
-    $data['title'] = 'Edit ' . $data['service']->name;
-
-    return view('vendor.shop.service.edit')->with($data);
-}
-
+    {
+        $data['locationCategories'] = Category::where('business_id', get_b())
+            ->where('type', 'location')
+            ->get();
+    
+        // Get the service by slug
+        $service = Service::whereSlug($slug)->firstOrFail();
+    
+        // Load service plans
+        $data['servicePlans'] = ServicePlan::where('service_id', $service->id)->get();
+    
+        // Decode locations and durations if they are JSON strings
+        $data['service'] = $service;
+        $data['service']->locations = is_string($service->locations) ? json_decode($service->locations, true) : ($service->locations ?? []);
+        $data['service']->durations = is_string($service->durations) ? json_decode($service->durations, true) : ($service->durations ?? []);
+    
+        $data['title'] = 'Edit ' . $data['service']->name;
+    
+        return view('vendor.shop.service.edit')->with($data);
+    }
+    
     /**
      * Update the specified service in storage.
      *
@@ -344,57 +322,69 @@ class ServiceController extends Controller
      */
     public function update(Request $request, $id)
     {
-        // Fetch the existing service
-        $service = Service::findOrFail($id);
-
-        // Validate the incoming request
-        $validated = $request->validate([
+        // Validate the incoming request data
+        $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
-            
-            'prices' => 'required|array',
-            'prices.*' => 'numeric|min:0',
-            'locations' => 'required|array',
-            'locations.*' => 'string|max:255',
-            'durations' => 'required|array',
-            'durations.*' => 'string|max:255',
+            'category' => 'required|exists:categories,id',
             'code' => 'nullable|numeric',
-            'image' => 'nullable|image|max:1024', // 1MB max file size for image
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:1024', // Maximum size of 1MB
+            'service_plans.*.name' => 'required|string|max:255',
+            'service_plans.*.price' => 'required|numeric',
+            'service_plans.*.duration' => 'required|string|max:255',
+            'new_service_plans.*.name' => 'nullable|string|max:255',
+            'new_service_plans.*.price' => 'nullable|numeric',
+            'new_service_plans.*.duration' => 'nullable|integer',
         ]);
-
-        // Update service fields
+    
+        // Find the existing service
+        $service = Service::findOrFail($id);
+    
+        // Update the service's general details
         $service->name = $request->input('name');
         $service->description = $request->input('description');
         $service->category_id = $request->input('category');
-
-        // Encode arrays for prices, locations, and durations
-        $service->price = json_encode($request->input('prices'));
-        $service->locations = json_encode($request->input('locations'));
-        $service->durations = json_encode($request->input('durations'));
-
-        // Optional barcode
-        if ($request->filled('code')) {
-            $service->code = $request->input('code');
-        }
-
-        // Handle image upload if present
+        $service->code = $request->input('code');
+    
+        // Handle the image upload
         if ($request->hasFile('image')) {
-            // Delete the old image if needed
+            // Delete the old image if it exists
             if ($service->image) {
-                Storage::delete($service->image); // Assuming you store images in the filesystem
+                Storage::delete($service->image); // Update this according to your image storage method
             }
-
+            
             // Store the new image
-            $path = $request->file('image')->store('services');
-            $service->image = $path;
+            $service->image = $request->file('image')->store('services/images', 'public'); // Adjust storage path as needed
         }
-
+    
         // Save the updated service
         $service->save();
-
-        // Redirect back with a success message
-        return redirect()->route('user.shop.services.index')->with('success', 'Service updated successfully!');
+    
+        // Update existing service plans
+        foreach ($request->input('service_plans', []) as $planId => $planData) {
+            $plan = ServicePlan::findOrFail($planId);
+            $plan->name = $planData['name'];
+            $plan->price = $planData['price'];
+            $plan->duration = $planData['duration'];
+            $plan->save();
+        }
+    
+        // Handle new service plans
+        foreach ($request->input('new_service_plans', []) as $newPlanData) {
+            if (!empty($newPlanData['name'])) {
+                ServicePlan::create([
+                    'service_id' => $service->id,
+                    'name' => $newPlanData['name'],
+                    'price' => $newPlanData['price'],
+                    'duration' => $newPlanData['duration'],
+                ]);
+            }
+        }
+    
+        // Redirect back with success message
+        return redirect()->route('user.shop.services.index')->with('success', 'Service updated successfully.');
     }
+    
 
 
     /**
@@ -471,7 +461,6 @@ class ServiceController extends Controller
             'date' => 'nullable',
             'name' => 'nullable',
             'data' => 'required',
-           
             'submission_token' => 'required|unique:submissions,token',
         ]);
     
@@ -482,30 +471,7 @@ class ServiceController extends Controller
         if ($request->customer) {
             $customer = json_decode($request->customer);
             $customer = Customer::findOrFail($customer->id);
-            if ($customer->percentage == null) {
-                $percentage = (int) $request->payed * 100 / $request->amount;
-            } else {
-                $percentage = (int) $customer->percentage;
-            }
-        } elseif ($request->payed != null || $request->payed != '') {
-            $percentage = (int) $request->payed * 100 / $request->amount;
-            $customer = Customer::create([
-                'name' => $request->name,
-                'business_id' => get_b(),
-            ]);
-
-        }
-        $percentage = null;
-        $customer = null;
-        $debt = null;
-        if ($request->customer) {
-            $customer = json_decode($request->customer);
-            $customer = Customer::findOrFail($customer->id);
-            if ($customer->percentage == null) {
-                $percentage = (int) $request->payed * 100 / $request->amount;
-            } else {
-                $percentage = (int) $customer->percentage;
-            }
+            $percentage = $customer->percentage ?? (int) $request->payed * 100 / $request->amount;
         } elseif ($request->payed != null || $request->payed != '') {
             $percentage = (int) $request->payed * 100 / $request->amount;
             $customer = Customer::create([
@@ -513,10 +479,11 @@ class ServiceController extends Controller
                 'business_id' => get_b(),
             ]);
         }
-
+    
         if (count(json_decode($request->data)) == 0) {
-            return redirect()->back()->with('error', 'Add at list one product to cart');
+            return redirect()->back()->with('error', 'Add at least one product to cart');
         }
+    
         try {
             \DB::beginTransaction();
             $date = new DateTime();
@@ -524,53 +491,52 @@ class ServiceController extends Controller
             $sale = new Sales();
             $sale->slug = str_replace('/', '', $slug);
             $sale->shop_id = get_b();
-            $sale->status = 'Paid';
+            $sale->status = 'Awaiting Approval';
             $sale->agent_id = \Auth::user()->id;
             $sale->type = 'SERVICE';
-
             $sale->amount = 0;
+    
             if ($request->name) {
                 $sale->client_name = $request->name;
             }
-
+    
             if ($request->date) {
                 $sale->created_at = $request->date . ' 00:00:00';
                 $sale->updated_at = $request->date . ' 00:00:00';
             }
-
+    
             Log::info($sale);
-
             $sale->save();
-
+    
             $sales_item = json_decode($request->data);
             $total = 0;
             foreach ($sales_item as $d) {
                 $product = Service::findOrFail($d->id);
-              
+
+                 // Validate required properties before creating SalesService
+                if (!isset($d->startDate) || !isset($d->endDate)) {
+                    return redirect()->back()->with('error', 'Start date and End date are required for each service.');
+                }
+                
                 $pProduct = new SalesService();
                 $pProduct->sales_id = $sale->id;
                 $pProduct->service_id = $d->id;
-              
-                $pProduct->percentage = '1';
-                if ($request->date) {
-                    $pProduct->created_at = $request->date;
-                }
-
             
-                $pProduct->location = $d->locations;
-                $pProduct->duration = $d->durations;
-                $pProduct->start_date = $d->startDate;
-                $pProduct->end_date = $d->endDate;
-                $pProduct->price = floatval($d->price); // Convert price to a float
+                // Ensure these properties exist and are correctly referenced
+                $pProduct->location = $d->location ?? null; // Use null coalescing to avoid undefined errors
+                $pProduct->duration = $d->duration ?? null;
+                $pProduct->start_date = $d->startDate ?? null;
+                $pProduct->end_date = $d->endDate ?? null;
+                $pProduct->price = floatval($d->price); // Use the price from the selected plan
+                
                 $pProduct->save();
-
-                $total += floatval($d->price); // Convert price to a float before adding to total
-
+                $total += floatval($pProduct->price); // Update total
             }
-
+            
+            
             $sale->amount = $total;
             $sale->save();
-
+    
             $transaction = [
                 'amount' => $total,
                 'business_id' => get_b(),
@@ -579,15 +545,9 @@ class ServiceController extends Controller
                 'slug' => $sale->slug
             ];
             Transactions::create($transaction);
-
+    
             if ($customer) {
-                if ($customer->percentage == null) {
-                    $paid = (int) $request->payed;
-                } else {
-                    $paid = $percentage / 100 * $sale->amount;
-                    $paid = $total - $paid;
-                }
-
+                $paid = $customer->percentage == null ? (int) $request->payed : $percentage / 100 * $sale->amount;
                 $debt = Debt::create([
                     'sale_id' => $sale->id,
                     'total' => $sale->amount,
@@ -597,6 +557,7 @@ class ServiceController extends Controller
                     'company_id' => $customer->company_id,
                 ]);
             }
+    
             DB::table('submissions')->insert([
                 'token' => $request->submission_token,
                 'created_at' => now(),
@@ -607,20 +568,16 @@ class ServiceController extends Controller
             $data['service'] = Sales::with(['debt.customer', 'debt.company', 'salesProduct'])->findOrFail($sale->id);
             $data['services_item'] = $sales_item;
             $data['title'] = 'Create new Sales';
-            
-
-            //return $data;
+    
             session()->flash('success', __('code.Sales saved successfully'));
-
+    
             return view('vendor.shop.service.record')->with($data);
-
-            return redirect()->to(route('user.shop.services.create')->with($data));
         } catch (Exception $e) {
             \DB::rollback();
             return redirect()->back()->with('error', 'An error occurred while processing the sale.');
         }
+    }
     
-}
 
 
     public function softDelete(Request $request, $slug)

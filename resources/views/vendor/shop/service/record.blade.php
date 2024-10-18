@@ -101,6 +101,7 @@
                                 <thead class="thead-dark">
                                     <tr>
                                         <th class="first-col" style="width: 15%;">@lang('general.Service Name')</th>
+                                        <th class="first-col" style="width: 15%;">@lang('general.Service Plan')</th>
                                         <th style="width: 15%;">@lang('general.Duration')</th>
                                         <th style="width: 15%;">@lang('general.Location')</th>
                                         <th class="second-col">@lang('general.Service Price') ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
@@ -131,6 +132,7 @@
                     <a onclick="clearItems()" href="{{ route('user.shop.services.index') }}" type="button" class="btn w-sm btn-light waves-effect">@lang('general.Cancel')</a>
                     <button id="deleteAll" type="button" class="btn w-sm btn-danger waves-effect waves-light">@lang('general.Clear All')</button>
                     <button id="submit" type="submit" class="btn w-sm btn-success waves-effect waves-light" onclick="disableSubmitButton()">@lang('general.Check out')</button>
+                    
                 </div>
             </div> <!-- end col -->
         </div>
@@ -219,6 +221,10 @@
 
 @section('script')
     <script>
+        $(document).on('change', '.durations-dropdown', function() {
+            syncDropdowns($(this).closest('tr').data('id'), this);
+        });
+
         topProducts();
         searchString = '';
         var searchValue = null;
@@ -353,22 +359,24 @@
             w.focus();
             return true;
         }
-
-        function addToCart(id, name, price, image, description, slug, locations, durations) {
+        function addToCart(id, name, image, description, slug, servicePlans) {
+            console.log('Adding to cart:', id, name, servicePlans);
+            
             if (!hasItemOnCart(id)) {
-            
-        
-            
+                // Select a default plan or allow user selection; this can be adjusted based on your requirement
+                const selectedPlan = servicePlans[0]; // Use the first plan as the default
+
                 var cart = {
                     id: id,
                     name: name,
-                    price: price,
-                    locations: locations, // Will be null if not provided
-                    durations: durations,  // Will be null if not provided
+                    selectedPlanId: selectedPlan.id, // Store the selected plan ID
+                    planDetails: servicePlans, // Store all plan details
+                    price: selectedPlan.price,
+                    duration: selectedPlan.duration,
+                    location: selectedPlan.location,
                     image: image,
                     slug: slug,
                     quantity: 1,
-                    // max and promotion can be included if necessary
                 };
 
                 // Add the item to the cart
@@ -378,6 +386,21 @@
                 refresh();
             }
         }
+
+
+        function handleAddToCart(element) {
+            const id = element.getAttribute('data-id');
+            const name = element.getAttribute('data-name');
+            const image = element.getAttribute('data-image');
+            const description = element.getAttribute('data-description');
+            const slug = element.getAttribute('data-slug');
+            const servicePlans = JSON.parse(element.getAttribute('data-plans'));
+
+            addToCart(id, name, image, description, slug, servicePlans);
+        }
+
+
+
 
 
         function setCustomer(item) {
@@ -433,77 +456,52 @@
             refresh();
         }
 
+        function generateDropdownOptions(items) {
+            return items.map(item => `<option value="${item.trim()}">${item.trim()}</option>`).join('');
+        }
+
+
         function refresh() {
+
             let html = "";
             let total = 0;
-            let cart = JSON.parse(sessionStorage.getItem('cart'));
+            let cart = JSON.parse(sessionStorage.getItem('cart')) || [];
 
             // Update cart items
-            for (let i = 0; i < cart.length; i++) {
-                let item = cart[i];
+            for (let item of cart) {
+                // Generate HTML for the row
+                html += `<tr data-id="${item.id}">` +
+                        `<td class='first-col'>${item.name}</td>` + // Service name
+                        `<td class='first-col'>` + // Dropdown for plan names
+                            `<select onchange="updatePlanDetails('${item.id}', this.value)">` +
+                                item.planDetails.map(plan => 
+                                    `<option value="${plan.id}" ${plan.id === item.selectedPlanId ? 'selected' : ''}>${plan.name}</option>`
+                                ).join('') +
+                            `</select>` +
+                        `</td>` +
+                        `<td class='first-col'>${item.duration}</td>` + // Duration
+                        `<td class='first-col'>${item.location}</td>` + // Location
+                         `<td class='second-col'>${item.price}</td>` + // Price
+                        `<td class='first-col'>` + // Start Date
+                            `<input type='datetime-local' value='${item.startDate}' onchange='updateDate("${item.id}", "start", this.value)' class='form-control' />` +
+                        `</td>` +
+                        `<td class='first-col'>` + // End Date
+                            `<input type='datetime-local' value='${item.endDate}' onchange='updateDate("${item.id}", "end", this.value)' class='form-control' />` +
+                        `</td>` +
+                       
+                        `<td><button onclick=removeItem("${item.id}") type='button' class='btn btn-outline-light action-icon text-red'>
+                            <span>@php echo __('general.Delete') @endphp</span> 
+                            <i class='mdi mdi-trash-can'></i>
+                        </button></td>` +
+                    `</tr>`;
 
-                // Split locations, durations, and prices into arrays
-                let locationsArray = item.locations ? item.locations.split(',') : [];
-                let durationsArray = item.durations ? item.durations.split(',') : [];
-                let pricesArray = item.price ? item.price.split(',') : [];
-
-                // Generate options for locations, durations, and prices
-                let locationsOptions = locationsArray.map(location => `<option value="${location.trim()}">${location.trim()}</option>`).join('');
-                let durationsOptions = durationsArray.map(duration => `<option value="${duration.trim()}">${duration.trim()}</option>`).join('');
-                let pricesOptions = pricesArray.map(price => `<option value="${price.trim()}">${price.trim()}</option>`).join('');
-
-                // Get start and end dates from the item
-                let startDate = item.startDate || '';
-                let endDate = item.endDate || '';
-
-                // Add HTML to the table row
-                html += "<tr>" +
-                    "<td class='first-col'>" + item.name + "</td>" +
-
-                    // Dropdown for durations
-                    "<td class='first-col'>" +
-                        "<select onchange='updateDuration(\"" + item.id + "\", this.value)' class='form-control'>" +
-                            durationsOptions +
-                        "</select>" +
-                    "</td>" +
-
-                    // Dropdown for locations
-                    "<td class='first-col'>" +
-                        "<select onchange='updateLocation(\"" + item.id + "\", this.value)' class='form-control'>" +
-                            locationsOptions +
-                        "</select>" +
-                    "</td>" +
-
-                    // Dropdown for prices
-                    "<td class='second-col'>" +
-                        "<select onchange='updatePrice(\"" + item.id + "\", this.value)' class='form-control'>" +
-                            pricesOptions +
-                        "</select>" +
-                    "</td>" +
-
-                    // Calendar input for start date
-                    "<td class='start-date'>" +
-                        "<input type='datetime-local' value='" + startDate + "' onchange='updateStartDate(\"" + item.id + "\", this.value)' class='form-control' />" +
-                    "</td>" +
-
-                    // Calendar input for end date
-                    "<td class='end-date'>" +
-                        "<input type='datetime-local' value='" + endDate + "' onchange='updateEndDate(\"" + item.id + "\", this.value)' class='form-control' />" +
-                    "</td>" +
-
-                    "<td><button onclick=removeItem('" + item.id +
-                    "') type='button' class='btn btn-outline-light action-icon text-red'><span>@php echo __('general.Delete') @endphp</span> <i  class='mdi mdi-trash-can'></i></button>" +
-                    "</td>" +
-                "</tr>";
-
-                // Update the total with the initial price
-                total += parseFloat(pricesArray[0]);
+                    // Add the price to the total
+                    total += Number(item.price);
             }
 
-   
 
-
-
+            // Update the total value in the DOM (make sure you have a total field)
+            $('#service_total').val(total);
 
             let customer = JSON.parse(gCustomer);
             if (customer != null && customer.percentage != 'null') {
@@ -528,42 +526,46 @@
                     $('#submit').removeClass('d-none');
                 }
             }
+            // Update product search items
+            let items = JSON.parse(sessionStorage.getItem('items')) || [];
+            let htmlSearch = "";
 
-        // Update product search items
-        items = JSON.parse(sessionStorage.getItem('items'));
-        let htmlSearch = "";
+            // Create a list of Promises
+            let promises = items.map(item => {
+                if (!hasItemOnCart(item.id)) {
+                    return calculateAdjustedQuantity(item).then(adjusted_quantity => {
+                        let servicePlansString = item.service_plans.map(plan => plan.name).join(", "); // Join names with a comma
 
-        // Create a list of Promises
-        let promises = items.map(item => {
-            if (!hasItemOnCart(item.id)) {
-                return calculateAdjustedQuantity(item).then(adjusted_quantity => {
-                    
-                    let locationsString = item.locations ? JSON.stringify(item.locations) : '[]'; // Use empty array if null
-                    let durationsString = item.durations ? JSON.stringify(item.durations) : '[]'; // Use empty array if null
+                        htmlSearch += `
+                            <tr>
+                                <td>${item.name}</td>
+                                <td>${servicePlansString}</td>
+                                <td>
+                                    <span class="btn btn-sm btn-primary rounded-circle"
+                                        style="margin-left: 20%"
+                                        data-id="${item.id}" 
+                                        data-name="${item.name.replace(/ /g, "&nbsp;")}"
+                                        data-image="${item.image}"
+                                        data-description="${item.description}"
+                                        data-slug="${item.slug}"
+                                        data-plans='${JSON.stringify(item.service_plans)}'
+                                        onclick="handleAddToCart(this)">+</span>
+                                </td>
+                            </tr>`;
+                    });
+                }
+            });
 
-                    htmlSearch += `
-                        <tr>
-                            <td>${item.name}</td>
-                            <td>${item.description}</td>
-                            
-                            
-                            <td>
-                                <span onclick="addToCart('${item.id}', '${item.name.replace(/ /g, "&nbsp;")}', '${item.price}', '${item.image}', '${item.description}', '${item.slug}', '${item.locations}', '${item.durations}')" 
-                                style="margin-left: 20%" class="btn btn-sm btn-primary rounded-circle">+</span>
-                            </td>
-                        </tr>`;
-                });
-            }
-        });
+            // Wait for all Promises to resolve
+            Promise.all(promises).then(() => {
+                if (items.length == 0) {
+                    htmlSearch += "<tr><td colspan='4' align='center'>@php echo __('vendor/create_purchase_order.No Results found') @endphp</td> </tr>";
+                }
+                $('#product_body').html(htmlSearch);
+            });
+        }
 
-        // Wait for all Promises to resolve
-        Promise.all(promises).then(() => {
-            if (items.length == 0) {
-                htmlSearch += "<tr><td colspan='4' align='center'>@php echo __('vendor/create_purchase_order.No Results found') @endphp</td> </tr>";
-            }
-            $('#product_body').html(htmlSearch);
-        });
-    }
+
 
 
         function calculateAdjustedQuantity(item) {
@@ -662,70 +664,61 @@
             return exist;
         }
 
-        function updatePrice(itemId, selectedPrice) {
-            let cart = JSON.parse(sessionStorage.getItem('cart'));
-            const index = cart.findIndex(item => item.id == itemId);
+        function updatePlanDetails(itemId, selectedPlanId) {
+            let cart = JSON.parse(sessionStorage.getItem('cart')) || [];
+            const item = cart.find(i => i.id == itemId);
+            const selectedPlan = item.planDetails.find(plan => plan.id == selectedPlanId);
 
-            if (index !== -1) {
-                cart[index].price = selectedPrice; // Update to selected price
+            if (item && selectedPlan) {
+                // Update the item details with the selected plan's data
+                item.planname = selectedPlan.name;
+                item.price = selectedPlan.price;
+                item.duration = selectedPlan.duration;
+                item.location = selectedPlan.location;
+                item.selectedPlanId = selectedPlanId; // Track the selected plan ID
+                
+                sessionStorage.setItem('cart', JSON.stringify(cart)); // Save updated cart
+                refresh(); // Refresh the cart display
             }
-
-            sessionStorage.setItem('cart', JSON.stringify(cart));
-            refresh(); // Call refresh to update the UI
         }
+        function populateFormData() {
+            const cartItems = JSON.parse(sessionStorage.getItem('cart')) || [];
+            const cartData = cartItems.map(item => ({
+                id: item.id,
+                selectedPlan: item.selectedPlan, // The ID of the selected plan
+                startDate: item.startDate, // Start date from cart
+                endDate: item.endDate, // End date from cart
+                price: item.price, // Include the price from the selected plan
+                location: item.location, // Location from the selected plan
+                duration: item.duration, // Duration from the selected plan
+            }));
 
-        function updateLocation(itemId, selectedLocation) {
-            let cart = JSON.parse(sessionStorage.getItem('cart'));
-            const index = cart.findIndex(item => item.id == itemId);
-
-            if (index !== -1) {
-                cart[index].locations = selectedLocation; // Update to selected location
-            }
-
-            sessionStorage.setItem('cart', JSON.stringify(cart));
-            refresh(); // Call refresh to update the UI
-        }
-
-        function updateDuration(itemId, selectedDuration) {
-            let cart = JSON.parse(sessionStorage.getItem('cart'));
-            const index = cart.findIndex(item => item.id == itemId);
-
-            if (index !== -1) {
-                cart[index].durations = selectedDuration; // Update to selected duration
-            }
-
-            sessionStorage.setItem('cart', JSON.stringify(cart));
-            refresh(); // Call refresh to update the UI
-        }
-
-        function updateStartDate(itemId, selectedStartDate) {
-            let cart = JSON.parse(sessionStorage.getItem('cart'));
-            const index = cart.findIndex(item => item.id == itemId);
-
-            if (index !== -1) {
-                cart[index].startDate = selectedStartDate; // Update the start date
-            }
-
-            sessionStorage.setItem('cart', JSON.stringify(cart));
-            refresh(); // Call refresh to update the UI
-        }
-
-        function updateEndDate(itemId, selectedEndDate) {
-            let cart = JSON.parse(sessionStorage.getItem('cart'));
-            const index = cart.findIndex(item => item.id == itemId);
-
-            if (index !== -1) {
-                cart[index].endDate = selectedEndDate; // Update the end date
-            }
-
-            sessionStorage.setItem('cart', JSON.stringify(cart));
-            refresh(); // Call refresh to update the UI
+            // Update the hidden input fields
+            document.getElementById('dataV').value = JSON.stringify(cartData);
+            
+            // If you have customer data to set
+            const customerData = getCustomerData(); // You need to implement this to retrieve customer data
+            document.getElementById('dataC').value = JSON.stringify(customerData);
         }
 
 
 
 
+        function updateDate(itemId, type, value) {
+            let cart = JSON.parse(sessionStorage.getItem('cart')) || [];
+            const item = cart.find(i => i.id == itemId);
 
+            if (item) {
+                if (type === "start") {
+                    item.startDate = value; // Update start date
+                } else if (type === "end") {
+                    item.endDate = value; // Update end date
+                }
+                
+                sessionStorage.setItem('cart', JSON.stringify(cart)); // Save updated cart
+                refresh(); // Refresh the cart display
+            }
+        }
 
 
         function totalQuantity() {
@@ -755,13 +748,24 @@
 
                         if (response.query == searchString) {
                             sessionStorage.setItem('items', JSON.stringify(items));
-                            refresh();
+                            refresh();  // Call function to update UI with items
+
+                            // Assuming you want to log the service plans in the console for testing
+                            items.forEach(item => {
+                                console.log('Service:', item.name);
+                                item.service_plans.forEach(plan => {
+                                    console.log('Plan:', plan.name, 'Price:', plan.price, 'Duration:', plan.duration);
+                                });
+                            });
                         }
                     },
-                    error: function(e) {}
+                    error: function(e) {
+                        console.error(e);
+                    }
                 });
             }
         }
+
 
         function searchCustomer(name) {
             if (name != '') {
@@ -799,16 +803,37 @@
                     success: function(response) {
                         let html = "";
                         items = response.data;
-                        sessionStorage.setItem('items', JSON.stringify(items));
-                        let final_price = promos(response.data[0]);
-                        refresh();
-                        addToCart(response.data[0].id, response.data[0].name, promos(response.data[0]), response.data[0].image, '', '', response.data[0].quantity, final_price);
-                        document.getElementById('qrcode').value = '';
+
+                        if (items.length > 0) {
+                            sessionStorage.setItem('items', JSON.stringify(items));
+
+                            // Assuming you want to use the first service from the result
+                            let service = items[0];
+                            let final_price = promos(service); // Process promotions or other price adjustments
+                            
+                            refresh();  // Call function to update UI with new service data
+
+                            // If you want to use the service plan prices for the cart, find the first plan
+                            if (service.service_plans.length > 0) {
+                                let selectedPlan = service.service_plans[0];  // Adjust as needed (e.g., choose a specific plan)
+                                addToCart(id, name, image, description, slug, servicePlans);
+                            } else {
+                                console.warn('No service plans available for this service.');
+                            }
+
+                            // Clear the QR code input
+                            document.getElementById('qrcode').value = '';
+                        } else {
+                            console.warn('No services found for the given QR code.');
+                        }
                     },
-                    error: function(e) {}
+                    error: function(e) {
+                        console.error('Error fetching service:', e);
+                    }
                 });
             }
         }
+
 
         function topProducts() {
             clearItems();
