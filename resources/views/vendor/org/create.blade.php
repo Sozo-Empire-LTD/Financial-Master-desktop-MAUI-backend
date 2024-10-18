@@ -30,7 +30,8 @@
 
                 <form method="post" action="{{route('user.org.store')}}" enctype="multipart/form-data">
                     @csrf
-                    <input type="hidden" name="business_type" value="{{(request('type')=="organisation"?"1":"2")}}">
+                    <input type="hidden" name="business_type" value="{{ (request('type') == 'organisation' ? '1' : (request('type') == 'service' ? '3' : '2')) }}">
+
                     <div class="row">
                         <div class="col-lg-6">
                             <div class="form-row">

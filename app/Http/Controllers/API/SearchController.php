@@ -121,34 +121,42 @@ class SearchController extends Controller
         // Check if the request type is 'qr'
         if ($request->type && $request->type == 'qr') {
             // First query with 'code', 'name', or 'description'
-            $data = Service::where(function ($query) use ($param) {
-                $query->where('code', $param)
-                    ->orWhere('name', $param)
-                    ->orWhere('description', $param);
-            })->where('business_id', get_b())->get();
+            $data = Service::with('servicePlans')  // Eager load service plans
+                ->where(function ($query) use ($param) {
+                    $query->where('code', $param)
+                        ->orWhere('name', $param)
+                        ->orWhere('description', $param);
+                })
+                ->where('business_id', get_b())
+                ->get();
+            ;
 
             // Fallback query if no results
             if ($data->isEmpty()) {
-                $data = Service::where('name', 'like', '%' . $param . '%')
+                $data = Service::with('servicePlans')  // Eager load service plans
+                    ->where('name', 'like', '%' . $param . '%')
                     ->where('business_id', get_b())
                     ->get();
+
             }
         } else {
             // Query with wildcards for general search
-            $data = Service::where(function ($query) use ($param) {
+            $data = Service::with('servicePlans')->where(function ($query) use ($param) {
                 $query->where('code', 'like', '%' . $param . '%')
                     ->orWhere('name', 'like', '%' . $param . '%')
                     ->orWhere('description', 'like', '%' . $param . '%');
             })->where('business_id', get_b())->get();
+
         }
 
         // Return the result as a JSON response
         return response()->json([
             'success' => '200',
-            'data' => Services::collection($data),  // Assuming you have a ServiceResource class
+            'data' => Services::collection($data),  // Passing the service collection, which will include plans
             'query' => $param,
         ]);
     }
+
 
     
 

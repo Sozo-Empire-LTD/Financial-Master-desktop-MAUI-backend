@@ -11,183 +11,113 @@
     <form action="{{ route('user.shop.services.update', $service->id) }}" method="post" enctype="multipart/form-data">
         @csrf
         @method('PUT') <!-- Include this to use the PUT method for the update -->
-        
+
         <div class="row">
             <div class="col-lg-6">
                 <div class="card-box">
-                    <h5 class="text-uppercase bg-light p-2 mt-0 mb-3">@lang("general.General")</h5>
+                    <h5 class="text-uppercase bg-light p-2 mt-0 mb-3">General</h5>
 
                     <div class="form-group mb-3">
-                        <label for="service-name">@lang("general.Service Name") <span class="text-danger">*</span></label>
+                        <label for="service-name">Service Name <span class="text-danger">*</span></label>
                         <input type="text" id="service-name" value="{{ old('name', $service->name) }}" name="name" class="form-control" placeholder="e.g : Web Development">
                     </div>
 
                     <div class="form-group mb-3">
-                        <label for="service-description">@lang("general.Please enter description")</label>
-                        <textarea class="form-control" name="description" id="service-description" rows="5" placeholder='@lang("general.Please enter description")'>{{ old('description', $service->description) }}</textarea>
+                        <label for="service-description">Please enter description</label>
+                        <textarea class="form-control" name="description" id="service-description" rows="5">{{ old('description', $service->description) }}</textarea>
                     </div>
 
                     <div class="form-group mb-3">
-                        <label for="service-category">@lang("general.Categories") <span class="text-danger">*</span></label>
-                        <select class="form-control select2" name="category" id="service-category">
-                            <option>@lang("general.Select")</option>
-                            @foreach(\App\Category::where('business_id', get_b())->where('type', 'service')->get() as $category)
-                                <option value="{{ $category->id }}" {{ (old('category', $service->category_id) == $category->id) ? 'selected' : '' }}>
-                                    {{ $category->name }} {{ $category->parent ? ' --- '. $category->parent->name : '' }}
-                                </option>
+                        <label for="product-category">@lang("general.Categories") <span class="text-danger">*</span></label>
+                        <select class="form-control select2" name="category" id="product-category">
+                            <option value="">@lang("general.Select")</option>
+                            @foreach(\App\Business::find(get_b())->categoriesserv as $category)
+                                <option value="{{$category->id}}"  {{($service->category_id== $category->id)?'selected':''}} >{{$category->name}}</option>
                             @endforeach
                         </select>
                     </div>
 
-                   <!-- Prices Input Section -->
+                    <!-- Service Plans Section -->
                     <div class="form-group mb-3">
-                        <label for="service-price">@lang("general.Price") <span class="text-danger">*</span></label>
-                        <div id="price-fields">
-                            @foreach(old('prices', $service->prices) as $price)
+                        <label for="service-plans">Service Plans <span class="text-danger">*</span></label>
+                        <div id="service-plan-fields">
+                            @foreach($servicePlans as $plan)
                                 <div class="input-group mb-2">
-                                    <input type="text" name="prices[]" class="form-control" value="{{ $price }}" placeholder="Enter a price">
+                                    <input type="text" name="service_plans[{{ $plan->id }}][name]" value="{{ old('service_plans.' . $plan->id . '.name', $plan->name) }}" class="form-control" placeholder="Plan name">
+                                    <input type="number" name="service_plans[{{ $plan->id }}][price]" value="{{ old('service_plans.' . $plan->id . '.price', $plan->price) }}" class="form-control ml-2" placeholder="Plan price">
+                                    <input type="text" name="service_plans[{{ $plan->id }}][duration]" value="{{ old('service_plans.' . $plan->id . '.duration', $plan->duration) }}" class="form-control ml-2" placeholder="Duration">
                                     <div class="input-group-append">
-                                        <button class="btn btn-danger remove-price" type="button">-</button>
+                                        <button class="btn btn-danger remove-plan" type="button" data-id="{{ $plan->id }}">-</button>
                                     </div>
                                 </div>
                             @endforeach
-                            <!-- Add button for more prices -->
+                            <!-- Add button for more plans -->
                             <div class="input-group mb-2">
-                                <input type="text" name="prices[]" class="form-control" placeholder="Enter a price">
+                                <input type="text" name="new_service_plans[][name]" class="form-control" placeholder="New Plan name">
+                                <input type="number" name="new_service_plans[][price]" class="form-control ml-2" placeholder="New Plan price">
+                                <input type="text" name="new_service_plans[][duration]" class="form-control ml-2" placeholder="New Plan duration">
                                 <div class="input-group-append">
-                                    <button class="btn btn-success add-price" type="button">+</button>
+                                    <button class="btn btn-success add-plan" type="button">+</button>
                                 </div>
                             </div>
                         </div>
                     </div>
 
+                    <!-- Extras Section -->
+                   
 
-
-                    <!-- Locations Input Section -->
-                    <div class="form-group mb-3">
-                        <label for="locations">Locations <span class="text-danger">*</span></label>
-                        <div id="location-fields">
-                            @foreach(old('locations', $service->locations) as $location)
-                                <div class="input-group mb-2">
-                                    <input type="text" name="locations[]" class="form-control" value="{{ $location }}" placeholder="Enter a location">
-                                    <div class="input-group-append">
-                                        <button class="btn btn-danger remove-location" type="button">-</button>
-                                    </div>
-                                </div>
-                            @endforeach
-                            <!-- Add button for more locations -->
-                            <div class="input-group mb-2">
-                                <input type="text" name="locations[]" class="form-control" placeholder="Enter a location">
-                                <div class="input-group-append">
-                                    <button class="btn btn-success add-location" type="button">+</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-
-
-                    <!-- Durations Input Section -->
-                    <div class="form-group mb-3">
-                        <label for="durations">Durations <span class="text-danger">*</span></label>
-                        <div id="duration-fields">
-                            @foreach(old('durations', $service->durations) as $duration)
-                                <div class="input-group mb-2">
-                                    <input type="text" name="durations[]" class="form-control" value="{{ $duration }}" placeholder="Enter a duration">
-                                    <div class="input-group-append">
-                                        <button class="btn btn-danger remove-duration" type="button">-</button>
-                                    </div>
-                                </div>
-                            @endforeach
-                            <!-- Add button for more durations -->
-                            <div class="input-group mb-2">
-                                <input type="text" name="durations[]" class="form-control" placeholder="Enter a duration">
-                                <div class="input-group-append">
-                                    <button class="btn btn-success add-duration" type="button">+</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-
-                  
-                </div> <!-- end card-box -->
-            </div> <!-- end col -->
-
-            <div class="col-lg-6">
-                <div class="card-box">
-                    <h5 class="text-uppercase mt-0 mb-3 bg-light p-2">@lang("general.Extras")</h5>
-
-                    <div class="form-group mb-3">
-                        <label for="service-code">@lang("general.BarCode")</label>
-                        <input class="form-control" value="{{ old('code', $service->code) }}" type="number" name="code" id="service-code" placeholder="@lang('general.BarCode')">
-                    </div>
-
-                    <h5 class="text-uppercase mt-0 mb-3 bg-light p-2">@lang("general.Service Images")</h5>
-                    <div class="mt-3">
-                        
-                        <p class="text-muted text-center mt-2 mb-0">@lang("vendor/shop/purchase/index.Max File size"): 1M</p>
-                    </div>
                 </div>
-            </div>
+
+              
         </div>
+        <div class="col-lg-6">
+                        <div class="card-box">
+                            <h5 class="text-uppercase mt-0 mb-3 bg-light p-2">@lang("general.Extras")</h5>
+
+                            <div class="form-group mb-3">
+                                <label for="product-description">@lang("general.BarCode")</label>
+                                <input class="form-control" value="{{ old('code', $service->code) }}" type="number" name="code" id="min-product" placeholder="@lang("general.BarCode")">
+                            </div>
+
+                            <h5 class="text-uppercase mt-0 mb-3 bg-light p-2">@lang("general.Product Images")</h5>
+                            <div class="mt-3">
+                                <input type="file" name="image" class="dropify" data-max-file-size="1M" />
+                                <p class="text-muted text-center mt-2 mb-0">@lang("vendor/shop/purchase/index.Max File size"): 1M</p>
+                            </div>
+                        </div>
+                    </div>
+            </div>
 
         <div class="row">
-            <div class="col-12">
-                <div class="text-center mb-3">
-                    <a href="{{ route('user.shop.services.index') }}" type="button" class="btn w-sm btn-light waves-effect">@lang("general.Cancel")</a>
-                    <button type="submit" class="btn w-sm btn-success waves-effect waves-light">@lang("general.Save Changes")</button>
-                </div>
-            </div> <!-- end col -->
+            <div class="col-12 text-center">
+                <a href="{{ route('user.shop.services.index') }}" class="btn btn-light">Cancel</a>
+                <button type="submit" class="btn btn-success">Save Changes</button>
+            </div>
         </div>
-        <!-- end row -->
     </form>
-
 @endsection
 
 @section('script')
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            // Handle dynamic fields for price, location, and duration similar to create view
+            // Handle dynamic fields for plans, location, and duration
 
-            document.querySelector('.add-price').addEventListener('click', function () {
-                let priceFields = document.getElementById('price-fields');
-                let newPriceInput = `
+            document.querySelector('.add-plan').addEventListener('click', function () {
+                let planFields = document.getElementById('service-plan-fields');
+                let newPlanInput = `
                     <div class="input-group mb-2">
-                        <input type="text" name="prices[]" class="form-control" placeholder="Enter a price">
+                        <input type="text" name="new_service_plans[][name]" class="form-control" placeholder="New Plan name">
+                        <input type="number" name="new_service_plans[][price]" class="form-control ml-2" placeholder="New Plan price">
+                        <input type="number" name="new_service_plans[][duration]" class="form-control ml-2" placeholder="New Plan duration">
                         <div class="input-group-append">
-                            <button class="btn btn-danger remove-price" type="button">-</button>
+                            <button class="btn btn-danger remove-plan" type="button">-</button>
                         </div>
                     </div>`;
-                priceFields.insertAdjacentHTML('beforeend', newPriceInput);
-            });
-
-            document.querySelector('.add-location').addEventListener('click', function () {
-                let locationFields = document.getElementById('location-fields');
-                let newLocationInput = `
-                    <div class="input-group mb-2">
-                        <input type="text" name="locations[]" class="form-control" placeholder="Enter a location">
-                        <div class="input-group-append">
-                            <button class="btn btn-danger remove-location" type="button">-</button>
-                        </div>
-                    </div>`;
-                locationFields.insertAdjacentHTML('beforeend', newLocationInput);
-            });
-
-            document.querySelector('.add-duration').addEventListener('click', function () {
-                let durationFields = document.getElementById('duration-fields');
-                let newDurationInput = `
-                    <div class="input-group mb-2">
-                        <input type="text" name="durations[]" class="form-control" placeholder="Enter a duration">
-                        <div class="input-group-append">
-                            <button class="btn btn-danger remove-duration" type="button">-</button>
-                        </div>
-                    </div>`;
-                durationFields.insertAdjacentHTML('beforeend', newDurationInput);
+                planFields.insertAdjacentHTML('beforeend', newPlanInput);
             });
 
             document.addEventListener('click', function (e) {
-                if (e.target && e.target.classList.contains('remove-price')) {
+                if (e.target && e.target.classList.contains('remove-plan')) {
                     e.target.closest('.input-group').remove();
                 }
                 if (e.target && e.target.classList.contains('remove-location')) {
@@ -199,7 +129,4 @@
             });
         });
     </script>
-    <script src="{{ url('/assets') }}/libs/dropzone/dropzone.min.js"></script>
-    <script src="{{ url('/assets') }}/libs/dropify/dropify.min.js"></script>
-    <script src="{{ url('/assets') }}/js/pages/form-fileuploads.init.js"></script>
 @endsection
