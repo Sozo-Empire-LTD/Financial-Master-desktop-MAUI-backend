@@ -44,7 +44,7 @@ if (
                         <div class="row">
                             <div class="col-sm-12">
                                 <div class="row justify-content-between">
-                                    <div class="col-md-4 mr-3 mt-3 mb-3 ml-2">
+                                    <div class="col-md-3 mr-3 mt-3 mb-3 ml-2">
                                         <h5 class="text-dark mt-0">Organisation</h5>
                                         <ul class="list-unstyled megamenu-list">
                                             @forelse(\Auth::user()->businessT(1) as $shop)
@@ -77,7 +77,7 @@ if (
                                         </ul>
                                     </div>
 
-                                    <div class="col-md-4 mr-4 mt-3 mb-3 ml-2"  ">
+                                    <div class="col-md-3 mr-4 mt-3 mb-3 ml-2"  ">
                                         <h5 class="text-dark mt-0">Service Business</h5>
                                         <ul class="list-unstyled megamenu-list w-50">
                                             @forelse(\Auth::user()->businessT(3) as $shop)

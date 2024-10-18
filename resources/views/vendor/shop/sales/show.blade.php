@@ -22,6 +22,13 @@
                             <p><b>@lang('general.Client Name'): {{ $sales->client_name }}</b></p>
                         </div>
 
+                        @if (!empty($sales->salesService) && $sales->salesService->isNotEmpty())
+                        <br/><br/><br/>
+                                <button style="width:50%" type="button" onclick="print()" title="Print sales"
+                                class="btn btn-light waves-effect mr-1 mb-2 last">@lang('general.Share Invoice')</button>
+                                
+                        @endif
+
                     </div><!-- end col -->
                     <div class="col-md-4">
                         <div class="mt-3">
@@ -46,6 +53,14 @@
                             <p class="m-b-10"><strong>@lang('general.Agent Name'). : </strong> <span
                                     class="float-center">{{ ucwords($sales->user->first_name) }}
                                     {{ ucwords($sales->user->last_name) }}</span></p>
+                            @if (!empty($sales->salesService) && $sales->salesService->isNotEmpty())
+                                <button style="width:90%" type="button" onclick="printa()" title="Print sales"
+                                class="btn btn-light waves-effect mr-1 mb-2 last">@lang('general.Print Proforma Invoice')</button>
+                                <br/>
+                                <button style="width:90%" type="button" onclick="printa()" title="Print sales"
+                                class="btn btn-blue waves-effect mr-1 mb-2 last">@lang('general.Print Invoice')</button>
+                            @else
+                            @endif
                         </div>
                     </div><!-- end col -->
                 </div>
@@ -181,101 +196,187 @@
                                 class="btn btn-success waves-effect waves-light"><i class="fa fa-edit mr-1"></i>
                                 @lang('general.Edit')</a>
                         @endif
-                        <button onclick="print()" class="btn btn-primary waves-effect waves-light"><i
+                        @if (!empty($sales->salesProduct) && $sales->salesProduct->isNotEmpty())
+                            <button onclick="print()" class="btn btn-primary waves-effect waves-light"><i
                                 class="mdi mdi-printer mr-1"></i> @lang('general.Print')</button>
+                        @endif
                     </div>
                 </div>
             </div> <!-- end card-box -->
         </div> <!-- end col -->
     </div>
     <!-- end row -->
-    @if ($sales)
-        <div class="d-none">
-            <div id="print" class="table-responsive print-content">
-                <div style="font-size: 70px; font-weight: bold; font-family: monospace; ">
-                    ============================
-                </div>
-                <table style="font-size: 70px; font-family: monospace; "
-                    class="table table-bordered table-sm table-centered table-striped mb-0 ">
-                    <thead class="thead-dark table-group-divider">
-                        <tr>
-                            <th scope="col">@lang('general.Product')</th>
-                            <th scope="col">@lang('general.Qty')</th>
-                            <th scope="col">@lang('general.Price')</th>
-                            <th scope="col">@lang('general.Total')</th>
-                        </tr>
-                        <tr>
-                            <th scope="row" colspan="4"> ----------------------------</th>
-                        </tr>
-                    </thead>
-                    <tbody class="table-group-divider">
-                        @php
-                            $total = 0;
-                        @endphp
-                        @foreach ($sales->salesProduct as $k => $item)
+    
+    @if (!empty($sales->salesProduct) && $sales->salesProduct->isNotEmpty())
+        @if ($sales)
+            <div class="d-none">
+                <div id="print" class="table-responsive print-content">
+                    <div style="font-size: 70px; font-weight: bold; font-family: monospace; ">
+                        ============================
+                    </div>
+                    <table style="font-size: 70px; font-family: monospace; "
+                        class="table table-bordered table-sm table-centered table-striped mb-0 ">
+                        <thead class="thead-dark table-group-divider">
                             <tr>
-                                <td scope="row">{{ $item->product->name }}</td>
-                                <td style="font-size: 70px; font-family: monospace; ">
-                                    {{ $item->quantity }} </td>
-                                <td style="font-size: 70px; font-family: monospace; ">
-                                    @php
-                                        $total += $item->price * $item->quantity;
-                                    @endphp
-                                    {{ App\Helpers\CurrencyConverter::convert($item->price) }}
-                                </td>
-                                <td style="font-size: 70px; font-family: monospace; ">
-                                    {{ App\Helpers\CurrencyConverter::convert($item->price * $item->quantity) }}
-                                </td>
+                                <th scope="col">@lang('general.Product')</th>
+                                <th scope="col">@lang('general.Qty')</th>
+                                <th scope="col">@lang('general.Price')</th>
+                                <th scope="col">@lang('general.Total')</th>
                             </tr>
-                        @endforeach
-                        <tr>
-                            <td scope='row' colspan="4">----------------------------</td>
-                        </tr>
-                        <tr>
-                            <th scope="col">@lang('general.Total')</th>
-                            <th></th>
-                            <th></th>
-                            <th scope="col" style="font-size: 60px; font-family: monospace; " colspan="2">
-                                {{ App\Helpers\CurrencyConverter::convert($total) }}
-                                {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
-                            </th>
-                        </tr>
-                        <tr>
-                            <th scope="row" style="font-size: 70px; font-family: monospace; " colspan="4">
-                                ============================</th>
-                        </tr>
-                        @if ($sales->debt != null)
                             <tr>
-                                <th>@lang('general.Amount Payed')</th>
+                                <th scope="row" colspan="4"> ----------------------------</th>
+                            </tr>
+                        </thead>
+                        <tbody class="table-group-divider">
+                            @php
+                                $total = 0;
+                            @endphp
+                            @foreach ($sales->salesProduct as $k => $item)
+                                <tr>
+                                    <td scope="row">{{ $item->product->name }}</td>
+                                    <td style="font-size: 70px; font-family: monospace; ">
+                                        {{ $item->quantity }} </td>
+                                    <td style="font-size: 70px; font-family: monospace; ">
+                                        @php
+                                            $total += $item->price * $item->quantity;
+                                        @endphp
+                                        {{ App\Helpers\CurrencyConverter::convert($item->price) }}
+                                    </td>
+                                    <td style="font-size: 70px; font-family: monospace; ">
+                                        {{ App\Helpers\CurrencyConverter::convert($item->price * $item->quantity) }}
+                                    </td>
+                                </tr>
+                            @endforeach
+                            <tr>
+                                <td scope='row' colspan="4">----------------------------</td>
+                            </tr>
+                            <tr>
+                                <th scope="col">@lang('general.Total')</th>
                                 <th></th>
                                 <th></th>
-                                <th>
-                                    {{ App\Helpers\CurrencyConverter::convert($sales->debt->paid) }}
+                                <th scope="col" style="font-size: 60px; font-family: monospace; " colspan="2">
+                                    {{ App\Helpers\CurrencyConverter::convert($total) }}
                                     {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
                                 </th>
                             </tr>
-                        @endif
-                        @if ($sales->debt != null && $sales->debt->company != null)
                             <tr>
-                                <th>@lang('general.Insurance')</th>
-                                <th></th>
-                                <th></th>
-                                <th>{{ $sales->debt->customer->percentage }}%</th>
+                                <th scope="row" style="font-size: 70px; font-family: monospace; " colspan="4">
+                                    ============================</th>
                             </tr>
-                        @elseif($sales->debt != null && $sales->debt->company == null)
-                            <tr>
-                                <th>@lang('general.Debt')</th>
-                                <th></th>
-                                <th></th>
-                                <th>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }} -
-                                    {{ App\Helpers\CurrencyConverter::convert($total - $sales->debt->paid) }}</th>
-                            </tr>
-                        @endif
-                    </tbody>
-                </table>
+                            @if ($sales->debt != null)
+                                <tr>
+                                    <th>@lang('general.Amount Payed')</th>
+                                    <th></th>
+                                    <th></th>
+                                    <th>
+                                        {{ App\Helpers\CurrencyConverter::convert($sales->debt->paid) }}
+                                        {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                                    </th>
+                                </tr>
+                            @endif
+                            @if ($sales->debt != null && $sales->debt->company != null)
+                                <tr>
+                                    <th>@lang('general.Insurance')</th>
+                                    <th></th>
+                                    <th></th>
+                                    <th>{{ $sales->debt->customer->percentage }}%</th>
+                                </tr>
+                            @elseif($sales->debt != null && $sales->debt->company == null)
+                                <tr>
+                                    <th>@lang('general.Debt')</th>
+                                    <th></th>
+                                    <th></th>
+                                    <th>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }} -
+                                        {{ App\Helpers\CurrencyConverter::convert($total - $sales->debt->paid) }}</th>
+                                </tr>
+                            @endif
+                        </tbody>
+                    </table>
 
+                </div>
             </div>
-        </div>
+        @endif
+    @elseif (!empty($sales->salesService) && $sales->salesService->isNotEmpty())
+        @if ($sales)
+            <div class="d-none">
+                <div id="print" class="table-responsive print-content">
+                    <div style="font-size: 40px; font-weight: bold; font-family: monospace; ">
+                    =========================================================
+                    </div>
+                    <table style="font-size: 40px; font-family: monospace; " class="table table-bordered table-centered mb-0">
+                        <thead class="thead-light">
+                            <tr style="width:80%;">
+                                <th>@lang('general.Service Name')</th>
+                                <th>@lang('general.Plan')</th>
+                                <th>@lang('general.Location')</th>
+                                <th>@lang('general.Duration')</th>
+                                <th>@lang('general.Start')</th>
+                                <th>@lang('general.End')</th>
+                                <th>@lang('general.Total')</th>
+                            </tr>
+                            <tr>
+                                <th colspan="7">---------------------------------------------------------</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @php
+                                $total = 0;
+                            @endphp
+                            @foreach ($sales->salesService as $k => $item)
+                                <tr>
+                                    <td>{{ $item->service->name }}</td>
+                                    <td style="font-size: 40px; font-family: monospace; ">
+                                        {{ $item->name }} {{-- Display the selected service plan --}}
+                                    </td>
+                                    <td style="font-size: 40px; font-family: monospace; ">
+                                        {{ $item->location }} 
+                                    </td>
+                                    <td style="font-size: 40px; font-family: monospace; ">
+                                        {{ $item->duration }} 
+                                    </td>
+                                    <td style="font-size: 25px; font-family: monospace;">
+                                        {{ \Carbon\Carbon::parse($item->startDate)->format('d-m-Y') }}
+                                        <br/>
+                                        {{ \Carbon\Carbon::parse($item->startDate)->format('H:i') }} 
+                                    </td>
+                                    <td style="font-size: 25px; font-family: monospace;">
+                                        {{ \Carbon\Carbon::parse($item->endDate)->format('d-m-Y') }}
+                                        <br/>
+                                        {{ \Carbon\Carbon::parse($item->endDate)->format('H:i') }}
+                                    </td>
+
+
+                                    <td style="font-size: 40px; font-family: monospace; ">
+                                        @php
+                                            $total += floatval($item->price);
+                                        @endphp
+                                        {{ App\Helpers\CurrencyConverter::convert($item->price) }} {{-- Price from the selected plan --}}
+                                    </td>
+                                
+                                </tr>
+                            @endforeach
+                            <tr>
+                                <td colspan="7">---------------------------------------------------------</td>
+                            </tr>
+                            <tr>
+                                <th  colspan="6">@lang('general.Total')</th>
+                            
+                            
+                                <th style="font-size: 40px; font-family: monospace; " colspan="2">{{ App\Helpers\CurrencyConverter::getCurrencyCode() }} {{ $total }}
+                                </th>
+                            </tr>
+                            <tr>
+                                <th style="font-size: 40px; font-family: monospace; " colspan="7">
+                                    =========================================================
+                                </th>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>                                          
+        @endif
+    @else
+        <th colspan="4" class="text-center">@lang('general.No Items Found')</th>
     @endif
 @endsection
 
@@ -330,6 +431,81 @@
                     '                        <div class="mt-3">' +
                     {{-- '                            <p><b>Shop Name: {{\App\Business::find(get_b())->name}}</b></p>' + --}} {{-- '                            <p><b>Shop Address: {{\App\Business::find(get_b())->address}}</b></p>' + --}} {{-- '                            <p><b>Shop Phone: {{\App\Business::find(get_b())->phone}}</b></p>' + --}} ' <p><b>Client: ' +
                     $sale.client_name + '</b></p>' +
+                    '                            <p><b>Agent: {{ \Illuminate\Support\Facades\Auth::user()->first_name }} {{ \Illuminate\Support\Facades\Auth::user()->last_name }}</b></p>' +
+                    '                        </div>' +
+                    '' +
+                    '                    </div><!-- end col -->' +
+                    '                    <div class="col-md-4">' +
+                    '                        <div class="mt-3">' +
+                    {{-- '                            <img class="d-flex align-self-center mr-3 rounded-circle" src="{{route('image.render',\App\Business::find(get_b())->logo)}}" onerror="this.onerror=null; this.src=\'{{url('/assets/images/avatar.png') }}\'"  height="120">' + --}} '                        </div>' +
+                    '                    </div><!-- end col -->' +
+                    '                    <div class="col-md-4">' +
+                    '                    </div><!-- end col -->' +
+                    '                </div>')
+                {{--            w.document.write('<h2 class="mt-4">{{$title}}</h2>'); --}}
+            }
+            w.document.write(printContents);
+            w.document.write(copyrightText);
+            w.document.write('</body>');
+            w.document.write('<scr' + 'ipt type="text/javascript">' +
+                'window.onload = function() { window.print(); window.close(); };' + '</sc' + 'ript>');
+            w.document.write('</html>');
+            w.document.close();
+            w.focus();
+            return true;
+        }
+    </script>
+     <script>
+       
+
+        function printa() {
+            var printContents = $('#print').html();
+            var thisYear = new Date().getFullYear();
+            var copyrightText = '<div style="font-size: 40px;" class="text-center">&copy; ' + thisYear +
+                ' Sozo Empire Ltd. All Rights Reserved.</div>';
+
+
+            w = window.open();
+            w.document.write('<html><head>');
+            w.document.write(
+                '<link rel="stylesheet" href="{{ url('/assets') }}/css/bootstrap.min.css" type="text/css" />');
+            w.document.write('<link rel="stylesheet" href="{{ url('/assets') }}/css/app.min.css" type="text/css" />');
+            w.document.write('<link rel="stylesheet" href="{{ url('/assets') }}/css/xeus.css" type="text/css" />');
+            w.document.write('<style> .btn,a,button{ display: none} </style>');
+            w.document.write('</head><body>');
+            if ($sale != null) {
+
+                w.document.write('<div class="clearfix">' +
+                    '                    <div class="float-left">' +
+                    {{--                '                        <img src="{{ url('public/image/logo-clr.png') }}" alt="" height="35">' + --}} '                    </div>' +
+                    '                    <div class="float-right">' +
+                    // '                        <h4 class="m-0 d-print-none">Sales Invoice</h4>' +
+                    '                    </div>' +
+                    '                </div>' +
+                    '' +
+                    '                <div style="font-size: 50px; font-family: monospace;"  class="row">' +
+                    '                    <div class="col-md-8" style="text-align: center;>' +
+                    '    <div class="mt-3">' +
+                    '      <p><b>{{ \App\Business::find(get_b())->name }}</b></p>' +
+                    '      <p><b>{{ \App\Business::find(get_b())->address }}</b></p>' +
+                    '      <p><b> {{ \App\Business::find(get_b())->phone }}</b></p>' +
+                    '      <p><b>{{ \Illuminate\Support\Carbon::now()->toDayDateTimeString() }}</b></p><br/><br/>' +
+                    '      <p style="font-size: 50px; font-family: monospace;" ><b><u>PROFORMA INVOICE</u></b></p>' +
+                    '    </div>' +
+                    '  </div><!-- end col -->' +
+                    '                    <div class="col-md-4">' +
+                    '                        <div class="mt-3">' +
+                    {{-- '                            <img class="d-flex align-self-center mr-3 rounded-circle" src="{{route('image.render',\App\Business::find(get_b())->logo)}}" onerror="this.onerror=null; this.src=\'{{url('/assets/images/avatar.png') }}\'"  height="120">' + --}} '                        </div>' +
+                    '                    </div><!-- end col -->' +
+                    '                    <div class="col-md-4">' +
+                    '                    </div><!-- end col -->' +
+                    '                   </div>' +
+                    '                     <div class="row">' +
+                    '                    <div style="font-size: 50px; font-family: monospace;" class="col-md-8">' +
+                    '                        <div class="mt-3">' +
+                    {{-- '                            <p><b>Shop Name: {{\App\Business::find(get_b())->name}}</b></p>' + --}} {{-- '                            <p><b>Shop Address: {{\App\Business::find(get_b())->address}}</b></p>' + --}} {{-- '                            <p><b>Shop Phone: {{\App\Business::find(get_b())->phone}}</b></p>' + --}} 
+                    ' <p><b>Client: ' +$sale.client_name + '</b></p>' +
+                    ' <p><b>Email: ' +$sale.client_email + '</b></p>' +
                     '                            <p><b>Agent: {{ \Illuminate\Support\Facades\Auth::user()->first_name }} {{ \Illuminate\Support\Facades\Auth::user()->last_name }}</b></p>' +
                     '                        </div>' +
                     '' +

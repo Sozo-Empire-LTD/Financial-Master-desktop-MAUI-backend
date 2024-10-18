@@ -10,17 +10,15 @@
                     <div class="row justify-content-ld-between">
                         <input type="hidden" name="data" id="dataV" readonly>
                         <input type="hidden" name="customer" id="dataC" readonly>
-                        <div class="form-group col-lg-4">
-                            <label for="given" class="col-form-label">@lang('general.Amount Given')</label>
-                            <input id="given" value= 0 type="text" oninput="calculateBalance()" class="form-control" placeholder="@lang('general.Amount Given')">
-                        </div>
-                        <div class="form-group col-lg-4">
-                            <label for="balance" class="col-form-label">@lang('general.Change')</label>
-                            <input id="balance"  readonly type="text" class="form-control" placeholder="@lang('general.Balance')">
-                        </div>
+                      
+                      
                         <div class="form-group col-lg-4">
                             <label for="phone-number-1" class="col-form-label">@lang('general.Client Name')</label>
                             <input id="customer-name" type="text" oninput="searchCustomer(this.value)" name="name" class="form-control" placeholder="@lang('general.Default Client')">
+                        </div>
+                        <div class="form-group col-lg-4">
+                            <label for="phone-number-1" class="col-form-label">@lang('general.Client Email')</label>
+                            <input id="customer-name" type="email"  name="clientEmail" class="form-control" >
                         </div>
                         <div class="form-group col-lg-4">
                             <label class="col-form-label">@lang('general.Date')</label>
@@ -28,7 +26,7 @@
                         </div>
                         <div class="form-group col-lg-4">
                             <label class="col-form-label">@lang('general.Total')</label>
-                            <input type="text" id="service_total" name="amount" class="form-control" readonly oninput="calculateBalance()">
+                            <input type="text" id="service_total" name="amount" class="form-control" readonly >
                         </div>
                         <div id="totalall" style="display:none;" class="form-group col-lg-4">
                             <label class="col-form-label">@lang('general.Deduction')</label>
@@ -141,19 +139,22 @@
     @if ($service)
         <div class="d-none">
             <div id="print" class="table-responsive print-content">
-                <div style="font-size: 70px; font-weight: bold; font-family: monospace; ">
-                    ============================
+                <div style="font-size: 40px; font-weight: bold; font-family: monospace; ">
+                =========================================================
                 </div>
-                <table style="font-size: 70px; font-family: monospace; " class="table table-bordered table-centered mb-0">
+                <table style="font-size: 40px; font-family: monospace; " class="table table-bordered table-centered mb-0">
                     <thead class="thead-light">
-                        <tr>
-                            <th>@lang('general.Product')</th>
-                            <th>#</th>
-                            <th>@lang('general.Price')</th>
+                        <tr style="width:80%;">
+                            <th>@lang('general.Service Name')</th>
+                            <th>@lang('general.Plan')</th>
+                            <th>@lang('general.Location')</th>
+                            <th>@lang('general.Duration')</th>
+                            <th>@lang('general.Start')</th>
+                            <th>@lang('general.End')</th>
                             <th>@lang('general.Total')</th>
                         </tr>
                         <tr>
-                            <th colspan="4"> ----------------------------</th>
+                            <th colspan="7">---------------------------------------------------------</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -163,59 +164,57 @@
                         @foreach ($services_item as $k => $item)
                             <tr>
                                 <td>{{ $item->name }}</td>
-                                <td style="font-size: 70px; font-family: monospace; ">{{ $item->quantity }} </td>
-                                <td style="font-size: 70px; font-family: monospace; ">
+                                <td style="font-size: 40px; font-family: monospace; ">
+                                    {{ $item->planname }} {{-- Display the selected service plan --}}
+                                </td>
+                                <td style="font-size: 40px; font-family: monospace; ">
+                                    {{ $item->location }} 
+                                </td>
+                                <td style="font-size: 40px; font-family: monospace; ">
+                                    {{ $item->duration }} 
+                                </td>
+                                <td style="font-size: 25px; font-family: monospace;">
+                                    {{ \Carbon\Carbon::parse($item->startDate)->format('d-m-Y') }}
+                                    <br/>
+                                    {{ \Carbon\Carbon::parse($item->startDate)->format('H:i') }} 
+                                </td>
+                                <td style="font-size: 25px; font-family: monospace;">
+                                    {{ \Carbon\Carbon::parse($item->endDate)->format('d-m-Y') }}
+                                    <br/>
+                                    {{ \Carbon\Carbon::parse($item->endDate)->format('H:i') }}
+                                </td>
+
+
+                                <td style="font-size: 40px; font-family: monospace; ">
                                     @php
-                                        $total += floatval($item->price) ;
+                                        $total += floatval($item->price);
                                     @endphp
-                                    {{ App\Helpers\CurrencyConverter::convert($item->price) }}
+                                    {{ App\Helpers\CurrencyConverter::convert($item->price) }} {{-- Price from the selected plan --}}
                                 </td>
-                                <td style="font-size: 70px; font-family: monospace; ">
-                                    {{ App\Helpers\CurrencyConverter::convert(floatval($item->price )) }}
-                                </td>
+                            
                             </tr>
                         @endforeach
                         <tr>
-                            <td colspan="4">----------------------------</td>
+                            <td colspan="7">---------------------------------------------------------</td>
                         </tr>
                         <tr>
-                            <th>@lang('general.Total')</th>
-                            <th></th>
-                            <th style="font-size: 70px; font-family: monospace; " colspan="2">{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ $total }}
+                            <th  colspan="6">@lang('general.Total')</th>
+                        
+                        
+                            <th style="font-size: 40px; font-family: monospace; " colspan="2">{{ App\Helpers\CurrencyConverter::getCurrencyCode() }} {{ $total }}
                             </th>
                         </tr>
                         <tr>
-                            <th style="font-size: 70px; font-family: monospace; " colspan="4">
-                                ============================</th>
+                            <th style="font-size: 40px; font-family: monospace; " colspan="7">
+                                =========================================================
+                            </th>
                         </tr>
-                        <!-- @if ($service->debt != null)
-                            <tr>
-                                <th>@lang('general.Amount Payed')</th>
-                                <th></th>
-                                <th></th>
-                                <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($service->debt->paid) }}</th>
-                            </tr>
-                        @endif
-                        @if ($service->debt != null && $service->debt->company != null)
-                            <tr>
-                                <th>@lang('general.Insurance')</th>
-                                <th></th>
-                                <th></th>
-                                <th>{{ $service->debt->customer->percentage }}%</th>
-                            </tr>
-                        @elseif($service->debt != null && $service->debt->company == null)
-                            <tr>
-                                <th>@lang('general.Debt')</th>
-                                <th></th>
-                                <th></th>
-                                <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} - {{ App\Helpers\CurrencyConverter::convert($total - $sale->debt->paid) }}</th>
-                            </tr>
-                        @endif -->
                     </tbody>
                 </table>
             </div>
         </div>
     @endif
+
 
 @endsection
 
@@ -235,8 +234,7 @@
             deleteAllItems();
             generateSubmissionToken();
 
-            sessionStorage.removeItem('amountGiven');
-            sessionStorage.removeItem('balance');
+          
 
             $('#deleteAll').on('click', function() {
                 deleteAllItems();
@@ -275,30 +273,16 @@
             sessionStorage.setItem('items', JSON.stringify([]));
         }
 
-        function calculateBalance() {
-            let amountGiven = parseFloat($('#given').val());
-            let total = parseFloat($('#service_total').val());
-            let balance = amountGiven - total;
-
-            // If balance is NaN, set it to 0
-            if (isNaN(balance)) {
-                balance = 0;
-            }
-
-            $('#balance').val(balance);
-
-            // Store amount given and balance in session storage
-            sessionStorage.setItem('amountGiven', amountGiven);
-            sessionStorage.setItem('balance', balance);
-        }
+   
 
         function print() {
             var printContents = $('#print').html();
             var thisYear = new Date().getFullYear();
-            var copyrightText = '<div style="font-size: 50px;">&copy; ' + thisYear + ' Sozo Empire Ltd. All Rights Reserved.</div>';
+            var copyrightText = '<div style="font-size: 40px; text-align: center;">&copy; ' + thisYear + ' Sozo Empire Ltd. All Rights Reserved.</div>';
 
-            var amountGiven = sessionStorage.getItem('amountGiven') || 0;
-            var balance = sessionStorage.getItem('balance') || 0;
+
+            
+         
 
             w = window.open();
             w.document.write('<html><head>');
@@ -314,13 +298,14 @@
                     '  <div class="float-right">' +
                     '  </div>' +
                     '</div>' +
-                    '<div style="font-size: 60px; font-family: monospace;"  class="row">' +
-                    '  <div class="col-md-8">' +
+                    '<div style="font-size: 50px; font-family: monospace;"  class="row">' +
+                    '  <div class="col-md-8" style="text-align: center;>' +
                     '    <div class="mt-3">' +
                     '      <p><b>{{ \App\Business::find(get_b())->name }}</b></p>' +
-                    '      <p><b>Address: {{ \App\Business::find(get_b())->address }}</b></p>' +
-                    '      <p><b>Phone: {{ \App\Business::find(get_b())->phone }}</b></p>' +
-                    '      <p><b>Date: {{ \Illuminate\Support\Carbon::now()->toDayDateTimeString() }}</b></p>' +
+                    '      <p><b>{{ \App\Business::find(get_b())->address }}</b></p>' +
+                    '      <p><b> {{ \App\Business::find(get_b())->phone }}</b></p>' +
+                    '      <p><b>{{ \Illuminate\Support\Carbon::now()->toDayDateTimeString() }}</b></p><br/><br/>' +
+                    '      <p style="font-size: 50px; font-family: monospace;" ><b><u>PROFORMA INVOICE</u></b></p>' +
                     '    </div>' +
                     '  </div><!-- end col -->' +
                     '  <div class="col-md-4">' +
@@ -331,9 +316,10 @@
                     '  </div><!-- end col -->' +
                     '</div>' +
                     '<div class="row">' +
-                    '  <div style="font-size: 60px; font-family: monospace;" class="col-md-8">' +
+                    '  <div style="font-size: 50px; font-family: monospace;" class="col-md-8">' +
                     '    <div class="mt-3">' +
                     '      <p><b>Client: ' + $service.client_name + '</b></p>' +
+                    '      <p><b>Email: ' + $service.client_email + '</b></p>' +
                     '      <p><b>Agent: {{ \Illuminate\Support\Facades\Auth::user()->first_name }} {{ \Illuminate\Support\Facades\Auth::user()->last_name }}</b></p>' +
                     '    </div>' +
                     '  </div><!-- end col -->' +
@@ -346,10 +332,7 @@
                     '</div>');
             }
             w.document.write(printContents);
-            w.document.write('<div style="font-size: 60px; font-family: monospace; margin-top: 20px;">' +
-                '  <p><b>Amount Given: </b>' + amountGiven + '</p>' +
-                '  <p><b>Change: </b>' + balance + '</p>' +
-                '</div>');
+          
             w.document.write(copyrightText);
             w.document.write('</body>');
             w.document.write('<scr' + 'ipt type="text/javascript">' +
@@ -363,10 +346,16 @@
             console.log('Adding to cart:', id, name, servicePlans);
             
             if (!hasItemOnCart(id)) {
-                // Select a default plan or allow user selection; this can be adjusted based on your requirement
-                const selectedPlan = servicePlans[0]; // Use the first plan as the default
+                // Check if servicePlans is not empty
+                if (servicePlans.length === 0) {
+                    console.warn('No service plans available to add to cart.');
+                    return; // Early exit if no plans are available
+                }
 
-                var cart = {
+                // Select the first plan as the default
+                const selectedPlan = servicePlans[0];
+
+                const cartItem = {
                     id: id,
                     name: name,
                     selectedPlanId: selectedPlan.id, // Store the selected plan ID
@@ -381,11 +370,17 @@
 
                 // Add the item to the cart
                 let items = JSON.parse(sessionStorage.getItem('cart')) || [];
-                items.push(cart);
+                items.push(cartItem);
                 sessionStorage.setItem('cart', JSON.stringify(items));
-                refresh();
+
+                // Optionally call updatePlanDetails if needed
+                updatePlanDetails(id, selectedPlan.id); // Uncomment if needed
+                refresh(); // Refresh cart view
+            } else {
+                console.log('Item is already in the cart');
             }
         }
+
 
 
         function handleAddToCart(element) {
@@ -479,6 +474,7 @@
                                 ).join('') +
                             `</select>` +
                         `</td>` +
+                        `<td class='first-col' style='display: none;'>${item.selectedPlanId}</td>` + 
                         `<td class='first-col'>${item.duration}</td>` + // Duration
                         `<td class='first-col'>${item.location}</td>` + // Location
                          `<td class='second-col'>${item.price}</td>` + // Price
@@ -516,7 +512,7 @@
                 $('#service_body').html(html);
                 $('#service_total').val(total);
                 $('#dataV').val(sessionStorage.getItem('cart'));
-                calculateBalance(); // Recalculate balance after refreshing total
+              
 
                 if (cart.length == 0 || totalQuantity() == 0) {
                     $('#deleteAll').addClass('d-none');
