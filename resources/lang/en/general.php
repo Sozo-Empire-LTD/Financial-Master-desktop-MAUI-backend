@@ -45,6 +45,9 @@ return [
     'Filters' => 'Filters',
     'Clear All' => 'Clear All',
     'Print' => 'Print',
+    'Print Proforma Invoice' => 'Print Proforma Invoice',
+    'Print Invoice' => 'Print Invoice',
+
     'Name' => 'Name',
     'Gender' => 'Gender',
     'Title' => 'Title',
@@ -88,6 +91,7 @@ return [
 
     'Amount' => 'Amount',
     'Invoice' => 'Invoice',
+    'Share Invoice' => 'Share Invoice',
     'Sales Invoice' => 'Sales Invoice',
     'Order Invoice' => 'Order Invoice',
 
@@ -190,6 +194,7 @@ return [
     'Sales Product' => 'Sales Product',
     'Check out' => 'Check out',
     'Client Name' => 'Client Name',
+    'Client Email' => 'Client Email',
     'Default Client' => 'Default Client',
     'Sales Agent' => 'Sales Agent',
     'Date' => 'Date',
@@ -382,10 +387,10 @@ return [
     'Total Services' => 'Total Services',
     'Add Service' => 'Add Service',
     'Restore Service' => 'Restore Service',
-    'Offer a Service' => 'Offer a Service',
     'Select Service' => 'Select Service',
     'Service Price' => 'Service Price',
     'Service Name' => 'Service Name',
+    'Plan' => 'Plan',
     'Cost' => 'Cost',
     'Duration' => 'Duration',
     'Durations' => 'Durations',

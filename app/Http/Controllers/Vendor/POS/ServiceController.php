@@ -92,7 +92,7 @@ class ServiceController extends Controller
         ];
 
         // Fetch sales query builder
-        $sales = $business->sales()->where('type', 'SERVICE');
+        $sales = $business->sales()->where('type', 'SERVICE')->where('status', 'Paid');
 
         // Fetch distinct sales agents
         $salesAgents = $business->sales()
@@ -149,6 +149,89 @@ class ServiceController extends Controller
 
         // Prepare data for view
         $data['agents'] = $salesAgents;
+        $data['search'] = $search;
+        $data['pendz'] = false;
+        $data['title'] = ucwords(__('general.All Services from ')) . Carbon::make($search['from'])->format('d M, Y')
+            . ' to ' . Carbon::make($search['to'])->format('d M, Y');
+        $data['sales'] = $sales->orderBy('sales.updated_at', 'DESC')->paginate($search['limit']);
+
+        return view('vendor.shop.service.sales')->with($data);
+
+
+    }
+
+    public function pendingServiceSales(Request $request)
+    {
+        $businessId = get_b();
+        $business = Business::find($businessId);
+
+        // Initialize search parameters
+        $search = [
+            'q' => $request->get('q', null),
+            'limit' => $request->get('limit', Session::get('per_page', 20)),
+            'to' => $request->get('to') ? Carbon::make($request->get('to'))->endOfDay() : Carbon::now()->endOfDay(),
+            'from' => $request->get('from') ? Carbon::make($request->get('from'))->startOfDay() : Carbon::now()->subWeek()->startOfDay(),
+        ];
+
+        // Fetch sales query builder
+        $sales = $business->sales()->where('type', 'SERVICE')->where('status', 'Awaiting Approval');
+
+        // Fetch distinct sales agents
+        $salesAgents = $business->sales()
+            ->where('type', 'SERVICE')
+            ->join('users', 'sales.agent_id', '=', 'users.id')
+            ->select('users.*')
+            ->distinct()
+            ->get();
+
+        // Condition for Searching
+        if ($search['q']) {
+            $sales = $sales->with('services')->where(function ($query) use ($search) {
+                $columns = ['client_name', 'amount'];
+
+                foreach ($columns as $column) {
+                    $query->orWhere($column, 'LIKE', '%' . $search['q'] . '%');
+                }
+
+                $query->orWhereHas('services', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', '%' . $search['q'] . '%');
+                });
+
+                $query->orWhereHas('user', function ($q) use ($search) {
+                    $nameParts = explode(' ', $search['q']);
+                    $firstName = $nameParts[0];
+                    $lastName = $nameParts[1] ?? '';
+
+                    $q->where('first_name', 'LIKE', '%' . $firstName . '%');
+
+                    if ($lastName) {
+                        $q->where('last_name', 'LIKE', '%' . $lastName . '%');
+                    }
+                });
+            });
+        }
+
+        // Date range filtering with table-specific column names to avoid ambiguity
+        $sales = $sales->whereBetween('sales.updated_at', [$search['from'], $search['to']]);
+
+        // Filter by agent if provided
+        if ($request->filled('agent_name')) {
+            $sales = $sales->where('agent_id', $request->input('agent_name'));
+        }
+
+        // Save limit to session
+        Session::put('per_page', $search['limit']);
+
+        // Check onboarding status for purchase
+        $onboard = \DB::table('onboarding')
+            ->where('business_id', $businessId)
+            ->where('type', 'sale')
+            ->value('dontShow');
+        $data['onboardStatus'] = $onboard ?: 0;
+
+        // Prepare data for view
+        $data['agents'] = $salesAgents;
+        $data['pendz'] = true;
         $data['search'] = $search;
         $data['title'] = ucwords(__('general.All Services from ')) . Carbon::make($search['from'])->format('d M, Y')
             . ' to ' . Carbon::make($search['to'])->format('d M, Y');
@@ -499,6 +582,9 @@ class ServiceController extends Controller
             if ($request->name) {
                 $sale->client_name = $request->name;
             }
+            if ($request->clientEmail) {
+                $sale->client_email = $request->clientEmail;
+            }
     
             if ($request->date) {
                 $sale->created_at = $request->date . ' 00:00:00';
@@ -521,6 +607,7 @@ class ServiceController extends Controller
                 $pProduct = new SalesService();
                 $pProduct->sales_id = $sale->id;
                 $pProduct->service_id = $d->id;
+                $pProduct->service_plan_id = $d->selectedPlanId;
             
                 // Ensure these properties exist and are correctly referenced
                 $pProduct->location = $d->location ?? null; // Use null coalescing to avoid undefined errors

@@ -157,10 +157,6 @@ class SearchController extends Controller
         ]);
     }
 
-
-    
-
-
     /**
      * Summary of products.
      * @param Request $request
