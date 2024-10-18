@@ -126,6 +126,10 @@ Route::name('user.')->group(function () {
         Route::get('', 'serviceSales');
        
     });
+    Route::controller(ServiceController::class)->prefix('pos/services/pending_service_sales')->group(function () {
+        Route::get('', 'pendingServiceSales');
+       
+    });
    
     
 
