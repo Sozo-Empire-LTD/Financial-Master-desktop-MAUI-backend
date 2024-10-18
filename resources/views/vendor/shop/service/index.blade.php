@@ -54,8 +54,8 @@
 
 
                                     <a href="{{url('pos/services/record')}}"
-                                       class="btn btn-blue m-1 waves-effect waves-light" title="Offer a service">
-                                        <i class="mdi mdi-plus-circle mr-1"></i> @lang('general.Offer a Service')
+                                       class="btn btn-blue m-1 waves-effect waves-light" title="Create Order">
+                                        <i class="mdi mdi-plus-circle mr-1"></i> @lang('general.Create Order')
                                     </a>
                                  
                                    

@@ -387,7 +387,6 @@ return [
     'Total Services' => 'Total Services',
     'Add Service' => 'Add Service',
     'Restore Service' => 'Restore Service',
-    'Offer a Service' => 'Offer a Service',
     'Select Service' => 'Select Service',
     'Service Price' => 'Service Price',
     'Service Name' => 'Service Name',
