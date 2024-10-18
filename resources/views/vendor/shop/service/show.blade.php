@@ -66,7 +66,7 @@
                     <div class="col-xl-4">
                         <div class="d-inline-flex align-items-center flex-nowrap mb-3">
                             <h4 class="">@lang('general.Item Details')</h4>
-                            <a href="{{ route('user.shop.products.edit', $item->slug) }}"
+                            <a href="{{ route('user.shop.services.edit', $item->slug) }}"
                                 class="btn btn-md btn-success border-radius-fix mx-2"><span><i
                                         class="fa fa-edit"></i></span>@lang('general.Edit')</a>
                
@@ -91,36 +91,16 @@
                                     class="text-muted mr-2"></span></br>
                                 <b>{{ $item->description }}</b>
                             </h4>
-                           
-                            <h4 class="mb-2">
-                                @lang('general.Prices') : 
-                                <span class="text-muted mr-2"></span>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
-                                <ul>
-                                    @foreach (json_decode($item->price) as $prize) <!-- Decoding JSON if it's a JSON string -->
-                                        <li><b>{{ $prize}}</b></li>
-                                    @endforeach
-                                </ul>
-                            </h4>
 
-                            <h4 class="mb-2">
-                                @lang('general.Durations') : 
-                                <span class="text-muted mr-2"></span></br>
+                            <h4 class="mb-2">@lang('general.Service Plans'):</h4>
                                 <ul>
-                                    @foreach (json_decode($item->durations) as $duration) <!-- Decoding JSON if it's a JSON string -->
-                                        <li><b>{{ $duration }}</b></li>
+                                    @foreach($item->servicePlans as $plan)
+                                        <li>
+                                            <b>{{ $plan->name }}:</b> 
+                                            {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}{{ $plan->price }} for {{ $plan->duration }}
+                                        </li>
                                     @endforeach
                                 </ul>
-                            </h4>
-
-                            <h4 class="mb-2">
-                                @lang('general.Locations') : 
-                                <span class="text-muted mr-2"></span></br>
-                                <ul>
-                                    @foreach (json_decode($item->locations) as $location) <!-- Decoding JSON if it's a JSON string -->
-                                        <li><b>{{ $location }}</b></li>
-                                    @endforeach
-                                </ul>
-                            </h4>
 
 
                             @if ($item->signal != null)

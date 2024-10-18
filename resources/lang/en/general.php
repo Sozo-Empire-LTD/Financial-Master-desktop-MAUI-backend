@@ -297,6 +297,7 @@ return [
     'Paid' => 'Paid',
     'Status' => 'Status',
     'PENDING' => 'PENDING',
+    'Pending Orders' => 'Pending Orders',
     'PAID' => 'PAID',
     'Transaction Details' => 'Transaction Details',
     'Debt Products' => 'Debt Products',
@@ -375,6 +376,9 @@ return [
 
     'Services' => 'Services',
     'Service' => 'Service',
+    'Service Plans' => 'Service Plans',
+    'Service Plan' => 'Service Plan',
+    'Service Orders' => 'Service Orders',
     'Total Services' => 'Total Services',
     'Add Service' => 'Add Service',
     'Restore Service' => 'Restore Service',
@@ -388,7 +392,11 @@ return [
     'Start' => 'Start',
     'End' => 'End',
     'Service Sales' => 'Service Sales',
-
+    'Service | Equipment Categories' => 'Service | Equipment Categories',
+    'Create Service Categories' => 'Create Service Categories',
+    'Service Categories' => 'Service Categories',
+    'Create Order' => 'Create Order',
+    'Pending Orders' => 'Pending Orders',
     // Unit
     'Kg' => 'Kg',
     'Pcs' => 'Pcs',

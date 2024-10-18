@@ -26,10 +26,92 @@
                                     </a>
                                 </li>
 
+                              
+                                
+                                @if (Auth::user()->hasPermissions(get_b(), 'see_sales'))
+                                   <li>
+                                        <a href="{{ route('user.shop.sales.index') }}">
+                                            <i class="fas fa-cart-plus"></i>
+                                            <span>@lang('general.Sales')</span>
+                                        </a>
+                                    </li>
+                                @else
+                                        @if (Auth::user()->hasPermissions(get_b(), 'see_cashier'))
+                                            <li>
+                                                <a href="{{ route('user.shop.cashier.index') }}">
+                                                    <i class="fas fa-money-bill"></i>
+                                                    <span>@lang('general.Cashier')</span>
+                                                </a>
+                                            </li>
+                                        @endif
+                                        @if (Auth::user()->hasPermissions(get_b(), 'see_attendant'))
+                                            <li>
+                                                <a href="{{ route('user.shop.attendant.index') }}">
+                                                    <i class="fas fa-bell"></i>
+                                                    <span>@lang('general.Attendant')</span>
+                                                </a>
+                                            </li>
+                                        @endif
+                                @endif
+                                <li>
+                                    <a href="{{ route('user.shop.purchase.index') }}">
+                                        <i class="far fa-credit-card "></i>
+                                        <span>@lang('general.Purchases')</span>
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a href="{{ route('user.shop.transfers.index') }}">
+                                        <i class=" mdi mdi-share "></i>
+                                        <span>@lang('general.Transfers')</span>
+                                    </a>
+                                </li>
+                                @if (Auth::user()->hasPermissions(get_b(), 'see_purchaseorder'))
+                                    <li>
+                                        <a href="{{ route('user.shop.purchase_order.index') }}">
+                                            <i class=" fa fa-list "></i>
+                                            <span>@lang('general.Purchase Order')</span>
+                                        </a>
+                                    </li>
+                                @endif
+
+                                <li>
+                                    <a href="{{ route('user.shop.promotions.index') }}">
+                                        <i class=" fa fa-gift "></i>
+                                        <span>@lang('general.Promotions')</span>
+                                    </a>
+                                </li>
+                                @if (\Auth::user()->hasPermissions(get_b(), 'see_defects'))
+                                    <li>
+                                        <a href="{{ route('user.shop.defects.index') }}">
+                                            <i class=" fa fa-trash "></i>
+                                            <span>@lang('general.Defects')</span>
+                                        </a>
+                                    </li>
+                                @endif
+                            @endif
+                      
+                            @if (\App\Business::find(get_b())->isServiceShop())
+
+
                                 <li>
                                     <a href="{{ route('user.shop.services.index') }}">
                                         <i class="fas fa-shopping-cart"></i>
                                         <span>@lang('general.Services')</span>
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a href="{{ url('pos/services/service_sales') }}">
+                                        <i class="fas fa-shopping-cart"></i>
+                                        <span>@lang('general.Service Orders')</span>
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a href="{{ url('pos/services/service_sales') }}">
+                                        <i class="fas fa-shopping-cart"></i>
+                                        <span>@lang('general.Pending Orders')</span>
                                     </a>
                                 </li>
                                 
@@ -134,7 +216,8 @@
 
                 </li>
 
-                <li class="mm-active" id="sidebar-menu" style="width: 100vh">
+                <li class="mm-active" id="sidebar-menu" >
+               
                     @if (get_b() != null && \Auth::user()->hasPermissions(get_b(), 'see_categories') && \App\Business::find(get_b()) != null)
                         <a href="javascript: void(0);" class="buttz-menu-mobile">
                             <i class="fas fa-shapes"></i>
@@ -147,6 +230,14 @@
                                     <a href="{{ route('user.shop.categories.index') }}">
                                         <i class="fas fa-shopping-cart "></i>
                                         <span>@lang('general.Product Categories')</span>
+                                    </a>
+                            @endif
+
+                            @if (\App\Business::find(get_b())->isServiceShop())
+                                <li>
+                                    <a href="{{ route('user.shop.categories.index') }}?type=service">
+                                        <i class="fas fa-shopping-cart "></i>
+                                        <span>@lang('general.Service Categories')</span>
                                     </a>
                             @endif
 
@@ -170,10 +261,10 @@
                             </li>
                         </ul>
                     @endif
-
+                    
                 </li>
 
-                <li style="width: 100vh" class="mm-active" id="sidebar-menu">
+                <li class="mm-active" id="sidebar-menu">
                     @php
                         $allowb = \App\BusinessAllow::where('business_id', get_b())->first();
                     @endphp
@@ -307,7 +398,7 @@
                 </li>
 
 
-                <li class="mm-active" id="sidebar-menu" style="width: 100vh">
+                <li class="mm-active" id="sidebar-menu">
                     @php
                         $allowb = \App\BusinessAllow::where('business_id', get_b())->first();
                     @endphp
@@ -379,7 +470,7 @@
                     @endif
                 </li>
 
-                <li class="mm-active" id="sidebar-menu" style="width: 100vh;">
+                <li class="mm-active" id="sidebar-menu">
                     @if (\Auth::user()->hasRole(get_b(), 'admin'))
                         @if (get_b() != null && \App\Business::find(get_b()) != null)
                             <a href="javascript: void(0);" class="buttz-menu-mobile">

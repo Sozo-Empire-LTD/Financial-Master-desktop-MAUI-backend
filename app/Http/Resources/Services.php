@@ -1,9 +1,8 @@
 <?php
-
 namespace App\Http\Resources;
 
-use App\Helpers\CurrencyConverter;
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Http\Resources\ServicePlansResource;
 
 class Services extends JsonResource
 {
@@ -21,11 +20,11 @@ class Services extends JsonResource
             'image' => $this->image ? route('image.render', $this->image) : url('/image/product.png'),
             'description' => $this->description,
             'quantity' => 0,
-            'locations' => json_decode($this->locations),  
-            'durations' => json_decode($this->durations),
             'price' => json_decode($this->price),
+            'service_plans' => $this->servicePlans,
             // 'price' => CurrencyConverter::convert($this->price),
             'promotions' => null,
         ];
     }
 }
+

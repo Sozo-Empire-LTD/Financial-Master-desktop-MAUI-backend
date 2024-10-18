@@ -7,7 +7,7 @@ return [
     'TYPES' => ['NORMAL', 'TRANSFER', 'SERVICE'],
     'SALES_STATUS' => ['Paid', 'Awaiting Approval', 'Payment failed', 'Cash On Delivery', 'Fulfilled', 'Unfulfilled', 'Denied'],
     'EXPENSES_STATUS' => ['spent', 'cancelled', 'pending', 'suspended'],
-    'BUSINESS_TYPE' => ['Organisation', 'Shop'],
+    'BUSINESS_TYPE' => ['Organisation', 'Shop', 'Service Business'],
     'ITEMTYPE' => ['color', 'size', 'quality', 'others'],
     'PERMISSION_GROUPS' => [
         ['id' => '1', 'name' => 'Users'],

@@ -38,6 +38,9 @@ class CategoriesController extends Controller
         } elseif ($request->get('type') == 'expense') {
             $data['title'] = 'Expense Categories';
             $categories = Business::find(get_b())->x_categories();
+        } elseif ($request->get('type') == 'service') {
+            $data['title'] = 'Service Categories';
+            $categories = Business::find(get_b())->s_categories();
         } elseif ($request->get('type') == 'location') {
             $data['title'] = 'Location Categories';
             $categories = Business::find(get_b())->l_categories();
@@ -130,6 +133,8 @@ class CategoriesController extends Controller
             return redirect()->to(route('user.shop.categories.index') . '?type=income')->with('success', 'Income category created successfully!');
         } elseif ($request->type == 'expense') {
             return redirect()->to(route('user.shop.categories.index') . '?type=expense')->with('success', 'Expense Category created successfully');
+        } elseif ($request->type == 'service') {
+            return redirect()->to(route('user.shop.categories.index') . '?type=service')->with('success', 'Service Category created successfully');
         } elseif ($request->type == 'location') {
             return redirect()->to(route('user.shop.categories.index') . '?type=location')->with('success', 'Location Category created successfully');
         } else {
@@ -201,6 +206,9 @@ class CategoriesController extends Controller
         } elseif ($request->get('type') == 'location') {
             $data['title'] = 'Create Location Categories';
             $categories = Business::find(get_b())->l_categories();
+        } elseif ($request->get('type') == 'service') {
+            $data['title'] = 'Create Service Categories';
+            $categories = Business::find(get_b())->s_categories();
         } else {
             $data['title'] = 'Create Product Categories';
             $categories = Business::find(get_b())->categories();

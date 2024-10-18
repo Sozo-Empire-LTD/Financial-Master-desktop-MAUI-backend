@@ -43,6 +43,13 @@ class Service extends Model
     {
         return $this->belongsTo(User::class, 'created_by');
     }
+    // Service.php
+
+    public function servicePlans()
+    {
+        return $this->hasMany(ServicePlan::class, 'service_id');
+    }
+
 
     /**
      * Get the category associated with the service.

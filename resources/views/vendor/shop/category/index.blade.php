@@ -61,6 +61,8 @@
                                                 @lang('general.Expenses Category')</option>
                                             <option {{ $search['type'] == 'product' ? 'selected' : '' }} value="product">
                                                 @lang('general.Product Category')</option>
+                                            <option {{ $search['type'] == 'service' ? 'selected' : '' }} value="service">
+                                                @lang('general.Service Categories')</option>
                                             <option {{ $search['type'] == 'location' ? 'selected' : '' }} value="location">
                                                 @lang('general.Location Category')</option>
                                         </select>

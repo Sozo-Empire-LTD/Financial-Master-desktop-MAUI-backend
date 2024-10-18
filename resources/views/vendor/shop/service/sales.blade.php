@@ -37,9 +37,15 @@
                                     <small>@lang('general.page') {{ $sales->currentPage() }} of {{ $sales->lastPage() }}
                                         @lang('general.result')</small>
                                   
-                                    <a href="{{ url('pos/services/record') }}"
-                                        class="btn btn-danger waves-effect waves-light mb-2 mx-2 first" title="Add sale"><i
-                                            class="mdi mdi-basket mr-1 "></i> @lang('general.Add')</a>
+                                   
+                                    <a href="{{ url('pos/services/service_sales') }}"
+                                    class="btn btn-blue waves-effect waves-light mb-2 mx-2 first" title="Create Order">
+                                       <i class="mdi mdi-plus-circle mr-1"></i> @lang('general.Create Order')
+                                    </a>
+                                    <a href="{{ url('pos/services/service_sales') }}"
+                                    class="btn btn-blue waves-effect waves-light mb-2 mx-2 first" title="Pending Orders">
+                                       <i class="mdi mdi-plus-circle mr-1"></i> @lang('general.Pending Orders')
+                                    </a>
                                     <button type="button" onclick="print()" title="Print sales"
                                         class="btn btn-light waves-effect mr-1 mb-2 last">@lang('general.Print')</button>
                                 </div>
