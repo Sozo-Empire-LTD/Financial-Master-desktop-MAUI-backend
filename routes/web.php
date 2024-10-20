@@ -130,6 +130,10 @@ Route::name('user.')->group(function () {
         Route::get('', 'pendingServiceSales');
        
     });
+    Route::controller(ServiceController::class)->prefix('pos/services/failed_service_sales')->group(function () {
+        Route::get('', 'failedServiceSales');
+       
+    });
    
     
 
@@ -398,6 +402,11 @@ Route::get('/getProductUnit/{id}', [ProductController::class, 'getProductUnit'])
 Route::get('product/confirmprod', [ProductController::class, 'confirmprod'])->name('product.confirmprod');
 Route::post('product/confirmprod', [ProductController::class, 'handleConfirmprod'])->name('product.handleConfirmprod');
 Route::post('sevice/recordService', [ServiceController::class, 'storerecordServ'])->name('services.recordserv');
+Route::post('/validateServiceReceipt', [ServiceController::class, 'validateServiceReceipt'])->name('validateServiceReceipt');
+Route::post('/validateServiceSale/{slug}', [ServiceController::class, 'validateService'])->name('validateService');
+Route::post('/failedServiceSale/{slug}', [ServiceController::class, 'failedService'])->name('failedService');
+
+
 
 
 Route::post('categories/parent', [CategoriesController::class, 'storeParent'])->name('categories.storeparent');

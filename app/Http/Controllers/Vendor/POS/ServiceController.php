@@ -242,6 +242,88 @@ class ServiceController extends Controller
 
     }
 
+    public function failedServiceSales(Request $request)
+    {
+        $businessId = get_b();
+        $business = Business::find($businessId);
+
+        // Initialize search parameters
+        $search = [
+            'q' => $request->get('q', null),
+            'limit' => $request->get('limit', Session::get('per_page', 20)),
+            'to' => $request->get('to') ? Carbon::make($request->get('to'))->endOfDay() : Carbon::now()->endOfDay(),
+            'from' => $request->get('from') ? Carbon::make($request->get('from'))->startOfDay() : Carbon::now()->subWeek()->startOfDay(),
+        ];
+
+        // Fetch sales query builder
+        $sales = $business->sales()->where('type', 'SERVICE')->where('status', 'Payment failed');
+
+        // Fetch distinct sales agents
+        $salesAgents = $business->sales()
+            ->where('type', 'SERVICE')
+            ->join('users', 'sales.agent_id', '=', 'users.id')
+            ->select('users.*')
+            ->distinct()
+            ->get();
+
+        // Condition for Searching
+        if ($search['q']) {
+            $sales = $sales->with('services')->where(function ($query) use ($search) {
+                $columns = ['client_name', 'amount'];
+
+                foreach ($columns as $column) {
+                    $query->orWhere($column, 'LIKE', '%' . $search['q'] . '%');
+                }
+
+                $query->orWhereHas('services', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', '%' . $search['q'] . '%');
+                });
+
+                $query->orWhereHas('user', function ($q) use ($search) {
+                    $nameParts = explode(' ', $search['q']);
+                    $firstName = $nameParts[0];
+                    $lastName = $nameParts[1] ?? '';
+
+                    $q->where('first_name', 'LIKE', '%' . $firstName . '%');
+
+                    if ($lastName) {
+                        $q->where('last_name', 'LIKE', '%' . $lastName . '%');
+                    }
+                });
+            });
+        }
+
+        // Date range filtering with table-specific column names to avoid ambiguity
+        $sales = $sales->whereBetween('sales.updated_at', [$search['from'], $search['to']]);
+
+        // Filter by agent if provided
+        if ($request->filled('agent_name')) {
+            $sales = $sales->where('agent_id', $request->input('agent_name'));
+        }
+
+        // Save limit to session
+        Session::put('per_page', $search['limit']);
+
+        // Check onboarding status for purchase
+        $onboard = \DB::table('onboarding')
+            ->where('business_id', $businessId)
+            ->where('type', 'sale')
+            ->value('dontShow');
+        $data['onboardStatus'] = $onboard ?: 0;
+
+        // Prepare data for view
+        $data['agents'] = $salesAgents;
+        $data['pendz'] = true;
+        $data['search'] = $search;
+        $data['title'] = ucwords(__('general.All Services from ')) . Carbon::make($search['from'])->format('d M, Y')
+            . ' to ' . Carbon::make($search['to'])->format('d M, Y');
+        $data['sales'] = $sales->orderBy('sales.updated_at', 'DESC')->paginate($search['limit']);
+
+        return view('vendor.shop.service.sales')->with($data);
+
+
+    }
+
     /**
      * Show the form for creating a new service.
      *
@@ -534,6 +616,70 @@ class ServiceController extends Controller
         return view('vendor.shop.service.record')->with($data);
     
     }
+
+    public function validateServiceReceipt(Request $request)
+    {
+        // Validate the request
+        $request->validate([
+            'sale_id' => 'required|exists:sales,id', // Ensure sale ID exists
+            'receipt' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048' // Validate the receipt image
+        ]);
+
+        try {
+            // Find the sale by ID
+            $sale = Sales::findOrFail($request->sale_id);
+
+            // Handle the receipt upload
+            if ($request->hasFile('receipt')) {
+                // Generate a unique file name
+                $fileName = time().'_'.$request->file('receipt')->getClientOriginalName();
+                
+                // Store the receipt in the public directory or cloud storage
+                $filePath = $request->file('receipt')->storeAs('receipts', $fileName, 'public');
+                
+                // Update the sale with the receipt path
+                $sale->receipt = $filePath;
+              
+                $sale->save();
+            }
+
+            return redirect()->back()->with('success', 'Sale validated successfully with receipt uploaded.');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Error validating sale: ' . $e->getMessage());
+        }
+    }
+    public function validateService(Request $request, $slug)
+    {
+        try {
+            // Ensure you are looking for the correct model attribute
+            $sale = Sales::where('slug', $slug)->firstOrFail();
+
+            // Update the sale's status
+            $sale->status = 'Paid';
+            $sale->save();
+
+            return redirect()->back()->with('success', 'Sale validated successfully.');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Error validating sale: ' . $e->getMessage());
+        }
+    }
+    public function failedService(Request $request, $slug)
+    {
+        try {
+            // Ensure you are looking for the correct model attribute
+            $sale = Sales::where('slug', $slug)->firstOrFail();
+
+            // Update the sale's status
+            $sale->status = 'Payment failed';
+            $sale->save();
+
+            return redirect()->back()->with('success', 'Sale Failed successfully.');
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Error validating sale: ' . $e->getMessage());
+        }
+    }
+
+    
     public function storerecordServ(Request $request)
     {
         if ($request->payed > $request->amount) {

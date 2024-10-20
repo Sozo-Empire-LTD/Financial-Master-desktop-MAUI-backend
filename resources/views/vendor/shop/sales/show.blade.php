@@ -1,4 +1,7 @@
 @extends('layout.vendor')
+@section('style')
+    <link href="{{ url('/assets') }}/libs/custombox/custombox.min.css" rel="stylesheet">
+@endsection
 @section('section')
     <x-bread stitle="Purchases" route="user.shop.sales.index" :title="$title" />
 
@@ -25,8 +28,12 @@
                         @if (!empty($sales->salesService) && $sales->salesService->isNotEmpty())
                         <br/><br/><br/>
                                 <button style="width:50%" type="button" onclick="print()" title="Print sales"
+                                class="btn btn-light waves-effect mr-1 mb-2 last">@lang('general.Share Proforma Invoice')</button>
+                                @if($sales->status === 'Paid')
+                                <button style="width:50%" type="button" onclick="print()" title="Print sales"
                                 class="btn btn-light waves-effect mr-1 mb-2 last">@lang('general.Share Invoice')</button>
-                                
+                                @endif
+  
                         @endif
 
                     </div><!-- end col -->
@@ -57,8 +64,18 @@
                                 <button style="width:90%" type="button" onclick="printa()" title="Print sales"
                                 class="btn btn-light waves-effect mr-1 mb-2 last">@lang('general.Print Proforma Invoice')</button>
                                 <br/>
-                                <button style="width:90%" type="button" onclick="printa()" title="Print sales"
-                                class="btn btn-blue waves-effect mr-1 mb-2 last">@lang('general.Print Invoice')</button>
+                                
+                              
+                                @if($sales->receipt === null  && $sales->status === 'Awaiting Approval' )
+                                    <a href="#custom-modal" style="width:90%"   class="btn btn-blue waves-effect mr-1 mb-2 last"
+                                            data-animation="fadein" data-plugin="custommodal" title="Upload Receipt"
+                                            data-overlaycolor="#38414a"><i class="mdi mdi-plus-circle mr-1"></i>
+                                            @lang('general.Validate as Sale') </a>
+                                @else
+                                    <button style="width:90%" type="button" onclick="printa()" title="Print sales"
+                                    class="btn btn-blue waves-effect mr-1 mb-2 last">@lang('general.Print Invoice')</button>
+                                @endif
+
                             @else
                             @endif
                         </div>
@@ -196,6 +213,24 @@
                                 class="btn btn-success waves-effect waves-light"><i class="fa fa-edit mr-1"></i>
                                 @lang('general.Edit')</a>
                         @endif
+                        @if ($sales->receipt != null && $sales->status != 'Paid' && $sales->status != 'Payment failed')
+                            <form action="{{ route('validateService', $sales->slug) }}" method="POST" style="display:inline;">
+                                @csrf
+                                <button type="submit" class="btn btn-success waves-effect waves-light">
+                                    <i class="fa fa-edit mr-1"></i>
+                                    @lang('general.Validate Sale')
+                                </button>
+                            </form>
+                            <form action="{{ route('failedService', $sales->slug) }}" method="POST" style="display:inline;">
+                                @csrf
+                                <button type="submit" class="btn btn-success waves-effect waves-light">
+                                    <i class="fa fa-edit mr-1"></i>
+                                    @lang('general.Order Failed')
+                                </button>
+                            </form>
+                        @endif
+
+                        
                         @if (!empty($sales->salesProduct) && $sales->salesProduct->isNotEmpty())
                             <button onclick="print()" class="btn btn-primary waves-effect waves-light"><i
                                 class="mdi mdi-printer mr-1"></i> @lang('general.Print')</button>
@@ -373,11 +408,41 @@
                         </tbody>
                     </table>
                 </div>
+               
+
             </div>                                          
         @endif
     @else
         <th colspan="4" class="text-center">@lang('general.No Items Found')</th>
     @endif
+
+    <div id="custom-modal" class="modal-demo">
+        <button type="button" class="close" onclick="Custombox.modal.close();">
+            <span>&times;</span><span class="sr-only">@lang('general.Close')</span>
+        </button>
+        <h4 class="custom-modal-title">Upload Receipt</h4>
+        <div class="custom-modal-text text-left">
+            <form id="receiptForm" method="post" action="{{ route('validateServiceReceipt') }}" enctype="multipart/form-data">
+                @csrf
+                <input type="hidden" name="sale_id" value="{{ $sales->id }}">
+                <div class="form-group">
+                    <label for="receiptFile">@lang('general.Upload Receipt')</label>
+                    <input type="file" class="form-control" required name="receipt" id="receiptFile" accept="image/*">
+                </div>
+
+                <div class="text-right">
+                    <button type="button" class="btn btn-danger waves-effect waves-light m-l-10" onclick="Custombox.modal.close();">
+                        @lang('general.Cancel')
+                    </button>
+                    <button type="submit" class="btn btn-success waves-effect waves-light">@lang('general.Validate Sale')</button>
+                </div>
+                
+            </form>
+        </div>
+    </div>
+
+    
+
 @endsection
 
 @section('script')
@@ -529,5 +594,10 @@
             w.focus();
             return true;
         }
+
+        
+
+
     </script>
+      <script src="{{ url('/assets') }}/libs/custombox/custombox.min.js"></script>
 @endsection

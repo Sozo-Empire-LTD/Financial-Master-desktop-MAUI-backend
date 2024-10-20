@@ -114,6 +114,12 @@
                                         <span>@lang('general.Pending Orders')</span>
                                     </a>
                                 </li>
+                                <li>
+                                    <a href="{{ url('pos/services/failed_service_sales') }}">
+                                        <i class="fas fa-shopping-cart"></i>
+                                        <span>@lang('general.Failed Orders')</span>
+                                    </a>
+                                </li>
                                 
                                
                                 <li>
