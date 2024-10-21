@@ -25,16 +25,6 @@
                             <p><b>@lang('general.Client Name'): {{ $sales->client_name }}</b></p>
                         </div>
 
-                        @if (!empty($sales->salesService) && $sales->salesService->isNotEmpty())
-                        <br/><br/><br/>
-                                <button style="width:50%" type="button" onclick="print()" title="Print sales"
-                                class="btn btn-light waves-effect mr-1 mb-2 last">@lang('general.Share Proforma Invoice')</button>
-                                @if($sales->status === 'Paid')
-                                <button style="width:50%" type="button" onclick="print()" title="Print sales"
-                                class="btn btn-light waves-effect mr-1 mb-2 last">@lang('general.Share Invoice')</button>
-                                @endif
-  
-                        @endif
 
                     </div><!-- end col -->
                     <div class="col-md-4">
@@ -60,20 +50,28 @@
                             <p class="m-b-10"><strong>@lang('general.Agent Name'). : </strong> <span
                                     class="float-center">{{ ucwords($sales->user->first_name) }}
                                     {{ ucwords($sales->user->last_name) }}</span></p>
-                            @if (!empty($sales->salesService) && $sales->salesService->isNotEmpty())
-                                <button style="width:90%" type="button" onclick="printa()" title="Print sales"
-                                class="btn btn-light waves-effect mr-1 mb-2 last">@lang('general.Print Proforma Invoice')</button>
-                                <br/>
+                            @if (!empty($sales->salesService) && $sales->salesService->isNotEmpty() && $sales->status != 'Payment failed')
+                            <a href="{{ route('user.shop.sales.proforma', $sales->slug) }}" style="width:90%; text-decoration: none;">
+                                <button type="button" title="Print "  class="btn btn-light waves-effect mr-1 mb-2 last">
+                                    @lang('general.Print Proforma Invoice')
+                                </button>
+                            </a>
                                 
                               
                                 @if($sales->receipt === null  && $sales->status === 'Awaiting Approval' )
-                                    <a href="#custom-modal" style="width:90%"   class="btn btn-blue waves-effect mr-1 mb-2 last"
+                                <br/>
+                                    <a href="#custom-modal"  class="btn btn-blue waves-effect mr-1 mb-2 last"
                                             data-animation="fadein" data-plugin="custommodal" title="Upload Receipt"
                                             data-overlaycolor="#38414a"><i class="mdi mdi-plus-circle mr-1"></i>
                                             @lang('general.Validate as Sale') </a>
                                 @else
-                                    <button style="width:90%" type="button" onclick="printa()" title="Print sales"
-                                    class="btn btn-blue waves-effect mr-1 mb-2 last">@lang('general.Print Invoice')</button>
+                                   <br/>
+
+                                    <a href="{{ route('user.shop.sales.proforma', $sales->slug) }}" style="width:100%; text-decoration: none;">
+                                        <button type="button" title="Print invoice"  class="btn btn-blue waves-effect mr-1 mb-2 last">
+                                        @lang('general.Print Invoice')
+                                        </button>
+                                    </a>
                                 @endif
 
                             @else
@@ -205,14 +203,28 @@
                 <div class="mt-4 mb-1">
                     <div class="text-right d-print-none">
                         @if (\Auth::user()->hasPermissions(get_b(), 'update_sales') && $sales->created_at->isToday())
-                            <a href="{{ route('user.shop.sales.edit', $sales->slug) }}"
-                                class="btn btn-success waves-effect waves-light"><i class="fa fa-edit mr-1"></i>
-                                @lang('general.Edit')</a>
+                            @if($sales->type != 'SERVICE')
+                                <a href="{{ route('user.shop.sales.edit', $sales->slug) }}"
+                                    class="btn btn-success waves-effect waves-light"><i class="fa fa-edit mr-1"></i>
+                                    @lang('general.Edit')</a>
+                            @else
+                                <a href="{{ route('user.shop.sales.editserv', $sales->slug) }}"
+                                    class="btn btn-success waves-effect waves-light"><i class="fa fa-edit mr-1"></i>
+                                    @lang('general.Edit')</a>
+                            @endif
+
                         @elseif(\App\Business::find(get_b())->isMine())
-                            <a href="{{ route('user.shop.sales.edit', $sales->slug) }}"
-                                class="btn btn-success waves-effect waves-light"><i class="fa fa-edit mr-1"></i>
-                                @lang('general.Edit')</a>
+                            @if($sales->type != 'SERVICE')
+                                    <a href="{{ route('user.shop.sales.edit', $sales->slug) }}"
+                                        class="btn btn-success waves-effect waves-light"><i class="fa fa-edit mr-1"></i>
+                                        @lang('general.Edit')</a>
+                                @else
+                                    <a href="{{ route('user.shop.sales.editserv', $sales->slug) }}"
+                                        class="btn btn-success waves-effect waves-light"><i class="fa fa-edit mr-1"></i>
+                                        @lang('general.Edit')</a>
+                                @endif
                         @endif
+
                         @if ($sales->receipt != null && $sales->status != 'Paid' && $sales->status != 'Payment failed')
                             <form action="{{ route('validateService', $sales->slug) }}" method="POST" style="display:inline;">
                                 @csrf

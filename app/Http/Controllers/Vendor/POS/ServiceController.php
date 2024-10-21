@@ -24,6 +24,8 @@ use App\SalesService;
 use App\Transactions;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
+use App\Mail\ProformaEmail;
+use Illuminate\Support\Facades\Mail;
 
 
 use App\Service;
@@ -477,6 +479,60 @@ class ServiceController extends Controller
     
         return view('vendor.shop.service.edit')->with($data);
     }
+
+    public function editserv(Request $request, $slug)
+    {
+        $sales = Sales::whereSlug($slug)->first();
+        $data['sales'] = $sales;
+        $data['title'] = 'Edit ' . $sales->type;
+        $data['service'] = null;
+        $data['services_item'] = null;
+
+    
+        if ((\Auth::user()->hasPermissions(get_b(), 'update_sales') && $sales->created_at->isToday()) || Business::find(get_b())->isMine()) {
+            
+            // Prepare service plans and sales service items for the cart
+            $cartItems = [];
+            foreach ($sales->salesService as $product) {
+                $servicePlans = $product->service->servicePlans->map(function ($plan) {
+                    return [
+                        'id' => $plan->id,
+                        'name' => $plan->name,
+                        'price' => $plan->price,
+                        'duration' => $plan->duration,
+                        'location' => $plan->location,
+                    ];
+                });
+    
+                $cartItems[] = [
+                    'id' => $product->service->id,
+                    'name' => $product->service->name,
+                    'image' => $product->service->image,
+                    'description' => $product->service->description,
+                    'slug' => $product->service->slug,
+                    'servicePlans' => $servicePlans,
+                    'selectedPlanId' => $product->service_plan_id,
+                    'startDate' => $product->start_date,
+                    'endDate' => $product->end_date,
+                    'price' => $product->price,
+                ];
+
+                $service = Service::where('id', $product->service_id)->get();
+                $sales->salesService->service = $service;
+
+            }
+    
+            // Pass cartItems as JSON to the frontend
+            $data['cartItems'] = json_encode($cartItems);
+            
+            return view('vendor.shop.sales.editserv')->with($data);
+        }
+        
+        session()->flash('error', 'Not allowed to perform this action');
+        $data['title'] = 'Sales Details';
+        
+        return view('vendor.shop.sales.show')->with($data);
+    }
     
     /**
      * Update the specified service in storage.
@@ -720,7 +776,12 @@ class ServiceController extends Controller
             $sale = new Sales();
             $sale->slug = str_replace('/', '', $slug);
             $sale->shop_id = get_b();
-            $sale->status = 'Awaiting Approval';
+            if ($request->paymentStatus === 'Pending') {
+                $sale->status = 'Awaiting Approval';
+            } else {
+                $sale->status = 'Paid';
+            }
+            
             $sale->agent_id = \Auth::user()->id;
             $sale->type = 'SERVICE';
             $sale->amount = 0;
@@ -778,6 +839,17 @@ class ServiceController extends Controller
                 'slug' => $sale->slug
             ];
             Transactions::create($transaction);
+
+            if ($sale) {
+                $dataz = [
+                    'sales' => $sale,
+                    'email' => $sale->client_email, // Ensure you have the client's email
+                ];
+    
+                Mail::to($dataz['email'])->send(new ProformaEmail($dataz));
+                
+              
+            }
     
             if ($customer) {
                 $paid = $customer->percentage == null ? (int) $request->payed : $percentage / 100 * $sale->amount;
@@ -865,6 +937,43 @@ class ServiceController extends Controller
         session()->flash('success', 'Product restored successfully');
 
         return redirect()->back();
+    }
+
+    public function proformaInvoice($slug)
+    {
+        // Retrieve the sale instance using the slug
+        $sale = Sales::whereSlug($slug)->first();
+    
+        // Check if the sale exists
+        if (!$sale) {
+            // Optionally, you can redirect or throw a 404 error if the sale doesn't exist
+            return redirect()->back()->with('error', 'Sale not found.');
+        }
+    
+        // Pass the sale instance to the view
+        $data['sales'] = $sale;
+        
+        return view('vendor.shop.service.proforma')->with($data);
+    }
+
+
+
+    public function sendProformaEmail($slug)
+    {
+        $sales = Sales::whereSlug($slug)->first(); // Fetch the sales data
+
+        if ($sales) {
+            $data = [
+                'sales' => $sales,
+                'email' => $sales->client_email, // Ensure you have the client's email
+            ];
+
+            Mail::to($data['email'])->send(new ProformaEmail($data));
+            
+            return back()->with('success', 'Proforma invoice sent successfully!');
+        }
+
+        return back()->with('error', 'Sale not found.');
     }
 
 }

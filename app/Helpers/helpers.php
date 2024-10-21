@@ -549,6 +549,12 @@ if (!function_exists('calculatePromoPrice')) {
     }
 }
 
+if (!function_exists('getBase64Image')) {
+    function getBase64Image($path) {
+        return 'data:image/png;base64,' . base64_encode(file_get_contents(public_path($path)));
+    }
+}
+
 function calculateDiscount($price, $promo)
 {
     if ($promo) {

@@ -342,6 +342,7 @@ Route::controller(SearchController::class)->prefix('search')->group(function () 
     Route::get('search/product', 'products')->name('search.product');
     Route::get('search/saleproduct', 'salesProducts')->name('search.saleproduct');
     Route::get('search/services', 'services')->name('search.services');
+    Route::get('search/servicesa', 'servicesa')->name('search.servicesa');
     Route::get('search/customers', 'customers')->name('search.customers');
     Route::get('top/product', 'topServices')->name('top.product');
     Route::get('top/services', 'topServices')->name('top.services');
@@ -405,6 +406,10 @@ Route::post('sevice/recordService', [ServiceController::class, 'storerecordServ'
 Route::post('/validateServiceReceipt', [ServiceController::class, 'validateServiceReceipt'])->name('validateServiceReceipt');
 Route::post('/validateServiceSale/{slug}', [ServiceController::class, 'validateService'])->name('validateService');
 Route::post('/failedServiceSale/{slug}', [ServiceController::class, 'failedService'])->name('failedService');
+Route::get('pos/sales/{slug}/editserv', [ServiceController::class, 'editserv'])->name('user.shop.sales.editserv');
+Route::get('/sales/proforma-invoice/{slug}', [ServiceController::class, 'proformaInvoice'])->name('user.shop.sales.proforma');
+Route::post('/send-proforma-email/{slug}', [ServiceController::class, 'sendProformaEmail'])->name('send.proforma.email');
+
 
 
 

@@ -28,6 +28,14 @@
                             <label class="col-form-label">@lang('general.Total')</label>
                             <input type="text" id="service_total" name="amount" class="form-control" readonly >
                         </div>
+                        <div class="form-group col-lg-4">
+                            <label for="payment-status" class="col-form-label">@lang('general.Status')</label>
+                            <select id="payment-status" name="paymentStatus" class="form-control">
+                                <option value="Pending" selected>Pending</option>
+                                <option value="Paid">Paid</option>
+                            </select>
+                        </div>
+
                         <div id="totalall" style="display:none;" class="form-group col-lg-4">
                             <label class="col-form-label">@lang('general.Deduction')</label>
                             <input type="text" id="total_removed" name="total_removed" class="form-control" readonly>
@@ -467,13 +475,14 @@
                 // Generate HTML for the row
                 html += `<tr data-id="${item.id}">` +
                         `<td class='first-col'>${item.name}</td>` + // Service name
-                        `<td class='first-col'>` + // Dropdown for plan names
+                        
+                        `<td class='first-col'>` + 
                             `<select onchange="updatePlanDetails('${item.id}', this.value)">` +
                                 item.planDetails.map(plan => 
                                     `<option value="${plan.id}" ${plan.id === item.selectedPlanId ? 'selected' : ''}>${plan.name}</option>`
                                 ).join('') +
                             `</select>` +
-                        `</td>` +
+                        `</td>`+
                         `<td class='first-col' style='display: none;'>${item.selectedPlanId}</td>` + 
                         `<td class='first-col'>${item.duration}</td>` + // Duration
                         `<td class='first-col'>${item.location}</td>` + // Location
@@ -632,21 +641,7 @@
         }
 
         
-        function calculator(price, promo) {
-            if (promo) {
-                if (promo.percentage && Number(promo.percentage) > 0) {
-                    return price - (Math.ceil(promo.percentage / 100 * price));
-                } else {
-                    if (price - promo.amount <= 0)
-                        return 0;
-                    else
-                        return price - promo.amount;
-                }
-            } else {
-                return price;
-            }
-            // refresh()
-        }
+      
 
         function hasItemOnCart(item_id) {
             let items = JSON.parse(sessionStorage.getItem('cart'));
@@ -663,20 +658,31 @@
         function updatePlanDetails(itemId, selectedPlanId) {
             let cart = JSON.parse(sessionStorage.getItem('cart')) || [];
             const item = cart.find(i => i.id == itemId);
-            const selectedPlan = item.planDetails.find(plan => plan.id == selectedPlanId);
 
-            if (item && selectedPlan) {
-                // Update the item details with the selected plan's data
-                item.planname = selectedPlan.name;
-                item.price = selectedPlan.price;
-                item.duration = selectedPlan.duration;
-                item.location = selectedPlan.location;
-                item.selectedPlanId = selectedPlanId; // Track the selected plan ID
-                
-                sessionStorage.setItem('cart', JSON.stringify(cart)); // Save updated cart
-                refresh(); // Refresh the cart display
+            if (item) {
+                const selectedPlan = item.planDetails.find(plan => plan.id == selectedPlanId);
+
+                if (selectedPlan) {
+                    // Update the item details with the selected plan's data
+                    item.planname = selectedPlan.name;
+                    item.price = selectedPlan.price;
+                    item.duration = selectedPlan.duration;
+                    item.location = selectedPlan.location;
+                    item.selectedPlanId = selectedPlanId; // Track the selected plan ID
+                    
+                    // Save the updated cart in session storage
+                    sessionStorage.setItem('cart', JSON.stringify(cart));
+
+                    // Optional: Trigger any UI refresh you might need (e.g., refresh cart)
+                    refresh(); // This would refresh the cart display
+
+                    // Update the dropdown with the selected value (not always necessary if refresh works)
+                    document.querySelector(`select[onchange="updatePlanDetails('${itemId}', this.value)"]`).value = selectedPlanId;
+                }
             }
         }
+
+        
         function populateFormData() {
             const cartItems = JSON.parse(sessionStorage.getItem('cart')) || [];
             const cartData = cartItems.map(item => ({

@@ -157,6 +157,25 @@ class SearchController extends Controller
         ]);
     }
 
+    public function servicesa(Request $request)
+    {
+        $param = $request->param;
+
+        // Query to find the service by ID with its service plans
+        $data = Service::with('servicePlans')
+            ->where('id', $param)  // Searching by 'id'
+            ->where('business_id', get_b())  // Ensuring the service belongs to the correct business
+            ->get();
+
+        // Return the result as a JSON response
+        return response()->json([
+            'success' => 200,  // It's better to return status code as an integer
+            'data' => Services::collection($data),  // Assuming you have a ServiceResource or Services collection resource
+            'query' => $param,
+        ]);
+    }
+
+
     /**
      * Summary of products.
      * @param Request $request
