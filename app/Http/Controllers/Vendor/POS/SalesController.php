@@ -300,6 +300,7 @@ class SalesController extends Controller
 
         return view('vendor.shop.sales.show')->with($data);
     }
+    
 
     public function show(Request $request, $slug)
     {
