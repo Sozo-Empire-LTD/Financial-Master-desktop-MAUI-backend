@@ -23,4 +23,5 @@ class Transactions extends Model
     {
         return $this->belongsTo(TransactionType::class, 'type_id');
     }
+    
 }

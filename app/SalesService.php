@@ -46,4 +46,11 @@ class SalesService extends Model
     {
         return $this->belongsTo(Service::class, 'service_id');
     }
+
+    public function servicePlan()
+    {
+        return $this->belongsTo(ServicePlan::class, 'service_plan_id');
+    }
+
+
 }
