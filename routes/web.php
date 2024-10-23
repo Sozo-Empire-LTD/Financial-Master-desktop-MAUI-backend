@@ -321,7 +321,9 @@ Route::group(['middleware' => 'auth'], function () {
 });
 
 Route::get('/set_current/{slug}', function ($slug) {
-    Session::put('current_business', $slug);
+    session()->put('current_business', $slug);
+    // Session::put('current_business', $slug);
+    
 
     return redirect(Auth::user()->isAdmin() ? route('admin.dashboard') : route('user.dashboard'));
 })->name('set_current');
