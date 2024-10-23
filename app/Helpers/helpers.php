@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Session;
 if (!function_exists('get_b')) {
     function get_b()
     {
-        $slug = Session::get('current_business');
+        $slug = session()->get('current_business');
         if (App\Business::whereSlug($slug)->first() == null) {
             return null;
         } else {
@@ -86,7 +86,7 @@ if (!function_exists('a_borrow')) {
 if (!function_exists('get_r')) {
     function get_r()
     {
-        $slug = Session::get('current_role');
+        $slug = session()->get('current_role');
         if (App\Roles::whereSlug($slug)->first() == null) {
             return null;
         } else {
