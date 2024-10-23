@@ -24,6 +24,11 @@ class SalesService extends Model
     protected $fillable = [
         'sales_id',
         'service_id',
+        'service_plan_id',
+        'location',
+        'duration',
+        'start_date',
+        'end_date',
         'price',
         'percentage',
         'offline',

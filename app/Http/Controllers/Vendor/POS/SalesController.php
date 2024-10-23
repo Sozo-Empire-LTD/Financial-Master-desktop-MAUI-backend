@@ -12,6 +12,7 @@ use App\Purchase;
 use App\ProductUnit;
 use App\Sales;
 use App\SalesProduct;
+use App\SalesService;
 use App\Transactions;
 use Carbon\Carbon;
 use DateTime;
@@ -426,6 +427,74 @@ class SalesController extends Controller
     
         return redirect()->route('user.shop.sales.show', $sale->slug);
     }
+
+    public function updateserv(Request $request, $slug)
+    {
+        // Validate the incoming request
+        $validatedData = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'nullable|string|email|max:255',
+            'date' => 'required|date',
+            'amount' => 'required|numeric',
+            'data' => 'required|json',  // This is the cart data stored as JSON
+        ]);
+    
+        // Find the sale by slug
+        $sale = Sales::where('slug', $slug)->firstOrFail();
+    
+        // Update the sale's main details
+        $sale->client_name = $validatedData['name'];
+        if (isset($validatedData['email'])) {
+            $sale->client_email = $validatedData['email'];
+        }
+        $sale->created_at = $validatedData['date'];
+        $sale->save();
+    
+        // Process the sales services (cart data)
+        $cartData = json_decode($validatedData['data'], true);
+    
+        // Get existing service IDs
+        $existingServiceIds = SalesService::where('sales_id', $sale->id)->pluck('service_id')->toArray();
+    
+        // Array to store new service IDs
+        $updatedServiceIds = [];
+    
+        // Loop through each service in the cart
+        foreach ($cartData as $item) {
+            // Add service ID to updated list
+            $updatedServiceIds[] = $item['id'];
+    
+            // Update or create the service
+            $salesService = SalesService::updateOrCreate(
+                [
+                    'sales_id' => $sale->id,
+                    'service_id' => $item['id'],
+                ],
+                [
+                    'service_plan_id' => $item['salePId'], // Use the selected service plan
+                    'location' => $item['salePLocation'],
+                    'duration' => $item['salePDuration'],
+                    'price' => $item['price'],
+                    'start_date' => $item['startDate'],
+                    'end_date' => $item['endDate'],
+                ]
+            );
+        }
+    
+        // Remove services not present in the updated cart
+        SalesService::where('sales_id', $sale->id)
+            ->whereNotIn('service_id', $updatedServiceIds)
+            ->delete();
+    
+        // Recalculate total amount
+        $totalAmount = SalesService::where('sales_id', $sale->id)->sum('price');
+        $sale->amount = $totalAmount;
+        $sale->save();
+    
+        return redirect()->route('user.shop.services.index')
+            ->with('success', __('Sale updated successfully.'));
+    }
+    
     
 
     public function destroy(Request $request, $slug)
