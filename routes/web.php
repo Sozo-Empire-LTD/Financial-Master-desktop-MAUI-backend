@@ -409,6 +409,8 @@ Route::post('/failedServiceSale/{slug}', [ServiceController::class, 'failedServi
 Route::get('pos/sales/{slug}/editserv', [ServiceController::class, 'editserv'])->name('user.shop.sales.editserv');
 Route::get('/sales/proforma-invoice/{slug}', [ServiceController::class, 'proformaInvoice'])->name('user.shop.sales.proforma');
 Route::post('/send-proforma-email/{slug}', [ServiceController::class, 'sendProformaEmail'])->name('send.proforma.email');
+Route::put('/serviceupdate/{slug}', [SalesController::class, 'updateserv'])->name('user.shop.sales.updateserv');
+
 
 
 

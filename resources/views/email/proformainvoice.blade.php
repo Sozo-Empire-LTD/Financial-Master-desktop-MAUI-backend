@@ -28,7 +28,7 @@
 
     <div class="a4">
         <!-- Top Image -->
-        <img src="{{ getBase64Image('image/top.png') }}" alt="Top Image" style="width: 100%; height: auto; display: block; margin: 0 auto;"/>
+        <img src="{{ asset('image/top.png') }}" alt="Top Image" style="width: 100%; height: auto; display: block; margin: 0 auto;"/>
 
         <div style="padding-top: 10px;"> <!-- Adjust padding as necessary -->
             <p style="text-align: right; padding-right: 20px;">Date: {{ \Carbon\Carbon::parse($sales->created_at)->format('jS F Y') }}</p>
@@ -87,7 +87,7 @@
         </div>
 
         <!-- Bottom Image -->
-        <img src="{{ getBase64Image('image/bottom.png') }}" alt="Bottom Image" style="width: 70%; height: auto; display: block; margin: 0 auto; position: absolute; bottom: 0; left: 0; right: 0;"/>
+        <img src="{{ asset('image/bottom.png') }}" alt="Bottom Image" style="width: 70%; height: auto; display: block; margin: 0 auto; position: absolute; bottom: 0; left: 0; right: 0;"/>
     </div>
 
     <footer class="footer">
