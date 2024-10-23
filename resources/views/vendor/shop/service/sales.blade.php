@@ -38,10 +38,11 @@
                                         @lang('general.result')</small>
                                   
                                    
-                                    <a href="{{ url('pos/services/service_sales') }}"
+                                    <a href="{{url('pos/services/record')}}"
                                     class="btn btn-blue waves-effect waves-light mb-2 mx-2 first" title="Create Order">
                                        <i class="mdi mdi-plus-circle mr-1"></i> @lang('general.Create Order')
                                     </a>
+                                  
                                     @if(!$pendz)
                                         <a href="{{ url('pos/services/pending_service_sales') }}"
                                         class="btn btn-blue waves-effect waves-light mb-2 mx-2 first" title="Pending Orders">

@@ -378,8 +378,7 @@ class ServiceController extends Controller
                 'category' => 'required',
                 'description' => 'nullable',
                 'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,jpg|max:1024',
-                'plan_names' => 'required|array',
-                'plan_names.*' => 'required|string|max:255',
+               
                 'plan_durations' => 'required|array',
                 'plan_durations.*' => 'required|string|max:255',
                 'plan_locations' => 'required|array',
@@ -411,11 +410,13 @@ class ServiceController extends Controller
             // Process and create service plans
             if ($request->has('plan_names')) {
                 foreach ($request->plan_names as $index => $planName) {
+                    $datee = new DateTime();
+                    $slug = \Hash::make($planName . $datee->format('Y-m-d H:i:s'));
                     // Create each service plan and associate it with the service
                     ServicePlan::create([
                         'service_id' => $service->id,
                         'name' => $planName,
-                        'slug' => Str::slug($planName),
+                        'slug' => $slug,
                         'duration' => $request->plan_durations[$index],
                         'location' => $request->plan_locations[$index],
                         'price' => $request->plan_prices[$index],
@@ -840,12 +841,13 @@ class ServiceController extends Controller
             ];
             Transactions::create($transaction);
 
-            if ($sale) {
+            if ($sale->client_email) {
                 $dataz = [
                     'sales' => $sale,
                     'email' => $sale->client_email, // Ensure you have the client's email
                 ];
     
+                
                 Mail::to($dataz['email'])->send(new ProformaEmail($dataz));
                 
               
