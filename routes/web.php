@@ -419,6 +419,7 @@ Route::put('/serviceupdate/{slug}', [SalesController::class, 'updateserv'])->nam
 
 
 
+
 Route::post('categories/parent', [CategoriesController::class, 'storeParent'])->name('categories.storeparent');
 
 

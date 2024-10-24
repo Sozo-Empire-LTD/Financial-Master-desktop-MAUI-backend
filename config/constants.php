@@ -28,8 +28,15 @@ return [
         ['id' => '16', 'name' => 'Cashier'],
         ['id' => '17', 'name' => 'Attendant'],
         ['id' => '18', 'name' => 'Split'],
+        ['id' => '19', 'name' => 'Ticket'],
+        ['id' => '20', 'name' => 'Transaction'],
+        ['id' => '21', 'name' => 'Assets'],
+        ['id' => '22', 'name' => 'Liabilities'],
+        ['id' => '23', 'name' => 'Services'],
+
     ],
     'COMMON_PERMISSION' => ['See', 'Create', 'Update', 'Delete', 'Suspend', 'Activate'],
+    
     'TRANSACTION_PERMISSION' => ['Validate', 'Activate'],
     'ROLES' => ['Admin', 'ShopAdmin'],
 

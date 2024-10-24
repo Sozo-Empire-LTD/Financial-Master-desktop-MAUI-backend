@@ -40,7 +40,7 @@
                                 @lang('general.page') {{ $services->currentPage() }} of {{ $services->total() }} @lang('general.result')
                             </small>
 
-                            @if (\Auth::user()->hasPermissionTo(get_b(), 'create_products'))
+                            @if (\Auth::user()->hasPermissionTo(get_b(), 'create_services'))
                                 <div class="text-lg-right d-flex flex-nowrap mt-3 mt-lg-0">
                                   
                                     <a href="{{ route('user.shop.services.create') }}"
@@ -100,7 +100,7 @@
     <div class="row">
         @foreach ($services as $service)
 
-        @if (\Auth::user()->hasPermissionTo(get_b(), 'update_products'))
+        @if (\Auth::user()->hasPermissionTo(get_b(), 'update_services'))
                 <div class="modal fade" id="modals{{ $service->id }}" role="dialog">
                     <div class="modal-dialog">
                         <!-- Modal content-->
@@ -123,7 +123,7 @@
                     </div>
                 </div>
             @endif
-            @if (\Auth::user()->hasPermissionTo(get_b(), 'update_products'))
+            @if (\Auth::user()->hasPermissionTo(get_b(), 'update_services'))
                 <div class="modal fade" id="modalsTemp{{ $service->id }}" role="dialog">
                     <div class="modal-dialog">
                         <!-- Modal content-->
@@ -148,7 +148,7 @@
             @endif
         <div class="col-md-6 col-xl-3">
                 <div class="card-box product-box">
-                    @if (\Auth::user()->hasPermissionTo(get_b(), 'update_products'))
+                    @if (\Auth::user()->hasPermissionTo(get_b(), 'update_services'))
                         <div class="product-action justify-content-between">
                             <a href="{{ route('user.shop.services.edit', $service->slug) }}"
                                 class="btn btn-success btn-xs waves-effect waves-light"><i class="mdi mdi-pencil"></i>
@@ -158,12 +158,12 @@
                                 @lang('general.View')</a>
                      
 
-                            @if (\Auth::user()->hasPermissions(get_b(), 'delete_products' && \Auth::user()->isAdmin()))
+                            @if (\Auth::user()->hasPermissions(get_b(), 'delete_services' && \Auth::user()->isAdmin()))
                                 <button data-toggle="modal" data-target="#modalsTemp{{ $service->id }}"
                                     class="btn btn-danger btn-xs waves-effect waves-light text-white"> <i
                                         class="mdi mdi-delete"></i> @lang('general.Soft delete')</button>
                             @endif
-                            @if (\Auth::user()->hasPermissions(get_b(), 'delete_products' && \Auth::user()->isAdmin()))
+                            @if (\Auth::user()->hasPermissions(get_b(), 'delete_services' && \Auth::user()->isAdmin()))
                                 <button data-toggle="modal" data-target="#modals{{ $service->id }}"
                                     class="btn btn-danger btn-xs waves-effect waves-light text-white mt-1"> <i
                                         class="mdi mdi-delete"></i> @lang('general.Delete')</button>

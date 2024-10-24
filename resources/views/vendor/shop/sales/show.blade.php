@@ -24,6 +24,23 @@
                             <p><b>@lang('general.Shop Phone'): {{ $sales->business->phone }}</b></p>
                             <p><b>@lang('general.Client Name'): {{ $sales->client_name }}</b></p>
                         </div>
+                        <br/><br/><br/>
+
+                        @if($sales->type === 'SERVICE' && $sales->receipt === null  && $sales->status === 'Awaiting Approval' )
+                        <button type="button" onclick="printa()" title="Print sales"
+                        class="btn btn-light waves-effect mr-1 mb-2 last">@lang('general.Print')</button>
+
+                        
+                 
+                            <a href="#custom-modal"  class="btn btn-blue waves-effect mr-1 mb-2 last"
+                                    data-animation="fadein" data-plugin="custommodal" title="Upload Receipt"
+                                    data-overlaycolor="#38414a"><i class="mdi mdi-plus-circle mr-1"></i>
+                                    @lang('general.Upload Receipt') </a>
+                        
+                        @else
+                            <button type="button" onclick="print()" title="Print sales"
+                            class="btn btn-light waves-effect mr-1 mb-2 last">@lang('general.Print')</button>
+                        @endif
 
 
                     </div><!-- end col -->
@@ -50,31 +67,23 @@
                             <p class="m-b-10"><strong>@lang('general.Agent Name'). : </strong> <span
                                     class="float-center">{{ ucwords($sales->user->first_name) }}
                                     {{ ucwords($sales->user->last_name) }}</span></p>
-                            @if (!empty($sales->salesService) && $sales->salesService->isNotEmpty() && $sales->status != 'Payment failed')
-                            <a href="{{ route('user.shop.sales.proforma', $sales->slug) }}" style="width:90%; text-decoration: none;">
-                                <button type="button" title="Print "  class="btn btn-light waves-effect mr-1 mb-2 last">
-                                    @lang('general.Print Proforma Invoice')
-                                </button>
-                            </a>
-                                
-                              
-                                @if($sales->receipt === null  && $sales->status === 'Awaiting Approval' )
-                                <br/>
-                                    <a href="#custom-modal"  class="btn btn-blue waves-effect mr-1 mb-2 last"
-                                            data-animation="fadein" data-plugin="custommodal" title="Upload Receipt"
-                                            data-overlaycolor="#38414a"><i class="mdi mdi-plus-circle mr-1"></i>
-                                            @lang('general.Upload Receipt') </a>
-                                @else
-                                   <br/>
 
+                            @if ($sales->type === 'SERVICE' && !empty($sales->salesService) && $sales->salesService->isNotEmpty() && $sales->status != 'Payment failed')
+                                @if($sales->status != 'Paid' )
+                                    <a href="{{ route('user.shop.sales.proforma', $sales->slug) }}" style="width:90%; text-decoration: none;">
+                                        <button type="button" title="Print "  class="btn btn-light waves-effect mr-1 mb-2 last">
+                                            @lang('general.Print Proforma Invoice')
+                                        </button>
+                                    </a>
+                                    
                                     <a href="{{ route('user.shop.sales.proforma', $sales->slug) }}" style="width:100%; text-decoration: none;">
                                         <button type="button" title="Print invoice"  class="btn btn-blue waves-effect mr-1 mb-2 last">
                                         @lang('general.Print Invoice')
                                         </button>
                                     </a>
+                                    
                                 @endif
-
-                            @else
+                         
                             @endif
                         </div>
                     </div><!-- end col -->
@@ -225,7 +234,7 @@
                                 @endif
                         @endif
 
-                        @if ($sales->status != 'Paid' && $sales->status != 'Payment failed')
+                        @if ($sales->type === 'SERVICE' && $sales->status != 'Paid' && $sales->status != 'Payment failed')
                             <form action="{{ route('validateService', $sales->slug) }}" method="POST" style="display:inline;">
                                 @csrf
                                 <button type="submit" class="btn btn-success waves-effect waves-light">
@@ -243,10 +252,7 @@
                         @endif
 
                         
-                        @if (!empty($sales->salesProduct) && $sales->salesProduct->isNotEmpty())
-                            <button onclick="print()" class="btn btn-primary waves-effect waves-light"><i
-                                class="mdi mdi-printer mr-1"></i> @lang('general.Print')</button>
-                        @endif
+                      
                     </div>
                 </div>
             </div> <!-- end card-box -->
@@ -567,7 +573,7 @@
                     '      <p><b>{{ \App\Business::find(get_b())->address }}</b></p>' +
                     '      <p><b> {{ \App\Business::find(get_b())->phone }}</b></p>' +
                     '      <p><b>{{ \Illuminate\Support\Carbon::now()->toDayDateTimeString() }}</b></p><br/><br/>' +
-                    '      <p style="font-size: 50px; font-family: monospace;" ><b><u>PROFORMA INVOICE</u></b></p>' +
+                    '      <p style="font-size: 50px; font-family: monospace;" ><b><u>Service Receipt</u></b></p>' +
                     '    </div>' +
                     '  </div><!-- end col -->' +
                     '                    <div class="col-md-4">' +

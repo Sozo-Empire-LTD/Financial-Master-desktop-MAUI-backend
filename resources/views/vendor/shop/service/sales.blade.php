@@ -10,12 +10,12 @@
                         <div class="row">
                             <div class="col-md-6 col-sm-12 mb-1 mt-1">
                                 <div class="d-flex">
-                                    <button class="btn btn-outline-danger btn-sm btn-rounded waves-effect mr-2 third"
+                                    <button class="btn btn-outline-danger btn-sm btn-rounded waves-effect mr-2 second"
                                         title="Filter results" type="button" data-toggle="collapse"
                                         data-target="#collapseFilter" aria-expanded="false" aria-controls="collapseFilter">
                                         <i class="mdi mdi-filter"></i>
                                     </button>
-                                    <div class="dropdown forth">
+                                    <div class="dropdown third">
                                         <button class="btn btn-outline-danger px-2 btn-sm" id="resultCount"
                                             data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                             {{ $search['limit'] ?: 20 }} <i class=" ml-2 fa fa-angle-down"></i></button>
@@ -322,12 +322,12 @@
                         },
                        
                         {
-                            element: document.querySelector('.third'),
+                            element: document.querySelector('.second'),
                             title: '@lang('onboarding.Searching :onbtitle', ['onbtitle' => $onbtitle])',
                             intro: '@lang('onboarding.You can search :onbtitle here by name and date range',['onbtitle' => $onbtitle])'
                         },
                         {
-                            element: document.querySelector('.forth'),
+                            element: document.querySelector('.third'),
                             title: '@lang('onboarding.Filter :onbtitle limits', ['onbtitle' => $onbtitle])',
                             intro: '@lang('onboarding.You can set a search limit and filter search')'
                         },
@@ -358,22 +358,25 @@
                 const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
                 intro.oncomplete(function() {
-                    console.log(dontShow) // Ensure this logs correctly
+                    console.log(dontShow)
+                    dntShow = dontShow
                     const endOnboarding = {
-                        dontShow: dontShow, // No need for dntShow
+                        dontShow: dntShow,
                         type: 'service'
-                    };
-                    const url = '../service-onboarding';
+                    }
+
+                    const url = '{{ route('user.service.onboarding') }}';
+
                     fetch(url, {
                         method: "POST",
                         headers: {
-                            'Content-Type': 'application/json',
+
                             'X-CSRF-TOKEN': csrfToken,
                         },
                         body: JSON.stringify(endOnboarding),
                     });
-                });
 
+                });
 
                 intro.start();
             })
@@ -452,3 +455,4 @@
         }
     </script>
 @endsection
+   

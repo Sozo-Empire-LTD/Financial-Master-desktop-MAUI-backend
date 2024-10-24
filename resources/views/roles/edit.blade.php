@@ -15,7 +15,7 @@
                         </div>
                     </div>
 
-                    @if (\App\Business::find(get_b())->isShop())
+                    @if (\App\Business::find(get_b())->isShop() || \App\Business::find(get_b())->isServiceShop())
                         @foreach (\App\Permission::all() as $perm)
                             <div class="custom-control custom-checkbox col-sm-2 col-md-3">
                                 <input {{ $permissions->contains($perm) ? 'checked' : '' }} type="checkbox"

@@ -46,6 +46,7 @@
                                     <input type="text" name="service_plans[{{ $plan->id }}][name]" value="{{ old('service_plans.' . $plan->id . '.name', $plan->name) }}" class="form-control" placeholder="Plan name">
                                     <input type="number" name="service_plans[{{ $plan->id }}][price]" value="{{ old('service_plans.' . $plan->id . '.price', $plan->price) }}" class="form-control ml-2" placeholder="Plan price">
                                     <input type="text" name="service_plans[{{ $plan->id }}][duration]" value="{{ old('service_plans.' . $plan->id . '.duration', $plan->duration) }}" class="form-control ml-2" placeholder="Duration">
+                                    <input type="text" name="service_plans[{{ $plan->id }}][location]" value="{{ old('service_plans.' . $plan->id . '.location', $plan->location) }}" class="form-control ml-2" placeholder="Location">
                                     <div class="input-group-append">
                                         <button class="btn btn-danger remove-plan" type="button" data-id="{{ $plan->id }}">-</button>
                                     </div>
@@ -56,6 +57,7 @@
                                 <input type="text" name="new_service_plans[][name]" class="form-control" placeholder="New Plan name">
                                 <input type="number" name="new_service_plans[][price]" class="form-control ml-2" placeholder="New Plan price">
                                 <input type="text" name="new_service_plans[][duration]" class="form-control ml-2" placeholder="New Plan duration">
+                                <input type="text" name="new_service_plans[][location]" class="form-control ml-2" placeholder="New Plan location">
                                 <div class="input-group-append">
                                     <button class="btn btn-success add-plan" type="button">+</button>
                                 </div>

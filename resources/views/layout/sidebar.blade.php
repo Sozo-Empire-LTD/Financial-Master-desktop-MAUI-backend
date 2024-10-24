@@ -97,7 +97,7 @@
                                 <li>
                                     <a href="{{ route('user.shop.services.index') }}">
                                         <i class="fas fa-shopping-cart"></i>
-                                        <span>@lang('general.Services')</span>
+                                        <span>@lang('general.Services & Equipment')</span>
                                     </a>
                                 </li>
 

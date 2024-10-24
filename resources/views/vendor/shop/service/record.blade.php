@@ -313,7 +313,7 @@
                     '      <p><b>{{ \App\Business::find(get_b())->address }}</b></p>' +
                     '      <p><b> {{ \App\Business::find(get_b())->phone }}</b></p>' +
                     '      <p><b>{{ \Illuminate\Support\Carbon::now()->toDayDateTimeString() }}</b></p><br/><br/>' +
-                    '      <p style="font-size: 50px; font-family: monospace;" ><b><u>PROFORMA INVOICE</u></b></p>' +
+                    '      <p style="font-size: 50px; font-family: monospace;" ><b><u>Service Receipt</u></b></p>' +
                     '    </div>' +
                     '  </div><!-- end col -->' +
                     '  <div class="col-md-4">' +
