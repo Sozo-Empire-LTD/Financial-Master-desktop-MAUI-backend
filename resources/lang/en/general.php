@@ -406,8 +406,9 @@ return [
     'Pending Orders' => 'Pending Orders',
     'Validate' => 'Validate',
     'Validate Sale' => 'Validate Sale',
-    'Validate as Sale' => 'Validate as Sale',
+    'Upload Receipt' => 'Upload Receipt',
     'Share Proforma Invoice' => 'Share Proforma Invoice',
+    
     // Unit
     'Kg' => 'Kg',
     'Pcs' => 'Pcs',

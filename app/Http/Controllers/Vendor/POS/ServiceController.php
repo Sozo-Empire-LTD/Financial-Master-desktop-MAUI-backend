@@ -145,7 +145,7 @@ class ServiceController extends Controller
         // Check onboarding status for purchase
         $onboard = \DB::table('onboarding')
             ->where('business_id', $businessId)
-            ->where('type', 'sale')
+            ->where('type', 'service')
             ->value('dontShow');
         $data['onboardStatus'] = $onboard ?: 0;
 
@@ -155,6 +155,7 @@ class ServiceController extends Controller
         $data['pendz'] = false;
         $data['title'] = ucwords(__('general.All Services from ')) . Carbon::make($search['from'])->format('d M, Y')
             . ' to ' . Carbon::make($search['to'])->format('d M, Y');
+        $data['onbtitle'] = "Service Orders";
         $data['sales'] = $sales->orderBy('sales.updated_at', 'DESC')->paginate($search['limit']);
 
         return view('vendor.shop.service.sales')->with($data);
@@ -227,7 +228,7 @@ class ServiceController extends Controller
         // Check onboarding status for purchase
         $onboard = \DB::table('onboarding')
             ->where('business_id', $businessId)
-            ->where('type', 'sale')
+            ->where('type', 'service')
             ->value('dontShow');
         $data['onboardStatus'] = $onboard ?: 0;
 
@@ -237,6 +238,7 @@ class ServiceController extends Controller
         $data['search'] = $search;
         $data['title'] = ucwords(__('general.All Services from ')) . Carbon::make($search['from'])->format('d M, Y')
             . ' to ' . Carbon::make($search['to'])->format('d M, Y');
+        $data['onbtitle'] = "Pending Orders";
         $data['sales'] = $sales->orderBy('sales.updated_at', 'DESC')->paginate($search['limit']);
 
         return view('vendor.shop.service.sales')->with($data);
@@ -309,7 +311,7 @@ class ServiceController extends Controller
         // Check onboarding status for purchase
         $onboard = \DB::table('onboarding')
             ->where('business_id', $businessId)
-            ->where('type', 'sale')
+            ->where('type', 'service')
             ->value('dontShow');
         $data['onboardStatus'] = $onboard ?: 0;
 
@@ -319,6 +321,7 @@ class ServiceController extends Controller
         $data['search'] = $search;
         $data['title'] = ucwords(__('general.All Services from ')) . Carbon::make($search['from'])->format('d M, Y')
             . ' to ' . Carbon::make($search['to'])->format('d M, Y');
+        $data['onbtitle'] = "Failed Orders";
         $data['sales'] = $sales->orderBy('sales.updated_at', 'DESC')->paginate($search['limit']);
 
         return view('vendor.shop.service.sales')->with($data);
@@ -976,6 +979,25 @@ class ServiceController extends Controller
         }
 
         return back()->with('error', 'Sale not found.');
+    }
+
+    public function onboarding(Request $request)
+    {
+        $business_id = get_b();
+        $data = $request->json()->all();
+        if ($onboardExits !== null) {
+            \DB::table('onboarding')
+                ->where('business_id', $business_id)
+                ->where('type', $data['type'])
+                ->update(['dontShow' => $data['dontShow']]);
+        } else {
+            \DB::table('onboarding')->insert([
+                'business_id' => $business_id,
+                'type' => $data['type'],
+                'dontShow' => $data['dontShow'],
+            ]);
+        }
+        
     }
 
 }
