@@ -283,6 +283,7 @@ Route::name('user.')->group(function () {
             Route::post('/expense-onboarding', 'Vendor\ExpensesController@onboarding')->name('expenses.onboarding');
             Route::post('/purchase-onboarding', 'Vendor\POS\PurchaseController@onboarding')->name('purchase.onboarding');
             Route::post('/sale-onboarding', 'Vendor\POS\SalesController@onboarding')->name('sale.onboarding');
+            Route::post('/service-onboarding', 'Vendor\POS\ServiceController@onboarding')->name('service.onboarding');
         });
 
         Route::get('/notifications/show', 'NotificationController@markAsRead')->name('notification.show');

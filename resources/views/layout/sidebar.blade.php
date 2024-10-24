@@ -121,43 +121,6 @@
                                     </a>
                                 </li>
                                 
-                               
-                                <li>
-                                    <a href="{{ route('user.shop.purchase.index') }}">
-                                        <i class="far fa-credit-card "></i>
-                                        <span>@lang('general.Purchases')</span>
-                                    </a>
-                                </li>
-
-                                <li>
-                                    <a href="{{ route('user.shop.transfers.index') }}">
-                                        <i class=" mdi mdi-share "></i>
-                                        <span>@lang('general.Transfers')</span>
-                                    </a>
-                                </li>
-                                @if (Auth::user()->hasPermissions(get_b(), 'see_purchaseorder'))
-                                    <li>
-                                        <a href="{{ route('user.shop.purchase_order.index') }}">
-                                            <i class=" fa fa-list "></i>
-                                            <span>@lang('general.Purchase Order')</span>
-                                        </a>
-                                    </li>
-                                @endif
-
-                                <li>
-                                    <a href="{{ route('user.shop.promotions.index') }}">
-                                        <i class=" fa fa-gift "></i>
-                                        <span>@lang('general.Promotions')</span>
-                                    </a>
-                                </li>
-                                @if (\Auth::user()->hasPermissions(get_b(), 'see_defects'))
-                                    <li>
-                                        <a href="{{ route('user.shop.defects.index') }}">
-                                            <i class=" fa fa-trash "></i>
-                                            <span>@lang('general.Defects')</span>
-                                        </a>
-                                    </li>
-                                @endif
                             @endif
                         @endif
 

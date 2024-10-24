@@ -63,7 +63,7 @@
                                     <a href="#custom-modal"  class="btn btn-blue waves-effect mr-1 mb-2 last"
                                             data-animation="fadein" data-plugin="custommodal" title="Upload Receipt"
                                             data-overlaycolor="#38414a"><i class="mdi mdi-plus-circle mr-1"></i>
-                                            @lang('general.Validate as Sale') </a>
+                                            @lang('general.Upload Receipt') </a>
                                 @else
                                    <br/>
 
@@ -225,7 +225,7 @@
                                 @endif
                         @endif
 
-                        @if ($sales->receipt != null && $sales->status != 'Paid' && $sales->status != 'Payment failed')
+                        @if ($sales->status != 'Paid' && $sales->status != 'Payment failed')
                             <form action="{{ route('validateService', $sales->slug) }}" method="POST" style="display:inline;">
                                 @csrf
                                 <button type="submit" class="btn btn-success waves-effect waves-light">
@@ -235,7 +235,7 @@
                             </form>
                             <form action="{{ route('failedService', $sales->slug) }}" method="POST" style="display:inline;">
                                 @csrf
-                                <button type="submit" class="btn btn-success waves-effect waves-light">
+                                <button type="submit" class="btn btn-danger waves-effect waves-light">
                                     <i class="fa fa-edit mr-1"></i>
                                     @lang('general.Order Failed')
                                 </button>
