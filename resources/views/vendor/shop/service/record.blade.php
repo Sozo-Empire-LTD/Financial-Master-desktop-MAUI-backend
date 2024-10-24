@@ -25,8 +25,13 @@
                             <input type="date" name="date" value="{{ old('date') }}" id="basic-datepicker" class="form-control" placeholder="mm-dd-yyyy">
                         </div>
                         <div class="form-group col-lg-4">
+                            <label class="col-form-label">@lang('general.Discount')</label>
+                            <input type="number" id="service_discount" name="discount" class="form-control" step=".01" min="0" onchange="applyDiscount()" />
+                        </div>
+
+                        <div class="form-group col-lg-4">
                             <label class="col-form-label">@lang('general.Total')</label>
-                            <input type="text" id="service_total" name="amount" class="form-control" readonly >
+                            <input type="text" id="service_total_discounted" name="amount" class="form-control" readonly >
                         </div>
                         <div class="form-group col-lg-4">
                             <label for="payment-status" class="col-form-label">@lang('general.Status')</label>
@@ -206,11 +211,17 @@
                             <td colspan="7">---------------------------------------------------------</td>
                         </tr>
                         <tr>
-                            <th  colspan="6">@lang('general.Total')</th>
+                        <th  colspan="6">@lang('general.Discount')</th>
                         
                         
-                            <th style="font-size: 40px; font-family: monospace; " colspan="2">{{ App\Helpers\CurrencyConverter::getCurrencyCode() }} {{ $total }}
-                            </th>
+                        <th style="font-size: 40px; font-family: monospace; " colspan="2">{{ App\Helpers\CurrencyConverter::getCurrencyCode() }} {{ ($service->sale_discount) }}
+                        </tr>
+                        <tr>
+                        <th  colspan="6">@lang('general.Total')</th>
+                    
+                    
+                        <th style="font-size: 40px; font-family: monospace; " colspan="2">{{ App\Helpers\CurrencyConverter::getCurrencyCode() }} {{ ($total - $service->sale_discount) }}
+                        </th>
                         </tr>
                         <tr>
                             <th style="font-size: 40px; font-family: monospace; " colspan="7">
@@ -313,7 +324,7 @@
                     '      <p><b>{{ \App\Business::find(get_b())->address }}</b></p>' +
                     '      <p><b> {{ \App\Business::find(get_b())->phone }}</b></p>' +
                     '      <p><b>{{ \Illuminate\Support\Carbon::now()->toDayDateTimeString() }}</b></p><br/><br/>' +
-                    '      <p style="font-size: 50px; font-family: monospace;" ><b><u>PROFORMA INVOICE</u></b></p>' +
+                    '      <p style="font-size: 50px; font-family: monospace;" ><b><u>Service Receipt</u></b></p>' +
                     '    </div>' +
                     '  </div><!-- end col -->' +
                     '  <div class="col-md-4">' +
@@ -463,11 +474,12 @@
             return items.map(item => `<option value="${item.trim()}">${item.trim()}</option>`).join('');
         }
 
-
+        var userHasPermission = @json(\Auth::user()->hasPermissionTo(get_b(), 'update_sales'));
         function refresh() {
 
             let html = "";
             let total = 0;
+            let sale_discount = parseFloat(document.getElementById('service_discount').value) || 0;
             let cart = JSON.parse(sessionStorage.getItem('cart')) || [];
 
             // Update cart items
@@ -486,7 +498,12 @@
                         `<td class='first-col' style='display: none;'>${item.selectedPlanId}</td>` + 
                         `<td class='first-col'>${item.duration}</td>` + // Duration
                         `<td class='first-col'>${item.location}</td>` + // Location
-                         `<td class='second-col'>${item.price}</td>` + // Price
+                        `<td class='second-col'>` + 
+                            (userHasPermission ? 
+                                `<input type='number' value='${item.price}' onchange='updatePrice("${item.id}", this.value)' class='form-control' />` : 
+                                `${item.price}`
+                            ) + 
+                        `</td>` +
                         `<td class='first-col'>` + // Start Date
                             `<input type='datetime-local' value='${item.startDate}' onchange='updateDate("${item.id}", "start", this.value)' class='form-control' />` +
                         `</td>` +
@@ -507,6 +524,10 @@
 
             // Update the total value in the DOM (make sure you have a total field)
             $('#service_total').val(total);
+
+             // Apply discount
+            let totalAfterDiscount = total - sale_discount;
+            $('#service_total_discounted').val(totalAfterDiscount >= 0 ? totalAfterDiscount : 0); // Ensure non-negative total
 
             let customer = JSON.parse(gCustomer);
             if (customer != null && customer.percentage != 'null') {
@@ -568,6 +589,10 @@
                 }
                 $('#product_body').html(htmlSearch);
             });
+        }
+
+        function applyDiscount() {
+            refresh(); // Trigger refresh when the discount changes
         }
 
 
@@ -719,6 +744,22 @@
                 
                 sessionStorage.setItem('cart', JSON.stringify(cart)); // Save updated cart
                 refresh(); // Refresh the cart display
+            }
+        }
+
+        function updatePrice(itemId, newPrice) {
+            let cart = JSON.parse(sessionStorage.getItem('cart')) || [];
+            const item = cart.find(i => i.id == itemId);
+
+            if (item) {
+                // Update the item's price
+                item.price = newPrice; // Update with the new price
+
+                // Save the updated cart in session storage
+                sessionStorage.setItem('cart', JSON.stringify(cart));
+
+                // Refresh the cart display to reflect the updated price
+                refresh();
             }
         }
 

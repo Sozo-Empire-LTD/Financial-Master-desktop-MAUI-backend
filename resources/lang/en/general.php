@@ -47,6 +47,7 @@ return [
     'Print' => 'Print',
     'Print Proforma Invoice' => 'Print Proforma Invoice',
     'Print Invoice' => 'Print Invoice',
+    'Discount' => 'Discount',
 
     'Name' => 'Name',
     'Gender' => 'Gender',
@@ -125,6 +126,8 @@ return [
     'Sales Id' => 'Sales Id',
     'All Sales from ' => 'All Sales from ',
     'All Services from ' => 'All Services from ',
+    'All Pending Services from ' => 'All Pending Services from ',
+    'All Failed Services from ' => 'All Failed Services from ',
     'Sale Price' => 'Sale Price',
 
     //Others
@@ -382,6 +385,7 @@ return [
     // Services
 
     'Services' => 'Services',
+    'Services & Equipment' => 'Services & Equipment',
     'Service' => 'Service',
     'Service Plans' => 'Service Plans',
     'Service Plan' => 'Service Plan',
