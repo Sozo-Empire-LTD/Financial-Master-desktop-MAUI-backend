@@ -8,7 +8,7 @@
     <div class="row">
 
         @foreach ($products as $product)
-            @if (\Auth::user()->hasPermissionTo(get_b(), 'update_products'))
+            @if (\Auth::user()->hasPermissionTo(get_b(), 'update_services'))
                 <div class="modal fade" id="modalsRestore{{ $product->id }}" role="dialog">
                     <div class="modal-dialog">
                         <!-- Modal content-->
@@ -33,10 +33,10 @@
             @endif
             <div class="col-md-6 col-xl-3 mt-5">
                 <div class="card-box product-box">
-                    @if (\Auth::user()->hasPermissionTo(get_b(), 'update_products'))
+                    @if (\Auth::user()->hasPermissionTo(get_b(), 'update_services'))
                         <div class="product-action">
 
-                            @if (\Auth::user()->hasPermissions(get_b(), 'delete_products'))
+                            @if (\Auth::user()->hasPermissions(get_b(), 'delete_services'))
                                 <button data-toggle="modal" data-target="#modalsRestore{{ $product->id }}"
                                     class="btn btn-success btn-xs waves-effect waves-light"> <i class="mdi "></i>
                                     @lang('general.Restore')</button>

@@ -143,11 +143,8 @@ class ServiceController extends Controller
         Session::put('per_page', $search['limit']);
 
         // Check onboarding status for purchase
-        $onboard = \DB::table('onboarding')
-            ->where('business_id', $businessId)
-            ->where('type', 'service')
-            ->value('dontShow');
-        $data['onboardStatus'] = $onboard ?: 0;
+        $onboard = \DB::table('onboarding')->where('business_id', get_b())->where('type', 'service')->first();
+        $data['onboardStatus'] = $onboard ? $onboard->dontShow : 0;
 
         // Prepare data for view
         $data['agents'] = $salesAgents;
@@ -226,17 +223,14 @@ class ServiceController extends Controller
         Session::put('per_page', $search['limit']);
 
         // Check onboarding status for purchase
-        $onboard = \DB::table('onboarding')
-            ->where('business_id', $businessId)
-            ->where('type', 'service')
-            ->value('dontShow');
-        $data['onboardStatus'] = $onboard ?: 0;
+        $onboard = \DB::table('onboarding')->where('business_id', get_b())->where('type', 'service')->first();
+        $data['onboardStatus'] = $onboard ? $onboard->dontShow : 0;
 
         // Prepare data for view
         $data['agents'] = $salesAgents;
         $data['pendz'] = true;
         $data['search'] = $search;
-        $data['title'] = ucwords(__('general.All Services from ')) . Carbon::make($search['from'])->format('d M, Y')
+        $data['title'] = ucwords(__('general.All Pending Services from ')) . Carbon::make($search['from'])->format('d M, Y')
             . ' to ' . Carbon::make($search['to'])->format('d M, Y');
         $data['onbtitle'] = "Pending Orders";
         $data['sales'] = $sales->orderBy('sales.updated_at', 'DESC')->paginate($search['limit']);
@@ -308,18 +302,17 @@ class ServiceController extends Controller
         // Save limit to session
         Session::put('per_page', $search['limit']);
 
-        // Check onboarding status for purchase
-        $onboard = \DB::table('onboarding')
-            ->where('business_id', $businessId)
-            ->where('type', 'service')
-            ->value('dontShow');
-        $data['onboardStatus'] = $onboard ?: 0;
+       
+
+        $onboard = \DB::table('onboarding')->where('business_id', get_b())->where('type', 'service')->first();
+        $data['onboardStatus'] = $onboard ? $onboard->dontShow : 0;
+
 
         // Prepare data for view
         $data['agents'] = $salesAgents;
         $data['pendz'] = true;
         $data['search'] = $search;
-        $data['title'] = ucwords(__('general.All Services from ')) . Carbon::make($search['from'])->format('d M, Y')
+        $data['title'] = ucwords(__('general.All Failed Services from ')) . Carbon::make($search['from'])->format('d M, Y')
             . ' to ' . Carbon::make($search['to'])->format('d M, Y');
         $data['onbtitle'] = "Failed Orders";
         $data['sales'] = $sales->orderBy('sales.updated_at', 'DESC')->paginate($search['limit']);
@@ -557,6 +550,7 @@ class ServiceController extends Controller
             'service_plans.*.name' => 'required|string|max:255',
             'service_plans.*.price' => 'required|numeric',
             'service_plans.*.duration' => 'required|string|max:255',
+            'service_plans.*.location' => 'required|string|max:255',
             'new_service_plans.*.name' => 'nullable|string|max:255',
             'new_service_plans.*.price' => 'nullable|numeric',
             'new_service_plans.*.duration' => 'nullable|integer',
@@ -591,6 +585,7 @@ class ServiceController extends Controller
             $plan->name = $planData['name'];
             $plan->price = $planData['price'];
             $plan->duration = $planData['duration'];
+            $plan->location = $planData['location'];
             $plan->save();
         }
     
@@ -602,6 +597,7 @@ class ServiceController extends Controller
                     'name' => $newPlanData['name'],
                     'price' => $newPlanData['price'],
                     'duration' => $newPlanData['duration'],
+                    'location' => $newPlanData['location'],
                 ]);
             }
         }
@@ -635,7 +631,7 @@ class ServiceController extends Controller
 
         if ($hasSales || $hasTypes) {
             // User needs permissions to delete transactions or products
-            if ($user->hasPermissions(get_b(), ['delete_transactions', 'delete_products'])) {
+            if ($user->hasPermissions(get_b(), ['delete_transactions', 'delete_services'])) {
                 $item->forceDelete();
                 $request->session()->flash('success', 'Service deleted successfully by admin');
             } else {
@@ -643,7 +639,7 @@ class ServiceController extends Controller
             }
         } else {
             // Check if the user has permission to delete the product
-            if ($user->hasPermissions(get_b(), 'delete_products')) {
+            if ($user->hasPermissions(get_b(), 'delete_services')) {
                 $item->forceDelete();
                 $request->session()->flash('success', 'Service deleted successfully');
             } else {
@@ -907,14 +903,14 @@ class ServiceController extends Controller
        
 
         if ($hasSales) {
-            if ($user->hasPermissions(get_b(), ['delete_transactions', 'delete_products'])) {
+            if ($user->hasPermissions(get_b(), ['delete_transactions', 'delete_services'])) {
                 $item->delete();
                 session()->flash('success', 'Service soft deleted successfully by admin');
             } else {
                 session()->flash('error', 'Cannot delete this service, it has some saved transactions');
             }
         } else {
-            if ($user->hasPermissions(get_b(), 'delete_products')) {
+            if ($user->hasPermissions(get_b(), 'delete_services')) {
                 $item->delete();
                 session()->flash('success', 'Service soft deleted successfully');
             } else {
@@ -981,23 +977,23 @@ class ServiceController extends Controller
         return back()->with('error', 'Sale not found.');
     }
 
+// purchase onboarding
     public function onboarding(Request $request)
     {
         $business_id = get_b();
         $data = $request->json()->all();
-        if ($onboardExits !== null) {
-            \DB::table('onboarding')
-                ->where('business_id', $business_id)
-                ->where('type', $data['type'])
-                ->update(['dontShow' => $data['dontShow']]);
+        $onboardExits = \DB::table('onboarding')->where('business_id', get_b())->where('type', $data['type'])->first();
+        if ($onboardExits != []) {
+            \DB::table('onboarding')->where('business_id', get_b())->where('type', $data['type'])
+                                    ->update(['dontShow' => $data['dontShow']]);
         } else {
-            \DB::table('onboarding')->insert([
+            DB::table('onboarding')->insert([
                 'business_id' => $business_id,
                 'type' => $data['type'],
                 'dontShow' => $data['dontShow'],
             ]);
         }
-        
     }
+    
 
 }
