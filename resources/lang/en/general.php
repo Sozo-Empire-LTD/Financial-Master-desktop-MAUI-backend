@@ -47,6 +47,7 @@ return [
     'Print' => 'Print',
     'Print Proforma Invoice' => 'Print Proforma Invoice',
     'Print Invoice' => 'Print Invoice',
+    'Discount' => 'Discount',
 
     'Name' => 'Name',
     'Gender' => 'Gender',

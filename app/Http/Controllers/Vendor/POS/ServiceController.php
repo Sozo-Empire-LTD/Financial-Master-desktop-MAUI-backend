@@ -784,6 +784,7 @@ class ServiceController extends Controller
             
             $sale->agent_id = \Auth::user()->id;
             $sale->type = 'SERVICE';
+            
             $sale->amount = 0;
     
             if ($request->name) {
@@ -826,9 +827,9 @@ class ServiceController extends Controller
                 $pProduct->save();
                 $total += floatval($pProduct->price); // Update total
             }
-            
-            
-            $sale->amount = $total;
+            $total = $total - $request->discount;
+            $sale->sale_discount = $request->discount;
+            $sale->amount = $total ;
             $sale->save();
     
             $transaction = [
