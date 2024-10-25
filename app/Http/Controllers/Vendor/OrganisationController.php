@@ -177,6 +177,10 @@ class OrganisationController extends Controller
             $image = explode('/', $request->image->store('files'))[1];
             $business->logo = $image;
         }
+        if ($request->file('image_logo') != null) {
+            $image_logo = explode('/', $request->image_logo->store('files'))[1];
+            $business->image_logo = $image_logo;
+        }
 
         $business->name = $request->name;
         $business->short_name = $request->short_name;

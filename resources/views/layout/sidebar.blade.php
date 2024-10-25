@@ -221,7 +221,7 @@
                             <span class="menu-arrow"></span>
                         </a>
                         <ul class="nav-second-level" aria-expanded="false">
-                            @if (\App\Business::find(get_b())->isShop())
+                            @if (\App\Business::find(get_b())->isShop() || \App\Business::find(get_b())->isServiceShop())
                                 <li>
                                     <a href="{{ route('user.shop.stock') }}">
                                         <i class="fas fa-receipt "></i>
@@ -255,7 +255,7 @@
                                     <span> @lang('general.Expense Report') </span>
                                 </a>
                             </li>
-                            @if (\App\Business::find(get_b())->isShop())
+                            @if (\App\Business::find(get_b())->isShop() || \App\Business::find(get_b())->isServiceShop())
                                 <li>
                                     <a href="{{ route('user.sales_report') }}">
                                         <i class="fe-shopping-cart"></i>
@@ -263,7 +263,7 @@
                                     </a>
                                 </li>
                             @endif
-                            @if (\App\Business::find(get_b())->isShop())
+                            @if (\App\Business::find(get_b())->isShop() || \App\Business::find(get_b())->isServiceShop())
                                 <li>
                                     <a href="{{ route('user.daily_sales_report') }}">
                                         <i class="fe-shopping-cart"></i>
