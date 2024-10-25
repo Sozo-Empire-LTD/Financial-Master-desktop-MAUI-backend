@@ -88,12 +88,21 @@
                                 </div>
 
                                 <div class="col-md-6">
+                                    <input type="file" name="image_logo" class="dropify" data-max-file-size="1M" />
+                                    <p class="text-muted text-center mt-2 mb-0">Upload Invoice Logo - 738 × 548 </p>
+                                </div>
+                              
+
+                                <br/>
+                                
+                            </div>
+                            
+
+                        </div>
+                        <div class="col-md-6">
                                     <input type="file" name="image" class="dropify" data-max-file-size="1M" />
                                     <p class="text-muted text-center mt-2 mb-0">Max File size: 1M</p>
                                 </div>
-                            </div>
-
-                        </div>
 
                         <div class="col-md-12 text-center">
                             <button type="submit" class="btn btn-primary waves-effect waves-light">Save Organization</button>

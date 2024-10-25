@@ -76,7 +76,7 @@
                                         </button>
                                     </a>
                                     
-                                    <a href="{{ route('user.shop.sales.proforma', $sales->slug) }}" style="width:100%; text-decoration: none;">
+                                    <a href="{{ route('user.shop.sales.servinvoice', $sales->slug) }}" style="width:100%; text-decoration: none;">
                                         <button type="button" title="Print invoice"  class="btn btn-blue waves-effect mr-1 mb-2 last">
                                         @lang('general.Print Invoice')
                                         </button>

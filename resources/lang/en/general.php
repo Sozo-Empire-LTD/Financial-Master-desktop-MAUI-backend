@@ -119,6 +119,7 @@ return [
     'Choose How To Receive Reports' => 'Choose How To Receive Reports',
     'Morning' => 'Morning',
     'Afternoon' => 'Afternoon',
+    'In Words:' => 'In Words:',
 
     //Sales
     'Sales Time' => 'Sales Time',
