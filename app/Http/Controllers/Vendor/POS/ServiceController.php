@@ -957,6 +957,22 @@ class ServiceController extends Controller
         
         return view('vendor.shop.service.proforma')->with($data);
     }
+    public function servInvoice($slug)
+    {
+        // Retrieve the sale instance using the slug
+        $sale = Sales::whereSlug($slug)->first();
+    
+        // Check if the sale exists
+        if (!$sale) {
+            // Optionally, you can redirect or throw a 404 error if the sale doesn't exist
+            return redirect()->back()->with('error', 'Sale not found.');
+        }
+    
+        // Pass the sale instance to the view
+        $data['sales'] = $sale;
+        
+        return view('vendor.shop.service.invoice')->with($data);
+    }
 
 
 
@@ -995,6 +1011,25 @@ class ServiceController extends Controller
             ]);
         }
     }
+
+    public function updateInvoiceHeader(Request $request, $slug)
+    {
+        // Validate the input
+        $request->validate([
+            'invoice_header' => 'nullable|string|max:255',
+        ]);
+
+        // Find the sale by slug
+        $sale = Sales::where('slug', $slug)->firstOrFail();
+
+        // Update the invoice header
+        $sale->invoice_header = $request->input('invoice_header');
+        $sale->save();
+
+        // Redirect back with a success message
+        return redirect()->back()->with('success', 'Invoice header updated successfully.');
+    }
+
     
 
 }
