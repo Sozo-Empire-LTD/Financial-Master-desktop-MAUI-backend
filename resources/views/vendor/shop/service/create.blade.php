@@ -42,8 +42,16 @@
                                     <input type="text" name="plan_names[]" class="form-control" placeholder="Service Plan Name">
                                 </div>
                                 <div class="input-group mb-2">
-                                    <input type="text" name="plan_durations[]" class="form-control" placeholder="Duration">
+                                    <select name="plan_durations[]" class="form-control">
+                                        <option value="">Select Duration</option>
+                                        <option value="Minutely">Minutely</option>
+                                        <option value="Hourly">Hourly</option>
+                                        <option value="Daily">Daily</option>
+                                        <option value="Monthly">Monthly</option>
+                                        <option value="Yearly">Yearly</option>
+                                    </select>
                                 </div>
+
                                 <div class="input-group mb-2">
                                     <input type="text" name="plan_locations[]" class="form-control" placeholder="Location">
                                 </div>
@@ -100,8 +108,16 @@
                             <input type="text" name="plan_names[]" class="form-control" placeholder="Service Plan Name">
                         </div>
                         <div class="input-group mb-2">
-                            <input type="text" name="plan_durations[]" class="form-control" placeholder="Duration">
+                            <select name="plan_durations[]" class="form-control">
+                                <option value="">Select Duration</option>
+                                <option value="Minutely">Minutely</option>
+                                <option value="Hourly">Hourly</option>
+                                <option value="Daily">Daily</option>
+                                <option value="Monthly">Monthly</option>
+                                <option value="Yearly">Yearly</option>
+                            </select>
                         </div>
+
                         <div class="input-group mb-2">
                             <input type="text" name="plan_locations[]" class="form-control" placeholder="Location">
                         </div>
