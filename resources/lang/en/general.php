@@ -401,6 +401,7 @@ return [
     'Cost' => 'Cost',
     'Duration' => 'Duration',
     'Durations' => 'Durations',
+    'Duration Unit' => 'Duration Unit',
     'Start' => 'Start',
     'End' => 'End',
     'Service Sales' => 'Service Sales',
@@ -411,7 +412,9 @@ return [
     'Pending Orders' => 'Pending Orders',
     'Validate' => 'Validate',
     'Validate Sale' => 'Validate Sale',
-    'Upload Receipt' => 'Upload Receipt',
+    'Upload Proof' => 'Upload Proof',
+    'Proof Of Payment' => 'Proof Of Payment',
+
     'Share Proforma Invoice' => 'Share Proforma Invoice',
     
     // Unit

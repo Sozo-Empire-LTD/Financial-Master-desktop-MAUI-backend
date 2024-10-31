@@ -477,6 +477,7 @@ class SalesController extends Controller
                     'price' => $item['price'],
                     'start_date' => $item['startDate'],
                     'end_date' => $item['endDate'],
+                    'duration_value' => $item['salePDuring']
                 ]
             );
         }

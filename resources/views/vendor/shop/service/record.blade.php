@@ -114,12 +114,13 @@
                                         <th class="first-col" style="width: 15%;">@lang('general.Service Name')</th>
                                         <th class="first-col" style="width: 15%;">@lang('general.Service Plan')</th>
                                         <th style="width: 15%;">@lang('general.Duration')</th>
+                                        <th style="width: 15%;">@lang('general.Duration Unit')</th>
                                         <th style="width: 15%;">@lang('general.Location')</th>
                                         <th class="second-col">@lang('general.Service Price') ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
                                         <!-- <th>@lang('general.Quantity')</th> -->
                                         <!-- <th>@lang('general.Total') ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th> -->
                                         <th style="width: 15%;">@lang('general.Start')</th>
-                                        <th style="width: 15%;">@lang('general.End')</th>
+                                        <!-- <th style="width: 15%;">@lang('general.End')</th> -->
                                         <th>@lang('general.Action')</th>
                                     </tr>
                                 </thead>
@@ -482,6 +483,8 @@
             let sale_discount = parseFloat(document.getElementById('service_discount').value) || 0;
             let cart = JSON.parse(sessionStorage.getItem('cart')) || [];
 
+            const durationOptions = ['Minutely', 'Hourly', 'Daily', 'Monthly', 'Yearly'];
+
             // Update cart items
             for (let item of cart) {
                 // Generate HTML for the row
@@ -489,14 +492,25 @@
                         `<td class='first-col'>${item.name}</td>` + // Service name
                         
                         `<td class='first-col'>` + 
-                            `<select onchange="updatePlanDetails('${item.id}', this.value)">` +
+                            `<select onchange="updatePlanDetails('${item.id}', this.value)" class='form-control'>` +
                                 item.planDetails.map(plan => 
                                     `<option value="${plan.id}" ${plan.id === item.selectedPlanId ? 'selected' : ''}>${plan.name}</option>`
                                 ).join('') +
                             `</select>` +
                         `</td>`+
                         `<td class='first-col' style='display: none;'>${item.selectedPlanId}</td>` + 
-                        `<td class='first-col'>${item.duration}</td>` + // Duration
+                        `<td class='first-col'>` + 
+                            `<select onchange="updateDuration('${item.id}', this.value)" class='form-control'>` +
+                                durationOptions.map(duration => 
+                                    `<option value="${duration}" ${duration === item.duration ? 'selected' : ''}>${duration}</option>`
+                                ).join('') +
+                            `</select>` +
+                        `</td>` +
+                                        // Duration value input
+                       `<td class='second-col'>` +
+                            `<input type='number' value='${item.duration_value || 1}' min='1' onchange='updateDurationValue("${item.id}", this.value)' class='form-control' />` +
+                        `</td>` +
+
                         `<td class='first-col'>${item.location}</td>` + // Location
                         `<td class='second-col'>` + 
                             (userHasPermission ? 
@@ -507,9 +521,9 @@
                         `<td class='first-col'>` + // Start Date
                             `<input type='datetime-local' value='${item.startDate}' onchange='updateDate("${item.id}", "start", this.value)' class='form-control' />` +
                         `</td>` +
-                        `<td class='first-col'>` + // End Date
-                            `<input type='datetime-local' value='${item.endDate}' onchange='updateDate("${item.id}", "end", this.value)' class='form-control' />` +
-                        `</td>` +
+                        // `<td class='first-col'>` + // End Date
+                        //     `<input type='datetime-local' value='${item.endDate}' onchange='updateDate("${item.id}", "end", this.value)' class='form-control' />` +
+                        // `</td>` +
                        
                         `<td><button onclick=removeItem("${item.id}") type='button' class='btn btn-outline-light action-icon text-red'>
                             <span>@php echo __('general.Delete') @endphp</span> 
@@ -691,7 +705,7 @@
                     // Update the item details with the selected plan's data
                     item.planname = selectedPlan.name;
                     item.price = selectedPlan.price;
-                    item.duration = selectedPlan.duration;
+                   
                     item.location = selectedPlan.location;
                     item.selectedPlanId = selectedPlanId; // Track the selected plan ID
                     
@@ -706,6 +720,27 @@
                 }
             }
         }
+
+        function updateDurationValue(itemId, newValue) {
+            let cart = JSON.parse(sessionStorage.getItem('cart')) || [];
+
+            // Find the item in the cart and update its duration_value
+            for (let item of cart) {
+                if (item.id === itemId) {
+                    item.duration_value = parseInt(newValue, 10) || 1; // Default to 1 if invalid
+                    break;
+                }
+            }
+
+            // Save the updated cart back to sessionStorage
+            sessionStorage.setItem('cart', JSON.stringify(cart));
+
+            // Refresh the cart to reflect the updated value, if necessary
+            refresh();
+        }
+
+        
+
 
         
         function populateFormData() {

@@ -35,7 +35,7 @@
                             <a href="#custom-modal"  class="btn btn-blue waves-effect mr-1 mb-2 last"
                                     data-animation="fadein" data-plugin="custommodal" title="Upload Receipt"
                                     data-overlaycolor="#38414a"><i class="mdi mdi-plus-circle mr-1"></i>
-                                    @lang('general.Upload Receipt') </a>
+                                    @lang('general.Upload Proof') </a>
                         
                         @else
                             <button type="button" onclick="print()" title="Print sales"
@@ -438,13 +438,13 @@
         <button type="button" class="close" onclick="Custombox.modal.close();">
             <span>&times;</span><span class="sr-only">@lang('general.Close')</span>
         </button>
-        <h4 class="custom-modal-title">Upload Receipt</h4>
+        <h4 class="custom-modal-title">@lang('general.Proof Of Payment')</h4>
         <div class="custom-modal-text text-left">
             <form id="receiptForm" method="post" action="{{ route('validateServiceReceipt') }}" enctype="multipart/form-data">
                 @csrf
                 <input type="hidden" name="sale_id" value="{{ $sales->id }}">
                 <div class="form-group">
-                    <label for="receiptFile">@lang('general.Upload Receipt')</label>
+                    <label for="receiptFile">@lang('general.Upload Proof')</label>
                     <input type="file" class="form-control" required name="receipt" id="receiptFile" accept="image/*">
                 </div>
 
