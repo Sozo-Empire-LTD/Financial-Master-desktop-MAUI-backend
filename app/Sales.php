@@ -59,6 +59,10 @@ class Sales extends Model
     {
         return $this->belongsTo(User::class, 'agent_id');
     }
+    public function verifyUser()
+    {
+        return $this->belongsTo(User::class, 'verified_by');
+    }
 
     public function business()
     {

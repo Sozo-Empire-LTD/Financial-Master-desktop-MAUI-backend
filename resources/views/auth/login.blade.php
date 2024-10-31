@@ -29,10 +29,20 @@
                                         <input class="form-control" value="{{old('email')}}" type="email" name="email" required placeholder="Enter your email">
                                     </div>
 
-                                    <div class="form-group mb-3">
+                                    <div class="form-group mb-3 relative">
                                         <label for="password">Password</label>
-                                        <input class="form-control" type="password" id="password" name="password" required data-toggle="password"  placeholder="Enter your password">
+                                        <div style="display: flex; align-items: center; justify-content: center;" >
+                                        <input class="form-control pr-10" type="password" id="password" name="password" required placeholder="Enter your password">
+                                        <div class="form-control" style="width: 20px; display:flex; align-items: center; justify-content: center; ">
+                                            <i type="button" id="togglePassword" class="fe-eye fe-solid" style=" cursor: pointer;"></i>
+                                        </div>
                                     </div>
+
+                                        
+                                       
+                                    </div>
+
+
 
                                     <div class="form-group mb-3">
                                         <div class="custom-control custom-checkbox">
@@ -74,6 +84,22 @@
         <script src="{{ url('/assets') }}/js/app.min.js"></script>
         <script src="{{ url('/assets') }}/libs/toastr/toastr.min.js"></script>
         <script>
+            document.getElementById('togglePassword').addEventListener('click', function () {
+            const passwordInput = document.getElementById('password');
+            const eyeIcon = document.getElementById('eyeIcon');
+
+            // Toggle the input type
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                eyeIcon.classList.remove('text-gray-500'); // Change icon color when visible
+                eyeIcon.classList.add('text-blue-500');
+            } else {
+                passwordInput.type = 'password';
+                eyeIcon.classList.remove('text-blue-500'); // Change icon color back
+                eyeIcon.classList.add('text-gray-500');
+            }
+        });
+
                // $("#password").password('toggle');
                 @if(Session::has('success'))
                                        toastr.success('{{Session::get('success')}}');

@@ -77,6 +77,19 @@ class UserController extends Controller
         return redirect()->back()->with('success', 'User has been Suspended.');
     }
 
+    public function verifysusa($id)
+    {
+        // Find the user by ID
+        $user = User::findOrFail($id);
+
+        // Update the user's status to 'verified'
+        $user->status = 'unconfirmed';
+        $user->save();
+
+        // Redirect back with a success message
+        return redirect()->back()->with('success', 'User Still Needs Confirmation.');
+    }
+
     public function update()
     {
         $data['title'] = 'Organisation';

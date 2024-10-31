@@ -60,8 +60,10 @@
                                 {{ $sales->updated_at->format('d/m/Y') }}
                             <p class="m-b-10"><strong>@lang('general.Sales Time') : </strong> {{ $sales->created_at->format('H:i') }}
                             <p class="m-b-10"><strong>@lang('general.Sales Status') : </strong> {{ $sales->status }}</p>
+                            @if($sales->status === 'Paid' && $sales->verified_by)
+                                <p class="m-b-10"><strong>@lang('general.Verified By') : </strong> {{ $sales->verifyUser->first_name }}{{ $sales->verifyUser->last_name }}</p>
+                            @endif
 
-                            {{--                            <p class="m-b-10"><strong>Sales Status : </strong> <x-status :status="$sales->status"/></p> --}}
                             <p class="m-b-10"><strong>@lang('general.Sales Id'). : </strong> <span
                                     class="float-center">{{ $sales->id }}</span></p>
                             <p class="m-b-10"><strong>@lang('general.Agent Name'). : </strong> <span
