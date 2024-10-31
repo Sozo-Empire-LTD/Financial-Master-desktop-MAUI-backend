@@ -78,6 +78,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('/{id}', [UserController::class, 'update'])->name('status.update');
             Route::patch('/user/{id}/verify', [UserController::class, 'verifyuse'])->name('verifyuse');
             Route::patch('/user/{id}/suspend', [UserController::class, 'verifysus'])->name('verifyause');
+            Route::patch('/user/{id}/restore', [UserController::class, 'verifysusa'])->name('verifyausea');
             Route::get('/{id}', [UserController::class, 'status'])->name('status');
             Route::get('', [UserController::class, 'index'])->name('all');
         });

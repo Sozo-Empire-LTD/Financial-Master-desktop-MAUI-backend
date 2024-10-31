@@ -16,6 +16,7 @@ return [
     //General
     'Delete' => 'Delete',
     'Refresh' => 'Refresh Page',
+    'Verified By' => 'Verified By',
     'Users' => 'Users',
     'Roles' => 'Roles',
     'Rates' => 'Rates',
@@ -276,6 +277,7 @@ return [
     'Defected Product' => 'Defected Product',
     'Product Images' => 'Product Images',
     'Created By' => 'Created By',
+    'Created At' => 'Created At',
     'Select Your Language' => 'Select Your Language',
     'Created Date' => 'Created Date',
     'Create Parent Category' => 'Create Parent Category',
@@ -401,6 +403,7 @@ return [
     'Cost' => 'Cost',
     'Duration' => 'Duration',
     'Durations' => 'Durations',
+    'Duration Unit' => 'Duration Unit',
     'Start' => 'Start',
     'End' => 'End',
     'Service Sales' => 'Service Sales',
@@ -411,7 +414,9 @@ return [
     'Pending Orders' => 'Pending Orders',
     'Validate' => 'Validate',
     'Validate Sale' => 'Validate Sale',
-    'Upload Receipt' => 'Upload Receipt',
+    'Upload Proof' => 'Upload Proof',
+    'Proof Of Payment' => 'Proof Of Payment',
+
     'Share Proforma Invoice' => 'Share Proforma Invoice',
     
     // Unit

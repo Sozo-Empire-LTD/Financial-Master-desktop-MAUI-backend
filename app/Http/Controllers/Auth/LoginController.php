@@ -26,9 +26,20 @@ class LoginController extends Controller
             'password' => 'required|min:8',
         ]);
 
+        
+
         //Attempt to log the user in
 
         if (Auth::guard('user')->attempt(['email' => $request->email, 'password' => $request->password], $request->remember)) {
+
+             // Check if the logged-in user is suspended
+            if (Auth::user()->isSuspended()) {
+                Auth::logout(); // Log out the user
+                $request->session()->flash('error', 'Your account is suspended. Please contact support.');
+                return redirect()->back()->withInput($request->only('email', 'remember'));
+            }
+
+             // Proceed with the rest of the login logic
             if (Auth::user()->business()->count() > 1) {
                 return redirect()->to(route('user.select'));
             } elseif (Auth::user()->business()->count() == 1) {

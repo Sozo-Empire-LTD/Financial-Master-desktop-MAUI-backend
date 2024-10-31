@@ -35,7 +35,7 @@
                             <a href="#custom-modal"  class="btn btn-blue waves-effect mr-1 mb-2 last"
                                     data-animation="fadein" data-plugin="custommodal" title="Upload Receipt"
                                     data-overlaycolor="#38414a"><i class="mdi mdi-plus-circle mr-1"></i>
-                                    @lang('general.Upload Receipt') </a>
+                                    @lang('general.Upload Proof') </a>
                         
                         @else
                             <button type="button" onclick="print()" title="Print sales"
@@ -60,8 +60,10 @@
                                 {{ $sales->updated_at->format('d/m/Y') }}
                             <p class="m-b-10"><strong>@lang('general.Sales Time') : </strong> {{ $sales->created_at->format('H:i') }}
                             <p class="m-b-10"><strong>@lang('general.Sales Status') : </strong> {{ $sales->status }}</p>
+                            @if($sales->status === 'Paid' && $sales->verified_by)
+                                <p class="m-b-10"><strong>@lang('general.Verified By') : </strong> {{ $sales->verifyUser->first_name }}{{ $sales->verifyUser->last_name }}</p>
+                            @endif
 
-                            {{--                            <p class="m-b-10"><strong>Sales Status : </strong> <x-status :status="$sales->status"/></p> --}}
                             <p class="m-b-10"><strong>@lang('general.Sales Id'). : </strong> <span
                                     class="float-center">{{ $sales->id }}</span></p>
                             <p class="m-b-10"><strong>@lang('general.Agent Name'). : </strong> <span
@@ -105,10 +107,15 @@
                                     
                                     {{-- If salesService exists and is not empty, show Service columns --}}
                                     @elseif (!empty($sales->salesService) && $sales->salesService->isNotEmpty())
-                                        <th>@lang('general.Service')</th>
-                                        <th style="width: 10%">@lang('general.Duration')</th>
-                                        <th style="width: 10%">@lang('general.Price')</th>
-                                        <th style="width: 10%" class="text-right">@lang('general.Total')</th>
+                                    <th>@lang('general.Service Name')</th>
+                                    <th>@lang('general.Plan')</th>
+                                    <th>@lang('general.Location')</th>
+                                    <th>@lang('general.Duration')</th>
+                                    <th>@lang('general.Start')</th>
+                                    <th>@lang('general.End')</th>
+                                    <th>@lang('general.Price')</th>
+                                    <th>@lang('general.Discount')</th>
+                                    <th>@lang('general.Total')</th>
                                     
                                     {{-- Default message when neither products nor services exist --}}
                                     @else
@@ -173,15 +180,32 @@
                                                         <b>{{ $service->service->name }}</b>
                                                     </td>
                                                     <td>
+                                                        <span>{{ $service->servicePlan->name}}</span>
+                                                    </td>
+                                                    <td>
+                                                        <span>{{ $service->location }}</span>
+                                                    </td>
+                                                    <td>
                                                         <span>{{ $service->duration }}</span>
                                                     </td>
-                                                    <td>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
-                                                        {{ App\Helpers\CurrencyConverter::convert($service->price) }}
+                                                    <td>
+                                                        <span>{{ \Carbon\Carbon::parse($service->start_date)->format('m/d/y H:i:s') }}</span>
                                                     </td>
+                                                    <td>
+                                                        <span>{{ \Carbon\Carbon::parse($service->end_date)->format('m/d/y H:i:s') }}</span>
+                                                    </td>
+
                                                     <td class="text-right">
                                                         {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
-                                                        {{ App\Helpers\CurrencyConverter::convert($service->price) }}
+                                                        {{ App\Helpers\CurrencyConverter::convert($sales->amount) }}
                                                     </td>
+                                                    <td>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                                                        {{ App\Helpers\CurrencyConverter::convert($sales->sale_discount) }}
+                                                    </td>
+                                                    <td>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                                                        {{ App\Helpers\CurrencyConverter::convert($sales->amount + $sales->sale_discount) }}
+                                                    </td>
+                                                   
                                                 </tr>
                                             @endif
                                         @endforeach
@@ -433,18 +457,26 @@
     @else
         <th colspan="4" class="text-center">@lang('general.No Items Found')</th>
     @endif
+    @if(session('print'))
+        <script>
+            window.addEventListener('load', function() {
+                window.print();
+            });
+        </script>
+    @endif
+
 
     <div id="custom-modal" class="modal-demo">
         <button type="button" class="close" onclick="Custombox.modal.close();">
             <span>&times;</span><span class="sr-only">@lang('general.Close')</span>
         </button>
-        <h4 class="custom-modal-title">Upload Receipt</h4>
+        <h4 class="custom-modal-title">@lang('general.Proof Of Payment')</h4>
         <div class="custom-modal-text text-left">
             <form id="receiptForm" method="post" action="{{ route('validateServiceReceipt') }}" enctype="multipart/form-data">
                 @csrf
                 <input type="hidden" name="sale_id" value="{{ $sales->id }}">
                 <div class="form-group">
-                    <label for="receiptFile">@lang('general.Upload Receipt')</label>
+                    <label for="receiptFile">@lang('general.Upload Proof')</label>
                     <input type="file" class="form-control" required name="receipt" id="receiptFile" accept="image/*">
                 </div>
 
@@ -612,6 +644,8 @@
             w.focus();
             return true;
         }
+
+
 
         
 

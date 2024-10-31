@@ -42,11 +42,19 @@
                                     <input type="text" name="plan_names[]" class="form-control" placeholder="Service Plan Name">
                                 </div>
                                 <div class="input-group mb-2">
-                                    <input type="text" name="plan_durations[]" class="form-control" placeholder="Duration">
+                                    <select name="plan_durations[]" class="form-control">
+                                        <option value="">Select Duration</option>
+                                        <option value="Minutely">Minutely</option>
+                                        <option value="Hourly">Hourly</option>
+                                        <option value="Daily">Daily</option>
+                                        <option value="Monthly">Monthly</option>
+                                        <option value="Yearly">Yearly</option>
+                                    </select>
                                 </div>
-                                <div class="input-group mb-2">
+
+                                <!-- <div class="input-group mb-2">
                                     <input type="text" name="plan_locations[]" class="form-control" placeholder="Location">
-                                </div>
+                                </div> -->
                                 <div class="input-group mb-2">
                                     <input type="text" name="plan_prices[]" class="form-control" placeholder="Price">
                                 </div>
@@ -72,9 +80,22 @@
                         <input type="file" name="image" class="dropify" data-max-file-size="1M" />
                         <p class="text-muted text-center mt-2 mb-0">@lang("vendor/shop/purchase/index.Max File size"): 1M</p>
                     </div>
-                </div>
-            </div>
+                     <!-- Locations Input Section -->
+                     <div class="form-group mb-3">
+                            <label for="locations">Locations</label>
+                            <div id="locations">
+                                <div class="location-group mb-2" style="display:flex;">
+                                    <input type="text" name="locations[]" class="form-control" placeholder="Location">
+                                    <button type="button" class="btn btn-danger remove-location">Delete</button>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-success add-location">+ Add Another Location</button>
+                    </div>
         </div>
+                </div>
+                
+            </div>
+             
 
         <div class="row">
             <div class="col-12">
@@ -100,11 +121,17 @@
                             <input type="text" name="plan_names[]" class="form-control" placeholder="Service Plan Name">
                         </div>
                         <div class="input-group mb-2">
-                            <input type="text" name="plan_durations[]" class="form-control" placeholder="Duration">
+                            <select name="plan_durations[]" class="form-control">
+                                <option value="">Select Duration</option>
+                                <option value="Minutely">Minutely</option>
+                                <option value="Hourly">Hourly</option>
+                                <option value="Daily">Daily</option>
+                                <option value="Monthly">Monthly</option>
+                                <option value="Yearly">Yearly</option>
+                            </select>
                         </div>
-                        <div class="input-group mb-2">
-                            <input type="text" name="plan_locations[]" class="form-control" placeholder="Location">
-                        </div>
+
+                       
                         <div class="input-group mb-2">
                             <input type="text" name="plan_prices[]" class="form-control" placeholder="Price">
                         </div>
@@ -117,6 +144,24 @@
             document.addEventListener('click', function (e) {
                 if (e.target && e.target.classList.contains('remove-plan')) {
                     e.target.closest('.service-plan-group').remove();
+                }
+            });
+
+             // Handle adding more location fields
+             document.querySelector('.add-location').addEventListener('click', function () {
+                let locations = document.getElementById('locations');
+                let newLocationInput = `
+                    <div class="location-group mb-2" style="display:flex;">
+                        <input type="text" name="locations[]" class="form-control" placeholder="Location">
+                        <button type="button" class="btn btn-danger remove-location">Delete</button>
+                    </div>`;
+                locations.insertAdjacentHTML('beforeend', newLocationInput);
+            });
+
+            // Handle removing location fields
+            document.addEventListener('click', function (e) {
+                if (e.target && e.target.classList.contains('remove-location')) {
+                    e.target.closest('.location-group').remove();
                 }
             });
         });

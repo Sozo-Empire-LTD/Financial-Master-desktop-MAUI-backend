@@ -38,6 +38,12 @@ class User extends Authenticatable
         return strcmp($this->root, 's_admin') == 0;
     }
 
+    public function isSuspended()
+    {
+        return strcmp($this->status, 'suspended') == 0;
+    }
+
+
     public function business()
     {
         return $this->belongsToMany(Business::class, 'business_users')->where('business_users.status', 'active');

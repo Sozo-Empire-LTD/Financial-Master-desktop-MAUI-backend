@@ -32,6 +32,7 @@ class SalesService extends Model
         'price',
         'percentage',
         'offline',
+        'duration_value',
     ];
 
     

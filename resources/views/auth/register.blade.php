@@ -42,16 +42,31 @@
                                         <input class="form-control" type="email" value="{{ old('email') }}"
                                             name="email" required placeholder="Enter your email">
                                     </div>
-                                    <div class="form-group">
+                                 
+
+                                    <div class="form-group mb-3">
                                         <label for="password">Password</label>
-                                        <input class="form-control" type="password" required id="password" name="password"
-                                            placeholder="Enter your password">
+                                        <div style="display: flex; align-items: center; justify-content: center;">
+                                            <input class="form-control pr-10" type="password" id="password" name="password" required placeholder="Enter your password">
+                                            <div class="form-control" style="width: 40px; display: flex; align-items: center; justify-content: center;">
+                                                <i type="button" id="togglePassword" class="fe-eye fe-solid" style="cursor: pointer;"></i>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div class="form-group">
-                                        <label for="password">Password Confirmation</label>
-                                        <input class="form-control" type="password" required id="password_confirmation"
-                                            name="password_confirmation" placeholder="Re-Enter your password">
+
+                                    <div class="form-group mb-3">
+                                        <label for="password_confirmation">Password Confirmation</label>
+                                        <div style="display: flex; align-items: center; justify-content: center;">
+                                            <input class="form-control pr-10" type="password" id="password_confirmation" name="password_confirmation" required placeholder="Re-Enter your password">
+                                            <div class="form-control" style="width: 40px; display: flex; align-items: center; justify-content: center;">
+                                                <i type="button" id="togglePasswordConfirmation" class="fe-eye fe-solid" style="cursor: pointer;"></i>
+                                            </div>
+                                        </div>
                                     </div>
+
+
+
+
                                     <div class="form-group">
                                         <div class="custom-control custom-checkbox">
                                             <input type="checkbox" class="custom-control-input" id="checkbox-signup">
@@ -60,6 +75,7 @@
                                                     Conditions</a></label>
                                         </div>
                                     </div>
+
                                     <div class="form-group mb-0 text-center">
                                         <button class="btn btn-success btn-block" type="submit"> Sign Up </button>
                                     </div>
@@ -94,6 +110,24 @@
         <script src="{{ url('/assets') }}/js/app.min.js"></script>
         <script src="{{ url('/assets') }}/libs/toastr/toastr.min.js"></script>
         <script>
+            document.getElementById('togglePassword').addEventListener('click', function () {
+                const passwordInput = document.getElementById('password');
+                const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordInput.setAttribute('type', type);
+                this.classList.toggle('fe-eye'); // Toggle icon class for eye
+                this.classList.toggle('fe-eye-off'); // Use an alternative icon class for hidden password
+            });
+
+            document.getElementById('togglePasswordConfirmation').addEventListener('click', function () {
+                const passwordConfirmationInput = document.getElementById('password_confirmation');
+                const type = passwordConfirmationInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passwordConfirmationInput.setAttribute('type', type);
+                this.classList.toggle('fe-eye'); // Toggle icon class for eye
+                this.classList.toggle('fe-eye-off'); // Use an alternative icon class for hidden password
+            });
+
+
+
             // $("#password").password('toggle');
             @if (Session::has('success'))
                 toastr.success('{{ Session::get('success') }}');
