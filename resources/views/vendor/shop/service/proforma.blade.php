@@ -96,8 +96,8 @@
                             <td>{{ $item->servicePlan->name }}</td>
                             <td>{{ $item->location }}</td>
                             <td>{{ $item->duration }}</td>
-                            <td>{{ \Carbon\Carbon::parse($item->startDate)->format('d-m-Y H:i') }}</td>
-                            <td>{{ \Carbon\Carbon::parse($item->endDate)->format('d-m-Y H:i') }}</td>
+                            <td>{{ \Carbon\Carbon::parse($item->start_date)->format('d-m-Y H:i') }}</td>
+                            <td>{{ \Carbon\Carbon::parse($item->end_date)->format('d-m-Y H:i') }}</td>
                             <td>
                                 @php
                                     $total += floatval($item->price);
@@ -149,6 +149,8 @@
         <!-- Update Invoice Header Button -->
         <!-- Update Invoice Header Button -->
     <button class="btn btn-warning" data-toggle="modal" data-target="#updateInvoiceHeaderModal">Update Invoice Header</button>
+    
+    <button class="btn btn-danger" type="button" onclick="goBackAndRefresh()">Cancel</button>
 
     </div>
 
@@ -183,6 +185,11 @@
 
         
     <script>
+    function goBackAndRefresh() {
+        // Add a custom flag in session storage to trigger the refresh on the previous page
+        sessionStorage.setItem('backAndRefresh', 'true');
+        history.back();
+    }
     function printDiv(divId) {
         var printContents = document.getElementById(divId).innerHTML;
         var originalContents = document.body.innerHTML;

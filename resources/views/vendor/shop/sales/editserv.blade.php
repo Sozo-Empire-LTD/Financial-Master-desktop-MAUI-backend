@@ -27,9 +27,12 @@
                                 class="form-control" placeholder="m/d/Y">
                         </div>
                         <div class="form-group col-lg-4">
+                            <label class="col-form-label">@lang('general.Discount')</label>
+                            <input type="number" id="service_discount" name="discount" value="{{ old('discount', $sales->sale_discount) }}" class="form-control" step=".01" min="0" onchange="applyDiscount()" />
+                        </div>
+                        <div class="form-group col-lg-4">
                             <label class="col-form-label">@lang('general.Total')</label>
-                            <input type="text" id="sales_total" name="amount"
-                                value="{{ old('amount', $sales->amount) }}" class="form-control" readonly>
+                            <input type="text" id="service_total_discounted" name="amount" class="form-control" readonly >
                         </div>
                     </div>
                     <div class="row mt-6">
@@ -96,8 +99,8 @@
         <div class="row">
             <div class="col-12">
                 <div class="text-center mb-3">
-                    <a href="{{ route('user.shop.sales.index') }}" type="button"
-                        class="btn w-sm btn-light waves-effect">@lang('general.Cancel')</a>
+                <a href="javascript:history.back()" type="button" class="btn w-sm btn-light waves-effect">@lang('general.Cancel')</a>
+
                     <button id="submit" type="submit"
                         class="btn w-sm btn-success waves-effect">@lang('general.Check out')</button>
                 </div>
@@ -266,7 +269,7 @@
         function refresh() {
             let total = 0;
             let cart = JSON.parse(sessionStorage.getItem('cart')) || [];
-
+            let sale_discount = parseFloat(document.getElementById('service_discount').value) || 0;
             const durationOptions = ['Minutely', 'Hourly', 'Daily', 'Monthly', 'Yearly'];
             // Update cart items
             let cartHtml = cart.map(item => {
@@ -305,6 +308,12 @@
             $('#sales_body').html(cartHtml);
             $('#sales_total').val(total.toFixed(2));
             $('#dataV').val(sessionStorage.getItem('cart'));
+
+            // Apply discount
+            let totalAfterDiscount = Math.max(total - sale_discount, 0);
+                $('#service_total_discounted').val(totalAfterDiscount);
+                // Ensure non-negative total
+
 
             // Show or hide submit button
             if (cart.length === 0 || totalQuantity() === 0) {
@@ -362,7 +371,7 @@
                     // Update the item details with the selected plan's data
                     item.salePId = selectedPlan.id;
                     item.price = selectedPlan.price;
-                    item.salePDuration = selectedPlan.duration;
+                 
                     item.salePLocation = selectedPlan.location;
 
                     // Save the updated cart in session storage
@@ -390,6 +399,10 @@
                 // Trigger refresh to re-render the cart with the updated values
                 refresh();
             }
+        }
+
+        function applyDiscount() {
+            refresh(); // Trigger refresh when the discount changes
         }
 
       

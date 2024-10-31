@@ -105,10 +105,15 @@
                                     
                                     {{-- If salesService exists and is not empty, show Service columns --}}
                                     @elseif (!empty($sales->salesService) && $sales->salesService->isNotEmpty())
-                                        <th>@lang('general.Service')</th>
-                                        <th style="width: 10%">@lang('general.Duration')</th>
-                                        <th style="width: 10%">@lang('general.Price')</th>
-                                        <th style="width: 10%" class="text-right">@lang('general.Total')</th>
+                                    <th>@lang('general.Service Name')</th>
+                                    <th>@lang('general.Plan')</th>
+                                    <th>@lang('general.Location')</th>
+                                    <th>@lang('general.Duration')</th>
+                                    <th>@lang('general.Start')</th>
+                                    <th>@lang('general.End')</th>
+                                    <th>@lang('general.Price')</th>
+                                    <th>@lang('general.Discount')</th>
+                                    <th>@lang('general.Total')</th>
                                     
                                     {{-- Default message when neither products nor services exist --}}
                                     @else
@@ -173,15 +178,32 @@
                                                         <b>{{ $service->service->name }}</b>
                                                     </td>
                                                     <td>
+                                                        <span>{{ $service->servicePlan->name}}</span>
+                                                    </td>
+                                                    <td>
+                                                        <span>{{ $service->location }}</span>
+                                                    </td>
+                                                    <td>
                                                         <span>{{ $service->duration }}</span>
                                                     </td>
-                                                    <td>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
-                                                        {{ App\Helpers\CurrencyConverter::convert($service->price) }}
+                                                    <td>
+                                                        <span>{{ \Carbon\Carbon::parse($service->start_date)->format('m/d/y H:i:s') }}</span>
                                                     </td>
+                                                    <td>
+                                                        <span>{{ \Carbon\Carbon::parse($service->end_date)->format('m/d/y H:i:s') }}</span>
+                                                    </td>
+
                                                     <td class="text-right">
                                                         {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
-                                                        {{ App\Helpers\CurrencyConverter::convert($service->price) }}
+                                                        {{ App\Helpers\CurrencyConverter::convert($sales->amount) }}
                                                     </td>
+                                                    <td>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                                                        {{ App\Helpers\CurrencyConverter::convert($sales->sale_discount) }}
+                                                    </td>
+                                                    <td>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                                                        {{ App\Helpers\CurrencyConverter::convert($sales->amount + $sales->sale_discount) }}
+                                                    </td>
+                                                   
                                                 </tr>
                                             @endif
                                         @endforeach
@@ -433,6 +455,14 @@
     @else
         <th colspan="4" class="text-center">@lang('general.No Items Found')</th>
     @endif
+    @if(session('print'))
+        <script>
+            window.addEventListener('load', function() {
+                window.print();
+            });
+        </script>
+    @endif
+
 
     <div id="custom-modal" class="modal-demo">
         <button type="button" class="close" onclick="Custombox.modal.close();">
@@ -612,6 +642,8 @@
             w.focus();
             return true;
         }
+
+
 
         
 
