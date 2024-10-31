@@ -16,6 +16,7 @@ return [
     //General
     'Delete' => 'Delete',
     'Refresh' => 'Refresh Page',
+    'Verified By' => 'Verified By',
     'Users' => 'Users',
     'Roles' => 'Roles',
     'Rates' => 'Rates',

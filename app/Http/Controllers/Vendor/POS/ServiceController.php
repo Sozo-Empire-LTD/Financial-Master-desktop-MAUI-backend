@@ -750,6 +750,7 @@ class ServiceController extends Controller
 
             // Update the sale's status
             $sale->status = 'Paid';
+            $sale->verified_by = \Auth::user()->id;
             $sale->save();
 
             return redirect()->back()->with(['success' => 'Sale validated successfully.', 'print' => true]);

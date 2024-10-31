@@ -56,11 +56,20 @@
                     @method('PATCH')
                     <button  type="submit" class="btn m-2 btn-success">Verify</button>
                 </form>
+                @if($user->status != "suspended")
                 <form method="POST" action="{{ route('admin.users.verifyause', $user->id) }}">
                     @csrf
                     @method('PATCH')
                     <button type="submit" class="btn m-2 btn-danger">Suspend</button>
                 </form>
+                @else
+                <form method="POST" action="{{ route('admin.users.verifyausea', $user->id) }}">
+                    @csrf
+                    @method('PATCH')
+                    <button type="submit" class="btn m-2 btn-success">Restore</button>
+                </form>
+
+                @endif
 
                 </div>
               
