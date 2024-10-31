@@ -109,9 +109,9 @@
                                     <th>@lang('general.Sales Agent')</th>
                                     <th data-toggle="tooltip" title="Total Services In Order">@lang('general.Total Services')
                                     </th>
-                                    <th>@lang('general.Start Date')</th>
-                                    <th>@lang('general.End Date')</th>
-                                    <th></th>
+                                    <th>@lang('general.Created At')</th>
+                                    <th>@lang('general.Discount')</th>
+                                    <th>@lang('general.Amount')</th>
                                     <th>@lang('general.Total')</th>
                                     <th style="width: 125px;">@lang('general.Action')</th>
                                 </tr>
@@ -148,20 +148,20 @@
 
 
                                         <td>
-
-                                            {{ $sale->created_at->format('d/m/Y') }}
+                                            <span>{{ \Carbon\Carbon::parse($sale->created_at)->format('m/d/y H:i:s') }}</span>
                                         </td>
                                         <td>
-                                            {{ $sale->updated_at->format('d/m/Y') }}
+                                            {{ App\Helpers\CurrencyConverter::convert($sale->sale_discount) }}
                                         </td>
 
-                                        <td>
-
-                                           
-                                        </td>
+                                      
                                         <td>
                                           
                                             {{ App\Helpers\CurrencyConverter::convert($sale->amount) }}
+                                        </td>
+                                        <td>
+                                          
+                                            {{ App\Helpers\CurrencyConverter::convert($sale->amount + $sale->sale_discount) }}
                                         </td>
                                       
                                         <td>

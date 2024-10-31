@@ -24,6 +24,7 @@ class Services extends JsonResource
             'service_plans' => $this->servicePlans,
             // 'price' => CurrencyConverter::convert($this->price),
             'promotions' => null,
+            'locations' => $this->locations,
         ];
     }
 }

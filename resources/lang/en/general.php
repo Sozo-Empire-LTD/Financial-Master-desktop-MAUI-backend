@@ -276,6 +276,7 @@ return [
     'Defected Product' => 'Defected Product',
     'Product Images' => 'Product Images',
     'Created By' => 'Created By',
+    'Created At' => 'Created At',
     'Select Your Language' => 'Select Your Language',
     'Created Date' => 'Created Date',
     'Create Parent Category' => 'Create Parent Category',

@@ -448,6 +448,8 @@ class SalesController extends Controller
             $sale->client_email = $validatedData['email'];
         }
         $sale->created_at = $validatedData['date'];
+       
+        
         $sale->save();
     
         // Process the sales services (cart data)
@@ -489,10 +491,12 @@ class SalesController extends Controller
     
         // Recalculate total amount
         $totalAmount = SalesService::where('sales_id', $sale->id)->sum('price');
-        $sale->amount = $totalAmount;
+        $sale->sale_discount = $request->discount;
+        $sale->amount = $totalAmount - $request->discount;
+        
         $sale->save();
     
-        return redirect()->route('user.shop.services.index')
+        return redirect()->route('user.shop.sales.show', $sale->slug)
             ->with('success', __('Sale updated successfully.'));
     }
     

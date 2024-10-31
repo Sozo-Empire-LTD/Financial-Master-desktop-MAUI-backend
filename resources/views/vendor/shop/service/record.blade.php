@@ -36,8 +36,8 @@
                         <div class="form-group col-lg-4">
                             <label for="payment-status" class="col-form-label">@lang('general.Status')</label>
                             <select id="payment-status" name="paymentStatus" class="form-control">
-                                <option value="Pending" selected>Pending</option>
-                                <option value="Paid">Paid</option>
+                                <option value="Paid" selected>Paid</option>
+                                <option value="Pending" >Pending</option>
                             </select>
                         </div>
 
@@ -243,6 +243,7 @@
         $(document).on('change', '.durations-dropdown', function() {
             syncDropdowns($(this).closest('tr').data('id'), this);
         });
+        
 
         topProducts();
         searchString = '';
@@ -292,8 +293,6 @@
         function clearItems() {
             sessionStorage.setItem('items', JSON.stringify([]));
         }
-
-   
 
         function print() {
             var printContents = $('#print').html();
@@ -362,7 +361,8 @@
             w.focus();
             return true;
         }
-        function addToCart(id, name, image, description, slug, servicePlans) {
+
+        function addToCart(id, name, image, description, slug, servicePlans, locationz) {
             console.log('Adding to cart:', id, name, servicePlans);
             
             if (!hasItemOnCart(id)) {
@@ -374,6 +374,8 @@
 
                 // Select the first plan as the default
                 const selectedPlan = servicePlans[0];
+                const locationArray = locationz.split(',').map(location => location.trim());
+                const firstLocation = locationArray.length > 0 ? locationArray[0] : ''; // Set to empty string if no locations
 
                 const cartItem = {
                     id: id,
@@ -382,7 +384,8 @@
                     planDetails: servicePlans, // Store all plan details
                     price: selectedPlan.price,
                     duration: selectedPlan.duration,
-                    location: selectedPlan.location,
+                    location: firstLocation,
+                    locations : locationz,
                     image: image,
                     slug: slug,
                     quantity: 1,
@@ -393,6 +396,12 @@
                 items.push(cartItem);
                 sessionStorage.setItem('cart', JSON.stringify(items));
 
+                 // Split the locationz string into an array
+                 // Split and trim whitespace
+
+                // Call updateLocation with the first location from the locationArray
+               
+
                 // Optionally call updatePlanDetails if needed
                 updatePlanDetails(id, selectedPlan.id); // Uncomment if needed
                 refresh(); // Refresh cart view
@@ -402,7 +411,6 @@
         }
 
 
-
         function handleAddToCart(element) {
             const id = element.getAttribute('data-id');
             const name = element.getAttribute('data-name');
@@ -410,8 +418,9 @@
             const description = element.getAttribute('data-description');
             const slug = element.getAttribute('data-slug');
             const servicePlans = JSON.parse(element.getAttribute('data-plans'));
+            const locationz = JSON.parse(element.getAttribute('data-locations'));
 
-            addToCart(id, name, image, description, slug, servicePlans);
+            addToCart(id, name, image, description, slug, servicePlans, locationz);
         }
 
 
@@ -484,10 +493,12 @@
             let cart = JSON.parse(sessionStorage.getItem('cart')) || [];
 
             const durationOptions = ['Minutely', 'Hourly', 'Daily', 'Monthly', 'Yearly'];
+           
 
             // Update cart items
             for (let item of cart) {
                 // Generate HTML for the row
+                const locationsArray = item.locations.split(',').map(location => location.trim());
                 html += `<tr data-id="${item.id}">` +
                         `<td class='first-col'>${item.name}</td>` + // Service name
                         
@@ -499,19 +510,29 @@
                             `</select>` +
                         `</td>`+
                         `<td class='first-col' style='display: none;'>${item.selectedPlanId}</td>` + 
-                        `<td class='first-col'>` + 
+                       `<td class='first-col'>` + 
                             `<select onchange="updateDuration('${item.id}', this.value)" class='form-control'>` +
                                 durationOptions.map(duration => 
-                                    `<option value="${duration}" ${duration === item.duration ? 'selected' : ''}>${duration}</option>`
+                                    `<option value="${duration}" ${duration === item.duration ? 'selected' : 'Minutely'}>${duration}</option>`
                                 ).join('') +
                             `</select>` +
                         `</td>` +
+
                                         // Duration value input
                        `<td class='second-col'>` +
                             `<input type='number' value='${item.duration_value || 1}' min='1' onchange='updateDurationValue("${item.id}", this.value)' class='form-control' />` +
                         `</td>` +
 
-                        `<td class='first-col'>${item.location}</td>` + // Location
+                        // `<td class='first-col'>${item.location}</td>` + // Location
+                        `<td class='first-col'>` +
+                            `<select onchange="updateLocation('${item.id}', this.value)" class='form-control'>` +
+                                locationsArray.map((location, index) => 
+                                    `<option value="${location}" ${location === item.location ? 'selected' : ''}>${location}</option>`
+                                ).join('') +
+                            `</select>` +
+                        `</td>`+
+
+
                         `<td class='second-col'>` + 
                             (userHasPermission ? 
                                 `<input type='number' value='${item.price}' onchange='updatePrice("${item.id}", this.value)' class='form-control' />` : 
@@ -589,6 +610,7 @@
                                         data-description="${item.description}"
                                         data-slug="${item.slug}"
                                         data-plans='${JSON.stringify(item.service_plans)}'
+                                        data-locations='${JSON.stringify(item.locations)}'
                                         onclick="handleAddToCart(this)">+</span>
                                 </td>
                             </tr>`;
@@ -608,8 +630,6 @@
         function applyDiscount() {
             refresh(); // Trigger refresh when the discount changes
         }
-
-
 
 
         function calculateAdjustedQuantity(item) {
@@ -679,9 +699,6 @@
             }
         }
 
-        
-      
-
         function hasItemOnCart(item_id) {
             let items = JSON.parse(sessionStorage.getItem('cart'));
             let exist = false;
@@ -705,8 +722,8 @@
                     // Update the item details with the selected plan's data
                     item.planname = selectedPlan.name;
                     item.price = selectedPlan.price;
+                    
                    
-                    item.location = selectedPlan.location;
                     item.selectedPlanId = selectedPlanId; // Track the selected plan ID
                     
                     // Save the updated cart in session storage
@@ -720,6 +737,46 @@
                 }
             }
         }
+
+        function updateDuration(itemId, selectedDuration) {
+            // Get the cart from sessionStorage
+            let cart = JSON.parse(sessionStorage.getItem('cart')) || [];
+
+            // Find the item in the cart and update its duration
+            const item = cart.find(item => item.id === itemId);
+            if (item) {
+                item.duration = selectedDuration; // Update the duration in the cart object
+
+                // Update the cart in sessionStorage
+                sessionStorage.setItem('cart', JSON.stringify(cart));
+
+                // Trigger refresh to re-render the cart with the updated values
+                refresh();
+            }
+        }
+        function updateLocation(itemId, selectedLocation) {
+            // Get the cart from sessionStorage
+            let cart = JSON.parse(sessionStorage.getItem('cart')) || [];
+
+            // Find the item in the cart and update its location
+            const item = cart.find(item => item.id === itemId);
+            if (item) {
+                item.location = selectedLocation; // Update the location in the cart object
+
+                // Update the cart in sessionStorage
+                sessionStorage.setItem('cart', JSON.stringify(cart));
+
+                // Log to confirm the update
+                console.log(`Location updated for item ${itemId} to ${selectedLocation}`);
+
+                // Trigger refresh to re-render the cart with the updated values
+                refresh(); // Call the refresh function to update the UI
+            } else {
+                console.warn(`Item with id ${itemId} not found in cart.`);
+            }
+        }
+
+
 
         function updateDurationValue(itemId, newValue) {
             let cart = JSON.parse(sessionStorage.getItem('cart')) || [];
@@ -738,6 +795,7 @@
             // Refresh the cart to reflect the updated value, if necessary
             refresh();
         }
+        
 
         
 
@@ -894,7 +952,7 @@
                             // If you want to use the service plan prices for the cart, find the first plan
                             if (service.service_plans.length > 0) {
                                 let selectedPlan = service.service_plans[0];  // Adjust as needed (e.g., choose a specific plan)
-                                addToCart(id, name, image, description, slug, servicePlans);
+                                addToCart(id, name, image, description, slug, servicePlans, locationz);
                             } else {
                                 console.warn('No service plans available for this service.');
                             }

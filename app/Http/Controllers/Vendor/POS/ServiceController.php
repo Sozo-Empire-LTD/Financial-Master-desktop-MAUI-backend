@@ -376,13 +376,12 @@ class ServiceController extends Controller
                 'category' => 'required',
                 'description' => 'nullable',
                 'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,jpg|max:1024',
-               
                 'plan_durations' => 'required|array',
                 'plan_durations.*' => 'required|string|max:255',
-                'plan_locations' => 'required|array',
-                'plan_locations.*' => 'required|string|max:255',
                 'plan_prices' => 'required|array',
                 'plan_prices.*' => 'required|numeric',
+                'locations' => 'required|array',
+                'locations.*' => 'required|string|max:255',
             ]);
     
             // Prepare data for service creation
@@ -394,6 +393,7 @@ class ServiceController extends Controller
             $input['business_id'] = get_b();
             $input['category_id'] = $request->category;
             $input['code'] = $request->code;
+            $input['locations'] = implode(',', $input['locations']);
             $input['cost'] = null;
     
             // Handle image upload
@@ -416,7 +416,7 @@ class ServiceController extends Controller
                         'name' => $planName,
                         'slug' => $slug,
                         'duration' => $request->plan_durations[$index],
-                        'location' => $request->plan_locations[$index],
+                        'location' => $planName,
                         'price' => $request->plan_prices[$index],
                     ]);
                 }
@@ -471,9 +471,7 @@ class ServiceController extends Controller
     
         // Decode locations and durations if they are JSON strings
         $data['service'] = $service;
-        $data['service']->locations = is_string($service->locations) ? json_decode($service->locations, true) : ($service->locations ?? []);
-        $data['service']->durations = is_string($service->durations) ? json_decode($service->durations, true) : ($service->durations ?? []);
-    
+      
         $data['title'] = 'Edit ' . $data['service']->name;
     
         return view('vendor.shop.service.edit')->with($data);
@@ -556,11 +554,11 @@ class ServiceController extends Controller
                 'plan_names.*' => 'required|string|max:255',
                 'plan_durations' => 'required|array',
                 'plan_durations.*' => 'required|string|max:255',
-                'plan_locations' => 'required|array',
-                'plan_locations.*' => 'required|string|max:255',
                 'plan_prices' => 'required|array',
                 'plan_prices.*' => 'required|numeric',
                 'plan_ids' => 'required|array',
+                'locations' => 'required|array',
+                'locations.*' => 'required|string|max:255',
             ]);
     
             // Find the existing service
@@ -586,6 +584,11 @@ class ServiceController extends Controller
                 }
                 $service->image = $request->file('image')->store('public/files');
             }
+
+              // Update the locations
+            // Concatenate locations into a single string separated by commas
+            $locations = implode(',', array_map('trim', $request->input('locations')));
+            $service->locations = $locations;
     
             // Save the updated service
             $service->save();
@@ -594,12 +597,12 @@ class ServiceController extends Controller
     
             // Update existing service plans
             foreach ($request->plan_ids as $index => $planId) {
-                if (isset($request->plan_names[$index], $request->plan_durations[$index], $request->plan_locations[$index], $request->plan_prices[$index])) {
+                if (isset($request->plan_names[$index], $request->plan_durations[$index], $request->plan_prices[$index])) {
                     $plan = ServicePlan::findOrFail($planId);
     
                     $plan->name = $request->plan_names[$index];
                     $plan->duration = $request->plan_durations[$index];
-                    $plan->location = $request->plan_locations[$index];
+                    $plan->location = $request->plan_names[$index];
                     $plan->price = $request->plan_prices[$index];
                     $plan->slug = Hash::make($request->plan_names[$index] . now()->format('Y-m-d H:i:s')); // Update slug
                     $plan->save();
@@ -610,7 +613,7 @@ class ServiceController extends Controller
             if ($request->has('new_plan_names')) {
                 foreach ($request->new_plan_names as $index => $newPlan) {
                     // Only create if the necessary keys are set
-                    if (isset($newPlan, $request->new_plan_durations[$index], $request->new_plan_locations[$index], $request->new_plan_prices[$index])) {
+                    if (isset($newPlan, $request->new_plan_durations[$index],  $request->new_plan_prices[$index])) {
                         $date = new DateTime();
                         $slug = Hash::make($newPlan . $date->format('Y-m-d H:i:s'));
                         ServicePlan::create([
@@ -618,7 +621,7 @@ class ServiceController extends Controller
                             'name' => $newPlan,
                             'slug' => $slug,
                             'duration' => $request->new_plan_durations[$index],
-                            'location' => $request->new_plan_locations[$index],
+                            'location' => $newPlan,
                             'price' => $request->new_plan_prices[$index],
                         ]);
                     }
@@ -749,7 +752,7 @@ class ServiceController extends Controller
             $sale->status = 'Paid';
             $sale->save();
 
-            return redirect()->back()->with('success', 'Sale validated successfully.');
+            return redirect()->back()->with(['success' => 'Sale validated successfully.', 'print' => true]);
         } catch (\Exception $e) {
             return redirect()->back()->with('error', 'Error validating sale: ' . $e->getMessage());
         }
@@ -942,7 +945,7 @@ class ServiceController extends Controller
     
             session()->flash('success', __('code.Sales saved successfully'));
     
-            return view('vendor.shop.service.record')->with($data);
+            return redirect()->route('user.shop.sales.proforma', $sale->slug);
         } catch (Exception $e) {
             \DB::rollback();
             return redirect()->back()->with('error', 'An error occurred while processing the sale.');
@@ -1044,18 +1047,20 @@ class ServiceController extends Controller
     {
         $sales = Sales::whereSlug($slug)->first(); // Fetch the sales data
 
-        if ($sales) {
+        if ($sales && $sales->client_email) {
             $data = [
                 'sales' => $sales,
                 'email' => $sales->client_email, // Ensure you have the client's email
             ];
+
+            
 
             Mail::to($data['email'])->send(new ProformaEmail($data));
             
             return back()->with('success', 'Proforma invoice sent successfully!');
         }
 
-        return back()->with('error', 'Sale not found.');
+        return back()->with('error', 'Email for Sale not found.');
     }
 
 // purchase onboarding

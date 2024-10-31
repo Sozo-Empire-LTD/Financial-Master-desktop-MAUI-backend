@@ -55,7 +55,7 @@
                                         <option value="Monthly" {{ old('plan_durations.' . $plan->id, $plan->duration) == 'Monthly' ? 'selected' : '' }}>Monthly</option>
                                         <option value="Yearly" {{ old('plan_durations.' . $plan->id, $plan->duration) == 'Yearly' ? 'selected' : '' }}>Yearly</option>
                                     </select>
-                                    <input type="text" name="plan_locations[]" value="{{ old('plan_locations.' . $plan->id, $plan->location) }}" class="form-control ml-2" placeholder="Location">
+                                    <!-- <input type="text" name="plan_locations[]" value="{{ old('plan_locations.' . $plan->id, $plan->location) }}" class="form-control ml-2" placeholder="Location"> -->
                                     <div class="input-group-append">
                                        <!-- Updated remove button -->
                                         <button class="btn btn-danger remove-plan" type="button" data-id="{{ $plan->id }}">-</button>
@@ -86,6 +86,29 @@
                     <div class="mt-3">
                         <input type="file" name="image" class="dropify" data-max-file-size="1M" />
                         <p class="text-muted text-center mt-2 mb-0">@lang("vendor/shop/purchase/index.Max File size"): 1M</p>
+                    </div>
+
+                    <!-- Locations Section -->
+                    <div class="form-group mb-3">
+                        <label for="locations">Locations <span class="text-danger">*</span></label>
+                        <div id="location-fields">
+                            @php
+                                // Trim and split the locations from the service record
+                                $locationsArray = !empty($service->locations) ? explode(',', $service->locations) : [];
+                            @endphp
+                            @foreach ($locationsArray as $index => $location)
+                                <div class="input-group mb-2">
+                                    <input type="text" name="locations[]" value="{{ trim($location) }}" class="form-control" placeholder="Location" required>
+                                    <div class="input-group-append">
+                                        <button class="btn btn-danger remove-location" type="button">-</button>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                        <!-- Add button for more locations -->
+                        <div class="input-group-append">
+                            <button type="button" class="btn btn-success add-location">+ Add Another Location</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -118,7 +141,7 @@
                             <option value="Monthly">Monthly</option>
                             <option value="Yearly">Yearly</option>
                         </select>
-                        <input type="text" name="new_plan_locations[]" class="form-control ml-2" placeholder="Location" required>
+                      
                         <div class="input-group-append">
                             <button class="btn btn-danger remove-plan" type="button">-</button>
                         </div>
@@ -155,6 +178,27 @@
                 e.target.closest('.input-group').remove(); // Remove the plan input group
             }
         });
+
+
+            // Handle adding more location fields
+            document.querySelector('.add-location').addEventListener('click', function () {
+                const locationFields = document.getElementById('location-fields');
+                const newLocationGroup = `
+                    <div class="input-group mb-2">
+                        <input type="text" name="locations[]" class="form-control" placeholder="Location" required>
+                        <div class="input-group-append">
+                            <button class="btn btn-danger remove-location" type="button">-</button>
+                        </div>
+                    </div>`;
+                locationFields.insertAdjacentHTML('beforeend', newLocationGroup);
+            });
+
+            // Handle removing location fields
+            document.addEventListener('click', function (e) {
+                if (e.target.classList.contains('remove-location')) {
+                    e.target.closest('.input-group').remove();
+                }
+            });
 
         });
 
