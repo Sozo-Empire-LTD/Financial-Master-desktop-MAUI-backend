@@ -16,7 +16,7 @@
                 </div>
 
 
-                @if (\App\Business::find(get_b())->isShop() || \App\Business::find(get_b())->isServiceShop())
+                @if (\App\Business::find(get_b())->isShop())
                     @foreach(\App\Permission::all() as $perm)
                         <div class="custom-control custom-checkbox col-sm-2 col-md-3">
                             <input type="checkbox" class="custom-control-input toggle" value="{{$perm->id}}" name="permissions[]" id="{{$perm->slug}}">
@@ -35,6 +35,19 @@
                                 <label class="custom-control-label font-weight-normal" for="{{$perm->slug}}">{{$perm->name}}</label>
                             </div>
                         @endforeach
+                    @else
+                        @php
+                            // Define an array of permission IDs you want to include
+                            $selectedPermissionIds = [1, 2, 4, 5, 7, 8, 9, 12, 20, 24]; // Replace with your desired IDs
+                        @endphp
+
+                        @foreach(\App\Permission::whereIn('permission_group_id', $selectedPermissionIds)->get() as $perm)
+                            <div class="custom-control custom-checkbox col-sm-2 col-md-3">
+                                <input type="checkbox" class="custom-control-input toggle" value="{{$perm->id}}" name="permissions[]" id="{{$perm->slug}}">
+                                <label class="custom-control-label font-weight-normal" for="{{$perm->slug}}">{{$perm->name}}</label>
+                            </div>
+                        @endforeach
+                        
                     @endif
 
             </div>

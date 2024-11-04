@@ -251,8 +251,8 @@
                                                     <span>@lang('general.View')</span>
                                                     <i class="mdi mdi-arrow-right-bold-circle"></i>
                                                 </a>
-                                            @endif
-                                            @if($transaction->type_id === 2)
+                                           
+                                            @elseif($transaction->type_id === 2)
                                                 <a href="{{ route('user.shop.purchase.show', $transaction->slug) }}"
                                                     class="btn btn-outline-light action-icon">
                                                     <span>@lang('general.View')</span>
