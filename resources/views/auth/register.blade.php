@@ -32,11 +32,31 @@
                                         <input class="form-control" type="text" value="{{ old('last_name') }}"
                                             name="last_name" placeholder="Enter your last name" required>
                                     </div>
-                                    <div class="form-group">
-                                        <label>Phone (+23767....)</label>
-                                        <input class="form-control" type="number" value="{{ old('phone') }}"
-                                            name="phone" required placeholder="Enter your phone">
+                                    <div class="form-group mb-3">
+                                        <label for="phone">Phone Number</label>
+                                        <div class=" space-x-2" style="display:flex;">
+                                            <!-- Country Code Dropdown -->
+                                            <select style="width: 30%;" class="form-control w-5" id="countryCode" required>
+                                                <option value="+237">+237</option>
+                                                <option value="+234">+234</option>
+                                                <option value="+1">+1</option>
+                                                <option value="+44">+44</option>
+                                                <option value="+91">+91</option>
+                                                <!-- Add more country codes as needed -->
+                                            </select>
+
+                                            <!-- Phone Number Input -->
+                                            <input 
+                                                class="form-control flex-1" 
+                                                type="tel" 
+                                                id="phone" 
+                                                required 
+                                                placeholder="Enter your phone number">
+                                        </div>
                                     </div>
+
+                                    <input type="hidden" id="fullPhoneNumber" name="phone">
+
                                     <div class="form-group">
                                         <label>Email address</label>
                                         <input class="form-control" type="email" value="{{ old('email') }}"
@@ -143,6 +163,21 @@
                 @endforeach
             @endif
         </script>
+        <script>
+                const countryCodeSelect = document.getElementById("countryCode");
+                const phoneInput = document.getElementById("phone");
+                const fullPhoneNumberInput = document.getElementById("fullPhoneNumber");
+
+                function updateFullPhoneNumber() {
+                    const countryCode = countryCodeSelect.value;
+                    const phoneNumber = phoneInput.value;
+                    fullPhoneNumberInput.value = countryCode + phoneNumber;
+                }
+
+                // Update the hidden field whenever the country code or phone number changes
+                countryCodeSelect.addEventListener("change", updateFullPhoneNumber);
+                phoneInput.addEventListener("input", updateFullPhoneNumber);
+            </script>
 
 
     </body>
