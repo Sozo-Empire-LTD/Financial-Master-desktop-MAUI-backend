@@ -65,15 +65,54 @@
                             </div>
 
                             <div class="form-row">
-                                <div class="form-group col-md-6">
+                                <!-- Phone Number 1 with Country Code -->
+                                <div class="form-group col-md-6 mb-3">
                                     <label for="phone-number-1" class="col-form-label">Phone Number 1*</label>
-                                    <input type="number" name="phone" value="{{old('phone')}}" class="form-control" id="phone-number-1" placeholder="">
+                                    <div class="flex space-x-2" style="display: flex;">
+                                        <!-- Country Code Dropdown -->
+                                        <select class="form-control" style="width: 40%;" id="countryCode1" required>
+                                            <option value="+237">+237</option>
+                                            <option value="+234">+234</option>
+                                            <option value="+1">+1</option>
+                                            <option value="+44">+44</option>
+                                            <option value="+91">+91</option>
+                                            <!-- Add more country codes as needed -->
+                                        </select>
+                                        <!-- Phone Number Input -->
+                                        <input 
+                                            class="form-control flex-1" 
+                                            type="tel" 
+                                            id="phone-number-1" 
+                                            placeholder="Enter your phone number">
+                                    </div>
                                 </div>
-                                <div class="form-group col-md-6">
+
+                                <!-- Phone Number 2 with Country Code -->
+                                <div class="form-group col-md-6 mb-3">
                                     <label for="phoneNumber2" class="col-form-label">Phone Number 2</label>
-                                    <input type="number" name="phone2"  value="{{old('phone2')}}" class="form-control" id="phoneNumber2" placeholder="">
+                                    <div class="flex space-x-2" style="display: flex;">
+                                        <!-- Country Code Dropdown -->
+                                        <select class="form-control" style="width: 40%;" id="countryCode2">
+                                            <option value="+237">+237</option>
+                                            <option value="+234">+234</option>
+                                            <option value="+1">+1</option>
+                                            <option value="+44">+44</option>
+                                            <option value="+91">+91</option>
+                                            <!-- Add more country codes as needed -->
+                                        </select>
+                                        <!-- Phone Number Input -->
+                                        <input 
+                                            class="form-control flex-1" 
+                                            type="tel" 
+                                            id="phoneNumber2" 
+                                            placeholder="Enter your phone number">
+                                    </div>
                                 </div>
                             </div>
+
+                            <!-- Hidden fields to store the full phone numbers with country codes -->
+                            <input type="hidden" id="fullPhoneNumber1" name="phone">
+                            <input type="hidden" id="fullPhoneNumber2" name="phone2">
 
                             <div class="form-row">
                                 <div class="form-group col-md-6">
@@ -132,4 +171,27 @@
     <script src="{{ url('/assets') }}/libs/dropzone/dropzone.min.js"></script>
     <script src="{{ url('/assets') }}/libs/dropify/dropify.min.js"></script>
     <script src="{{ url('/assets') }}/js/pages/form-fileuploads.init.js"></script>
+
+    <script>
+        // Function to update the hidden field with full phone number 1
+        function updateFullPhoneNumber1() {
+            const countryCode1 = document.getElementById("countryCode1").value;
+            const phoneNumber1 = document.getElementById("phone-number-1").value;
+            document.getElementById("fullPhoneNumber1").value = countryCode1 + phoneNumber1;
+        }
+
+        // Function to update the hidden field with full phone number 2
+        function updateFullPhoneNumber2() {
+            const countryCode2 = document.getElementById("countryCode2").value;
+            const phoneNumber2 = document.getElementById("phoneNumber2").value;
+            document.getElementById("fullPhoneNumber2").value = countryCode2 + phoneNumber2;
+        }
+
+        // Event listeners for both phone numbers
+        document.getElementById("countryCode1").addEventListener("change", updateFullPhoneNumber1);
+        document.getElementById("phone-number-1").addEventListener("input", updateFullPhoneNumber1);
+        
+        document.getElementById("countryCode2").addEventListener("change", updateFullPhoneNumber2);
+        document.getElementById("phoneNumber2").addEventListener("input", updateFullPhoneNumber2);
+    </script>
 @endsection

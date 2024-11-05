@@ -243,7 +243,7 @@
 
              <div class="dropdown-divider"></div>
 
-             <a href="javascript:void(0);" class="dropdown-item">
+             <a href="https://wa.link/9yoh8l" class="dropdown-item">
                  <i class="fe-headphones mr-1"></i>
                  <span>Help & Support</span>
              </a>

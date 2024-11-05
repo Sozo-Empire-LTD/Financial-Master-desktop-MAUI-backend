@@ -12,6 +12,7 @@ class AdminController extends Controller
         'q' => null,
         'limit' => 20,
     ];
+    
 
     public function index(Request $request)
     {
