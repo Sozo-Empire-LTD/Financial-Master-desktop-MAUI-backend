@@ -51,6 +51,7 @@
                                     <tr>
                                         <th style="width: 10%">#</th>
                                         <th>@lang('general.Item')</th>
+                                        <th>@lang('general.Receipt')</th>
                                         <th style="width: 10%">Expires On</th>
                                         <th style="width: 10%">@lang('general.Quantity')</th>
                                         <th style="width: 10%">@lang('general.Price')</th>
@@ -73,6 +74,14 @@
                                                     </a>
                                                     <b>{{ $product->product->name }}</b>
                                                 @endif
+                                            </td>
+                                            <td>
+                                                @if (!$purchase->image)
+                                                    <img class="d-flex" style="height:auto; width:100%; margin:10px;" 
+                                                    src="{{ $purchase->image ? route('image.render', $purchase->image) : asset('images/placeholder.png') }}"
+                                                    alt="Receipt">
+                                                @endif
+                                            
                                             </td>
                                             <td>{{ $product->expires_on }}</td>
                                             <!-- <td>{{ $product->quantity }}</td> -->

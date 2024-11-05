@@ -14,6 +14,7 @@ class Purchase extends Model
         'amount',
         'supplier',
         'type',
+        'image',
     ];
 
     public function products()

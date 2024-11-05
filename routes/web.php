@@ -66,8 +66,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('reporting/{status}', [BusinessController::class, 'updateReports'])->name('reports.update');
             Route::get('{status}', [BusinessController::class, 'status'])->name('status');
             Route::get('', [BusinessController::class, 'index'])->name('all');
-            Route::post('update/shop_member/', [BusinessController::class, 'update_business_members'])->name('update_member');
-            Route::post('update/shop_products/', [BusinessController::class, 'update_business_products'])->name('update_products');
+            Route::post('update/shop_member/', [BusinessController::class, 'update_business_members'])->name('update_member')->middleware(['middleware' => 'auth']);
+            Route::post('update/shop_products/', [BusinessController::class, 'update_business_products'])->name('update_products')->middleware(['middleware' => 'auth']);
         });
 
         Route::resource('account', AdminController::class);
@@ -108,40 +108,43 @@ Route::name('user.')->group(function () {
     Route::post('/reset-password/{token}', [ResetPasswordController::class, 'reset'])->name('password.reset');
     Route::get('/verify-account/{token}', [VerifyAccountController::class, 'verify'])->name('verify.account');
 
-    // restore products
-    Route::controller(ProductController::class)->prefix('pos/products/restore')->group(function () {
-        Route::get('', 'restoreProduct');
-        Route::post('/{product_id}', [ProductController::class, 'restore'])->name('products.restore');
-    });
 
-    // restore services
-    Route::controller(ServiceController::class)->prefix('pos/services/restore')->group(function () {
-        Route::get('', 'restoreService');
-        Route::post('/{service_id}', [ServiceController::class, 'restore'])->name('services.restore');
-    });
-    Route::controller(ServiceController::class)->prefix('pos/services/record')->group(function () {
-        Route::get('', 'recordServ');
-       
-    });
-    Route::controller(ServiceController::class)->prefix('pos/services/service_sales')->group(function () {
-        Route::get('', 'serviceSales');
-       
-    });
-    Route::controller(ServiceController::class)->prefix('pos/services/pending_service_sales')->group(function () {
-        Route::get('', 'pendingServiceSales');
-       
-    });
-    Route::controller(ServiceController::class)->prefix('pos/services/failed_service_sales')->group(function () {
-        Route::get('', 'failedServiceSales');
-       
-    });
+    Route::group(['middleware' => [
+        'auth',
+        /**, 'verified'**/
+    ]], function () {
+        
+        // restore products
+        Route::controller(ProductController::class)->prefix('pos/products/restore')->group(function () {
+            Route::get('', 'restoreProduct');
+            Route::post('/{product_id}', [ProductController::class, 'restore'])->name('products.restore');
+        });
+
+        // restore services
+        Route::controller(ServiceController::class)->prefix('pos/services/restore')->group(function () {
+            Route::get('', 'restoreService');
+            Route::post('/{service_id}', [ServiceController::class, 'restore'])->name('services.restore');
+        });
+        Route::controller(ServiceController::class)->prefix('pos/services/record')->group(function () {
+            Route::get('', 'recordServ');
+        
+        });
+        Route::controller(ServiceController::class)->prefix('pos/services/service_sales')->group(function () {
+            Route::get('', 'serviceSales');
+        
+        });
+        Route::controller(ServiceController::class)->prefix('pos/services/pending_service_sales')->group(function () {
+            Route::get('', 'pendingServiceSales');
+        
+        });
+        Route::controller(ServiceController::class)->prefix('pos/services/failed_service_sales')->group(function () {
+            Route::get('', 'failedServiceSales');
+        
+        });
    
     
 
-    Route::group(['middleware' => [
-        'auth:user',
-        /**, 'verified'**/
-    ]], function () {
+   
         Route::get('dashboard', ['as' => 'dashboard', 'uses' => 'Vendor\DashboardController@index']);
 
         Route::resource('org', OrganisationController::class);
@@ -235,7 +238,6 @@ Route::name('user.')->group(function () {
 
                 Route::get('income', 'Vendor\IncomeController@index')->name('vendor.income.index');
                 Route::get('shop_assets', 'Vendor\AssetsController@index')->name('vendor.shop_assets.index');
-                Route::get('liabilities', 'Vendor\LiabilitiesController@index')->name('vendor.liabilities.index');
             });
 
             /*==================== ROLES ROUTES ====================*/
@@ -257,7 +259,6 @@ Route::name('user.')->group(function () {
             Route::post('admin/rate_update', 'Admin\BusinessController@updateRatez')->name('admin.update.rates');
             Route::resource('expenses', ExpensesController::class);
             Route::resource('income', IncomeController::class);
-            Route::resource('liabilities', LiabilitiesController::class);
             Route::resource('shop_assets', AssetsController::class);
 
             /*==================== ENDPOINTS FOR REPORTS ROUTES ====================*/
@@ -291,30 +292,138 @@ Route::name('user.')->group(function () {
         Route::get('/notifications/mark_all', 'NotificationController@markAllAsRead')->name('notification.mark_all');
     });
 
-    Route::get('business/activate', 'Vendor\UserController@business')->name('business.activate');
+    Route::get('business/activate', 'Vendor\UserController@business')->name('business.activate')->middleware(['middleware' => 'auth']);
 });
 
-Route::controller(VerificationController::class)->prefix('email')->group(function () {
+Route::controller(VerificationController::class)->prefix('email')->middleware(['middleware' => 'auth'])->group(function () {
     Route::get('/verify', 'show')->name('verification.notice');
     Route::get('/verify/{id}/{hash}', 'verify')->name('verification.verify');
     Route::post('/resend', 'resend')->name('verification.resend');
 });
 
-// soft delete for products
-Route::post('pos/products/softDelete/{product_id}', [ProductController::class, 'softDelete'])->name('products.softDelete');
-Route::post('pos/services/softDelete/{product_id}', [ServiceController::class, 'softDelete'])->name('services.softDelete');
+Route::group(['middleware' => [
+    'auth',
+    /**, 'verified'**/
+]], function () {
+
+    // soft delete for products
+    Route::post('pos/products/softDelete/{product_id}', [ProductController::class, 'softDelete'])->name('products.softDelete');
+    Route::post('pos/services/softDelete/{product_id}', [ServiceController::class, 'softDelete'])->name('services.softDelete');
 
 
 
-// Software delete of org and business
-Route::controller(BusinessController::class)->prefix('pos')->group(function () {
-    Route::post('/softDelete/{org_id}', 'softDelete')->name('shops.softDelete');
-    Route::post('/softRestore/{org_id}', 'softRestore')->name('shops.softRestore');
-    Route::post('/unitRestore/{org_id}', 'unitRestore')->name('shops.unitRestore');
+    // Software delete of org and business
+    Route::controller(BusinessController::class)->prefix('pos')->group(function () {
+        Route::post('/softDelete/{org_id}', 'softDelete')->name('shops.softDelete');
+        Route::post('/softRestore/{org_id}', 'softRestore')->name('shops.softRestore');
+        Route::post('/unitRestore/{org_id}', 'unitRestore')->name('shops.unitRestore');
+    });
+
+    Route::get('/image/{filename}', [ImageController::class, 'renderImage'])->name('image.render');
+    Route::get('/document/{filename}', [DocumentController::class, 'renderDocument'])->name('document.render');
+
+
+    Route::controller(SearchController::class)->prefix('search')->group(function () {
+        Route::get('search/product', 'products')->name('search.product');
+        Route::get('search/saleproduct', 'salesProducts')->name('search.saleproduct');
+        Route::get('search/services', 'services')->name('search.services');
+        Route::get('search/servicesa', 'servicesa')->name('search.servicesa');
+        Route::get('search/customers', 'customers')->name('search.customers');
+        Route::get('top/product', 'topServices')->name('top.product');
+        Route::get('top/services', 'topServices')->name('top.services');
+        Route::get('search/product_q', 'productsQ')->name('search.productQ');
+        Route::get('search/product_promotion', 'productsPromo')->name('search.product_promotion');
+    });
+    
+    // API
+    Route::controller(TransactionController::class)->prefix('products/')->group(function () {
+        Route::get('profits_month', 'oneMonth');
+        Route::get('profits_week', 'oneWeek');
+        Route::get('profits_day', 'oneDay');
+    });
+    
+    // Cashier Order manipulation
+    Route::get('/accept_order/{id}', [CashierController::class, 'accept_order']);
+    Route::get('/deny_order/{id}', [CashierController::class, 'deny_order']);
+    
+    // split sales
+    // split sales
+    Route::controller(RolesController::class)->prefix('split_roles')->group(function () {
+        Route::post('/split-sales', 'splitSales')->name('user.roles.splitSales');
+        Route::post('/merge-sales', 'mergeSales')->name('user.roles.mergeSales'); // new route for mergeSales
+    });
+
+    Route::controller(AssetsController::class)->prefix('assets')->group(function () {
+        Route::get('/', 'index')->name('user.assets.index');
+        Route::post('/store', 'store')->name('user.assets.store');
+    });
+    
+    Route::controller(LiabilitiesController::class)->prefix('liabilities')->middleware(['middleware' => 'auth'])->group(function () {
+        Route::get('/', 'index')->name('liabilities.index');
+        Route::post('/store', 'store')->name('liabilities.store');
+    });
+    
+    Route::post('/dashboard/select-day', [DashboardController::class, 'selectDay'])->name('selectDay');
+    Route::post('/attendant/update_stats', [AttendantController::class, 'toggleStats'])->name('toggleStatus');
+    
+    // currency
+    Route::patch('/business/{id}/update-currency', 'Admin\BusinessController@updateCurrency')->name('business.update-currency');
+    Route::get('/convert', 'ConversionController@convert');
+    
+    
+    // Report setting
+    Route::get('/report/preferences', [ReportSettingsController::class, 'showPopupModal'])->name('report.preferences');
+    Route::post('/report/preferences/save', [ReportSettingsController::class, 'savePreferences'])->name('report.preferences.save');
+    
+    Route::get('/generate-sales-pdf', [ReportSettingsController::class, 'salesGenerateReport'])->name('generate.sales.pdf');
+    
+    // strays
+    Route::get('/user/roles', [UserController::class, 'roles'])->name('user.roles');
+    Route::post('/toggle-status', [AttendantController::class, 'toggleStatus'])->name('toggleStatus');
+    
+    Route::post('/invitations/delete-all', [VendorUserController::class, 'delallInv'])->name('invitations.delete-all');
+    Route::get('/getProductUnit/{id}', [ProductController::class, 'getProductUnit']);
+    Route::get('product/confirmprod', [ProductController::class, 'confirmprod'])->name('product.confirmprod');
+    Route::post('product/confirmprod', [ProductController::class, 'handleConfirmprod'])->name('product.handleConfirmprod');
+    Route::post('sevice/recordService', [ServiceController::class, 'storerecordServ'])->name('services.recordserv');
+    Route::post('/validateServiceReceipt', [ServiceController::class, 'validateServiceReceipt'])->name('validateServiceReceipt');
+    Route::post('/validateServiceSale/{slug}', [ServiceController::class, 'validateService'])->name('validateService');
+    Route::post('/failedServiceSale/{slug}', [ServiceController::class, 'failedService'])->name('failedService');
+    Route::get('pos/sales/{slug}/editserv', [ServiceController::class, 'editserv'])->name('user.shop.sales.editserv');
+    Route::get('/sales/proforma-invoice/{slug}', [ServiceController::class, 'proformaInvoice'])->name('user.shop.sales.proforma');
+    Route::get('/sales/service-invoice/{slug}', [ServiceController::class, 'servInvoice'])->name('user.shop.sales.servinvoice');
+    Route::post('/send-proforma-email/{slug}', [ServiceController::class, 'sendProformaEmail'])->name('send.proforma.email');
+    Route::put('/serviceupdate/{slug}', [SalesController::class, 'updateserv'])->name('user.shop.sales.updateserv');
+    Route::patch('/sales/{slug}/update-invoice-header', [ServiceController::class, 'updateInvoiceHeader'])->name('sales.updateInvoiceHeader');
+    
+    
+    Route::post('categories/parent', [CategoriesController::class, 'storeParent'])->name('categories.storeparent');
+
+    Route::controller(ReportController::class)->group(function () {
+
+        Route::get('report/expenses', 'expenses')->name('user.expense_report');
+        Route::get('report/income', 'income')->name('user.income_report');
+        Route::get('report/sales', 'sales')->name('user.sales_report');
+        Route::get('report/daily_sales', 'daily_sales')->name('user.daily_sales_report');
+        Route::get('report/transfers', 'transfers')->name('user.transfers_report');
+        Route::get('report/purchase', 'purchase')->name('user.purchase_report');
+        Route::get('report/general', 'general')->name('user.general_report');
+        Route::get('report/valuation', 'valuation')->name('user.valuation_report');
+        Route::get('report/category', 'category')->name('user.category_report');
+    });
+    
+    Route::controller(StockController::class)->group(function () {
+    
+        Route::get('report/stock_range', 'stock_range')->name('user.shop.stock_range');
+    });
+
+    // End of Middleware
+
 });
 
-Route::get('/image/{filename}', [ImageController::class, 'renderImage'])->name('image.render');
-Route::get('/document/{filename}', [DocumentController::class, 'renderDocument'])->name('document.render');
+// Errors
+Route::get('/denied', [UserController::class, 'custom403ErrorPage'])->name('custom_403_error');
+    
 
 Route::group(['middleware' => 'auth'], function () {
     Route::get('profile', ['as' => 'profile', 'uses' => 'Auth\ProfileController@index']);
@@ -323,12 +432,13 @@ Route::group(['middleware' => 'auth'], function () {
 });
 
 Route::get('/set_current/{slug}', function ($slug) {
+    Log::info('Setting current business: ' . $slug);
     session()->put('current_business', $slug);
-    // Session::put('current_business', $slug);
+    Log::info('Current business in session: ' . session('current_business'));
     
-
     return redirect(Auth::user()->isAdmin() ? route('admin.dashboard') : route('user.dashboard'));
 })->name('set_current');
+
 
 Route::get('/language/{locale}', function ($locale) {
     if (!in_array($locale, ['en', 'es', 'fr'])) {
@@ -342,103 +452,9 @@ Route::get('/language/{locale}', function ($locale) {
 
 Route::get('', ['as' => 'home', 'uses' => 'WelcomeController@index']);
 
-Route::controller(SearchController::class)->prefix('search')->group(function () {
-    Route::get('search/product', 'products')->name('search.product');
-    Route::get('search/saleproduct', 'salesProducts')->name('search.saleproduct');
-    Route::get('search/services', 'services')->name('search.services');
-    Route::get('search/servicesa', 'servicesa')->name('search.servicesa');
-    Route::get('search/customers', 'customers')->name('search.customers');
-    Route::get('top/product', 'topServices')->name('top.product');
-    Route::get('top/services', 'topServices')->name('top.services');
-    Route::get('search/product_q', 'productsQ')->name('search.productQ');
-    Route::get('search/product_promotion', 'productsPromo')->name('search.product_promotion');
-});
-
-// API
-Route::controller(TransactionController::class)->prefix('products/')->group(function () {
-    Route::get('profits_month', 'oneMonth');
-    Route::get('profits_week', 'oneWeek');
-    Route::get('profits_day', 'oneDay');
-});
-
-// Cashier Order manipulation
-Route::get('/accept_order/{id}', [CashierController::class, 'accept_order']);
-Route::get('/deny_order/{id}', [CashierController::class, 'deny_order']);
-
-// split sales
-// split sales
-Route::controller(RolesController::class)->prefix('split_roles')->group(function () {
-    Route::post('/split-sales', 'splitSales')->name('user.roles.splitSales');
-    Route::post('/merge-sales', 'mergeSales')->name('user.roles.mergeSales'); // new route for mergeSales
-});
-
-Route::controller(AssetsController::class)->prefix('assets')->group(function () {
-    Route::get('/', 'index')->name('user.assets.index');
-    Route::post('/store', 'store')->name('user.assets.store');
-});
-
-Route::controller(LiabilitiesController::class)->prefix('liabilities')->group(function () {
-    Route::get('/', 'index')->name('liabilities.index');
-    Route::post('/store', 'store')->name('liabilities.store');
-});
-
-Route::post('/dashboard/select-day', [DashboardController::class, 'selectDay'])->name('selectDay');
-Route::post('/attendant/update_stats', [AttendantController::class, 'toggleStats'])->name('toggleStatus');
-
-// currency
-Route::patch('/business/{id}/update-currency', 'Admin\BusinessController@updateCurrency')->name('business.update-currency');
-Route::get('/convert', 'ConversionController@convert');
-
-// Errors
-Route::get('/denied', [UserController::class, 'custom403ErrorPage'])->name('custom_403_error');
-
-// Report setting
-Route::get('/report/preferences', [ReportSettingsController::class, 'showPopupModal'])->name('report.preferences');
-Route::post('/report/preferences/save', [ReportSettingsController::class, 'savePreferences'])->name('report.preferences.save');
-
-Route::get('/generate-sales-pdf', [ReportSettingsController::class, 'salesGenerateReport'])->name('generate.sales.pdf');
-
-// strays
-Route::get('/user/roles', [UserController::class, 'roles'])->name('user.roles');
-Route::post('/toggle-status', [AttendantController::class, 'toggleStatus'])->name('toggleStatus');
-
-Route::post('/invitations/delete-all', [VendorUserController::class, 'delallInv'])->name('invitations.delete-all');
-Route::get('/getProductUnit/{id}', [ProductController::class, 'getProductUnit']);
-Route::get('product/confirmprod', [ProductController::class, 'confirmprod'])->name('product.confirmprod');
-Route::post('product/confirmprod', [ProductController::class, 'handleConfirmprod'])->name('product.handleConfirmprod');
-Route::post('sevice/recordService', [ServiceController::class, 'storerecordServ'])->name('services.recordserv');
-Route::post('/validateServiceReceipt', [ServiceController::class, 'validateServiceReceipt'])->name('validateServiceReceipt');
-Route::post('/validateServiceSale/{slug}', [ServiceController::class, 'validateService'])->name('validateService');
-Route::post('/failedServiceSale/{slug}', [ServiceController::class, 'failedService'])->name('failedService');
-Route::get('pos/sales/{slug}/editserv', [ServiceController::class, 'editserv'])->name('user.shop.sales.editserv');
-Route::get('/sales/proforma-invoice/{slug}', [ServiceController::class, 'proformaInvoice'])->name('user.shop.sales.proforma');
-Route::get('/sales/service-invoice/{slug}', [ServiceController::class, 'servInvoice'])->name('user.shop.sales.servinvoice');
-Route::post('/send-proforma-email/{slug}', [ServiceController::class, 'sendProformaEmail'])->name('send.proforma.email');
-Route::put('/serviceupdate/{slug}', [SalesController::class, 'updateserv'])->name('user.shop.sales.updateserv');
-Route::patch('/sales/{slug}/update-invoice-header', [ServiceController::class, 'updateInvoiceHeader'])->name('sales.updateInvoiceHeader');
 
 
 
 
 
 
-Route::post('categories/parent', [CategoriesController::class, 'storeParent'])->name('categories.storeparent');
-
-
-Route::controller(ReportController::class)->group(function () {
-
-    Route::get('report/expenses', 'expenses')->name('user.expense_report');
-    Route::get('report/income', 'income')->name('user.income_report');
-    Route::get('report/sales', 'sales')->name('user.sales_report');
-    Route::get('report/daily_sales', 'daily_sales')->name('user.daily_sales_report');
-    Route::get('report/transfers', 'transfers')->name('user.transfers_report');
-    Route::get('report/purchase', 'purchase')->name('user.purchase_report');
-    Route::get('report/general', 'general')->name('user.general_report');
-    Route::get('report/valuation', 'valuation')->name('user.valuation_report');
-    Route::get('report/category', 'category')->name('user.category_report');
-});
-
-Route::controller(StockController::class)->group(function () {
-
-    Route::get('report/stock_range', 'stock_range')->name('user.shop.stock_range');
-});

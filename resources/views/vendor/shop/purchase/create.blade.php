@@ -1,7 +1,7 @@
 @extends('layout.vendor')
 @section('section')
     <x-bread stitle="New purchase" route="user.shop.purchase.index" :title="$title" />
-    <form onkeydown="return event.key != 'Enter';" method="post" action="{{ route('user.shop.purchase.store') }}">
+    <form onkeydown="return event.key != 'Enter';" method="post" action="{{ route('user.shop.purchase.store') }}" enctype="multipart/form-data">
         <input type="hidden" name="submission_token" id="submission_token">    
         <div class="row">
             @csrf
@@ -14,6 +14,7 @@
                             <input type="text" name="name" value="{{ old('name') }}" class="form-control"
                                 placeholder="Default Client">
                         </div>
+                        
                         <div class="form-group col-lg-4">
                             <label class="col-form-label">@lang('general.Date')</label>
                             <input type="date" name="date" value="{{ old('date') }}" id="basic-datepicker"
@@ -24,7 +25,15 @@
                             <input type="text" id="purchase_total" name="amount" value="{{ old('amount') }}"
                                 class="form-control" readonly>
                         </div>
+                        <div class="form-group col-lg-8">
+                           
+      
+                            <input type="file" name="image_receipt" id="image_receipt" class="form-control dropify" data-max-file-size="1M" />
+
+               
+                        </div>
                     </div>
+                   
                     <div class="row mt-4">
                         <p class="col-md-6 text-muted font-13 mb-4">
                             @lang('general.Search Item by Name , Category or Description')
