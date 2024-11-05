@@ -43,6 +43,7 @@ class ServiceController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
+    
     protected $search = [
         'q' => null,
         'limit' => 20,
@@ -946,7 +947,13 @@ class ServiceController extends Controller
     
             session()->flash('success', __('code.Sales saved successfully'));
     
-            return redirect()->route('user.shop.sales.proforma', $sale->slug);
+            if ($request->paymentStatus === 'Pending') {
+                return redirect()->route('user.shop.sales.proforma', $sale->slug);
+            } else {
+                // return redirect()->back()->with($data);
+                return view('vendor.shop.service.record')->with($data);
+            }
+            
         } catch (Exception $e) {
             \DB::rollback();
             return redirect()->back()->with('error', 'An error occurred while processing the sale.');
@@ -1092,13 +1099,17 @@ class ServiceController extends Controller
         // Find the sale by slug
         $sale = Sales::where('slug', $slug)->firstOrFail();
 
-        // Update the invoice header
-        $sale->invoice_header = $request->input('invoice_header');
+        // Set the invoice header, defaulting to the specified text if it's empty
+        $sale->invoice_header = strtoupper(
+            $request->input('invoice_header') ?: 'FEE FOR FINANCIAL MASTER MONTHLY HOSTING, MAINTENANCE AND UPGRADES'
+        );
+
         $sale->save();
 
         // Redirect back with a success message
         return redirect()->back()->with('success', 'Invoice header updated successfully.');
     }
+
 
     
 

@@ -118,6 +118,7 @@ class PurchaseController extends Controller
             'name' => 'nullable',
             'data' => 'required',
             'submission_token' => 'required|unique:submissions,token',
+            'image_receipt' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048', // 2MB max file size
         ]);
 
         if (count(json_decode($request->data)) == 0) {
@@ -132,10 +133,12 @@ class PurchaseController extends Controller
             $purchase->shop_id = get_b();
             $purchase->seller_id = Auth::user()->id;
             $purchase->amount = 0;
-            if ($request->name) {
-                $purchase->supplier = $request->name;
+           
+            if ($request->hasFile('image_receipt')) {
+                $image = $request->file('image_receipt')->store('files', 'public'); // Stores in the public storage
+                $purchase->image = basename($image); // Store only the filename or use the full path as needed
             }
-
+            
             if ($request->date) {
                 $purchase->created_at = $request->date . ' 00:00:00';
             }

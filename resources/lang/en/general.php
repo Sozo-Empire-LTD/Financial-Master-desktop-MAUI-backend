@@ -20,6 +20,7 @@ return [
     'Users' => 'Users',
     'Roles' => 'Roles',
     'Rates' => 'Rates',
+    'Receipt' => 'Receipt',
     'Reports' => 'Reports',
     'Qty'=>'Qty',
     'Accounting' => 'Accounting',
