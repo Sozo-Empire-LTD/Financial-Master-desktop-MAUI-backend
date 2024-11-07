@@ -221,9 +221,9 @@
                             <span class="menu-arrow"></span>
                         </a>
                         <ul class="nav-second-level" aria-expanded="false">
-                            @if (\App\Business::find(get_b())->isShop() || \App\Business::find(get_b())->isServiceShop())
+                            @if (\App\Business::find(get_b())->isShop() )
                                 
-                                @if (!(\App\Business::find(get_b())->isServiceShop()))
+                               
                                     <li>
                                         <a href="{{ route('user.shop.stock') }}">
                                             <i class="fas fa-receipt "></i>
@@ -237,14 +237,14 @@
                                             <span>@lang('general.Date Range Report')</span>
                                         </a>
                                     </li>
-
-                                @endif
-                                <li>
+                                    <li>
                                     <a href="{{ route('user.valuation_report') }}">
                                         <i class="fas fa-receipt "></i>
                                         <span>@lang('general.Valuation Report')</span>
                                     </a>
                                 </li>
+
+                                          
                             @endif
                             <li>
                                 <a href="{{ route('user.income_report') }}">
