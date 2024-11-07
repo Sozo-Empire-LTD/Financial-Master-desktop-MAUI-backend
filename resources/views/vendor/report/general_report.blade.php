@@ -17,13 +17,29 @@
                                             $business_ids = $business;
                                         @endphp
                                         @foreach (\Auth::user()->business()->get() as $business)
-                                            @if ($business->business_type == 2)
+                                            @if ($business->business_type == 2 || $business->business_type == 3)
                                                 <option value="{{ $business->id }}">{{ $business->name }}</option>
                                             {{-- @elseif ($business->business_type == 2)
                                                 <option value="{{ $business->id }}">{{ $business->name }}</option> --}}
                                             @endif
                                         @endforeach
                                     </select>
+                                </div>
+                                <div id="date-period-inputs" class="form-group mx-sm-5 mb-2" style="width: 300px;" >
+                                    <div class="input-group">
+                                        <select class="form-control m-2" name="month">
+                                            @foreach (range(1, 12) as $month)
+                                                <option value="{{ $month }}" {{ $search['month'] == $month ? 'selected' : '' }}>
+                                                    {{ date("F", mktime(0, 0, 0, $month, 10)) }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        <select class="form-control m-2"  name="year">
+                                            @for ($i = date('Y'); $i >= 2000; $i--)
+                                                <option value="{{ $i }}" {{ $search['year'] == $i ? 'selected' : '' }}>{{ $i }}</option>
+                                            @endfor
+                                        </select>
+                                    </div>
                                 </div>
 
                                 <div class="form-group m-2">
@@ -55,40 +71,115 @@
 
                                     @php
                                         $total = 0;
+                                        $sales = 0;
+                                        $purchase = 0;
+                                        $income = 0;
+                                        $expense = 0;
+                                        $defect = 0;
+                                        $transfer_in = 0;
+                                        $transfer_out = 0;
+                                        $service = 0;
+                                        $index = 1; // Counter for SN column
                                     @endphp
 
                                     @foreach ($results as $k => $result)
                                         @php
 
                                             if ($result->id == 1) {
-                                                $total += $result->amount($business_a);
+                                                $total += $result->amount($business_ids, $search['month'], $search['year']);
+                                                $sales += $result->amount($business_ids, $search['month'], $search['year']);
                                             }elseif ($result->id == 8) {
-                                                $total += $result->amount($business_a);
+                                                $total += $result->amount($business_ids, $search['month'], $search['year']);
+                                                $service += $result->amount($business_ids, $search['month'], $search['year']);
                                             }elseif ($result->id == 2) {
-                                                $total -= $result->amount($business_a);
+                                                $total -= $result->amount($business_ids, $search['month'], $search['year']);
+                                                $purchase += $result->amount($business_ids, $search['month'], $search['year']);
                                             } elseif ($result->id == 3) {
-                                                $total -= $result->amount($business_a);
+                                                $total -= $result->amount($business_ids, $search['month'], $search['year']);
+                                                $expense += $result->amount($business_ids, $search['month'], $search['year']);
                                             } elseif ($result->id == 4) {
-                                                $total += $result->amount($business_a);
+                                                $total += $result->amount($business_ids, $search['month'], $search['year']);
+                                                $income += $result->amount($business_ids, $search['month'], $search['year']);
                                             } elseif ($result->id == 5) {
-                                                $total -= $result->amount($business_a);
+                                                $total -= $result->amount($business_ids, $search['month'], $search['year']);
+                                                $defect += $result->amount($business_ids, $search['month'], $search['year']);
+                                            } elseif ($result->id == 6) {
+                                                $total += $result->amount($business_ids, $search['month'], $search['year']);
+                                                $transfer_out += $result->amount($business_ids, $search['month'], $search['year']);
+                                            } elseif ($result->id == 7) {
+                                                $total -= $result->amount($business_ids, $search['month'], $search['year']);
+                                                $transfer_in += $result->amount($business_ids, $search['month'], $search['year']);
                                             }
                                         @endphp
 
 
 
-                                        @if ($result->amount($business_a) > 0)
-                                            <tr>
-                                                <td>{{ $k + 1 }}</td>
-                                                <td>@lang('general.Total') {{ $result->name }}</td>
-                                                <td class="pull-right">
-                                                    <b>{{ App\Helpers\CurrencyConverter::convert($result->amount($business_a)) }}</b>
-                                                </td>
-                                            </tr>
-                                        @endif
+                                      
                                     @endforeach
+
+                                    @if((\App\Business::find(get_b())->isShop()))
+                                       
+                                       
+                                        <tr>
+                                            <td>3</td>
+                                            <td>@lang('general.Total Income') </td>
+                                            <td class="pull-right">
+                                            <b>{{ App\Helpers\CurrencyConverter::convert($income + $sales) }}</b>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>4</td>
+                                            <td>@lang('general.Total Expense') </td>
+                                            <td class="pull-right">
+                                            <b>{{ App\Helpers\CurrencyConverter::convert($expense + $purchase) }}</b>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>5</td>
+                                            <td>@lang('general.Total Defect') </td>
+                                            <td class="pull-right">
+                                            <b>{{ App\Helpers\CurrencyConverter::convert($defect) }}</b>
+                                            </td>
+                                        </tr>
+                                        <!-- <tr>
+                                            <td>6</td>
+                                            <td>@lang('general.Total Transfer In') </td>
+                                            <td class="pull-right">
+                                            <b>{{ App\Helpers\CurrencyConverter::convert($transfer_in) }}</b>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>7</td>
+                                            <td>@lang('general.Total Transfer Out') </td>
+                                            <td class="pull-right">
+                                            <b>{{ App\Helpers\CurrencyConverter::convert($transfer_out) }}</b>
+                                            </td>
+                                        </tr> -->
+                                    @elseif(\App\Business::find(get_b())->isServiceShop())
+                                       
+                                        <tr>
+                                            <td>1</td>
+                                            <td>@lang('general.Total Income') </td>
+                                            <td class="pull-right">
+                                            <b>{{ App\Helpers\CurrencyConverter::convert($income + $service) }}</b>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>2</td>
+                                            <td>@lang('general.Total Expense') </td>
+                                            <td class="pull-right">
+                                            <b>{{ App\Helpers\CurrencyConverter::convert($expense) }}</b>
+                                            </td>
+                                        </tr>
+
+                                    @endif
+
+
+
+
+
                                     <tr>
-                                        <td colspan="2">@lang('general.Total')</td>
+                                        <td colspan="2"><b>@lang('general.Net Balance')</b></td>
                                         <td class="pull-right"><b>{{ App\Helpers\CurrencyConverter::convert($total) }}</b>
                                         </td>
                                     </tr>

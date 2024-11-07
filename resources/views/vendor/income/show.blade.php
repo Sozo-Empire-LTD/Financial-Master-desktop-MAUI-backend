@@ -61,7 +61,7 @@
                                 <tbody>
                                     <tr>
                                         <td>1</td>
-                                        <td>{{ $income->category->name }}</td>
+                                        <td>{{ $income->category ? $income->category->name : "None" }}</td>
                                         <td>{{ $income->title }}</td>
                                         <td> {{ $income->comment }} </td>
                                         <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ round(App\Helpers\CurrencyConverter::convert($income->amount), 2) }}</td>

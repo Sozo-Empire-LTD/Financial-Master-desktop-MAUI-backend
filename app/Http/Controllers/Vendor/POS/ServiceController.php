@@ -833,6 +833,9 @@ class ServiceController extends Controller
             if ($request->clientEmail) {
                 $sale->client_email = $request->clientEmail;
             }
+            if ($request->paymentStatus === "Paid") {
+                $sale->payment_method = $request->paymentMethod;
+            }
     
             if ($request->date) {
                 $sale->created_at = $request->date . ' 00:00:00';

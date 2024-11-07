@@ -13,6 +13,8 @@ class Sales extends Model
         'status',
         'amount',
         'client_name',
+        'client_email',
+        'payment_method',
         'type',
     ];
 

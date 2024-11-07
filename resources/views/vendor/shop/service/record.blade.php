@@ -35,9 +35,19 @@
                         </div>
                         <div class="form-group col-lg-4">
                             <label for="payment-status" class="col-form-label">@lang('general.Status')</label>
-                            <select id="payment-status" name="paymentStatus" class="form-control">
+                            <select id="payment-status" name="paymentStatus" class="form-control" onchange="togglePaymentMethod()">
                                 <option value="Paid" selected>Paid</option>
-                                <option value="Pending" >Pending</option>
+                                <option value="Pending">Pending</option>
+                            </select>
+                        </div>
+
+                        <div id="payment-method-group" class="form-group col-lg-4" style="display: none;">
+                            <label for="payment-method" class="col-form-label">@lang('general.Payment Method')</label>
+                            <select id="payment-method" name="paymentMethod" class="form-control">
+                                <option value="Cash" selected>Cash</option>
+                                <option value="E-Transfer">E-Transfer</option>
+                                <option value="Cheque">Cheque</option>
+                                <option value="Bank Transfer">Bank Transfer</option>
                             </select>
                         </div>
 
@@ -243,6 +253,7 @@
         $(document).on('change', '.durations-dropdown', function() {
             syncDropdowns($(this).closest('tr').data('id'), this);
         });
+        document.addEventListener("DOMContentLoaded", togglePaymentMethod);
         
 
         topProducts();
@@ -261,6 +272,14 @@
                 deleteAllItems();
             });
         });
+
+        function togglePaymentMethod() {
+            const paymentStatus = document.getElementById("payment-status").value;
+            const paymentMethodGroup = document.getElementById("payment-method-group");
+            
+            // Show payment method selection only if "Paid" is selected
+            paymentMethodGroup.style.display = paymentStatus === "Paid" ? "block" : "none";
+        }
 
         function generateSubmissionToken() {
             const token = '_' + Math.random().toString(36).substr(2, 9);
