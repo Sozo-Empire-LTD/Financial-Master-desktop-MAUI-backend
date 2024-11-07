@@ -39,34 +39,37 @@ class ExpensesController extends Controller
             'to' => Carbon::now(),
             'from' => Carbon::now()->subWeek(),
         ];
-        $expenses = \App\Business::find(get_b())->expenses();
 
-        //  $expenses = Expenses::whereIn('business_id', $data['business']);
+        $expenses = Expenses::where('business_id', get_b());
 
         if ($request->get('category')) {
             $search['category'] = $request->get('category');
             $expenses = $expenses->where('expenses_category', $search['category']);
         }
-
+        
         if ($request->get('from')) {
             $search['from'] = $request->get('from');
             $expenses = $expenses->where('created_at', '>=', Carbon::make($search['from']));
         }
-
+        
         if ($request->get('to')) {
             $search['to'] = $request->get('to');
             $expenses = $expenses->where('created_at', '<=', Carbon::make($search['to']));
         }
-
+        
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
-            $expenses = $expenses->where('expenses.title', 'like', '%' . $search['q'] . '%')
-                ->orWhere('expenses.comment', 'like', '%' . $search['q'] . '%');
+            $expenses = $expenses->where(function ($query) use ($search) {
+                $query->where('expenses.title', 'like', '%' . $search['q'] . '%')
+                      ->orWhere('expenses.comment', 'like', '%' . $search['q'] . '%');
+            });
         }
-
+        
         if ($request->get('limit')) {
             $search['limit'] = $request->get('limit');
         }
+        
+        $expenses = $expenses->orderBy('id', 'DESC')->get();
 
         // check onboarding status for expense
         $onboard = \DB::table('onboarding')->where('business_id', get_b())->where('type', 'expense')->first();
@@ -77,7 +80,7 @@ class ExpensesController extends Controller
         }
         $data['search'] = $search;
         $data['title'] = 'All Expenses';
-        $data['expenses'] = $expenses->orderBy('id', 'DESC')->paginate($search['limit']);
+        $data['expenses'] = $expenses->paginate($search['limit']);
 
         // $data['expenses'] = \App\Business::find(get_b())->expenses()->orderBy('id', 'DESC')->paginate(10);
         return view('vendor.expenses.index')->with($data);
@@ -250,7 +253,7 @@ class ExpensesController extends Controller
                 'amount' => 'required',
                 'title' => 'required',
                 'date' => 'nullable',
-                'expenses_category' => 'required',
+                
             ]);
 
             $expense->amount = CurrencyConverter::invert($request->amount);

@@ -43,6 +43,7 @@ return [
     'Registered By' => 'Registered By',
     'Average Purchase Price' => 'Average Purchase Price',
     'Quantity' => 'Quantity',
+    'Order/Unit Sold' => 'Order/Unit Sold',
     'Apply Filter' => 'Apply Filter',
     'Filters' => 'Filters',
     'Clear All' => 'Clear All',
@@ -157,6 +158,7 @@ return [
     'Registered Date' => 'Registered Date',
     'Quantity Sold' => 'Quantity Sold',
     'Average Selling Price' => 'Average Selling Price',
+    'Average Price' => 'Average Price',
     'Income Description' => 'Income Description',
     'Income & Expenses' => 'Income & Expenses',
 
@@ -327,6 +329,7 @@ return [
     '# Of Members' => '# Of Members',
     'Amount Given' => 'Amount Given',
     'Balance' => 'Balance',
+    'Net Balance' => 'Net Balance',
     'Change' => 'Change',
     'Cashier' => 'Cashier',
     'Cashier Name' => 'Cashier Name',
@@ -395,6 +398,11 @@ return [
     'Service Plan' => 'Service Plan',
     'Service Orders' => 'Service Orders',
     'Total Services' => 'Total Services',
+    'Total Income' => 'Total Income',
+    'Total Expense' => 'Total Expense',
+    'Total Defect' => 'Total Defect',
+    'Total Transfer In' => 'Total Transfer In',
+    'Total Transfer Out' => 'Total Transfer Out',
     'Add Service' => 'Add Service',
     'Restore Service' => 'Restore Service',
     'Select Service' => 'Select Service',
@@ -417,6 +425,7 @@ return [
     'Validate Sale' => 'Validate Sale',
     'Upload Proof' => 'Upload Proof',
     'Proof Of Payment' => 'Proof Of Payment',
+    'Payment Method' => 'Payment Method',
 
     'Share Proforma Invoice' => 'Share Proforma Invoice',
     

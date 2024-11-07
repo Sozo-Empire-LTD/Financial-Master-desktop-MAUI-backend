@@ -38,31 +38,37 @@ class IncomeController extends Controller
             'to' => Carbon::now(),
             'from' => Carbon::now()->subWeek(),
         ];
-        $incomes = Business::find(get_b())->incomes();
+        $incomes = Income::where('business_id', get_b());
+
 
         if ($request->get('category')) {
             $search['category'] = $request->get('category');
             $incomes = $incomes->where('income_category', $search['category']);
         }
+        
         if ($request->get('from')) {
             $search['from'] = $request->get('from');
             $incomes = $incomes->where('created_at', '>=', Carbon::make($search['from']));
         }
-
+        
         if ($request->get('to')) {
             $search['to'] = $request->get('to');
             $incomes = $incomes->where('created_at', '<=', Carbon::make($search['to']));
         }
-
+        
         if ($request->get('q')) {
             $search['q'] = $request->get('q');
-            $incomes = $incomes->where('income.title', 'like', '%' . $search['q'] . '%')
-                ->orWhere('income.comment', 'like', '%' . $search['q'] . '%');
+            $incomes = $incomes->where(function ($query) use ($search) {
+                $query->where('income.title', 'like', '%' . $search['q'] . '%')
+                      ->orWhere('income.comment', 'like', '%' . $search['q'] . '%');
+            });
         }
-
+        
         if ($request->get('limit')) {
             $search['limit'] = $request->get('limit');
         }
+        
+        $incomes = $incomes->orderBy('id', 'DESC')->get();
 
         // check onboarding status for income
         $onboard = \DB::table('onboarding')->where('business_id', get_b())->where('type', 'income')->first();
@@ -73,7 +79,7 @@ class IncomeController extends Controller
         }
         $data['search'] = $search;
         $data['title'] = 'All Income';
-        $data['incomes'] = $incomes->orderBy('id', 'DESC')->paginate($search['limit']);
+        $data['incomes'] = $incomes->paginate($search['limit']);
 
         return view('vendor.income.index')->with($data);
     }
@@ -243,12 +249,12 @@ class IncomeController extends Controller
     public function update(Request $request, $slug)
     {
         $income = Income::whereSlug($slug)->first();
-        if (\Auth::user()->hasPermissions(get_b(), 'update_income')) {
+        if (\Auth::user()->hasPermissions(get_b(), 'update_income') && $income->created_at->isToday()) {
             $this->validate($request, [
                 'amount' => 'required',
                 'title' => 'required',
                 'date' => 'nullable',
-                'income_category' => 'required',
+                
             ]);
 
             $income->amount = CurrencyConverter::invert($request->amount);

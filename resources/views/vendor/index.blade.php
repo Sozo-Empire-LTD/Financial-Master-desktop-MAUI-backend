@@ -244,20 +244,40 @@
                                         <td>{{ App\Helpers\CurrencyConverter::convert($transaction->amount) }}
                                             {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}</td>
                                         <td>
-                                            <x-transaction-detail :type="$transaction->type_id" :slug="$transaction->slug" />
-                                            @if($transaction->type_id === 1 || $transaction->type_id === 8)
+                                            <!-- <x-transaction-detail :type="$transaction->type_id" :slug="$transaction->slug" /> -->
+                                            @if($transaction->type_id === 1 || $transaction->type_id === 8 || $transaction->type_id === 6)
                                                 <a href="{{ route('user.shop.sales.show', $transaction->slug) }}"
                                                     class="btn btn-outline-light action-icon">
                                                     <span>@lang('general.View')</span>
                                                     <i class="mdi mdi-arrow-right-bold-circle"></i>
                                                 </a>
                                            
-                                            @elseif($transaction->type_id === 2)
+                                            @elseif($transaction->type_id === 2 || $transaction->type_id === 7)
                                                 <a href="{{ route('user.shop.purchase.show', $transaction->slug) }}"
                                                     class="btn btn-outline-light action-icon">
                                                     <span>@lang('general.View')</span>
                                                     <i class="mdi mdi-arrow-right-bold-circle"></i>
                                                 </a>
+
+                                            @elseif($transaction->type_id === 3)
+                                                <a href="{{ route('user.expenses.show', $transaction->slug) }}"
+                                                    class="btn btn-outline-light action-icon">
+                                                    <span>@lang('general.View')</span>
+                                                    <i class="mdi mdi-arrow-right-bold-circle"></i>
+                                                </a>
+                                            @elseif($transaction->type_id === 4)
+                                                <a href="{{ route('user.income.show', $transaction->slug) }}"
+                                                    class="btn btn-outline-light action-icon">
+                                                    <span>@lang('general.View')</span>
+                                                    <i class="mdi mdi-arrow-right-bold-circle"></i>
+                                                </a>
+                                            @elseif($transaction->type_id === 5)
+                                                <a href="{{ route('user.shop.defects.show', $transaction->slug) }}"
+                                                    class="btn btn-outline-light action-icon">
+                                                    <span>@lang('general.View')</span>
+                                                    <i class="mdi mdi-arrow-right-bold-circle"></i>
+                                                </a>
+
                                             @endif
 
                                         </td>

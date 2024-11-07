@@ -699,7 +699,12 @@ class ReportController extends Controller
         $search = [
             'to' => $request->get('to', $now->format('d/m/Y')),
             'from' => $request->get('from', $now->subWeek()->format('d/m/Y')),
+            'month' => $request->get('month'),
+            'year' => $request->get('year'),
+            
         ];
+
+        
     
         // Fetch business IDs from request or use default
         $businessIds = $request->get('business', [get_b()]);
