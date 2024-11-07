@@ -12,7 +12,7 @@
                     <div class="form-group">
                         <label for="example-select">Expense Category</label>
                         <select class="form-control" name="expenses_category" id="example-select">
-                            <option selected disabled>--Select category--</option>
+                            <option selected disabled>None</option>
                             @foreach (\App\Business::find(get_b())->x_categories as $expenseCat)
                                 <option value="{{ $expenseCat->id }}" id="category">{{ $expenseCat->name }}
                                 </option>

@@ -32,6 +32,14 @@ class Category extends Model
         return $this->hasMany(Expenses::class, 'expenses_category');
     }
 
+    public function services()
+    {
+        return $this->hasMany(Service::class, 'category_id');
+    }
+    
+
+
+
     public function incomes()
     {
         return $this->hasMany(Income::class, 'income_category');
@@ -56,15 +64,25 @@ class Category extends Model
     {
         $total = 0;
         if ($type == 'income') {
-            foreach ($this->incomes()->where('created_at', '>=', Carbon::make($from)->format('Y-m-d'))->where('updated_at', '<=', Carbon::make($to)->format('Y-m-d'))->get() as $i) {
+            foreach ($this->incomes()->where('created_at', '>=', Carbon::make($from)->format('Y-m-d'))
+                ->where('updated_at', '<=', Carbon::make($to)->format('Y-m-d'))->get() as $i) {
                 $total += $i->amount;
+            }
+        } elseif ($type == 'service') {
+            foreach ($this->services as $service) {
+                foreach ($service->salesService()->where('created_at', '>=', Carbon::make($from)->format('Y-m-d'))
+                    ->where('updated_at', '<=', Carbon::make($to)->format('Y-m-d'))->get() as $sale) {
+                    $total += $sale->price;
+                }
             }
         } else {
-            foreach ($this->expenses()->where('created_at', '>=', Carbon::make($from)->format('Y-m-d'))->where('updated_at', '<=', Carbon::make($to)->format('Y-m-d'))->get() as $i) {
-                $total += $i->amount;
+            foreach ($this->expenses()->where('created_at', '>=', Carbon::make($from)->format('Y-m-d'))
+                ->where('updated_at', '<=', Carbon::make($to)->format('Y-m-d'))->get() as $e) {
+                $total += $e->amount;
             }
         }
-
+    
         return $total;
     }
+    
 }

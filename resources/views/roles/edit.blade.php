@@ -39,7 +39,7 @@
                                     for="{{ $perm->slug }}">{{ $perm->name }}</label>
                             </div>
                         @endforeach
-                    @else
+                    @elseif (\App\Business::find(get_b())->isServiceShop())
                         @php
                             // Define an array of permission IDs you want to include
                             $selectedPermissionIds = [1, 2, 4, 5, 7, 8, 9, 12, 20, 24]; // Replace with your desired IDs

@@ -84,10 +84,14 @@
                             <label for="example-select">Select Category</label>
                             <select class="selectpicker form-control show-tick border border-4 rounded"
                                 data-style="btn-white text-dark" data-width="100%" name="type" id="example-select">
-                                <option value="expense" {{ request('type', 'income') == 'expense' ? 'selected' : '' }}>
+                                <option value="expense" {{ request('type', 'expense') == 'expense' ? 'selected' : '' }}>
                                     @lang('vendor/shop/purchase/index.Expenses Category Report')</option>
                                 <option value="income" {{ request('type', 'income') == 'income' ? 'selected' : '' }}>
                                     @lang('vendor/shop/purchase/index.Income Category Report')</option>
+                                @if(\App\Business::find(get_b())->isServiceShop())
+                                <option value="service" {{ request('type', 'service') == 'service' ? 'selected' : '' }}>
+                                    @lang('vendor/shop/purchase/index.Service Category Report')</option>
+                                @endif
                             </select>
                         </div>
 

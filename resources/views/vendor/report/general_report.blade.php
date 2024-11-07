@@ -62,7 +62,9 @@
 
                                             if ($result->id == 1) {
                                                 $total += $result->amount($business_a);
-                                            } elseif ($result->id == 2) {
+                                            }elseif ($result->id == 8) {
+                                                $total += $result->amount($business_a);
+                                            }elseif ($result->id == 2) {
                                                 $total -= $result->amount($business_a);
                                             } elseif ($result->id == 3) {
                                                 $total -= $result->amount($business_a);
