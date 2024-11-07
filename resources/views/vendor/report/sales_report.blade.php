@@ -126,8 +126,8 @@
                             <tr>
                                 <th>SN</th>
                                 <th>@lang('general.Product Name')</th>
-                                <th>@lang('general.Quantity Sold')</th>
-                                <th>@lang('general.Average Selling Price')</th>
+                                <th>@lang('general.Order/Unit Sold')</th>
+                                <th>@lang('general.Average Price')</th>
                                 <th class="text-right">@lang('general.Total')</th>
                             </tr>
                         </thead>
