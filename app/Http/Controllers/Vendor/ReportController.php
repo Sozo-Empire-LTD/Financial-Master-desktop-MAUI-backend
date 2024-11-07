@@ -193,7 +193,8 @@ class ReportController extends Controller
         $data['value1'] = $this->net_income2(Carbon::now()) + $this->net_sales2(Carbon::now()) ;
 
         $data['currencyCode'] = CurrencyConverter::getCurrencyCode();
-        $data['netSales'] = CurrencyConverter::convert(net_sales(get_b()));
+
+        $data['netSales'] = CurrencyConverter::convert((\App\Business::find(get_b())->isServiceShop()) ? net_salesa(get_b()) : net_sales(get_b()) );
         $data['netIncome'] = CurrencyConverter::convert(net_income(get_b()));
         $data['todIncome'] = CurrencyConverter::convert($data['value1']);
 
@@ -437,7 +438,7 @@ class ReportController extends Controller
     {
         $business = Business::find(get_b());
         if ($business) {
-            $sales = $business->sales()->where('type', '=', 'NORMAL')->selectRaw('COALESCE(sum(amount),0) total')->
+            $sales = $business->sales()->whereIn('type', ['NORMAL', 'SERVICE'])->selectRaw('COALESCE(sum(amount),0) total')->
                 whereDate('created_at', '>=', $date)->
                 whereDate('created_at', '<=', $now)
                 ->get();
@@ -458,7 +459,7 @@ class ReportController extends Controller
         Log::debug($date);
         $business = Business::find(get_b());
         if ($business) {
-            $sales = $business->sales()->where('type', '=', 'NORMAL')->selectRaw('COALESCE(sum(amount),0) total')->
+            $sales = $business->sales()->whereIn('type', ['NORMAL', 'SERVICE'])->selectRaw('COALESCE(sum(amount),0) total')->
                 whereDate('created_at', $date)
                 ->get();
 
