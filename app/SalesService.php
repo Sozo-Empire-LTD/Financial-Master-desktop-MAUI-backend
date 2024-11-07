@@ -4,6 +4,7 @@ namespace App;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Sales;
 
 class SalesService extends Model
 {
@@ -42,7 +43,7 @@ class SalesService extends Model
      */
     public function sale()
     {
-        return $this->belongsTo(Sale::class, 'sales_id');
+        return $this->belongsTo(Sales::class, 'sales_id');
     }
 
     /**

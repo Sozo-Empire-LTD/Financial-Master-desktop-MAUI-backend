@@ -133,7 +133,7 @@
                                     <td>
                                         {{ $k + 1 }}
                                     </td>
-                                    <td>{{ $expense->category->name }}</td>
+                                    <td>{{ $expense->category ? $expense->category->name : "None" }}</td>
                                     <td>{{ $expense->title }}</td>
                                     @php
                                         $total += $expense->amount;
@@ -229,7 +229,7 @@
                             <td>
                                 {{ $k + 1 }}
                             </td>
-                            <td>{{ $expense->category->name }}</td>
+                            <td>{{ $expense->category ? $expense->category->name : "None" }}</td>
                             <td>{{ $expense->title }}</td>
                             @php
                                 $total += $expense->amount;

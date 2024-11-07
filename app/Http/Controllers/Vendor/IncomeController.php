@@ -106,29 +106,36 @@ class IncomeController extends Controller
                         $categoryType = 'income';
 
                         // Retrieve the category based on both name and type
-                        $category = Category::where('business_id', $businessId)
-                            ->where('name', $categoryName)
-                            ->where('type', $categoryType)
-                            ->first();
+                        if($categoryName && $categoryType){
+                            $category = Category::where('business_id', $businessId)
+                                ->where('name', $categoryName)
+                                ->where('type', $categoryType)
+                                ->first();
 
-                        $catId = $category ? $category->id : null;
 
-                        if ($catId === null) {
-                            $date = new DateTime();
-                            $slug = Hash::make($categoryName . $date->format('Y-m-d H:i:s'));
+                            $catId = $category ? $category->id : null;
 
-                            $newCategory = Category::create([
-                                'name' => $categoryName,
-                                'category_id' => null,
-                                'business_id' => $businessId,
-                                'description' => 'Description for the new category',
-                                'slug' => str_replace('/', '', $slug),
-                                'type' => $categoryType,
-                                'logged_by' => Auth::user()->id,
-                            ]);
-
-                            $catId = $newCategory->id;
+                            if ($catId === null) {
+                                $date = new DateTime();
+                                $slug = Hash::make($categoryName . $date->format('Y-m-d H:i:s'));
+    
+                                $newCategory = Category::create([
+                                    'name' => $categoryName,
+                                    'category_id' => null,
+                                    'business_id' => $businessId,
+                                    'description' => 'Description for the new category',
+                                    'slug' => str_replace('/', '', $slug),
+                                    'type' => $categoryType,
+                                    'logged_by' => Auth::user()->id,
+                                ]);
+    
+                                $catId = $newCategory->id;
+                            }
                         }
+
+                        
+
+                        
 
                         $date = new DateTime();
                         $slug = Hash::make($income['title'] . $date->format('Y-m-d H:i:s'));
