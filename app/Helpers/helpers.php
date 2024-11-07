@@ -134,6 +134,23 @@ if (!function_exists('net_sales')) {
     }
 }
 
+if (!function_exists('net_salesa')) {
+    function net_salesa($id)
+    {
+        // Sum up the total directly via the related sales and salesProduct
+        $total = App\Sales::where('shop_id', $id)
+            ->with('salesService')
+            ->get()
+            ->sum(function($sale) {
+                return $sale->salesService->sum(function($service) {
+                    return $service->price;
+                });
+            });
+
+        return $total;
+    }
+}
+
 
 
 if (!function_exists('sales')) {
