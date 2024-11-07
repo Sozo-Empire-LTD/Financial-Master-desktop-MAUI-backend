@@ -50,6 +50,12 @@ class Service extends Model
         return $this->hasMany(ServicePlan::class, 'service_id');
     }
 
+    public function salesService()
+    {
+        return $this->hasMany(SalesService::class, 'service_id');
+    }
+
+    
 
     /**
      * Get the category associated with the service.

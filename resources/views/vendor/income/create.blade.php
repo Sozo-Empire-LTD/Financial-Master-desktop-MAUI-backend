@@ -10,16 +10,16 @@
             <div class="col-xl-5 order-xl-1 order-2x" id="form_body">
                 <div class="card-box mb-2" id="expenses_form">
                     
-                    <div class="form-group">
-                        <label for="example-select">@lang('general.Income Category')</label>
-                        <select class="form-control" name="liabilities_category" id="example-select">
-                            <option selected disabled>--Select category--</option>
-                            @foreach (\App\Business::find(get_b())->i_categories as $incomeCat)
-                                <option value="{{ $incomeCat->id }}" id="category">{{ $incomeCat->name }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
+                <div class="form-group">
+                    <label for="example-select">@lang('general.Income Category')</label>
+                    <select class="form-control" name="liabilities_category" id="example-select">
+                    <option selected disabled>None</option>
+                        @foreach (\App\Business::find(get_b())->i_categories as $incomeCat)
+                            <option value="{{ $incomeCat->id }}">{{ $incomeCat->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
 
                     <div class="form-row">
                         <div class="form-group col-md-12">

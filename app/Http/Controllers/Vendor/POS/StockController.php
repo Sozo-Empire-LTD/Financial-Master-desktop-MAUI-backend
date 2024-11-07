@@ -34,6 +34,7 @@ class StockController extends Controller
             ->where('status', 'paid')
             ->whereIn('shop_id', $data['business'])
             ->with('salesProduct')  // Eager load sales products
+            ->with('salesService')  // Eager load sales service
             ->get();
 
         // Step 2: Extract product IDs from the sales

@@ -137,29 +137,59 @@
                                 $i = 0;
                             @endphp
 
-                            @foreach ($productsData as $data)
-                                @php
-                                    $product = $data['product'];
-                                    $quantity = $data['total_quantity'];
-                                    $avgPrice = $data['avg_price'];
-                                    $totalSales = $data['total_sales'];
-                                    
-                                    $total += $totalSales;
-                                    $i++;
-                                @endphp
+                            @if(\App\Business::find(get_b())->isServiceShop())
 
-                                @if ($quantity > 0)
-                                    <tr>
-                                        <td>{{ $i }}</td>
-                                        <td>{{ $product->name }}</td>
-                                        <td>{{ $quantity }}</td>
-                                        <td>{{ round((float) App\Helpers\CurrencyConverter::convert($avgPrice, 2, '.', ''), 2) }}</td>
-                                        <td class="text-right">
-                                            {{ round(App\Helpers\CurrencyConverter::convert($totalSales), 2) }}
-                                        </td>
-                                    </tr>
-                                @endif
-                            @endforeach
+                            @foreach ($servicesData as $data)
+                                    @php
+                                        $service = $data['service'];
+                                        $quantity = $data['total_quantity'];
+                                        $avgPrice = $data['avg_price'];
+                                        $totalSales = $avgPrice *  $quantity;
+                                        
+                                        $total += $totalSales;
+                                        $i++;
+                                    @endphp
+
+                                   
+                                        <tr>
+                                            <td>{{ $i }}</td>
+                                            <td>{{ $service->name }}</td>
+                                            <td>{{ $quantity }}</td>
+                                            <td>{{ round((float) App\Helpers\CurrencyConverter::convert($avgPrice, 2, '.', ''), 2) }}</td>
+                                            <td class="text-right">
+                                                {{ round(App\Helpers\CurrencyConverter::convert($totalSales), 2) }}
+                                            </td>
+                                        </tr>
+                                   
+                                @endforeach
+                                
+                            @else
+                                @foreach ($productsData as $data)
+                                    @php
+                                        $product = $data['product'];
+                                        $quantity = $data['total_quantity'];
+                                        $avgPrice = $data['avg_price'];
+                                        $totalSales = $data['total_sales'];
+                                        
+                                        $total += $totalSales;
+                                        $i++;
+                                    @endphp
+
+                                    @if ($quantity > 0)
+                                        <tr>
+                                            <td>{{ $i }}</td>
+                                            <td>{{ $product->name }}</td>
+                                            <td>{{ $quantity }}</td>
+                                            <td>{{ round((float) App\Helpers\CurrencyConverter::convert($avgPrice, 2, '.', ''), 2) }}</td>
+                                            <td class="text-right">
+                                                {{ round(App\Helpers\CurrencyConverter::convert($totalSales), 2) }}
+                                            </td>
+                                        </tr>
+                                    @endif
+                                @endforeach
+
+                                
+                            @endif
 
                             <tr>
                                 <th></th>

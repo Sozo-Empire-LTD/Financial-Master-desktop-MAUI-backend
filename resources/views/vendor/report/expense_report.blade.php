@@ -101,7 +101,8 @@
                                 @foreach ($expenses as $k => $expense)
                                     <tr>
                                         <td>{{ $k + 1 }}</td>
-                                        <td>{{ $expense->category->name }}</td>
+                                    
+                                        <td>{{ $expense->category ? $expense->category->name : "None" }}</td>
                                         <td>{{ $expense->title }}</td>
                                         <td>{{ $expense->created_at->format('d/m/Y') }}</td>
                                         <td>{{ $expense->updated_at->format('d/m/Y') }}</td>

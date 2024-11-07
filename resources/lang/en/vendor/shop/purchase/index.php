@@ -27,6 +27,7 @@ return [
     "Describe item here" => "Describe item here",
     "Expenses Category Report" => "Expenses Category Report",
     "Income Category Report" => "Income Category Report",
+    "Service Category Report" => "Service Category Report",
     "Amount" => "Amount",
     "Please enter Company Description" => "Please enter Company Description",
     "Promotion Description" => "Promotion Description",
