@@ -835,6 +835,7 @@ class ServiceController extends Controller
             }
             if ($request->paymentStatus === "Paid") {
                 $sale->payment_method = $request->paymentMethod;
+                $sale->verified_by = \Auth::user()->id;
             }
     
             if ($request->date) {

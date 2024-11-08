@@ -63,6 +63,9 @@
                             @if($sales->status === 'Paid' && $sales->verified_by)
                                 <p class="m-b-10"><strong>@lang('general.Verified By') : </strong> {{ $sales->verifyUser->first_name }}{{ $sales->verifyUser->last_name }}</p>
                             @endif
+                            @if($sales->status === 'Paid' && $sales->payment_method)
+                                <p class="m-b-10"><strong>@lang('general.Payment Method') : </strong> {{ $sales->payment_method }}</p>
+                            @endif
 
                             <p class="m-b-10"><strong>@lang('general.Sales Id'). : </strong> <span
                                     class="float-center">{{ $sales->id }}</span></p>
