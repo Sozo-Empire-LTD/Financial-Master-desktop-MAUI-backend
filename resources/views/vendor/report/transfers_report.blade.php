@@ -95,7 +95,7 @@
                                                     name="business[]" value="[4,1]" id="business">
                                                     @php
                                                        
-                                                        $business_ids = $businessa;
+                                                        $business_ids = $businessIds;
                                                     @endphp
                                                     @foreach (\Auth::user()->business()->get() as $business)
                                                         @if ($business->business_type == 2)

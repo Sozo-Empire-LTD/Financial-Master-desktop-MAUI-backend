@@ -31,7 +31,7 @@ class StockController extends Controller
 
         // Step 1: Fetch sales with status 'paid' for the selected date and business
         $salesForDate = Sales::whereDate('created_at', $data['date'])
-            ->where('status', 'paid')
+            ->where('status', "Paid")
             ->whereIn('shop_id', $data['business'])
             ->with('salesProduct')  // Eager load sales products
             ->with('salesService')  // Eager load sales service
@@ -166,11 +166,18 @@ class StockController extends Controller
         $products = Product::whereIn('shop_id', $businessIds)
             ->with([
                 'sale' => function ($query) use ($data) {
-                    $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * price) as total_amount')
-                        ->whereDate('created_at', '<=', $data['end'])
-                        ->whereDate('created_at', '>=',  $data['start'])
-                        ->groupBy('product_id');
+                    $query->join('sales', 'sales.id', '=', 'sales_product.sales_id')   // Join with the sales table first
+                        ->selectRaw('sales_product.product_id, 
+                                     SUM(sales_product.quantity) AS total_quantity, 
+                                     SUM(sales_product.quantity * sales_product.price) AS total_amount, 
+                                   SUM(CASE WHEN sales.type = "TRANSFER" THEN 1 ELSE 0 END) AS transfer_out')
+
+                        ->where('sales.status', 'Paid')                               // Filter for Paid status
+                        ->whereDate('sales_product.created_at', '<=', $data['end'])
+                        ->whereDate('sales_product.created_at', '>=',  $data['start'])
+                        ->groupBy('sales_product.product_id');
                 },
+                
                 'purchase' => function ($query) use ($data) {
                     $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * price) as total_amount')
                         ->whereDate('created_at', '<=', $data['end'])

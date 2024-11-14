@@ -44,9 +44,11 @@ if (!function_exists('getValuationTotals')) {
         Product::whereIn('shop_id', $businessIds)
             ->with([
                 'sale' => function ($query) use ($date) {
-                    $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * price) as total_amount')
-                        ->whereDate('created_at', '<=', $date)
-                        ->groupBy('product_id');
+                    $query ->join('sales', 'sales.id', '=', 'sales_product.sales_id')
+                    ->where('sales.status', "Paid")
+                    ->selectRaw('product_id, SUM(quantity) AS total_quantity, SUM(quantity * price) AS total_amount')
+                    ->whereDate('sales_product.created_at', '<=', $date) // Specify sales_product or sales for clarity
+                    ->groupBy('product_id');
                 },
                 'purchase' => function ($query) use ($date) {
                     $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * price) as total_amount')
@@ -122,6 +124,7 @@ if (!function_exists('net_sales')) {
     {
         // Sum up the total directly via the related sales and salesProduct
         $total = App\Sales::where('shop_id', $id)
+            ->where('status', "Paid")
             ->with('salesProduct')
             ->get()
             ->sum(function($sale) {
@@ -139,6 +142,7 @@ if (!function_exists('net_salesa')) {
     {
         // Sum up the total directly via the related sales and salesProduct
         $total = App\Sales::where('shop_id', $id)
+            ->where('status', "Paid")
             ->with('salesService')
             ->get()
             ->sum(function($sale) {

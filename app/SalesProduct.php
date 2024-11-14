@@ -23,7 +23,7 @@ class SalesProduct extends Model
 
     public function sale()
     {
-        return $this->belongsTo('App\Sales', 'sales_id');
+        return $this->belongsTo(Sales::class, 'sales_id');
     }
 
     public function getCreatedAtAttribute($created_at)
