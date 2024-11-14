@@ -334,8 +334,8 @@ class ReportController extends Controller
     public function transfers(Request $request)
     {
         // Define default search dates
-        $defaultFrom = Carbon::now()->subWeek()->format('Y-m-d');
-        $defaultTo = Carbon::now()->format('Y-m-d');
+        $defaultFrom = Carbon::now()->subWeek()->startOfDay()->format('Y-m-d H:i:s');
+        $defaultTo = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
     
         // Get search dates from request or use defaults
         $search = [
@@ -343,74 +343,79 @@ class ReportController extends Controller
             'to' => $request->get('to', $defaultTo),
         ];
     
-        $startDate = $search['from'];
-        $endDate = $search['to'];
-        $data['businessa'] = Business::find(get_b());
-        $data['currencyCode'] = CurrencyConverter::getCurrencyCode();
+        $startDate = $search['from'] ?? $defaultFrom;
+        $endDate = $search['to'] ?? $defaultTo;
 
     
-        // Calculate necessary values
-        $now = Carbon::now()->addDay()->toDateString();
-        $selectedDayNumeric = Business::getSelectedDayNumeric();
-        $carbonStartOfWeek = Carbon::now()->startOfWeek($selectedDayNumeric);
+        // Retrieve additional data
+        $data['businessa'] = Business::find(get_b());
+        $data['currencyCode'] = CurrencyConverter::getCurrencyCode();
     
+        // Define various conversion values
+        $now = Carbon::now()->addDay()->toDateString();
         $data['value1'] = CurrencyConverter::convert($this->net_transfer_in2(Carbon::now()));
         $data['value2'] = CurrencyConverter::convert($this->net_transfer_in1(Carbon::now()->endOfWeek()->subWeek()->toDateString(), $now));
         $data['value3'] = CurrencyConverter::convert($this->net_transfer_in1(Carbon::now()->startOfMonth()->toDateString(), $now));
-    
+        
+        $carbonStartOfWeek = Carbon::now()->startOfWeek(Business::getSelectedDayNumeric());
         $data['value4'] = CurrencyConverter::convert($this->net_transfer_out2(Carbon::now()));
         $data['value5'] = CurrencyConverter::convert($this->net_transfer_out1($carbonStartOfWeek->subWeek()->format('d/m/Y')));
         $data['value6'] = CurrencyConverter::convert($this->net_transfer_out1(Carbon::now()->startOfMonth()->subMonth()->format('d/m/Y')));
-       
     
         // Get business IDs from request or default
         $businessIds = $request->get('business', [get_b()]);
-    
-        // Fetch product data
-        $data['products'] = Product::whereIn('shop_id', $businessIds)
-            ->whereDate('created_at', '>=', $startDate)
-            ->whereDate('created_at', '<=', $endDate)
-            ->select(
-                'name',
-                'shop_id',
-                DB::raw('DATE(created_at) as date'),
-                DB::raw('GROUP_CONCAT(id) as ids'),
-                DB::raw('COUNT(*) as number'),
-                DB::raw('SUM(quantity) as quantity'),
-                DB::raw('SUM(price) as price')
-            )
-            ->groupBy('name')
-            ->orderBy('name', 'ASC')
-            ->get();
+        $data['businessIds'] = $businessIds;
+     
+        // Fetch product data based on sales within the date range
+        $data['products'] = Product::whereIn('products.shop_id', $businessIds) // Specify table for shop_id
+        ->leftJoin('sales_product', 'products.id', '=', 'sales_product.product_id') // Left join for sales
+        ->leftJoin('sales', 'sales_product.sales_id', '=', 'sales.id')
+        ->leftJoin('purchase_product', 'products.id', '=', 'purchase_product.product_id') // Left join for purchases
+        ->leftJoin('purchases', 'purchase_product.purchase_id', '=', 'purchases.id')
+        ->where(function($query) use ($startDate, $endDate) {
+            // Condition to check if there is a sale or a purchase within the date range
+            $query->whereBetween('sales.created_at', [$startDate, $endDate])
+                  ->orWhereBetween('purchases.created_at', [$startDate, $endDate]);
+        })
+        ->select(
+            'products.name',
+            'products.shop_id', // Specify table for shop_id
+            DB::raw('DATE(IFNULL(sales.created_at, purchases.created_at)) as date'), // Use the sale or purchase date
+            DB::raw('GROUP_CONCAT(products.id) as ids'),
+            DB::raw('COUNT(sales_product.product_id) as number'), // Count of sales
+            DB::raw('SUM(sales_product.quantity) as quantity'), // Sum of sold quantity
+            DB::raw('SUM(sales_product.price) as price'), // Sum of sales price
+            DB::raw('COUNT(purchase_product.product_id) as purchase_number'), // Count of purchases
+            DB::raw('SUM(purchase_product.quantity) as purchase_quantity'), // Sum of purchased quantity
+            DB::raw('SUM(purchase_product.price) as purchase_price') // Sum of purchase price
+        )
+        ->groupBy('products.name')
+        ->orderBy('products.name', 'ASC')
+        ->get();
     
         // Debug search parameters
         Log::debug($search);
-                $data['search'] =$search;
-        // Title for the report
-        $data['title'] = ucwords('Transfer Report from ') . Carbon::createFromFormat('Y-m-d', $search['from'])->format('d M, Y') . ' to ' .
-            Carbon::createFromFormat('Y-m-d', $search['to'])->format('d M, Y');
+        $data['search'] = $search;
+        $data['title'] = ucwords('Transfer Report from ');
     
         // Map additional data to products
         $data['products'] = $data['products']->map(function ($product) use ($startDate, $endDate) {
             $productIds = explode(',', $product->ids);
     
-            // Get purchase data within date range
-            $purchasedWithinDateRange = PurchaseProduct::whereIn('product_id', $productIds)
-                ->whereDate('created_at', '>=', $startDate)
-                ->whereDate('created_at', '<=', $endDate)
-                ->whereHas('purchase', function ($query) {
-                    $query->where('type', 'Transfer');
-                })
-                ->get();
-    
+           // Get purchase data within date range
+            $purchasedWithinDateRange = PurchaseProduct::whereIn('purchase_product.product_id', $productIds) // Specify table for product_id
+            ->whereBetween('purchase_product.created_at', [$startDate, $endDate]) // Specify table for created_at
+            ->join('purchases', 'purchases.id', '=', 'purchase_product.purchase_id')
+            ->where('purchases.type', "TRANSFER")
+            ->get();
+
             // Get sales data within date range
-            $soldWithinDateRange = SalesProduct::whereIn('product_id', $productIds)
-                ->whereDate('created_at', '>=', $startDate)
-                ->whereDate('created_at', '<=', $endDate)
-                ->whereHas('sale', function ($query) {
-                    $query->where('type', 'Transfer');
-                })
-                ->get();
+            $soldWithinDateRange = SalesProduct::whereIn('sales_product.product_id', $productIds) // Specify table for product_id
+            ->whereBetween('sales_product.created_at', [$startDate, $endDate]) // Specify table for created_at
+            ->join('sales', 'sales.id', '=', 'sales_product.sales_id')
+            ->where('sales.type', "TRANSFER")
+            ->get();
+
     
             // Calculate quantities and prices
             $product->purchase_quantity = $purchasedWithinDateRange->sum('quantity');
@@ -427,6 +432,7 @@ class ReportController extends Controller
         return view('vendor.report.transfers_report')->with($data);
     }
     
+    
 
     /**
      * Summary of net_sales3.
@@ -439,6 +445,7 @@ class ReportController extends Controller
         $business = Business::find(get_b());
         if ($business) {
             $sales = $business->sales()->whereIn('type', ['NORMAL', 'SERVICE'])->selectRaw('COALESCE(sum(amount),0) total')->
+                where('status', "Paid")->
                 whereDate('created_at', '>=', $date)->
                 whereDate('created_at', '<=', $now)
                 ->get();
@@ -461,6 +468,7 @@ class ReportController extends Controller
         if ($business) {
             $sales = $business->sales()->whereIn('type', ['NORMAL', 'SERVICE'])->selectRaw('COALESCE(sum(amount),0) total')->
                 whereDate('created_at', $date)
+                ->where('status', "Paid")
                 ->get();
 
             return $sales->first()->total;
@@ -603,19 +611,22 @@ class ReportController extends Controller
         // Set endDate to end of the specified day
         $endDate = Carbon::createFromFormat('Y-m-d', $search['to'])->endOfDay()->format('Y-m-d H:i:s');
     
-        // Fetch and process products
-        $products = Product::whereIn('shop_id', $businessIds)
-            ->whereBetween('created_at', [$startDate, $endDate])
-            ->groupBy('name')
-            ->orderBy('name', 'ASC')
-            ->get([
-                'name',
-                DB::raw('DATE(created_at) as date'),
-                DB::raw('GROUP_CONCAT(id) as ids'),
-                DB::raw('COUNT(*) as number'),
-                DB::raw('SUM(quantity) as quantity'),
-                DB::raw('SUM(price) as price'),
-            ]);
+      // Fetch and process products
+        $products = Product::whereIn('products.shop_id', $businessIds) // Specify table for shop_id
+        ->leftJoin('purchase_product', 'products.id', '=', 'purchase_product.product_id') // Left join for purchases
+        ->leftJoin('purchases', 'purchase_product.purchase_id', '=', 'purchases.id')
+        ->whereBetween('purchases.created_at', [$startDate, $endDate])
+        ->groupBy('products.name') // Group by product name explicitly
+        ->orderBy('products.name', 'ASC') // Order by product name explicitly
+        ->get([
+            'products.name', // Specify table for product name
+            DB::raw('DATE(purchases.created_at) as date'), // Use purchases.created_at to avoid ambiguity
+            DB::raw('GROUP_CONCAT(products.id) as ids'), // Specify products.id to avoid ambiguity
+            DB::raw('COUNT(purchase_product.product_id) as number'), // Specify purchase_product.product_id to avoid ambiguity
+            DB::raw('SUM(purchase_product.quantity) as quantity'), // Specify purchase_product.quantity to avoid ambiguity
+            DB::raw('SUM(purchase_product.price) as price') // Specify purchase_product.price to avoid ambiguity
+        ]);
+
     
         // Process additional data for each product
         $data['products'] = $products->map(function ($product) use ($startDate, $endDate) {
@@ -625,7 +636,7 @@ class ReportController extends Controller
             $purchasedWithinDateRange = PurchaseProduct::whereIn('product_id', $productIds)
                 ->whereBetween('created_at', [$startDate, $endDate])
                 ->whereHas('purchase', function ($query) {
-                    $query->where('type', 'Purchase');
+                    $query->where('type', "NORMAL");
                 })
                 ->get();
     
@@ -819,11 +830,14 @@ class ReportController extends Controller
         // Fetch products with sales, purchases, and defects pre-aggregated
         $products = Product::whereIn('shop_id', $businessIds)
             ->with([
-                'sale' => function ($query) use ($date) {
-                    $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * price) as total_amount')
-                        ->whereDate('created_at', '<=', $date)
+                'sale' =>function ($query) use ($date) {
+                    $query->selectRaw('product_id, SUM(quantity) AS total_quantity, SUM(quantity * price) AS total_amount')
+                        ->join('sales', 'sales.id', '=', 'sales_product.sales_id')
+                        ->where('sales.status', "Paid")
+                        ->whereDate('sales_product.created_at', '<=', $date) // Specify sales_product or sales for clarity
                         ->groupBy('product_id');
                 },
+                
                 'purchase' => function ($query) use ($date) {
                     $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * price) as total_amount')
                         ->whereDate('created_at', '<=', $date)
@@ -921,8 +935,8 @@ class ReportController extends Controller
         
             // Retrieve sales for the specified date, eager load products to avoid N+1 issue
             $sales = Sales::whereDate('created_at', $date)
-                ->where('status', 'paid')
                 ->where('shop_id', get_b())
+                ->where('status', "Paid")
                 ->with('products')
                 ->get();
         
@@ -950,47 +964,65 @@ class ReportController extends Controller
             $salesNight = $salesByTimeRange($sales, $timeRanges['night'][0], $timeRanges['night'][1]);
         
             // Define function to get product details and calculate totals in one query
-            $getProductDetailsAndTotals = function ($sales) use ($date) {
+            $getProductDetailsAndTotals = function ($sales, $startTime, $endTime) use ($date) {
                 $productIds = $sales->flatMap(function ($sale) {
                     return $sale->products->pluck('id');
                 })->unique();
-        
-                // Bulk query to get sales, purchases, and defects for the products
+            
+                // Define a helper function to filter by time range
+                $filterByTimeRange = function ($query) use ($startTime, $endTime) {
+                    if ($startTime < $endTime) {
+                        $query->whereTime('created_at', '>=', $startTime)
+                              ->whereTime('created_at', '<', $endTime);
+                    } else {
+                        $query->where(function ($q) use ($startTime, $endTime) {
+                            $q->whereTime('created_at', '>=', $startTime)
+                              ->orWhereTime('created_at', '<', $endTime);
+                        });
+                    }
+                };
+            
+                // Filtered sales data
                 $salesData = SalesProduct::whereIn('product_id', $productIds)
                     ->whereDate('created_at', $date)
+                    ->where($filterByTimeRange)
                     ->selectRaw('product_id, COUNT(*) as sales_count, AVG(price) as avg_price, SUM(price) as sum_price')
                     ->groupBy('product_id')
                     ->get()->keyBy('product_id');
-        
+            
+                // Filtered purchases data
                 $purchasesData = PurchaseProduct::whereIn('product_id', $productIds)
                     ->whereDate('created_at', $date)
+                    ->where($filterByTimeRange)
                     ->selectRaw('product_id, COUNT(*) as purchase_count')
                     ->groupBy('product_id')
                     ->get()->keyBy('product_id');
-        
+            
+                // Filtered defects data
                 $defectsData = DefectsProduct::whereIn('product_id', $productIds)
                     ->whereDate('created_at', $date)
+                    ->where($filterByTimeRange)
                     ->selectRaw('product_id, COUNT(*) as defects_count')
                     ->groupBy('product_id')
                     ->get()->keyBy('product_id');
-        
-                // Create product details with totals
+            
+                // Map product details
                 $products = Product::whereIn('id', $productIds)->get()->map(function ($product) use ($salesData, $purchasesData, $defectsData) {
                     $product->average_price = optional($salesData->get($product->id))->avg_price;
                     $product->number_of_sales = optional($salesData->get($product->id))->sales_count ?? 0;
                     $product->number_of_purchases = optional($purchasesData->get($product->id))->purchase_count ?? 0;
                     $product->number_of_defects = optional($defectsData->get($product->id))->defects_count ?? 0;
                     $product->num_sum_price = optional($salesData->get($product->id))->sum_price ?? 0;
-        
+            
                     return $product;
                 });
-        
+            
                 // Calculate totals
                 $totalSold = $products->sum('number_of_sales');
                 $totalPurchased = $products->sum('number_of_purchases');
                 $totalDefects = $products->sum('number_of_defects');
                 $totalAmount = $products->sum('num_sum_price');
-        
+            
                 return [
                     'products' => $products,
                     'totalSold' => $totalSold,
@@ -999,11 +1031,17 @@ class ReportController extends Controller
                     'totalAmount' => $totalAmount,
                 ];
             };
+            
+            // Call with time range
+            $morningData = $getProductDetailsAndTotals($salesMorning, $timeRanges['morning'][0], $timeRanges['morning'][1]);
+            $afternoonData = $getProductDetailsAndTotals($salesAfternoon, $timeRanges['afternoon'][0], $timeRanges['afternoon'][1]);
+            $nightData = $getProductDetailsAndTotals($salesNight, $timeRanges['night'][0], $timeRanges['night'][1]);
+            
         
             // Get product details and totals for each time range
-            $morningData = $getProductDetailsAndTotals($salesMorning);
-            $afternoonData = $getProductDetailsAndTotals($salesAfternoon);
-            $nightData = $getProductDetailsAndTotals($salesNight);
+            // $morningData = $getProductDetailsAndTotals($salesMorning);
+            // $afternoonData = $getProductDetailsAndTotals($salesAfternoon);
+            // $nightData = $getProductDetailsAndTotals($salesNight);
         
             // Prepare the data to be passed to the view
             $data = [
@@ -1030,11 +1068,11 @@ class ReportController extends Controller
                 'date' => $date,
                 'title' => $title,
             ];
-        }else{
-                // Retrieve sales for the specified date, eager load products to avoid N+1 issue
-                $sales = Sales::whereDate('created_at', $date)
-                ->where('status', 'paid')
+        }else {
+            // Retrieve sales for the specified date, eager load services to avoid N+1 issue
+            $sales = Sales::whereDate('created_at', $date)
                 ->where('shop_id', get_b())
+                ->where('status', "Paid")
                 ->where('type', "SERVICE")
                 ->with('services')
                 ->get();
@@ -1062,26 +1100,29 @@ class ReportController extends Controller
             $salesAfternoon = $salesByTimeRange($sales, $timeRanges['afternoon'][0], $timeRanges['afternoon'][1]);
             $salesNight = $salesByTimeRange($sales, $timeRanges['night'][0], $timeRanges['night'][1]);
         
-            // Define function to get product details and calculate totals in one query
-            $getProductDetailsAndTotals = function ($sales) use ($date) {
+            // Define function to get service details and calculate totals in one query for each time range
+            $getProductDetailsAndTotals = function ($sales, $startTime, $endTime) use ($date) {
                 $serviceIds = $sales->flatMap(function ($sale) {
                     return $sale->services->pluck('id');
                 })->unique();
         
-                // Bulk query to get sales, purchases, and defects for the products
+                // Filter SalesService data based on time range
                 $salesData = SalesService::whereIn('service_id', $serviceIds)
                     ->whereDate('created_at', $date)
+                    ->whereTime('created_at', '>=', $startTime)
+                    ->whereTime('created_at', '<', $endTime)
+                    ->whereHas('sale', function($query) {
+                        $query->where('status', 'Paid');
+                    })
                     ->selectRaw('service_id, COUNT(*) as sales_count, AVG(price) as avg_price, SUM(price) as sum_price')
                     ->groupBy('service_id')
-                    ->get()->keyBy('service_id');
-        
-                
+                    ->get()
+                    ->keyBy('service_id');
         
                 // Create service details with totals
                 $services = Service::whereIn('id', $serviceIds)->get()->map(function ($service) use ($salesData) {
                     $service->average_price = optional($salesData->get($service->id))->avg_price;
                     $service->number_of_sales = optional($salesData->get($service->id))->sales_count ?? 0;
-                   
                     $service->num_sum_price = optional($salesData->get($service->id))->sum_price ?? 0;
         
                     return $service;
@@ -1089,23 +1130,19 @@ class ReportController extends Controller
         
                 // Calculate totals
                 $totalSold = $services->sum('number_of_sales');
-                $totalPurchased = $services->sum('number_of_purchases');
-                $totalDefects = $services->sum('number_of_defects');
                 $totalAmount = $services->sum('num_sum_price');
         
                 return [
                     'services' => $services,
                     'totalSold' => $totalSold,
-                    'totalPurchased' => $totalPurchased,
-                    'totalDefects' => $totalDefects,
                     'totalAmount' => $totalAmount,
                 ];
             };
         
             // Get service details and totals for each time range
-            $morningData = $getProductDetailsAndTotals($salesMorning);
-            $afternoonData = $getProductDetailsAndTotals($salesAfternoon);
-            $nightData = $getProductDetailsAndTotals($salesNight);
+            $morningData = $getProductDetailsAndTotals($salesMorning, $timeRanges['morning'][0], $timeRanges['morning'][1]);
+            $afternoonData = $getProductDetailsAndTotals($salesAfternoon, $timeRanges['afternoon'][0], $timeRanges['afternoon'][1]);
+            $nightData = $getProductDetailsAndTotals($salesNight, $timeRanges['night'][0], $timeRanges['night'][1]);
         
             // Prepare the data to be passed to the view
             $data = [
@@ -1116,23 +1153,18 @@ class ReportController extends Controller
                 'servicesAfternoon' => $afternoonData['services'],
                 'servicesNight' => $nightData['services'],
                 'totalSoldMorning' => $morningData['totalSold'],
-                'totalPurchasedMorning' => $morningData['totalPurchased'],
-                'totalDefectsMorning' => $morningData['totalDefects'],
                 'totalAmountMorning' => $morningData['totalAmount'],
-
+        
                 'totalSoldAfternoon' => $afternoonData['totalSold'],
-                'totalPurchasedAfternoon' => $afternoonData['totalPurchased'],
-                'totalDefectsAfternoon' => $afternoonData['totalDefects'],
                 'totalAmountAfternoon' => $afternoonData['totalAmount'],
-
+        
                 'totalSoldNight' => $nightData['totalSold'],
-                'totalPurchasedNight' => $nightData['totalPurchased'],
-                'totalDefectsNight' => $nightData['totalDefects'],
                 'totalAmountNight' => $nightData['totalAmount'],
                 'date' => $date,
                 'title' => $title,
             ];
         }
+        
     
         // Return the view with the data
         return view('vendor.report.daily_sales_report')->with($data);

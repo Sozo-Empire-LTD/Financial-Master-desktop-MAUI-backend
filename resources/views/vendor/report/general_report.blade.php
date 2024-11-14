@@ -71,6 +71,7 @@
 
                                     @php
                                         $total = 0;
+                                        $totalserv = 0;
                                         $sales = 0;
                                         $purchase = 0;
                                         $income = 0;
@@ -86,29 +87,31 @@
                                         @php
 
                                             if ($result->id == 1) {
-                                                $total += $result->amount($business_ids, $search['month'], $search['year']);
-                                                $sales += $result->amount($business_ids, $search['month'], $search['year']);
+                                                $total += $result->amountt($business_ids, $search['month'], $search['year']);
+                                                $sales += $result->amountt($business_ids, $search['month'], $search['year']);
                                             }elseif ($result->id == 8) {
-                                                $total += $result->amount($business_ids, $search['month'], $search['year']);
-                                                $service += $result->amount($business_ids, $search['month'], $search['year']);
+                                                $totalserv += $result->amountt($business_ids, $search['month'], $search['year']);
+                                                $service += $result->amountt($business_ids, $search['month'], $search['year']);
                                             }elseif ($result->id == 2) {
-                                                $total -= $result->amount($business_ids, $search['month'], $search['year']);
-                                                $purchase += $result->amount($business_ids, $search['month'], $search['year']);
-                                            } elseif ($result->id == 3) {
-                                                $total -= $result->amount($business_ids, $search['month'], $search['year']);
-                                                $expense += $result->amount($business_ids, $search['month'], $search['year']);
+                                                $total -= $result->amountt($business_ids, $search['month'], $search['year']);
+                                                $purchase += $result->amountt($business_ids, $search['month'], $search['year']);
+                                            } elseif ($result->id === 3) {
+                                                $total -= $result->amountt($business_ids, $search['month'], $search['year']);
+                                                $totalserv -= $result->amountt($business_ids, $search['month'], $search['year']);
+                                                $expense += $result->amountt($business_ids, $search['month'], $search['year']);
                                             } elseif ($result->id == 4) {
-                                                $total += $result->amount($business_ids, $search['month'], $search['year']);
-                                                $income += $result->amount($business_ids, $search['month'], $search['year']);
+                                                $total += $result->amountt($business_ids, $search['month'], $search['year']);
+                                                $totalserv += $result->amountt($business_ids, $search['month'], $search['year']);
+                                                $income += $result->amountt($business_ids, $search['month'], $search['year']);
                                             } elseif ($result->id == 5) {
-                                                $total -= $result->amount($business_ids, $search['month'], $search['year']);
-                                                $defect += $result->amount($business_ids, $search['month'], $search['year']);
+                                                $total -= $result->amountt($business_ids, $search['month'], $search['year']);
+                                                $defect += $result->amountt($business_ids, $search['month'], $search['year']);
                                             } elseif ($result->id == 6) {
-                                                $total += $result->amount($business_ids, $search['month'], $search['year']);
-                                                $transfer_out += $result->amount($business_ids, $search['month'], $search['year']);
+                                               
+                                                $transfer_out += $result->amountt($business_ids, $search['month'], $search['year']);
                                             } elseif ($result->id == 7) {
-                                                $total -= $result->amount($business_ids, $search['month'], $search['year']);
-                                                $transfer_in += $result->amount($business_ids, $search['month'], $search['year']);
+
+                                                $transfer_in += $result->amountt($business_ids, $search['month'], $search['year']);
                                             }
                                         @endphp
 
@@ -121,21 +124,21 @@
                                        
                                        
                                         <tr>
-                                            <td>3</td>
+                                            <td>1</td>
                                             <td>@lang('general.Total Income') </td>
                                             <td class="pull-right">
                                             <b>{{ App\Helpers\CurrencyConverter::convert($income + $sales) }}</b>
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td>4</td>
+                                            <td>2</td>
                                             <td>@lang('general.Total Expense') </td>
                                             <td class="pull-right">
                                             <b>{{ App\Helpers\CurrencyConverter::convert($expense + $purchase) }}</b>
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td>5</td>
+                                            <td>3</td>
                                             <td>@lang('general.Total Defect') </td>
                                             <td class="pull-right">
                                             <b>{{ App\Helpers\CurrencyConverter::convert($defect) }}</b>
@@ -178,11 +181,19 @@
 
 
 
+                                    @if(\App\Business::find(get_b())->isServiceShop())
+                                    <tr>
+                                        <td colspan="2"><b>@lang('general.Net Balance')</b></td>
+                                        <td class="pull-right"><b>{{ App\Helpers\CurrencyConverter::convert($totalserv) }}</b>
+                                        </td>
+                                    </tr>
+                                    @else
                                     <tr>
                                         <td colspan="2"><b>@lang('general.Net Balance')</b></td>
                                         <td class="pull-right"><b>{{ App\Helpers\CurrencyConverter::convert($total) }}</b>
                                         </td>
                                     </tr>
+                                    @endif
                                 </tbody>
                             </table>
                         </div>

@@ -142,6 +142,7 @@
                                     <tr>
                                         <th colspan="3">@lang('general.Final Total Of The Day')</th>
                                         <th>{{ $totalSoldNight + $totalSoldAfternoon + $totalSoldMorning }}</th>
+                                        <th>{{ $totalAmountNight + $totalAmountAfternoon + $totalAmountMorning }}</th>
                                       
                                     </tr>
                                 </tfoot>
@@ -281,6 +282,7 @@
                                         <th>{{ $totalSoldNight + $totalSoldAfternoon + $totalSoldMorning }}</th>
                                         <th>{{ $totalPurchasedNight + $totalPurchasedAfternoon + $totalPurchasedMorning }}</th> 
                                         <th>{{ $totalDefectsNight + $totalDefectsAfternoon + $totalDefectsMorning }}</th>
+                                        <th>{{ $totalAmountNight + $totalAmountAfternoon + $totalAmountMorning }}</th>
                                     </tr>
                                 </tfoot>
             

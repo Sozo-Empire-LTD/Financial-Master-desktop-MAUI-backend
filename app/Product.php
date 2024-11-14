@@ -99,11 +99,12 @@ class Product extends Model
     {
         return $this->hasMany(SalesProduct::class, 'product_id')
             ->join('sales', 'sales_product.sales_id', '=', 'sales.id')
-            ->where('sales.type', '=', 'TRANSFER')
+            ->where('sales.type', '=', "TRANSFER")
             ->whereDate('sales.created_at', '>=', $start)
             ->whereDate('sales.created_at', '<=', $end)
             ->sum('sales_product.quantity');
     }
+
 
     // Transfer in (Purchases) for a product within a date range
     public function transferInDates($start, $end)
@@ -478,7 +479,18 @@ class Product extends Model
 
     public function total_sales_range($start, $end)
     {
-        $sale = DB::select('SELECT sum(quantity*price) as price, sum(quantity) as quantity FROM sales_product where product_id = ' . $this->id . " && Date(created_at) >= '" . $start . "' " . " && Date(created_at) <= '" . $end . "'")[0];
+        $sale = DB::select(
+            'SELECT SUM(sales_product.quantity * sales_product.price) AS price, 
+                    SUM(sales_product.quantity) AS quantity 
+             FROM sales_product 
+             JOIN sales ON sales.id = sales_product.sales_id 
+             WHERE sales_product.product_id = ? 
+               AND Date(sales_product.created_at) >= ? 
+               AND Date(sales_product.created_at) <= ? 
+               AND sales.status = "Paid"',
+            [$this->id, $start, $end]
+        )[0];
+        
         $sale->price = $sale->price == null ? 0 : $sale->price;
         $sale->quantity = $sale->quantity == null ? 0 : $sale->quantity;
 

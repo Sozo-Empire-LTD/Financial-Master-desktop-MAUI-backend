@@ -68,51 +68,41 @@ class SearchController extends Controller
     public function salesProducts(Request $request)
     {
         $param = $request->param;
-        if ($request->type && $request->type == 'qr') {
-            $data = Product::with([
+        $query = Product::where('shop_id', get_b())
+            ->with([
                 'promotions',
                 'purchase' => function ($query) {
-                    $query->orderBy('created_at', 'desc');
+                    $query->orderBy('created_at', 'desc')->limit(1); // Fetch only the latest purchase
                 },
-                'unit', // Include the unit relationship
-            ])->where(function ($query) use ($param) {
+                'unit',
+            ]);
+    
+        if ($request->type && $request->type == 'qr') {
+            // Perform strict search for 'qr' type
+            $query->where(function ($query) use ($param) {
                 $query->where('code', $param)
                     ->orWhere('name', $param)
                     ->orWhere('description', $param);
-            })->where('shop_id', get_b())->get();
-
-            if ($data->isEmpty()) {
-                $data = Product::with([
-                    'promotions',
-                    'purchase' => function ($query) {
-                        $query->orderBy('created_at', 'desc');
-                    },
-                    'unit', // Include the unit relationship
-                ])->where('name', $param)
-                    ->where('shop_id', get_b())
-                    ->get();
-            }
+            });
         } else {
-            $data = Product::with([
-                'promotions',
-                'purchase' => function ($query) {
-                    $query->orderBy('created_at', 'desc');
-                },
-                'unit', // Include the unit relationship
-            ])->where(function ($query) use ($param) {
+            // Perform partial search for non-qr types
+            $query->where(function ($query) use ($param) {
                 $query->where('code', $param)
                     ->orWhere('name', 'like', '%' . $param . '%')
                     ->orWhere('description', 'like', '%' . $param . '%');
-            })->where('shop_id', get_b())
-                ->get();
+            });
         }
-
+    
+        $data = $query->get();
+    
+        // Return the result
         return response()->json([
             'success' => '200',
             'data' => Sales::collection($data),
             'query' => $param,
         ]);
     }
+    
 
     public function services(Request $request)
     {

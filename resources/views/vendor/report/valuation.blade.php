@@ -13,44 +13,46 @@
                             $totalz = getValuationTotals($businessIds); 
                         @endphp
                
-                    <div class="row" style="display:flex; flex-direction:row;">
-                        <div class="col-md-6 col-xl-12">
-                                <div class="widget-rounded-circle card-box">
-                                    <div class="row">
-                                        <div class="col-6">
-                                            <div class="avatar-lg rounded-circle bg-soft-success border-success border">
-                                                <i class="{{\App\Helpers\CurrencyConverter::getCurrencyIcon($busin->business_currency)}} font-22 avatar-title text-success"></i>
-                                            </div>
-                                        </div>
-                                        <div class="col-6">
-                                            <div class="text-right">
-                                                <h3 class="text-dark mt-1">{{$currencyCode}} <span data-plugin="counterup">{{ round($totalz['valuation_cost'], 2) }}</span></h3>
-                                                <p class="text-muted mb-1 text-truncate">Total Valuation By Cost Price</p>
-                                            </div>
-                                        </div>
-                                    </div> <!-- end row-->
-                                </div> <!-- end widget-rounded-circle-->
-                            </div> <!-- end col-->
-                        </div>
-                        <div class="col-md-6 col-xl-12">
-                                <div class="widget-rounded-circle card-box">
-                                    <div class="row">
-                                        <div class="col-6">
-                                            <div class="avatar-lg rounded-circle bg-soft-success border-success border">
-                                                <i class="{{\App\Helpers\CurrencyConverter::getCurrencyIcon($busin->business_currency)}} font-22 avatar-title text-success"></i>
-                                            </div>
-                                        </div>
-                                        <div class="col-6">
-                                            <div class="text-right">
-                                                <h3 class="text-dark mt-1">{{$currencyCode}} <span data-plugin="counterup">{{ round($totalz['valuation_selling'], 2) }}</span></h3>
-                                                <p class="text-muted mb-1 text-truncate">Total Valuation By Selling Price</p>
-                                            </div>
-                                        </div>
-                                    </div> <!-- end row-->
-                                </div> <!-- end widget-rounded-circle-->
-                            </div> <!-- end col-->
-                        </div>
-                    </div>
+                        <div class="row d-flex">
+
+<div class="col-md-6">
+    <div class="widget-rounded-circle card-box">
+        <div class="row">
+            <div class="col-6">
+                <div class="avatar-lg rounded-circle bg-soft-success border-success border">
+                    <i class="{{\App\Helpers\CurrencyConverter::getCurrencyIcon($busin->business_currency)}} font-22 avatar-title text-success"></i>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="text-right">
+                    <h3 class="text-dark mt-1">{{$currencyCode}} <span data-plugin="counterup">{{ round($totalz['valuation_cost'], 2) }}</span></h3>
+                    <p class="text-muted mb-1 text-truncate">Total Valuation By Cost Price</p>
+                </div>
+            </div>
+        </div> <!-- end row-->
+    </div> <!-- end widget-rounded-circle-->
+</div> <!-- end col-->
+
+<div class="col-md-6">
+    <div class="widget-rounded-circle card-box">
+        <div class="row">
+            <div class="col-6">
+                <div class="avatar-lg rounded-circle bg-soft-success border-success border">
+                    <i class="{{\App\Helpers\CurrencyConverter::getCurrencyIcon($busin->business_currency)}} font-22 avatar-title text-success"></i>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="text-right">
+                    <h3 class="text-dark mt-1">{{$currencyCode}} <span data-plugin="counterup">{{ round($totalz['valuation_selling'], 2) }}</span></h3>
+                    <p class="text-muted mb-1 text-truncate">Total Valuation By Selling Price</p>
+                </div>
+            </div>
+        </div> <!-- end row-->
+    </div> <!-- end widget-rounded-circle-->
+</div> <!-- end col-->
+
+</div> <!-- end row -->
+
             
                     <div class="row mb-2">
                         <div class="col-lg-6">
