@@ -71,18 +71,18 @@
 
                             <div class="row">
                                 <!-- Search Query Input -->
-                                <div class="col-md-5 mt-3 mt-md-0">
+                                <div class="col-md-7 mt-3 mt-md-0">
                                     <input type="text" name="q" value="{{ $search['q'] ?? '' }}"
                                            class="form-control m-3" placeholder="@lang('general.Type here to search')...">
                                 </div>
 
                                 <!-- Sort Selection -->
-                                <div class="col-md-4 mt-3 mr-md-3 mt-md-0">
+                                <!-- <div class="col-md-4 mt-3 mr-md-3 mt-md-0">
                                     <select class="selectpicker show-tick border border-4 m-3 rounded" data-style="btn-white text-dark" name="sort">
                                         <option value="all" {{ $search['sort'] === 'all' ? 'selected' : '' }}>@lang('general.Name')</option>
                                         <option value="price" {{ $search['sort'] === 'price' ? 'selected' : '' }}>@lang('general.Price')</option>
                                     </select>
-                                </div>
+                                </div> -->
 
                                 <!-- Filter Button -->
                                 <div class="col-md-2 text-right d-flex align-items-end">

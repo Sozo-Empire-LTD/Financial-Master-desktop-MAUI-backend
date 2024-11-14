@@ -29,7 +29,7 @@ class DashboardController extends Controller
         $data['business'] = $business;
         $data['title'] = 'Dashboard';
 
-        $data['value1'] = CurrencyConverter::convert($this->net_income(Carbon::now()->subDay()->format('d/m/Y')) + $this->net_sales2(Carbon::now()));
+        $data['value1'] = CurrencyConverter::convert($this->net_income(Carbon::now()->subDay()->format('d/m/Y')) + $this->net_sales3(Carbon::now()->subDay()->format('d/m/Y')));
 
         $data['value2'] = CurrencyConverter::convert($this->net_income($mostRecentDay->format('d/m/Y')) +
         $this->net_sales3($mostRecentDay->format('d/m/Y')));
@@ -90,12 +90,15 @@ class DashboardController extends Controller
                 ->where('updated_at', '>=', Carbon::createFromFormat('d/m/Y', $date))
                 ->where('updated_at', '<=', Carbon::createFromFormat('d/m/Y', $now)->addDay()->format('Y-m-d'))
                 ->get();
+           
 
             $total = 0;
 
+       
             foreach ($incomes as $income) {
                 $total += $income->amount;
             }
+           
 
             // Convert total to the business currency using CurrencyConverter
             $businessCurrency = $business->business_currency;
@@ -129,7 +132,8 @@ class DashboardController extends Controller
         if ($business) {
             $sales = $business->sales()->selectRaw('COALESCE(sum(amount),0) total')->whereIn('type', ['NORMAL', 'SERVICE'])->
                 whereDate('created_at', '>=', Carbon::createFromFormat('d/m/Y', $date))->
-                whereDate('created_at', '<=', Carbon::createFromFormat('d/m/Y', $now)->addDay()->format('Y-m-d'))
+                whereDate('created_at', '<=', Carbon::createFromFormat('d/m/Y', $now)->addDay()->format('Y-m-d'))->
+                where('status', "Paid")
                 ->get();
 
             return $sales->first()->total;
@@ -138,17 +142,5 @@ class DashboardController extends Controller
         }
     }
 
-    public function net_sales2($date)
-    {
-        Log::debug($date);
-        $business = Business::find(get_b());
-        if ($business) {
-            $sales = $business->sales()->selectRaw('COALESCE(sum(amount),0) total')->whereIn('type', ['NORMAL', 'SERVICE'])
-            ->whereDate('created_at', $date)->get();
-
-            return $sales->first()->total;
-        } else {
-            return 0;
-        }
-    }
+    
 }

@@ -53,11 +53,10 @@ class ServiceController extends Controller
     {
         $search = $this->search;
     
-       
-    
+        // Start by defining the query for services
         $filteredServicesQuery = Service::where('business_id', get_b());
-
     
+        // Pagination: Set the 'limit' value from request or default to session
         if ($request->get('limit')) {
             $search['limit'] = $request->get('limit');
             Session::put('per_page', $request->limit);
@@ -65,23 +64,42 @@ class ServiceController extends Controller
             $search['limit'] = Session::get('per_page', 10); // Default to 10 if not set
         }
     
-        $categories = Category::whereIn('id', Service::where('business_id', get_b())
-            ->pluck('category_id')
-            ->unique()
-        )->pluck('name');
-    
-        if ($request->has('category')) {
-            $search['category'] = $request->get('category');
-            $filteredServicesQuery->whereHas('category', function ($query) use ($search) {
-                $query->where('name', $search['category']);
+        // Handle the search query for general filtering by name or other attributes
+        if ($request->get('q')) {
+            $search['q'] = $request->get('q');
+            $filteredServicesQuery->where(function ($query) use ($search) {
+                $query->where('services.name', 'like', '%' . $search['q'] . '%');
             });
         }
-
+    
+        // Sorting: Check if a sort parameter is present
+        if ($request->has('sort')) {
+            $search['sort'] = $request->get('sort');
+            switch ($search['sort']) {
+                case 'price':
+                    // Modify the query for sorting by price (ascending or descending)
+                    $filteredServicesQuery->orderBy('services.cost');
+                    break;
+    
+                // Add more sorting cases as needed (e.g., by name, rating, etc.)
+                default:
+                    // Default sorting (by name or whatever is the default)
+                    $filteredServicesQuery->orderBy('services.name');
+                    break;
+            }
+        } else {
+            // If no sort is set, default to ordering by service name
+            $filteredServicesQuery->orderBy('services.name');
+        }
+    
+        // Retrieve the paginated results
         $data['title'] = 'Services';
         $data['services'] = $filteredServicesQuery->paginate($search['limit']);
         $data['search'] = $search;
+    
         return view('vendor.shop.service.index')->with($data);
     }
+    
 
     public function serviceSales(Request $request)
     {

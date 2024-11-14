@@ -31,7 +31,7 @@ class TransactionType extends Model
     //     return $total;
     // }
 
-    public function amount($business, $month = null, $year = null)
+    public function amountt($business, $month = null, $year = null)
     {
         Log::debug('Business IDs:', $business);
 

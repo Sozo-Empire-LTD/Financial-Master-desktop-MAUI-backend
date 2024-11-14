@@ -125,7 +125,8 @@
                                         $defect->quantity += $defectW->quantity;
                                         $defect->price += $defectW->price;
 
-                                        $profit += getProfit2($date, $productForLoop);
+                                        // $profit += getProfit2($date, $productForLoop);
+                                        $profit += $sales->price - ($purchase->price + $defect->price) ;
                                         $totalPQuantity += $productForLoop->C_quantityDated($date);
                                     }
 
@@ -162,9 +163,7 @@
                                             <td>{{ round(App\Helpers\CurrencyConverter::convert($profit), 2) }}</td>
                                             <td>{{ round(App\Helpers\CurrencyConverter::convert($loss), 2) }}</td>
                                         </tr>
-                                    @endif
-
-                                    @if ($sales->quantity > 0)
+                                  
                                         <?php
                                         $totalQuantity += $totalPQuantity;
                                         $totalQuantitySoled += $sales->quantity;
