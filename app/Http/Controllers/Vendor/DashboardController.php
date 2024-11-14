@@ -29,7 +29,7 @@ class DashboardController extends Controller
         $data['business'] = $business;
         $data['title'] = 'Dashboard';
 
-        $data['value1'] = CurrencyConverter::convert($this->net_income(Carbon::now()->subDay()->format('d/m/Y')) + $this->net_sales3(Carbon::now()->subDay()->format('d/m/Y')));
+        $data['value1'] = CurrencyConverter::convert($this->net_income(Carbon::now()->format('d/m/Y')) + $this->net_sales3(Carbon::now()->format('d/m/Y')));
 
         $data['value2'] = CurrencyConverter::convert($this->net_income($mostRecentDay->format('d/m/Y')) +
         $this->net_sales3($mostRecentDay->format('d/m/Y')));
