@@ -27,6 +27,7 @@ use App\Transactions;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
 use App\Mail\ProformaEmail;
+use App\Mail\InvoiceEmail;
 use Illuminate\Support\Facades\Mail;
 
 
@@ -932,10 +933,13 @@ class ServiceController extends Controller
             ];
             Transactions::create($transaction);
 
+            $business = Business::find(get_b());
+
             if ($sale->client_email) {
                 $dataz = [
                     'sales' => $sale,
                     'email' => $sale->client_email, // Ensure you have the client's email
+                    'business' => $business,
                 ];
     
                 
@@ -1076,11 +1080,13 @@ class ServiceController extends Controller
     public function sendProformaEmail($slug)
     {
         $sales = Sales::whereSlug($slug)->first(); // Fetch the sales data
+        $business = Business::find(get_b());
 
         if ($sales && $sales->client_email) {
             $data = [
                 'sales' => $sales,
                 'email' => $sales->client_email, // Ensure you have the client's email
+                'business' => $business,
             ];
 
             
@@ -1088,6 +1094,28 @@ class ServiceController extends Controller
             Mail::to($data['email'])->send(new ProformaEmail($data));
             
             return back()->with('success', 'Proforma invoice sent successfully!');
+        }
+
+        return back()->with('error', 'Email for Sale not found.');
+    }
+
+    public function sendInvoiceEmail($slug)
+    {
+        $sales = Sales::whereSlug($slug)->first(); // Fetch the sales data
+        $business = Business::find(get_b());
+
+        if ($sales && $sales->client_email) {
+            $data = [
+                'sales' => $sales,
+                'email' => $sales->client_email, // Ensure you have the client's email
+                'business' => $business,
+            ];
+
+            
+
+            Mail::to($data['email'])->send(new InvoiceEmail($data));
+            
+            return back()->with('success', 'invoice sent successfully!');
         }
 
         return back()->with('error', 'Email for Sale not found.');

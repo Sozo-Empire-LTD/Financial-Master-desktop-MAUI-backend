@@ -81,15 +81,15 @@
                                 <textarea class="form-control" name="about" id="example-textarea" rows="7">{{old('about', $org->about)}}</textarea>
                             </div>
                             <div class="row mt-3">
-                                <div class="col-md-6 text-center">
+                                <div class="col-md-4 text-center">
                                     <div class="mt-3">
-                                        <img class="d-flex align-self-center mr-3 rounded-circle" src="{{route('image.render',$org->logo)}}" onerror="this.onerror=null; this.src='{{ url('/assets') }}/images/avatar.png'"  height="150">
+                                        <img class="d-flex align-self-center mr-1 rounded-circle" src="{{route('image.render',$org->logo)}}" onerror="this.onerror=null; this.src='{{ url('/assets') }}/images/avatar.png'"  height="150">
                                     </div>
                                 </div>
 
                                 <div class="col-md-6">
-                                    <input type="file" name="image_logo" class="dropify" data-max-file-size="1M" />
-                                    <p class="text-muted text-center mt-2 mb-0">Upload Invoice Logo - 738 × 548 </p>
+                                <input type="file" name="image" class="dropify" data-max-file-size="1M" />
+                                <p class="text-muted text-center mt-2 mb-0">LOGO Max File size: 1M</p>
                                 </div>
                               
 
@@ -100,8 +100,10 @@
 
                         </div>
                         <div class="col-md-6">
-                                    <input type="file" name="image" class="dropify" data-max-file-size="1M" />
-                                    <p class="text-muted text-center mt-2 mb-0">Max File size: 1M</p>
+                                    
+
+                                    <input type="file" name="image_logo" class="dropify" data-max-file-size="1M" />
+                                    <p class="text-muted text-center mt-2 mb-0">Upload Invoice Logo - 738 × 548 </p>
                                 </div>
 
                         <div class="col-md-12 text-center">

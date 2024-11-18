@@ -72,6 +72,11 @@ class Service extends Model
 
     public function sales()
     {
-        return $this->hasMany(SalesService::class); // Adjust the class name based on your SalesService model
+        return $this->hasMany(SalesService::class)
+                    ->whereHas('sale', function ($query) {
+                        $query->where('status', 'Paid');
+                    });
     }
+
+    
 }

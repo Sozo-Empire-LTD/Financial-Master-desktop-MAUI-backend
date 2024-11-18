@@ -81,19 +81,39 @@
                             </div>
                         </div>
                         <div class="form-group m-2">
-                            <label for="example-select">Select Category</label>
-                            <select class="selectpicker form-control show-tick border border-4 rounded"
-                                data-style="btn-white text-dark" data-width="100%" name="type" id="example-select">
-                                <option value="expense" {{ request('type', 'expense') == 'expense' ? 'selected' : '' }}>
-                                    @lang('vendor/shop/purchase/index.Expenses Category Report')</option>
-                                <option value="income" {{ request('type', 'income') == 'income' ? 'selected' : '' }}>
-                                    @lang('vendor/shop/purchase/index.Income Category Report')</option>
-                                @if(\App\Business::find(get_b())->isServiceShop())
-                                <option value="service" {{ request('type', 'service') == 'service' ? 'selected' : '' }}>
-                                    @lang('vendor/shop/purchase/index.Service Category Report')</option>
-                                @endif
-                            </select>
-                        </div>
+                                <label for="category-select">Select Category Type</label>
+                                <select class="selectpicker form-control show-tick border border-4 rounded"
+                                    data-style="btn-white text-dark" data-width="100%" name="type" id="category-select">
+                                    <option value="expense" {{ request('type', 'expense') == 'expense' ? 'selected' : '' }}>
+                                        @lang('vendor/shop/purchase/index.Expenses Category Report')</option>
+                                    <option value="income" {{ request('type', 'income') == 'income' ? 'selected' : '' }}>
+                                        @lang('vendor/shop/purchase/index.Income Category Report')</option>
+                                    <option value="location" {{ request('type', 'location') == 'location' ? 'selected' : '' }}>
+                                        @lang('vendor/shop/purchase/index.Location Category Report')</option>
+                                    
+                                    @if(\App\Business::find(get_b())->isShop())
+                                        <option value="product" {{ request('type', 'product') == 'product' ? 'selected' : '' }}>
+                                            @lang('vendor/shop/purchase/index.Product Category Report')</option>
+                                    @endif
+
+                                    @if(\App\Business::find(get_b())->isServiceShop())
+                                        <option value="service" {{ request('type', 'service') == 'service' ? 'selected' : '' }}>
+                                            @lang('vendor/shop/purchase/index.Service Category Report')</option>
+                                    @endif
+                                </select>
+                            </div>
+
+                            <div class="form-group m-2">
+                                <label for="category-type-select">Select Category</label>
+                                <select class="selectpicker form-control show-tick border border-4 rounded"
+                                    data-style="btn-white text-dark" data-width="100%" name="category_type" id="category-type-select">
+                                    <option value="normal" {{ request('category_type', 'normal') == 'normal' ? 'selected' : '' }}>
+                                        @lang('vendor/shop/purchase/index.Normal Category')</option>
+                                    <option value="parent" {{ request('category_type', 'parent') == 'parent' ? 'selected' : '' }}>
+                                        @lang('vendor/shop/purchase/index.Parent Category')</option>
+                                </select>
+                            </div>
+
 
                         <div class="form-row">
                             <div class="form-group col-md-12">
