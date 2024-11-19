@@ -230,11 +230,27 @@ class StockController extends Controller
                 $totals['sold'] += $salesQuantity;
                 $totals['purchased'] += $purchasesQuantity;
                 $totals['defected'] += $defectsQuantity;
-                $totals['profit'] += ($sp - $cp) * $salesQuantity;
-                $totals['loss'] += $cp * $defectsQuantity;
+            
+                // Calculate profit
+                $profit = (($sp - $cp) * $salesQuantity) - ($cp * $defectsQuantity);
+                
+                // If profit is negative, store it in loss
+                if ($profit > 0) {
+                   
+                    $totals['profit'] += abs($profit); // Store the profit
+                    $totals['loss'] += 0;
+                } else {
+                    $totals['loss'] += abs($profit); // Store the absolute value of the loss
+                    $totals['profit'] += 0;
+                }
+            
+               
+            
+                // Transfer quantities
                 $totals['transfer_in'] += $transferInQuantity;
                 $totals['transfer_out'] += $transferOutQuantity;
             }
+            
     
             // Attach calculated data to each product
             $product->average_cp = $cp;
@@ -247,8 +263,16 @@ class StockController extends Controller
             $product->valuation_selling = $sp * $quantity;
             $product->transferIn = $transferInQuantity;
             $product->transferOut = $transferOutQuantity;
-            $product->profit = ($sp - $cp) * $salesQuantity;
-            $product->loss = $cp * $defectsQuantity;
+
+            $profit = ((($sp - $cp) * $salesQuantity)-($cp * $defectsQuantity));
+            if ($profit > 0) {
+                $product->profit = abs($profit);
+                $product->loss = 0;
+            } else{
+                $product->profit = 0;
+                $product->loss = abs($profit);
+            }
+            
         }
     
         // Pass processed products and totals to the view

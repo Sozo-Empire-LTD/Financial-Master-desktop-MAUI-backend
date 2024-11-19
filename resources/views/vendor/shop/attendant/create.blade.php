@@ -227,9 +227,11 @@
         var isFormSubmitted = false;
 
         $(document).ready(function() {
+             topProducts();
+            generateSubmissionToken();
             $('[data-toggle="tooltip"]').tooltip();
             deleteAllItems();
-            generateSubmissionToken();
+           
 
             $('#deleteAll').on('click', function() {
                 deleteAllItems();
