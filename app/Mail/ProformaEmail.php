@@ -19,9 +19,25 @@ class ProformaEmail extends Mailable
 
     public function build()
     {
-        return $this->markdown('email.proformainvoice') // Change this to your actual view path
-            ->with('sales', $this->data['sales']) // Make sure to pass the sales variable
-            ->subject('Proforma Invoice')
-            ->to($this->data['email']);
+        $email = $this->view('email.proformainvoice') // Use a Blade or HTML view
+            ->with([
+                'sales' => $this->data['sales'],
+                'business' => $this->data['business'],
+            ]) // Pass necessary variables
+            ->subject('Proforma Invoice');
+
+        // Embed the business logo if it exists
+        if (!empty($this->data['business']->image_logo)) {
+            $logoPath = storage_path('app/files/' . $this->data['business']->image_logo);
+
+            if (file_exists($logoPath)) {
+                $email->withSwiftMessage(function ($message) use ($logoPath) {
+                    $imageCid = $message->embed(\Swift_Image::fromPath($logoPath)); // Embed image with SwiftMailer
+                    $this->data['logoCid'] = $imageCid; // Store the CID to pass it to the view
+                });
+            }
+        }
+
+        return $email;
     }
 }

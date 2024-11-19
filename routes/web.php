@@ -393,6 +393,7 @@ Route::group(['middleware' => [
     Route::get('/sales/proforma-invoice/{slug}', [ServiceController::class, 'proformaInvoice'])->name('user.shop.sales.proforma');
     Route::get('/sales/service-invoice/{slug}', [ServiceController::class, 'servInvoice'])->name('user.shop.sales.servinvoice');
     Route::post('/send-proforma-email/{slug}', [ServiceController::class, 'sendProformaEmail'])->name('send.proforma.email');
+    Route::post('/send-invoice-email/{slug}', [ServiceController::class, 'sendInvoiceEmail'])->name('send.finalinv.email');
     Route::put('/serviceupdate/{slug}', [SalesController::class, 'updateserv'])->name('user.shop.sales.updateserv');
     Route::patch('/sales/{slug}/update-invoice-header', [ServiceController::class, 'updateInvoiceHeader'])->name('sales.updateInvoiceHeader');
     

@@ -22,9 +22,8 @@ class Category extends Model
 
     protected $with = ['parent'];
 
-    public function products()
-    {
-        return $this->hasMany(Product::class, 'category_id');
+    public function products() {
+        return $this->hasMany(Product::class);
     }
 
     public function expenses()
@@ -36,6 +35,7 @@ class Category extends Model
     {
         return $this->hasMany(Service::class, 'category_id');
     }
+    
     
 
 
@@ -63,21 +63,29 @@ class Category extends Model
     public function amount($type, $from, $to)
     {
         $total = 0;
-        if ($type == 'income') {
+        if ($type === 'income') {
             foreach ($this->incomes()->where('created_at', '>=', Carbon::make($from)->format('Y-m-d'))
-                ->where('updated_at', '<=', Carbon::make($to)->format('Y-m-d'))->get() as $i) {
+            ->where('created_at', '<=', Carbon::make($to)->format('Y-m-d'))
+                ->get() as $i) {
                 $total += $i->amount;
             }
         } elseif ($type == 'service') {
             foreach ($this->services as $service) {
                 foreach ($service->salesService()->where('created_at', '>=', Carbon::make($from)->format('Y-m-d'))
-                    ->where('updated_at', '<=', Carbon::make($to)->format('Y-m-d'))->get() as $sale) {
+                    ->where('created_at', '<=', Carbon::make($to)->format('Y-m-d'))->get() as $sale) {
+                    $total += $sale->price;
+                }
+            }
+        }elseif ($type == 'product') {
+            foreach ($this->products as $product) {
+                foreach ($product->salesfr()->where('created_at', '>=', Carbon::make($from)->format('Y-m-d'))
+                    ->where('created_at', '<=', Carbon::make($to)->format('Y-m-d'))->get() as $sale) {
                     $total += $sale->price;
                 }
             }
         } else {
             foreach ($this->expenses()->where('created_at', '>=', Carbon::make($from)->format('Y-m-d'))
-                ->where('updated_at', '<=', Carbon::make($to)->format('Y-m-d'))->get() as $e) {
+                ->where('created_at', '<=', Carbon::make($to)->format('Y-m-d'))->get() as $e) {
                 $total += $e->amount;
             }
         }

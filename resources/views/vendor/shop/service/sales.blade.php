@@ -54,8 +54,8 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="collapse {{ $search['q'] || isset($search['agent_name']) ? 'show' : '' }}" id="collapseFilter">
-                            <form action="{{ route('user.shop.sales.index') }}">
+                        <div class="collapse {{ $search['q'] || $setto || $setfrom || isset($search['agent_name']) ? 'show' : '' }}" id="collapseFilter">
+                            <form action="{{ url('/pos/services/service_sales') }}">
                                 <input type="hidden" name="limit" value="{{ $search['limit'] }}">
                                 <div class="row mt-3">
                                     <div class="col-md-3">

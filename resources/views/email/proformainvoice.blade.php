@@ -9,7 +9,7 @@
             width: 210mm;
             height: 297mm;
             margin: 0 auto;
-            padding: 20mm;
+           
             border: 1px solid #000;
             background-color: #fff;
             color: black;
@@ -44,13 +44,16 @@
             @endphp
 
             <!-- Left-aligned image -->
-             <div style="width: 80%">
-            <img class="d-flex" style="width: 15vw; height: auto; margin-right: 20px;" 
-                        src="{{ $business->image_logo ? route('image.render', $business->image_logo) : asset('images/placeholder.png') }}"
-                        alt="Logo">
-            </div>
+             @if ($business->image_logo)
+                <div>
+
+                <img src="{{ $message->embed(storage_path('app/files/' . $business->image_logo)) }}" alt="Business Logo" style="width: 100%;">
+
+                </div>
+            @else
             <!-- Right-aligned business details -->
-            <div style="text-align: left;  justify-item: end;">
+            <div style="width: 50vw;"></div>
+            <div style="margin-top: 15mm; margin-right: 15mm; text-align: left;  justify-item: end;">
                 <h5>{{ $business->name }}</h5>
                 @if($business->state || $business->town || $business->country)
                     <h5>{{ $business->state }}, {{ $business->town }}, {{ $business->country }}</h5>
@@ -70,15 +73,16 @@
                 <h5>Email: {{ $business->email }}</h5>
                 <h5>{{ $business->phone }} @if($business->phone2) / {{ $business->phone2 }} @endif</h5>
             </div>
+            @endif
         </div>
 
         <!-- Invoice Banner -->
-        <div style="background-color: #3373C4; color: black;  margin-top: 20px; text-align: center; font-size: 24px; font-weight: bold;">
-            <p >PROFORMA INVOICE</p>
+        <div style=" margin-left: 15mm; margin-right:  15mm; text-align: center; background-color: #3373C4; color: black;  margin-top: 20px;  font-weight: bold;">
+            <h3 style="text-align: center;">PROFORMA INVOICE</h3>
         </div>
 
         <!-- Invoice Header (Dynamic or Default) -->
-        <div style="padding-top: 10px;">
+        <div style="margin-left: 15mm; margin-right:  15mm; padding-top: 10px;">
             <p style="text-align: right; padding-right: 20px;">Date: {{ \Carbon\Carbon::parse($sales->created_at)->format('jS F Y') }}</p>
             <h5>To: <br/><br/> {{ $sales->client_name }}, {{ $sales->client_email ?? '' }} </h5>
             <br/>

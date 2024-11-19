@@ -61,6 +61,15 @@ class Product extends Model
             ->where('sales.status', '<>', 'Denied')
             ->sum('sales_product.quantity');
     }
+    public function salesfr()
+    {
+        return $this->hasMany(SalesProduct::class)
+                    ->whereHas('sale', function ($query) {
+                        $query->where('status', 'Paid');
+                    });
+    }
+    
+
 
     public function purchases()
     {
