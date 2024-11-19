@@ -26,6 +26,7 @@ class Sales extends Model
     {
         return $this->belongsToMany(Service::class, 'sales_service', 'sales_id', 'service_id');
     }
+    
 
     public function salesProduct()
     {
