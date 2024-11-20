@@ -3,10 +3,13 @@
     <link href="{{ url('/assets') }}/libs/custombox/custombox.min.css" rel="stylesheet">
     
 @endsection
+
 @section('section')
     <x-bread-crump stitle="Products" route="user.shop.products.index" :title="$title" />
 
     <div class="row">
+        
+        
         <div class="col-12">
             <div class="card-box">
                 <div class="filter">
@@ -33,6 +36,8 @@
                                 </div>
                             </div>
                         </div>
+                       
+
 
                         <div class="d-flex flex-nowrap align-items-center">
                             <small class="mx-2 d-none d-lg-flex">@lang('general.page') {{ $products->currentPage() }} of
@@ -86,6 +91,7 @@
                                             {{ isset($search['sort']) && $search['sort'] === 'price' ? 'selected' : '' }}>
                                             @lang('general.Price')</option>
                                     </select>
+                                    
                                 </div>
 
 

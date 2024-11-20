@@ -418,6 +418,9 @@ Route::group(['middleware' => [
         Route::get('report/stock_range', 'stock_range')->name('user.shop.stock_range');
     });
 
+    Route::post('/update-shifts', [ReportController::class, 'updateShifts'])->name('shifts.update');
+
+
     // End of Middleware
 
 });

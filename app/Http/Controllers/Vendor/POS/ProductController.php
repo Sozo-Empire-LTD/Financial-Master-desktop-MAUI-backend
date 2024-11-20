@@ -251,21 +251,23 @@ class ProductController extends Controller
                         $request->session()->flash('error', __('code.Max Product Exceeded'));
                         return redirect()->back()->withInput();
                     }
+
+                    $skippedProducts = []; // Array to store skipped products
+
     
                     foreach ($collection[0] as $product) {
                         $price = $product['cost_price'] ?? $product['price'];
     
                         // Check for duplicate product name
                         $existingProduct = Product::where('name', $product['name'])
-                            ->where('shop_id', get_b())
-                            ->first();
-    
-                        if ($existingProduct) {
-                            // Log the error and skip this product
-                            Log::error("Product '{$product['name']}' already exists. Skipping...");
-                            continue;
-                        }
-    
+                                ->where('shop_id', get_b())
+                                ->first();
+                        
+                            if ($existingProduct) {
+                                $skippedProducts[] = $product['name']; // Add the skipped product name to the array
+                                continue; // Skip to the next product
+                            }
+        
                         $date = new DateTime();
                         $slug = Hash::make($product['name'] . $date->format('Y-m-d H:i:s'));
     
@@ -318,9 +320,19 @@ class ProductController extends Controller
                             ]);
                         }
                     }
+                                        // After the loop or at the end of processing
+                   
     
                     DB::commit();
-                    $request->session()->flash('success', 'Products imported successfully!');
+                    if (!empty($skippedProducts)) {
+                        $skippedProductsList = implode(', ', $skippedProducts); // Convert array to a comma-separated string
+                        session()->flash('error', "The following products already exist and were skipped: {$skippedProductsList}");
+                        
+                    } else {
+                        $request->session()->flash('success', 'Products imported successfully!');
+                    }
+                    
+                   
                     return redirect()->to(route('user.shop.products.index'));
                 } else {
                     $request->session()->flash('error', 'Invalid File Extension.');
