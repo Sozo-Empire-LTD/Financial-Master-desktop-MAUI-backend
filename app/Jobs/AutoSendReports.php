@@ -107,8 +107,19 @@ class AutoSendReports implements ShouldQueue
             $pdfPaths[] = $this->generateGeneralReport($search);
         }
 
-        // Send all PDFs in one email
-        Mail::to($this->business->email)->send(new SalesReportMail($this->business, $pdfPaths));
+        try {
+            // Send all PDFs in one email
+            Mail::to($this->business->email)->send(new SalesReportMail($this->business, $pdfPaths));
+        } catch (\Exception $e) {
+            // Log the error for debugging purposes
+            \Log::error('Reports email sending failed: ' . $e->getMessage());
+        
+            // You can flash an error message to the session or log it as needed
+            session()->flash('error', 'Reports email not sent. Check Internet connection.');
+        }
+        
+        
+        
 
         // Update the last sent time
         ScheduledReport::updateOrCreate(

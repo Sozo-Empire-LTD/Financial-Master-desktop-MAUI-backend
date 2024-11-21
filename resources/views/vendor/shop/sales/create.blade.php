@@ -571,7 +571,8 @@
                 item = customers[i];
                 html += "<tr>" +
                     "<td class='first-col'>" + item.name + "</td>" +
-                    "<td class='first-col'>" + item.percentage + "</td>" +
+                   "<td class='first-col'>" + (item.percentage ?? 0) + "</td>" +
+
                     "<td class='first-col'>" + item.company + "</td>" +
                     '<td>' +
                     '<span onclick=setCustomer(item) class="btn btn-sm btn-primary rounded-circle"><i class="mdi mdi-check"></i></span>' +

@@ -322,9 +322,11 @@ class ReportController extends Controller
         
 
       
+        $selectedDayNumeric = Business::getSelectedDayNumeric();
+        $carbonStartOfWeek = Carbon::now()->startOfWeek($selectedDayNumeric);
         $now = Carbon::now()->addDay()->toDateString();
         $data['value1'] = $this->net_sales2(Carbon::now());
-        $data['value2'] = $this->net_sales3(Carbon::now()->endOfWeek()->subWeek()->toDateString(), $now);
+        $data['value2'] = $this->net_sales3($carbonStartOfWeek, $now);
         $data['value3'] = $this->net_sales3(Carbon::now()->startOfMonth()->toDateString(), $now);
         $data['busdat'] = $data['business'];
     
@@ -354,11 +356,13 @@ class ReportController extends Controller
     
         // Define various conversion values
         $now = Carbon::now()->addDay()->toDateString();
+        $carbonStartOfWeek = Carbon::now()->startOfWeek(Business::getSelectedDayNumeric());
         $data['value1'] = CurrencyConverter::convert($this->net_transfer_in2(Carbon::now()));
-        $data['value2'] = CurrencyConverter::convert($this->net_transfer_in1(Carbon::now()->endOfWeek()->subWeek()->toDateString(), $now));
+        $data['value2'] = CurrencyConverter::convert($this->net_transfer_in1($carbonStartOfWeek, $now));
         $data['value3'] = CurrencyConverter::convert($this->net_transfer_in1(Carbon::now()->startOfMonth()->toDateString(), $now));
         
-        $carbonStartOfWeek = Carbon::now()->startOfWeek(Business::getSelectedDayNumeric());
+      
+        
         $data['value4'] = CurrencyConverter::convert($this->net_transfer_out2(Carbon::now()));
         $data['value5'] = CurrencyConverter::convert($this->net_transfer_out1($carbonStartOfWeek->subWeek()->format('d/m/Y')));
         $data['value6'] = CurrencyConverter::convert($this->net_transfer_out1(Carbon::now()->startOfMonth()->subMonth()->format('d/m/Y')));
@@ -1304,6 +1308,7 @@ class ReportController extends Controller
                 'totalAmountNight' => $nightData['totalAmount'],
                 'date' => $date,
                 'title' => $title,
+                'timeRanges' => $timeRanges,
             ];
         }
         

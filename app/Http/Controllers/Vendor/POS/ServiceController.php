@@ -953,7 +953,15 @@ class ServiceController extends Controller
                 ];
     
                 
-                Mail::to($dataz['email'])->send(new ProformaEmail($dataz));
+                try {
+                    Mail::to($dataz['email'])->send(new ProformaEmail($dataz));
+                } catch (\Exception $e) {
+                    // Log the error for debugging purposes
+                    \Log::error('Proforma email sending failed: ' . $e->getMessage());
+                    // Return a user-friendly error message
+                    return redirect()->back()->with('error', 'Proforma email not sent. Check Internet connection.');
+                }
+                
                 
               
             }
@@ -1100,8 +1108,14 @@ class ServiceController extends Controller
             ];
 
             
-
-            Mail::to($data['email'])->send(new ProformaEmail($data));
+            try {
+                Mail::to($data['email'])->send(new ProformaEmail($data));
+            } catch (\Exception $e) {
+                // Log the error for debugging purposes
+                \Log::error('Proforma email sending failed: ' . $e->getMessage());
+                // Return a user-friendly error message
+                return redirect()->back()->with('error', 'Proforma email not sent. Check Internet connection.');
+            }
             
             return back()->with('success', 'Proforma invoice sent successfully!');
         }
@@ -1123,7 +1137,14 @@ class ServiceController extends Controller
 
             
 
-            Mail::to($data['email'])->send(new InvoiceEmail($data));
+            try {
+                Mail::to($data['email'])->send(new InvoiceEmail($data));
+                return back()->with('success', 'Invoice sent successfully!');
+            } catch (\Exception $e) {
+                // Log the error for debugging if necessary
+                \Log::error('Email sending failed: ' . $e->getMessage());
+                return back()->with('error', 'Email not sent. Check Internet connection.');
+            }
             
             return back()->with('success', 'invoice sent successfully!');
         }

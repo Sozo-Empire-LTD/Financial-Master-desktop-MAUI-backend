@@ -79,9 +79,13 @@ class RegisterController extends Controller
         try {
             $data['email'] = $email;
             Mail::to($email)->send(new Welcome($data));
+            return back()->with('success', 'Welcome email sent successfully!');
         } catch (\Exception $e) {
-            echo $e;
+            // Log the error for debugging
+            \Log::error('Welcome email sending failed: ' . $e->getMessage());
+            return back()->with('error', 'Welcome email not sent. Check Internet connection.');
         }
+        
 
         return true;
     }
@@ -105,9 +109,13 @@ class RegisterController extends Controller
             $data['email'] = $email;
             $data['link'] = $link;
             Mail::to($email)->send(new verificationEmail($data));
+            return back()->with('success', 'Verification email sent successfully!');
         } catch (\Exception $e) {
-            echo $e;
+            // Log the error for debugging
+            \Log::error('Verification email sending failed: ' . $e->getMessage());
+            return back()->with('error', 'Verification email not sent. Check Internet connection.');
         }
+        
 
         return true;
     }
