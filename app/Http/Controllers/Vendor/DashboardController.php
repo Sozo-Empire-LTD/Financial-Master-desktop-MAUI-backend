@@ -32,7 +32,7 @@ class DashboardController extends Controller
         $data['value1'] = CurrencyConverter::convert($this->net_income(Carbon::now()->format('d/m/Y')) + $this->net_sales3(Carbon::now()->format('d/m/Y')));
 
         $data['value2'] = CurrencyConverter::convert($this->net_income($mostRecentDay->format('d/m/Y')) +
-        $this->net_sales3($mostRecentDay->format('d/m/Y')));
+        $this->net_sales3($carbonStartOfWeek->format('d/m/Y')));
 
         $data['mostRecentDay'] = $mostRecentDay;
         $data['carbonStartOfWeek'] = $carbonStartOfWeek;
@@ -112,11 +112,12 @@ class DashboardController extends Controller
     public function net_sales($date)
     {
         $now = Carbon::now()->format('d/m/Y');
+        $date = $date->subDay()->format('Y-m-d');
         $business = Business::find(get_b());
         if ($business) {
             $sales = $business->sales()->selectRaw('COALESCE(sum(amount),0) total')->whereIn('type', ['NORMAL', 'SERVICE'])->
-                where('updated_at', '>=', Carbon::createFromFormat('d/m/Y', $date))->
-                where('updated_at', '<=', Carbon::createFromFormat('d/m/Y', $now)->addDay()->format('Y-m-d'))
+                where('created_at', '>=', Carbon::createFromFormat('d/m/Y', $date))->
+                where('created_at', '<=', Carbon::createFromFormat('d/m/Y', $now)->addDay()->format('Y-m-d'))
                 ->get();
 
             return $sales->first()->total;

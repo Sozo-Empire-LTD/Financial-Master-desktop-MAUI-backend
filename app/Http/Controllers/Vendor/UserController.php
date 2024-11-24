@@ -160,10 +160,15 @@ class UserController extends Controller
         $data['invitation'] = $invitation;
         try {
             // Send the invitation email
-            Mail::to($data['email'])->send(new Invitation($data)); // Pass the complete data
-    
-            // Set success message
-            return redirect()->back()->with('success', 'Invitation sent successfully');
+            try {
+                Mail::to($data['email'])->send(new Invitation($data)); // Pass the complete data
+                return redirect()->back()->with('success', 'Invitation sent successfully');
+            } catch (\Exception $e) {
+                // Log the error for debugging
+                \Log::error('Invitation email sending failed: ' . $e->getMessage());
+                return redirect()->back()->with('error', 'Invitation not sent. Check Internet connection.');
+            }
+            
         } catch (\Exception $e) {
             // Handle any errors during the email sending
             return redirect()->back()->with('error', 'Failed to send invitation: ' . $e->getMessage());
@@ -310,9 +315,12 @@ class UserController extends Controller
             $data['email'] = $email;
             Mail::to($email)->send(new Invitation($data));
         } catch (\Exception $e) {
-            echo $e;
+            // Log the error for debugging
+            \Log::error('Invitation email sending failed: ' . $e->getMessage());
+            // Return a user-friendly error message
+            return redirect()->back()->with('error', 'Invitation not sent. Check Internet connection.');
         }
-
+        
         return true;
     }
 

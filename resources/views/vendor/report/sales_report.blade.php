@@ -90,16 +90,27 @@
                                                     data-style="btn-white text-dark" data-live-search="true"
                                                     name="business[]" value="[4,1]" id="business" data-width="73%"
                                                     class="mr-0 ml-5" data-live-search-placeholder="Search">
+
+
                                                     @php
                                                     
                                                         $business_ids = $busdat;
                                                     @endphp
-                                                    @foreach (\Auth::user()->business()->get() as $business)
-                                                        @if ($business->business_type == 2)
-                                                            <option value="{{ $business->id }}">{{ $business->name }}
-                                                            </option>
-                                                        @endif
-                                                    @endforeach
+                                                    @if (\App\Business::find(get_b())->isServiceShop())
+                                                        @foreach (\Auth::user()->business()->get() as $business)
+                                                            @if ($business->business_type == 3)
+                                                                <option value="{{ $business->id }}">{{ $business->name }}
+                                                                </option>
+                                                            @endif
+                                                        @endforeach
+                                                    @else
+                                                        @foreach (\Auth::user()->business()->get() as $business)
+                                                            @if ($business->business_type == 2)
+                                                                <option value="{{ $business->id }}">{{ $business->name }}
+                                                                </option>
+                                                            @endif
+                                                        @endforeach
+                                                    @endif
                                                 </select>
                                             </div>
                         

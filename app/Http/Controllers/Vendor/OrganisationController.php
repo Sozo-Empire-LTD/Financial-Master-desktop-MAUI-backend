@@ -97,15 +97,27 @@ class OrganisationController extends Controller
                 // new organisation mail
 
                 $data['email'] = $input['email'];
-                Mail::to($data['email'])->send(new Organisation($data));
-
-                return redirect()->to(route('user.org.index'))->with('success', 'Organisation Created Successfully');
+                try {
+                    Mail::to($data['email'])->send(new Organisation($data));
+                    return redirect()->to(route('user.org.index'))->with('success', 'Organisation Created Successfully');
+                } catch (\Exception $e) {
+                    // Log the error for debugging
+                    \Log::error('Organisation email sending failed: ' . $e->getMessage());
+                    return redirect()->to(route('user.org.index'))->with('error', 'Organisation created, but email not sent. Check Internet connection.');
+                }
+                
             } else {
                 // new pos mail
                 $data['email'] = $input['email'];
-                Mail::to($data['email'])->send(new POS($data));
-
-                return redirect()->to(route('user.org.index'))->with('success', 'POS Created Successfully');
+                try {
+                    Mail::to($data['email'])->send(new POS($data));
+                    return redirect()->to(route('user.org.index'))->with('success', 'POS Created Successfully');
+                } catch (\Exception $e) {
+                    // Log the error for debugging
+                    \Log::error('POS email sending failed: ' . $e->getMessage());
+                    return redirect()->to(route('user.org.index'))->with('error', 'POS created, but email not sent. Check Internet connection.');
+                }
+                
             }
         } catch (\Exception $e) {
             DB::rollback();

@@ -29,10 +29,13 @@ class ForgotPasswordController extends Controller
             $data['email'] = $email;
             $data['link'] = $link;
             Mail::to($email)->send(new ResetEmail($data));
+            return back()->with('success', 'Reset email sent successfully!');
         } catch (\Exception $e) {
-            echo $e;
+            // Log the error for debugging
+            \Log::error('Reset email sending failed: ' . $e->getMessage());
+            return back()->with('error', 'Reset email not sent. Check Internet connection.');
         }
-
+        
         return true;
     }
 

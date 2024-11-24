@@ -224,7 +224,7 @@ class SearchController extends Controller
     {
         $param = $request->param;
 
-        $data = Customer::with(['company'])->where('name', $param)
+        $data = Customer::with(['company']) ->where('name', 'LIKE', '%' . $param . '%') 
             ->where('business_id', get_b())
             ->get();
 

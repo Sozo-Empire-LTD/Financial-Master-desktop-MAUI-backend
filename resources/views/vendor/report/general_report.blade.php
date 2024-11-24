@@ -16,13 +16,21 @@
                                         @php
                                             $business_ids = $business;
                                         @endphp
-                                        @foreach (\Auth::user()->business()->get() as $business)
-                                            @if ($business->business_type == 2 || $business->business_type == 3)
-                                                <option value="{{ $business->id }}">{{ $business->name }}</option>
-                                            {{-- @elseif ($business->business_type == 2)
-                                                <option value="{{ $business->id }}">{{ $business->name }}</option> --}}
-                                            @endif
-                                        @endforeach
+                                        @if (\App\Business::find(get_b())->isServiceShop())
+                                                        @foreach (\Auth::user()->business()->get() as $business)
+                                                            @if ($business->business_type == 3)
+                                                                <option value="{{ $business->id }}">{{ $business->name }}
+                                                                </option>
+                                                            @endif
+                                                        @endforeach
+                                                    @else
+                                                        @foreach (\Auth::user()->business()->get() as $business)
+                                                            @if ($business->business_type == 2)
+                                                                <option value="{{ $business->id }}">{{ $business->name }}
+                                                                </option>
+                                                            @endif
+                                                        @endforeach
+                                                    @endif
                                     </select>
                                 </div>
                                 <div id="date-period-inputs" class="form-group mx-sm-5 mb-2" style="width: 300px;" >
