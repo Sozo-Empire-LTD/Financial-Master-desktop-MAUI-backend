@@ -3,7 +3,7 @@
         <div id="sidebar-menu">
             <ul class="metismenu mt-3" id="side-menu">
                 <li class="mm-active" id="sidebar-menu">
-                    <a href="javascript: void(0);" class="buttz-menu-mobile">
+                    <a href="javascript: void(0);">
                         <i class="fa fa-home"></i>
                         <span>@lang('general.Main')</span>
                         <span class="menu-arrow"></span>
@@ -131,7 +131,7 @@
                     @if (get_b() != null && \App\Business::find(get_b()) != null)
 
                         @if (\Auth::user()->hasPermissions(get_b(), 'see_expenses', 'see_income'))
-                            <a href="javascript: void(0);" class="buttz-menu-mobile">
+                            <a href="javascript: void(0);" >
                                 <i class="fas fa-money-bill"></i>
                                 <span>@lang('general.Income & Expenses')</span>
                                 <span class="menu-arrow"></span>
@@ -164,7 +164,7 @@
                 <li class="mm-active" id="sidebar-menu" >
                
                     @if (get_b() != null && \Auth::user()->hasPermissions(get_b(), 'see_categories') && \App\Business::find(get_b()) != null)
-                        <a href="javascript: void(0);" class="buttz-menu-mobile">
+                        <a href="javascript: void(0);" >
                             <i class="fas fa-shapes"></i>
                             <span>@lang('general.Categories')</span>
                             <span class="menu-arrow"></span>
@@ -215,7 +215,7 @@
                     @endphp
                     @if (get_b() != null && \Auth::user()->hasPermissions(get_b(), 'see_reports') && \App\Business::find(get_b()) != null)
                         @if ($allowb && $allowb->see_reports=== 'YES')
-                        <a href="javascript: void(0);" class="buttz-menu-mobile">
+                        <a href="javascript: void(0);" >
                             <i class="fas fa-book"></i>
                             <span>@lang('general.Reports')</span>
                             <span class="menu-arrow"></span>
@@ -317,7 +317,7 @@
                     @if (get_b() != null && \App\Business::find(get_b()) != null)
                         @if (\App\Business::find(get_b())->isShop() && $allowb && $allowb->accounting === 'YES')
 
-                            <a href="javascript: void(0);" class="buttz-menu-mobile">
+                            <a href="javascript: void(0);" >
                                 <i class="fe-briefcase"></i>
                                 <span>@lang('general.Inventory')</span>
                                 <span class="menu-arrow"></span>
@@ -353,7 +353,7 @@
 
                     @if (get_b() != null && \App\Business::find(get_b()) != null)
                         @if (\App\Business::find(get_b())->isShop() && $allowb && $allowb->accounting === 'YES')
-                            <a href="javascript: void(0);" class="buttz-menu-mobile">
+                            <a href="javascript: void(0);" >
                                 <i class="fe-briefcase"></i>
                                 <span>@lang('general.Accounting')</span>
                                 <span class="menu-arrow"></span>
@@ -388,7 +388,7 @@
 
                     @if (get_b() != null && \App\Business::find(get_b()) != null)
                         @if ($allowb && $allowb->allow_companies_debts === 'YES')
-                            <a  href="javascript: void(0);" class="buttz-menu-mobile">
+                            <a  href="javascript: void(0);" >
                                 <i class="fas fa-store"></i>
                                 <span>@lang('general.Debts & Companies')</span>
                                 <span class="menu-arrow"></span>
@@ -421,7 +421,7 @@
                 <li class="mm-active" id="sidebar-menu">
                     @if (\Auth::user()->hasRole(get_b(), 'admin'))
                         @if (get_b() != null && \App\Business::find(get_b()) != null)
-                            <a href="javascript: void(0);" class="buttz-menu-mobile">
+                            <a href="javascript: void(0);" >
                                 <i class="fas fa-lock"></i>
                                 <span>@lang('general.Users, Roles & Permission')</span>
                                 <span class="menu-arrow"></span>
