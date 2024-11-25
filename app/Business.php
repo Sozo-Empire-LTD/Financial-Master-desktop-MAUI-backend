@@ -308,6 +308,6 @@ class Business extends Model
 
     public function reports()
     {
-        return $this->hasMany(BusinessReport::class, 'business_id');
+        return $this->hasMany(ScheduledReport::class, 'business_id');
     }
 }

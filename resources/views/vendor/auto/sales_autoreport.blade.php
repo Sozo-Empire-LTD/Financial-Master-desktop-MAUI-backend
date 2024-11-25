@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="utf-8">
-    <title>Sales Report</title>
+    <title>SALES REPORT</title>
     <style>
         body {
             font-family: Arial, Helvetica, sans-serif;
@@ -43,14 +43,23 @@
 
 <body>
     <div class="header">
+           
+     
+        @if($business->image_logo)
+        <img src="{{ storage_path('app/files/' . $business->image_logo) }}" alt="Business Logo" style="width: 100%;">
+
+        @else
         <h1>{{ $business->name }}</h1>
         <p>{{ $business->address }}</p>
         <p>{{ $business->local }}</p>
         <h2>{{ $title }}</h2>
+        @endif
     </div>
 
     <table class="table">
         <thead>
+       
+
             <tr>
                 <th>SN</th>
                 <th>@lang('general.Product Name')</th>
@@ -58,6 +67,7 @@
                 <th>@lang('general.Average Selling Price')</th>
                 <th class="text-right">@lang('general.Total')</th>
             </tr>
+            <tr>{{$products}}</tr>
         </thead>
         <tbody>
             @php
@@ -71,7 +81,7 @@
                     $sales = (object) ['quantity' => 0, 'total' => 0];
 
                     foreach ($sales_id as $id) {
-                        $salesS = sales($id, $search['from'], $search['to'], $business);
+                        $salesS = auto_sales($id, $search['from'], $search['to'], $business);
                         $sales->quantity += $salesS->quantity;
                         $sales->total += $salesS->total;
                     }
@@ -84,9 +94,10 @@
                     <tr>
                         <td>{{ $i }}</td>
                         <td>{{ $product->name }}</td>
-                        <td>{{ $sales->quantity }}</td>
-                        <td>{{ round($averagePrice, 2) }}</td>
-                        <td class="text-right">{{ round($sales->total, 2) }}</td>
+                        <td>{{ number_format($sales->quantity, 0) }}</td>
+                        <td>{{ number_format(round($averagePrice, 2), 2) }}</td>
+                        <td class="text-right">{{ number_format(round($sales->total, 2), 2) }}</td>
+
                     </tr>
                 @endif
             @endforeach

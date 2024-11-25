@@ -174,6 +174,24 @@ if (!function_exists('sales')) {
     }
 }
 
+if (!function_exists('auto_sales')) {
+    function auto_sales($id, $from, $to, $business)
+    {
+
+        $sales = App\SalesProduct::with('sale')->where('sales_id', $id)
+            ->whereHas('sale', function ($query) {
+                $query->where('type', 'NORMAL');
+            })
+            ->where('updated_at', '>=', Carbon::createFromFormat('Y-m-d', $from))
+            ->where('updated_at', '<=', Carbon::createFromFormat('Y-m-d', $to)->addDay()->format('Y-m-d'))
+            ->selectRaw('COALESCE(sum(quantity),0) quantity, COALESCE(sum(quantity*price),0) total')
+            ->get();
+
+        return $sales->first() ?? (object) ['quantity' => 0, 'total' => 0];
+
+    }
+}
+
 if (!function_exists('purchase')) {
     function purchase($id, $from, $to, $business)
     {

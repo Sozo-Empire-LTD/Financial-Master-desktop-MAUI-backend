@@ -153,12 +153,15 @@
 
         function print() {
             var printContents = $('#layout').html();
+            var copyrightText = '<div class="d-flex justify-content-center" style="font-size: 15px;">Printed From FinancialMaster &copy; ' + thisYear + ' Sozo Empire Ltd. All Rights Reserved</div>';
+
             var w = window.open();
             w.document.write('<html><head>');
             w.document.write('<link rel="stylesheet" href="{{ url("/assets/css/bootstrap.min.css") }}" />');
             w.document.write('<link rel="stylesheet" href="{{ url("/assets/css/app.min.css") }}" />');
             w.document.write('</head><body>');
             w.document.write(printContents);
+            w.document.write(copyrightText);
             w.document.write('</body></html>');
             w.document.close();
             w.focus();

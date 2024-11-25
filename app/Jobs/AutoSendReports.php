@@ -1,12 +1,12 @@
 <?php
-
 namespace App\Jobs;
 
+use App\Business;
 use App\Expenses;
 use App\Income;
 use App\Mail\SalesReportMail;
 use App\Product;
-use App\PurchaseProduct;
+use App\generatePuhaseProduct;
 use App\SalesProduct;
 use App\ScheduledReport;
 use App\TransactionType;
@@ -24,139 +24,117 @@ class AutoSendReports implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    protected $business;
-
     /**
-     * Create a new job instance.
-     */
-    public function __construct($business)
-    {
-        $this->business = $business;
-    }
-
-    /**
-     * Execute the job.
+     * Execute the job for all businesses.
      */
     public function handle(): void
     {
-        $businessReport = ScheduledReport::where('business_id', $this->business->id)->first();
+        $businesses = Business::all();
 
-        $interval = $businessReport ? $businessReport->report_intervals : 'weekly';
-        $lastSentAt = $businessReport ? $businessReport->last_sent_at : null;
+        foreach ($businesses as $business) {
+            try {
+                $businessReport = ScheduledReport::where('business_id', $business->id)->first();
 
-        if ($lastSentAt) {
-            $fromDate = Carbon::parse($lastSentAt)->addDay();
-        } else {
-            switch ($interval) {
-                case 'daily':
-                    $fromDate = Carbon::now()->subDay();
-                    break;
-                case 'monthly':
-                    $fromDate = Carbon::now()->subMonth();
-                    break;
-                case 'quarterly':
-                    $fromDate = Carbon::now()->subQuarter();
-                    break;
-                case 'semiannually':
-                    $fromDate = Carbon::now()->subMonths(6);
-                    break;
-                case 'annually':
-                    $fromDate = Carbon::now()->subYear();
-                    break;
-                case 'weekly':
-                default:
-                    $fromDate = Carbon::now()->subWeek();
-                    break;
+                // Skip businesses without a scheduled report
+                if (!$businessReport) {
+                    continue;
+                }
+
+                $interval = $businessReport->report_intervals ?? 'weekly';
+                $lastSentAt = $businessReport->last_sent_at;
+
+                $fromDate = $lastSentAt
+                    ? Carbon::parse($lastSentAt)->addDay()
+                    : $this->getStartDateByInterval($interval);
+
+                $toDate = Carbon::now();
+
+                $search = [
+                    'to' => $toDate->format('Y-m-d'),
+                    'from' => $fromDate->format('Y-m-d'),
+                ];
+
+                $pdfPaths = [];
+
+                // Generate reports based on business settings
+                if ($businessReport->sales === 'YES') {
+                    $pdfPaths[] = $this->generateSalesReport($search, $business);
+                }
+                // if ($businessReport->purchases === 'YES') {
+                //     $pdfPaths[] = $this->generatePurchaseReport($search, $business);
+                // }
+                // if ($businessReport->income === 'YES') {
+                //     $pdfPaths[] = $this->generateIncomeReport($search, $business);
+                // }
+                // if ($businessReport->expenses === 'YES') {
+                //     $pdfPaths[] = $this->generateExpenseReport($search, $business);
+                // }
+                // if ($businessReport->transfers === 'YES') {
+                //     $pdfPaths[] = $this->generateTransferReport($search, $business);
+                // }
+                // if ($businessReport->valuation === 'YES') {
+                //     $pdfPaths[] = $this->generateValuationReport($search, $business);
+                // }
+                // if ($businessReport->general === 'YES') {
+                //     $pdfPaths[] = $this->generateGeneralReport($search, $business);
+                // }
+              
+
+                // Send email with PDFs if paths are generated
+                if (!empty($pdfPaths)) {
+                    $this->sendEmailWithReports($pdfPaths, $business);
+                    // Update the last sent time
+                   
+                }
+
+                
+            } catch (\Exception $e) {
+                \Log::error('Error processing report for business ID: ' . $business->id . ' - ' . $e->getMessage());
             }
         }
-        $toDate = Carbon::now();
-
-        $search = [
-            'to' => $toDate->format('Y-m-d'),
-            'from' => $fromDate->format('Y-m-d'),
-        ];
-
-        $pdfPaths = [];
-
-        // Generate reports and collect PDF paths
-        if ($businessReport->sales === 'YES') {
-            $pdfPaths[] = $this->generateSalesReport($search);
-        }
-
-        if ($businessReport->purchases === 'YES') {
-            $pdfPaths[] = $this->generatePurchaseReport($search);
-        }
-
-        if ($businessReport->income === 'YES') {
-            $pdfPaths[] = $this->generateIncomeReport($search);
-        }
-
-        if ($businessReport->expense === 'YES') {
-            $pdfPaths[] = $this->generateExpenseReport($search);
-        }
-
-        if ($businessReport->transfers === 'YES') {
-            $pdfPaths[] = $this->generateTransferReport($search);
-        }
-
-        if ($businessReport->valuation === 'YES') {
-            $pdfPaths[] = $this->generateValuationReport($search);
-        }
-
-        if ($businessReport->general === 'YES') {
-            $pdfPaths[] = $this->generateGeneralReport($search);
-        }
-
-        try {
-            // Send all PDFs in one email
-            Mail::to($this->business->email)->send(new SalesReportMail($this->business, $pdfPaths));
-        } catch (\Exception $e) {
-            // Log the error for debugging purposes
-            \Log::error('Reports email sending failed: ' . $e->getMessage());
-        
-            // You can flash an error message to the session or log it as needed
-            session()->flash('error', 'Reports email not sent. Check Internet connection.');
-        }
-        
-        
-        
-
-        // Update the last sent time
-        ScheduledReport::updateOrCreate(
-            ['business_id' => $this->business->id],
-            ['last_sent_at' => Carbon::now()]
-        );
-
     }
 
-    protected function generateSalesReport($search)
+    protected function getStartDateByInterval(string $interval): Carbon
     {
-        // Fetch data for the report
-        $products = Product::where('shop_id', $this->business->id)
+        switch ($interval) {
+            case 'daily':
+                return Carbon::now()->subDay();
+            case 'monthly':
+                return Carbon::now()->subMonth();
+            case 'quarterly':
+                return Carbon::now()->subQuarter();
+            case 'semiannually':
+                return Carbon::now()->subMonths(6);
+            case 'annually':
+                return Carbon::now()->subYear();
+            case 'weekly':
+            default:
+                return Carbon::now()->subWeek();
+        }
+    }
+
+    protected function generateSalesReport(array $search, $business): string
+    {
+        $products = Product::where('shop_id', $business->id)
             ->groupBy('name')
             ->orderBy('name', 'ASC')
-            ->get(
-                [
-                    DB::raw('name as name'),
-                    DB::raw('group_concat(id) as ids'),
-                ]
-            );
+            ->get([
+                DB::raw('name as name'),
+                DB::raw('group_concat(id) as ids'),
+            ]);
 
-        // Prepare data for the view
         $data = [
             'search' => $search,
-            'business' => $this->business,
+            'business' => $business,
             'products' => $products,
-            'title' => 'Sales report from ' . Carbon::parse($search['from'])->format('d M, Y') . ' to ' . Carbon::parse($search['to'])->format('d M, Y'),
+            'title' => 'SALES REPORT FROM' . Carbon::parse($search['from'])->format('d M, Y') . ' TO ' . Carbon::parse($search['to'])->format('d M, Y'),
         ];
 
-        // Generate PDF
         $pdf = Pdf::loadView('vendor.auto.sales_autoreport', $data);
-        $pdfPath = storage_path('app/reports/sales_report_' . $this->business->name . '_' . Carbon::now()->format('Ymd_His') . '.pdf');
+        $pdfPath = storage_path('app/reports/sales_report_' . $business->name . '_' . Carbon::now()->format('Ymd_His') . '.pdf');
         $pdf->save($pdfPath);
 
         return $pdfPath;
-
     }
 
     protected function generatePurchaseReport($search)
@@ -193,7 +171,7 @@ class AutoSendReports implements ShouldQueue
             'search' => $search,
             'business' => $this->business,
             'products' => $products,
-            'title' => 'Purchase report from ' . Carbon::parse($search['from'])->format('d M, Y') . ' to ' . Carbon::parse($search['to'])->format('d M, Y'),
+            'title' => 'PURCHASE REPORT FROM ' . Carbon::parse($search['from'])->format('d M, Y') . ' TO ' . Carbon::parse($search['to'])->format('d M, Y'),
         ];
 
         $pdf = Pdf::loadView('vendor.auto.purchase_autoreport', $data);
@@ -222,7 +200,7 @@ class AutoSendReports implements ShouldQueue
             'search' => $search,
             'business' => $this->business,
             'incomes' => $incomes,
-            'title' => 'Income report from ' . Carbon::parse($search['from'])->format('d M, Y') . ' to ' . Carbon::parse($search['to'])->format('d M, Y'),
+            'title' => 'INCOME REPORT FROM ' . Carbon::parse($search['from'])->format('d M, Y') . ' TO ' . Carbon::parse($search['to'])->format('d M, Y'),
         ];
 
         // Generate PDF
@@ -251,7 +229,7 @@ class AutoSendReports implements ShouldQueue
             'search' => $search,
             'business' => $this->business,
             'expenses' => $expenses,
-            'title' => 'Expense report from ' . Carbon::parse($search['from'])->format('d M, Y') . ' to ' . Carbon::parse($search['to'])->format('d M, Y'),
+            'title' => 'EXPENSE REPORT FROM ' . Carbon::parse($search['from'])->format('d M, Y') . ' TO ' . Carbon::parse($search['to'])->format('d M, Y'),
         ];
 
         // Generate PDF
@@ -307,7 +285,7 @@ class AutoSendReports implements ShouldQueue
             'search' => $search,
             'business' => $this->business,
             'products' => $products,
-            'title' => 'Transfer report from ' . Carbon::parse($search['from'])->format('d M, Y') . ' to ' . Carbon::parse($search['to'])->format('d M, Y'),
+            'title' => 'TRANSFER REPORT FROM ' . Carbon::parse($search['from'])->format('d M, Y') . ' TO ' . Carbon::parse($search['to'])->format('d M, Y'),
         ];
 
         // Generate PDF
@@ -338,7 +316,7 @@ class AutoSendReports implements ShouldQueue
             'search' => $search,
             'business' => $this->business,
             'products' => $products,
-            'title' => 'Valuation Report from ' . Carbon::parse($search['from'])->format('d M, Y') . ' to ' . Carbon::parse($search['to'])->format('d M, Y'),
+            'title' => 'VALUATION REPORT FROM ' . Carbon::parse($search['from'])->format('d M, Y') . ' TO ' . Carbon::parse($search['to'])->format('d M, Y'),
             'startDate' => $startDate,
             'endDate' => $endDate,
         ];
@@ -360,7 +338,7 @@ class AutoSendReports implements ShouldQueue
         $search['to'] = $search['to'] ?? date('d/m/Y');
 
         $data['results'] = TransactionType::all();
-        $data['title'] = 'General report For : ' . $this->business->name . '';
+        $data['title'] = 'GENERAL REPORT FOR : ' . $this->business->name . '';
 
         $pdf = Pdf::loadView('vendor.auto.general_autoreport', $data);
         $pdfPath = storage_path('app/reports/general_report_' . $this->business->name . '_' . Carbon::now()->format('Ymd_His') . '.pdf');
@@ -368,6 +346,19 @@ class AutoSendReports implements ShouldQueue
 
         return $pdfPath;
     }
-}
 
-// php artisan schedule:run >> storage/logs/laravel.log
+    protected function sendEmailWithReports(array $pdfPaths, $business): void
+    {
+        try {
+            // Mail::to($business->email)->send(new SalesReportMail($business, $pdfPaths));
+            ScheduledReport::updateOrCreate(
+                ['business_id' => $business->id],
+                ['last_sent_at' => Carbon::now()]
+            );
+        } catch (\Exception $e) {
+            \Log::error('Reports email sending failed for ' . $business->id . ': ' . $e->getMessage());
+        }
+    }
+
+   
+}

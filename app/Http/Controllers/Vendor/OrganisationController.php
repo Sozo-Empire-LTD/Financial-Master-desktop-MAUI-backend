@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Vendor;
 
 use App\Business;
-use App\BusinessReport;
+use App\ScheduledReport;
 use App\BusinessRole;
 use App\BusinessUser;
 use App\Http\Controllers\Controller;
@@ -128,15 +128,7 @@ class OrganisationController extends Controller
     public function edit(Request $request, $slug)
     {
         $data['org'] = Business::whereSlug($slug)->first();
-        //     $data['org'] = Business::whereSlug($slug)
-        // ->where(function ($query) {
-        //     $businessReports = BusinessReport::all();
-
-        //     foreach ($businessReports as $businessReport) {
-        //         $query->orWhere($businessReport->business_id, $businessReport->interval);
-        //     }
-        // })
-        // ->first();
+      
         $data['title'] = 'Edit ' . $data['org']->name;
 
         return view('vendor.org.edit')->with($data);
