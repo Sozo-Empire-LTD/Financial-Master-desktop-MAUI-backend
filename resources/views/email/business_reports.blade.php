@@ -13,7 +13,7 @@
 
 <body class="authentication-bg authentication-bg-pattern">
 
-    <h1>Shop Reports</h1>
+    <h1>SHOP REPORTS</h1>
     <p>Dear Business Owner,</p>
     <div class="account-pages mt-5 mb-5">
         <div class="container">
@@ -45,7 +45,7 @@
     </div>
     <!-- end page -->
     <div class="mt-4 mb-4 d-flex justify-content-center" style="font-size: 5px;">
-        @include('layout.footer')
+        @include('layout.reportfooter')
     </div>
 </body>
 

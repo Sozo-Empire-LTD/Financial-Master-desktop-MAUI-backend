@@ -276,7 +276,7 @@ class BusinessController extends Controller
 
             try {
                 Mail::to($data['email'])->send(new Businesses($data));
-                return back()->with('success', 'Invoice sent successfully!');
+                return back()->with('success', 'Business Activated successfully!');
             } catch (\Exception $e) {
                 // Log the error for debugging if necessary
                 \Log::error('Email sending failed: ' . $e->getMessage());

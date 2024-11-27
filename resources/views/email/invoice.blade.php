@@ -153,5 +153,7 @@
     </div>
 
 </body>
-
+<div class="mt-5  d-flex justify-content-center" style="font-size: 5px;">
+        @include('layout.reportfooter')
+    </div>
 </html>

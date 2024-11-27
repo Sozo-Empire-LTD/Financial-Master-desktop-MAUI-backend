@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="utf-8">
-    <title>Sales Report</title>
+    <title>SALES REPORT</title>
     <style>
         body {
             font-family: Arial, Helvetica, sans-serif;
@@ -43,14 +43,27 @@
 
 <body>
     <div class="header">
+           
+     
+        @if($business->image_logo)
+        <img src="{{ storage_path('app/files/' . $business->image_logo) }}" alt="Business Logo" style="width: 100%;">
+        <br/>
+        <h2>{{ $title }}</h2>
+
+        @else
         <h1>{{ $business->name }}</h1>
         <p>{{ $business->address }}</p>
         <p>{{ $business->local }}</p>
         <h2>{{ $title }}</h2>
+        @endif
     </div>
 
     <table class="table">
         <thead>
+       
+           
+           
+
             <tr>
                 <th>SN</th>
                 <th>@lang('general.Product Name')</th>
@@ -63,33 +76,39 @@
             @php
                 $total = 0;
                 $i = 0;
+                $aggregatedSalesData = getAggregatedAutoSalesData($business->id, $search['from'], $search['to']);
             @endphp
 
-            @foreach ($products as $k => $product)
-                @php
-                    $sales_id = explode(',', $product->ids);
-                    $sales = (object) ['quantity' => 0, 'total' => 0];
 
-                    foreach ($sales_id as $id) {
-                        $salesS = sales($id, $search['from'], $search['to'], $business);
-                        $sales->quantity += $salesS->quantity;
-                        $sales->total += $salesS->total;
-                    }
-                    $averagePrice = $sales->quantity > 0 ? $sales->total / $sales->quantity : 0;
-                    $total += $sales->total;
-                    $i++;
-                @endphp
+            @if($aggregatedSalesData->isNotEmpty())
+                @foreach ( $aggregatedSalesData as $k => $data)
+                    @php
+                        $product = $data['product'];
+                        $quantity = $data['total_quantity'];
+                        $avgPrice = $data['avg_price'];
+                        $totalSales = $data['total_sales'];
+                        
+                        $total += $totalSales;
+                        $i++;
+                    @endphp
 
-                @if ($sales->quantity > 0)
-                    <tr>
-                        <td>{{ $i }}</td>
-                        <td>{{ $product->name }}</td>
-                        <td>{{ $sales->quantity }}</td>
-                        <td>{{ round($averagePrice, 2) }}</td>
-                        <td class="text-right">{{ round($sales->total, 2) }}</td>
-                    </tr>
-                @endif
-            @endforeach
+                    @if ($quantity > 0)
+                        <tr>
+                            <td>{{ $i }}</td>
+                            <td>{{ $product->name }}</td>
+                            <td>{{ $quantity }}</td>
+                            <td>{{ round((float) App\Helpers\CurrencyConverter::convert($avgPrice, 2, '.', ''), 2) }}</td>
+                            <td class="text-right">
+                                {{ round(App\Helpers\CurrencyConverter::convert($totalSales), 2) }}
+                            </td>
+                        </tr>
+                    @endif
+                @endforeach
+            @else
+            <tr>
+                <td colspan="10" style="text-align: center;">@lang('general.No Transactions')</td>
+            </tr>
+            @endif
 
             <tr>
                 <th></th>
@@ -100,6 +119,10 @@
             </tr>
         </tbody>
     </table>
+    <p style="text-align: center; font-size: 15px;">
+        Printed From FinancialMaster &copy; <script>document.write(new Date().getFullYear());</script> Sozo Empire Ltd. All Rights Reserved
+    </p>
+
 </body>
 
 </html>

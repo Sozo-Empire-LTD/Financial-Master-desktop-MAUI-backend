@@ -42,12 +42,22 @@
 </head>
 
 <body>
-    <div class="header">
-        <h1>{{ $business->name }}</h1>
-        <p>{{ $business->address }}</p>
-        <p>{{ $business->local }}</p>
-        <h2>{{ $title }}</h2>
-    </div>
+        <div class="header">
+           
+     
+           @if($business->image_logo)
+           <img src="{{ storage_path('app/files/' . $business->image_logo) }}" alt="Business Logo" style="width: 100%;">
+           <br/>
+           <h2>{{ $title }}</h2>
+   
+           @else
+           <h1>{{ $business->name }}</h1>
+           <p>{{ $business->address }}</p>
+           <p>{{ $business->local }}</p>
+           <h2>{{ $title }}</h2>
+           
+           @endif
+       </div>
 
     <table class="table">
         <thead>
@@ -63,30 +73,40 @@
             @php
                 $total = 0;
                 $i = 0;
+                $aggregatedPurchaseData = getAggregatedAutoPurchaseData($business->id, $search['from'], $search['to']);
+                $business_ids = [$business->id];
             @endphp
 
-            @foreach ($products as $k => $product)
+            @foreach ($aggregatedPurchaseData ?? '' as $k => $product)
                 @php
-                    $purchases_id = explode(',', $product->ids);
-                    $purchases = (object) ['quantity' => 0, 'total' => 0];
+                    $product_ids = explode(',', $product->ids);
+                    $purchase = (object) ['quantity' => 0, 'total' => 0];
 
-                    foreach ($purchases_id as $id) {
-                        $purchasesS = purchase($id, $search['from'], $search['to'], $business->id);
-                        $purchases->quantity += $purchasesS->quantity;
-                        $purchases->total += $purchasesS->total;
+                    
+
+                    foreach ($product_ids as $id) {
+                        $purchases = purchase($id, $search['from'], $search['to'], $business_ids);
+                        $purchase->quantity += $purchases->quantity;
+                        $purchase->total += $purchases->total;
                     }
-                    $averagePrice = $purchases->quantity > 0 ? $purchases->total / $purchases->quantity : 0;
-                    $total += $purchases->total;
-                    $i++;
-                @endphp
 
-                @if ($purchases->quantity > 0)
+                    $total += $purchase->total;
+                @endphp
+                @if ($purchase->quantity > 0)
+                    @php
+                        $i++;
+                        $averagePrice = $purchase->quantity > 0 ? $purchase->total / $purchase->quantity : 0;
+                    @endphp
                     <tr>
+                       
                         <td>{{ $i }}</td>
                         <td>{{ $product->name }}</td>
-                        <td>{{ $purchases->quantity }}</td>
-                        <td>{{ round($averagePrice, 2) }}</td>
-                        <td class="text-right">{{ round($purchases->total, 2) }}</td>
+                        <td>{{ $purchase->quantity }}</td>
+                        <td>{{ round((float) App\Helpers\CurrencyConverter::convert($averagePrice, 2, '.', ''), 2) }}
+                        </td>
+                        <td class="text-right">
+                            {{ round(App\Helpers\CurrencyConverter::convert($purchase->total), 2) }}
+                        </td>
                     </tr>
                 @endif
             @endforeach

@@ -341,14 +341,14 @@ class ReportController extends Controller
         $defaultTo = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
     
         // Get search dates from request or use defaults
+        // Retrieve and normalize 'from' and 'to' values
         $search = [
-            'from' => $request->get('from', $defaultFrom),
+            'from' => $request->get('from', $defaultFrom), // 'from' date in Y-m-d format
             'to' => $request->get('to', $defaultTo),
         ];
-    
-        $startDate = $search['from'] ?? $defaultFrom;
-        $endDate = $search['to'] ?? $defaultTo;
 
+        $startDate = Carbon::parse($search['from'])->startOfDay()->format('Y-m-d H:i:s'); // Start of the day
+        $endDate = Carbon::parse($search['to'])->endOfDay()->format('Y-m-d H:i:s'); // End of the day
     
         // Retrieve additional data
         $data['businessa'] = Business::find(get_b());
