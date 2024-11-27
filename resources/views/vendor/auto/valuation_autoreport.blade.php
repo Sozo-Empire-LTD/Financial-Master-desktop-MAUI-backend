@@ -47,12 +47,20 @@
 </head>
 
 <body>
-    <div class="header">
-        <h1>{{ $business->name }}</h1>
-        <p>{{ $business->address }}</p>
-        <p>{{ $business->local }}</p>
-        <h2>{{ $title }}</h2>
-    </div>
+        <div class="header">
+           @if($business->image_logo)
+           <img src="{{ storage_path('app/files/' . $business->image_logo) }}" alt="Business Logo" style="width: 100%;">
+           <br/>
+           <h2>{{ $title }}</h2>
+   
+           @else
+           <h1>{{ $business->name }}</h1>
+           <p>{{ $business->address }}</p>
+           <p>{{ $business->local }}</p>
+           <h2>{{ $title }}</h2>
+           @endif
+       </div>
+
 
     <table class="table table-centered mb-0">
         <thead class="thead-light">
@@ -70,83 +78,50 @@
             </tr>
         </thead>
         <tbody>
-            @php
-                $totalQuantity = 0;
-                $totalQuantitySold = 0;
-                $totalQuantityPurchased = 0;
-                $totalQuantityDefected = 0;
-                $totalValuation = 0;
-                $totalSellingValuation = 0;
+        @php
                 $i = 1;
+                $aggregatedValuationData = getAggregatedAutoValuationData($business->id, $search['from'], $search['to']);
+                $products = $aggregatedValuationData['products'];
+                $totals = $aggregatedValuationData['totals'];
             @endphp
 
-            @foreach ($products as $product)
-                @php
-                    $ids = collect(explode(',', $product->ids))->unique()->all();
-                    $sales = ['quantity' => 0, 'price' => 0];
-                    $purchase = ['quantity' => 0, 'price' => 0];
-                    $defect = ['quantity' => 0, 'price' => 0];
-                    $cp = 0;
-                    $sp = 0;
-                    $quantity = 0;
-
-                    foreach ($ids as $id) {
-                        $productItem = \App\Product::find($id);
-
-                        $cp += $productItem->cp();
-                        $sp += $productItem->sp();
-                        $quantity += $productItem->C_quantity();
-
-                        $salesW = $productItem->total_sales_valuation($search['to']);
-                        $sales['quantity'] += $salesW->quantity;
-                        $sales['price'] += $salesW->price;
-
-                        $purchaseW = $productItem->total_purchases_valuation($search['to']);
-                        $purchase['quantity'] += $purchaseW->quantity;
-                        $purchase['price'] += $purchaseW->price;
-
-                        $defectW = $productItem->total_defects($search['to']);
-                        $defect['quantity'] += $defectW->quantity;
-                        $defect['price'] += $defectW->price;
-                    }
-                @endphp
-
-                @if (($sales['quantity'] > 0 || $purchase['quantity'] > 0 || $defect['quantity'] > 0) && $quantity > 0)
+            @if($products->isNotEmpty())
+                @foreach ($products as $product)
                     <tr>
                         <td>{{ $i++ }}</td>
-                        <td>{{ $product->name }}</td>
-                        <td>{{ App\Helpers\CurrencyConverter::convert($cp) }}</td>
-                        <td>{{ App\Helpers\CurrencyConverter::convert($sp) }}</td>
-                        <td>{{ $quantity }}</td>
-                        <td>{{ $sales['quantity'] }}</td>
-                        <td>{{ $purchase['quantity'] }}</td>
-                        <td>{{ $defect['quantity'] }}</td>
-                        <td>{{ App\Helpers\CurrencyConverter::convert($cp * $quantity) }}</td>
-                        <td>{{ App\Helpers\CurrencyConverter::convert($sp * $quantity) }}</td>
+                        <td>{{ $product->name ?? 'N/A' }}</td>
+                        <td>{{ round($product->average_cp, 2) }}</td>
+                        <td>{{ round($product->average_sp, 2) }}</td>
+                        <td>{{ $product->quantity_available ?? 0 }}</td>
+                        <td>{{ $product->quantity_sold ?? 0 }}</td>
+                        <td>{{ $product->quantity_purchased ?? 0 }}</td>
+                        <td>{{ $product->quantity_defected ?? 0 }}</td>
+                        <td>{{ round($product->valuation_cost, 2) }}</td>
+                        <td>{{ round($product->valuation_selling, 2) }}</td>
                     </tr>
-
-                    @php
-                        $totalQuantity += $quantity;
-                        $totalQuantitySold += $sales['quantity'];
-                        $totalQuantityPurchased += $purchase['quantity'];
-                        $totalQuantityDefected += $defect['quantity'];
-                        $totalValuation += $cp * $quantity;
-                        $totalSellingValuation += $sp * $quantity;
-                    @endphp
-                @endif
-            @endforeach
+                @endforeach
+            @else
+            <tr>
+                <td colspan="10" style="text-align: center;">@lang('general.No Transactions')</td>
+            </tr>
+            @endif
 
             <tr>
                 <td colspan="4"><b>@lang('general.Total')</b></td>
-                <td><b>{{ $totalQuantity }}</b></td>
-                <td><b>{{ $totalQuantitySold }}</b></td>
-                <td><b>{{ $totalQuantityPurchased }}</b></td>
-                <td><b>{{ $totalQuantityDefected }}</b></td>
-                <td><b>{{ App\Helpers\CurrencyConverter::convert($totalValuation) }}</b></td>
-                <td><b>{{ App\Helpers\CurrencyConverter::convert($totalSellingValuation) }}</b></td>
+                <td><b>{{ $totals['quantity'] }}</b></td>
+                <td><b>{{ $totals['sold'] }}</b></td>
+                <td><b>{{ $totals['purchased'] }}</b></td>
+                <td><b>{{ $totals['defected'] }}</b></td>
+                <td><b>{{ round($totals['valuation'], 2) }}</b></td>
+                <td><b>{{ round($totals['selling_valuation'], 2) }}</b></td>
             </tr>
         </tbody>
     </table>
+    <p style="text-align: center; font-size: 15px;">
+        Printed From FinancialMaster &copy; <script>document.write(new Date().getFullYear());</script> Sozo Empire Ltd. All Rights Reserved
+    </p>
+
 </body>
+
 
 </html>

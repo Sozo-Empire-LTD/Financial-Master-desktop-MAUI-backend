@@ -113,7 +113,17 @@ class AutoSendSalesReport implements ShouldQueue
         // Update the last sent time
         ScheduledReport::updateOrCreate(
             ['business_id' => $this->business->id],
-            ['last_sent_at' => Carbon::now()]
+            [
+                'last_sent_at' => Carbon::now(),
+                'valuation' => "NO",
+                'income' => "NO",
+                'expense' => "NO",
+                'sales' => "NO",
+                'transfers' => "NO",
+                'purchases' => "NO",
+                'general' => "NO"
+            ]
         );
+        
     }
 }

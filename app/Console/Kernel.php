@@ -101,7 +101,8 @@ class Kernel extends ConsoleKernel
         //         }
         //     }
         // })->daily();
-        $schedule->job(new AutoSendReports())->dailyAt('19:30')  ;
+
+        $schedule->job(new AutoSendReports())->dailyAt('08:00')  ;
 
 
         

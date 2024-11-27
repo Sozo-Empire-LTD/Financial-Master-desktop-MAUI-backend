@@ -42,12 +42,19 @@
 </head>
 
 <body>
-    <div class="header">
-        <h1>{{ $business->name }}</h1>
-        <p>{{ $business->address }}</p>
-        <p>{{ $business->local }}</p>
-        <h2>{{ $title }}</h2>
-    </div>
+        <div class="header">
+           @if($business->image_logo)
+           <img src="{{ storage_path('app/files/' . $business->image_logo) }}" alt="Business Logo" style="width: 100%;">
+           <br/>
+           <h2>{{ $title }}</h2>
+   
+           @else
+           <h1>{{ $business->name }}</h1>
+           <p>{{ $business->address }}</p>
+           <p>{{ $business->local }}</p>
+           <h2>{{ $title }}</h2>
+           @endif
+       </div>
 
     <table id="datatable-buttons" class="table table-striped dt-responsive nowrap">
         <thead>
@@ -70,31 +77,39 @@
                 $total_TO = 0;
                 $totalQ_TI = 0;
                 $totalQ_TO = 0;
-            @endphp
-            @foreach ($products as $product)
-                @if ($product->purchase_quantity > 0 || $product->sales_quantity > 0)
-                    @php
-                        $i++;
-                    @endphp
+                $aggregatedTransfersData = getAggregatedAutoTransfersData($business->id, $search['from'], $search['to']);
 
-                    <tr>
-                        <td>{{ $i }}</td>
-                        <td>{{ $product->name }}</td>
-                        <td>{{ $product->price }}</td>
-                        <td>{{ $product->purchase_quantity }}</td>
-                        <td>{{ App\Helpers\CurrencyConverter::convert($product->purchase_price) }}</td>
-                        <td></td>
-                        <td>{{ $product->sales_quantity }}</td>
-                        <td>{{ App\Helpers\CurrencyConverter::convert($product->sales_price) }}</td>
-                    </tr>
-                    @php
-                        $total_TO += $product->purchase_price;
-                        $total_TI += $product->sales_price;
-                        $totalQ_TO += $product->purchase_quantity;
-                        $totalQ_TI += $product->sales_quantity;
-                    @endphp
-                @endif
-            @endforeach
+            @endphp
+            @if($aggregatedTransfersData->isNotEmpty())
+                @foreach ($aggregatedTransfersData as $product)
+                    @if ($product->purchase_quantity > 0 || $product->sales_quantity > 0)
+                        @php
+                            $i++;
+                        @endphp
+
+                        <tr>
+                            <td>{{ $i }}</td>
+                            <td>{{ $product->name }}</td>
+                            <td>{{ $product->price }}</td>
+                            <td>{{ $product->purchase_quantity }}</td>
+                            <td>{{ App\Helpers\CurrencyConverter::convert($product->purchase_price) }}</td>
+                            <td></td>
+                            <td>{{ $product->sales_quantity }}</td>
+                            <td>{{ App\Helpers\CurrencyConverter::convert($product->sales_price) }}</td>
+                        </tr>
+                        @php
+                            $total_TO += $product->purchase_price;
+                            $total_TI += $product->sales_price;
+                            $totalQ_TO += $product->purchase_quantity;
+                            $totalQ_TI += $product->sales_quantity;
+                        @endphp
+                    @endif
+                @endforeach
+            @else
+            <tr>
+                <td colspan="10" style="text-align: center;">@lang('general.No Transactions')</td>
+            </tr>
+            @endif
 
             <tr>
                 <th></th>
@@ -108,6 +123,10 @@
             </tr>
         </tbody>
     </table>
+    <p style="text-align: center; font-size: 15px;">
+        Printed From FinancialMaster &copy; <script>document.write(new Date().getFullYear());</script> Sozo Empire Ltd. All Rights Reserved
+    </p>
+
 </body>
 
 </html>

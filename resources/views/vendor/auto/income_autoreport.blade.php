@@ -42,12 +42,20 @@
 </head>
 
 <body>
-    <div class="header">
-        <h1>{{ $business->name }}</h1>
-        <p>{{ $business->address }}</p>
-        <p>{{ $business->local }}</p>
-        <h2>{{ $title }}</h2>
-    </div>
+        <div class="header">
+           @if($business->image_logo)
+           <img src="{{ storage_path('app/files/' . $business->image_logo) }}" alt="Business Logo" style="width: 100%;">
+           <br/>
+           <h2>{{ $title }}</h2>
+   
+           @else
+           <h1>{{ $business->name }}</h1>
+           <p>{{ $business->address }}</p>
+           <p>{{ $business->local }}</p>
+           <h2>{{ $title }}</h2>
+           @endif
+       </div>
+   
 
     <table class="table">
         <thead>
@@ -62,20 +70,26 @@
         <tbody>
             @php
                 $total = 0;
+                $aggregatedIncomeData = getAggregatedAutoIncomeData($business->id, $search['from'], $search['to']);
             @endphp
-            @foreach ($incomes as $k => $income)
-                <tr>
-                    <td>{{$k + 1}}</td>
-                    <td>{{$income->category->name}}</td>
-                  
-                    <td>{{ $income->title }}</td>
-                    <td>{{ $income->created_at->format('d/m/Y') }}</td>
-                    <td class="text-right">{{$income->amount}}</td>
-                </tr>
-               @php
-               $total += $income->amount;
-               @endphp
-            @endforeach
+            @if($aggregatedIncomeData->isNotEmpty())
+                @foreach ($aggregatedIncomeData as $k => $income)
+                    <tr>
+                        <td>{{ $k + 1 }}</td>
+                        <td>{{ $income->category ? $income->category->name : "None" }}</td>
+                        <td>{{ $income->title }}</td>
+                        <td>{{ $income->created_at->format('d/m/Y') }}</td>
+                        <td class="text-right">{{ App\Helpers\CurrencyConverter::convert($income->amount) }} {{App\Helpers\CurrencyConverter::getShopCurrencyCode($business->id)}}</td>
+                    </tr>
+                    @php
+                        $total += $income->amount;
+                    @endphp
+                @endforeach
+            @else
+            <tr>
+                <td colspan="10" style="text-align: center;">@lang('general.No Transactions')</td>
+            </tr>
+            @endif
 
             <tr>
                 <th></th>
@@ -86,6 +100,10 @@
             </tr>
         </tbody>
     </table>
+    <p style="text-align: center; font-size: 15px;">
+        Printed From FinancialMaster &copy; <script>document.write(new Date().getFullYear());</script> Sozo Empire Ltd. All Rights Reserved
+    </p>
+
 </body>
 
 </html>

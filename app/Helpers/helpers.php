@@ -2,6 +2,9 @@
 
 use App\BusinessAllow;
 use App\Product;
+use App\Sales;
+use App\SalesProduct;
+use App\Business;
 use App\ProductPromotion;
 use Carbon\Carbon;
 use App\Helpers\CurrencyConverter;
@@ -173,24 +176,274 @@ if (!function_exists('sales')) {
         return $sales->first();
     }
 }
-
-if (!function_exists('auto_sales')) {
-    function auto_sales($id, $from, $to, $business)
+if (!function_exists('getAggregatedAutoSalesData')) {
+    function getAggregatedAutoSalesData($businessId, $from, $to)
     {
-
-        $sales = App\SalesProduct::with('sale')->where('sales_id', $id)
-            ->whereHas('sale', function ($query) {
-                $query->where('type', 'NORMAL');
-            })
-            ->where('updated_at', '>=', Carbon::createFromFormat('Y-m-d', $from))
-            ->where('updated_at', '<=', Carbon::createFromFormat('Y-m-d', $to)->addDay()->format('Y-m-d'))
-            ->selectRaw('COALESCE(sum(quantity),0) quantity, COALESCE(sum(quantity*price),0) total')
+        // Fetch sales within the date range for the specified business
+        $sales = Sales::where('shop_id', $businessId)
+            ->whereDate('created_at', '>=', $from)
+            ->whereDate('created_at', '<=', $to)
+            ->with(['salesProduct.product']) // Eager load the associated products
             ->get();
 
-        return $sales->first() ?? (object) ['quantity' => 0, 'total' => 0];
+        // Extract unique product IDs from sales records
+        $productIds = $sales->flatMap(function ($sale) {
+            return $sale->salesProduct->pluck('product_id');
+        })->unique();
 
+        // Fetch sales products within the specified date range and group by product ID
+        $salesProducts = SalesProduct::whereIn('product_id', $productIds)
+            ->whereHas('sale', function ($query) use ($from, $to) {
+                $query->whereDate('created_at', '>=', $from)
+                    ->whereDate('created_at', '<=', $to);
+            })
+            ->get()
+            ->groupBy('product_id');
+
+        // Fetch the products
+        $products = Product::whereIn('id', $productIds)->get();
+
+        // Aggregate the data for each product
+        $aggregatedData = $products->map(function ($product) use ($salesProducts) {
+            $productSales = $salesProducts->get($product->id, collect());
+
+            return [
+                'product' => $product,
+                'total_quantity' => $productSales->sum('quantity'),
+                'avg_price' => $productSales->avg('price'),
+                'total_sales' => $productSales->sum(function ($saleProduct) {
+                    return $saleProduct->price * $saleProduct->quantity;
+                }),
+            ];
+        });
+
+        return $aggregatedData;
     }
 }
+
+if (!function_exists('getAggregatedAutoPurchaseData')) {
+    function getAggregatedAutoPurchaseData($businessId, $startDat, $endDat)
+    {
+        $startDate = Carbon::createFromFormat('Y-m-d', $startDat)->format('Y-m-d');
+        // Set endDate to end of the specified day
+        $endDate = Carbon::createFromFormat('Y-m-d', $endDat)->endOfDay()->format('Y-m-d H:i:s');
+        // Fetch products with aggregated data
+        $productz = Product::where('products.shop_id', $businessId)
+            ->leftJoin('purchase_product', 'products.id', '=', 'purchase_product.product_id')
+            ->leftJoin('purchases', 'purchase_product.purchase_id', '=', 'purchases.id')
+            ->whereBetween('purchases.created_at', [$startDate, $endDate])
+            ->groupBy('products.name')
+            ->orderBy('products.name', 'ASC')
+            ->get([
+                'products.name',
+                DB::raw('GROUP_CONCAT(products.id) as ids'),
+                DB::raw('COUNT(purchase_product.product_id) as number'),
+                DB::raw('SUM(purchase_product.quantity) as quantity'),
+                DB::raw('SUM(purchase_product.price) as price'),
+            ]);
+
+        // Process additional data for each product
+        $productz->map(function ($product) use ($startDate, $endDate) {
+            $productIds = explode(',', $product->ids);
+
+            // Fetch purchase data within date range
+            $purchasedWithinDateRange = App\PurchaseProduct::whereIn('product_id', $productIds)
+                ->whereBetween('created_at', [$startDate, $endDate])
+                ->whereHas('purchase', function ($query) {
+                    $query->where('type', 'NORMAL');
+                })
+                ->get();
+
+            // Calculate aggregated data
+            $product->quantity = $purchasedWithinDateRange->sum('quantity');
+            $product->price = $purchasedWithinDateRange->sum('price');
+            $product->number = $purchasedWithinDateRange->count();
+
+            return $product;
+        });
+
+        return $productz;
+    }
+}
+if (!function_exists('getAggregatedAutoIncomeData')) {
+    function getAggregatedAutoIncomeData($businessId, $fromDate, $toDate)
+    {
+        // Retrieve the business and its related incomes
+        $incomes = Business::find($businessId)?->incomes();
+
+        if (!$incomes) {
+            // If the business or incomes relationship is not found, return an empty collection
+            return collect([]);
+        }
+
+        // Apply date filters if provided
+     
+        $incomes->whereBetween('created_at', [$fromDate, $toDate]);
+
+    
+
+        // Return the filtered incomes
+        return $incomes->get();
+    }
+}
+if (!function_exists('getAggregatedAutoExpenseData')) {
+    function getAggregatedAutoExpenseData($businessId, $fromDate, $toDate)
+    {
+        // Retrieve the business and its related incomes
+        $expenses = Business::find($businessId)?->expenses();
+
+        if (!$expenses) {
+            // If the business or incomes relationship is not found, return an empty collection
+            return collect([]);
+        }
+
+        // Apply date filters if provided
+     
+        $expenses->whereBetween('created_at', [$fromDate, $toDate]);
+
+    
+
+        // Return the filtered incomes
+        return $expenses->get();
+    }
+}
+
+if (!function_exists('getAggregatedAutoTransfersData')) {
+    function getAggregatedAutoTransfersData($businessId, $startDate, $endDate)
+    {
+        // Fetch product data based on sales within the date range
+        $products = Product::where('products.shop_id', $businessId) // Specify table for shop_id
+            ->leftJoin('sales_product', 'products.id', '=', 'sales_product.product_id') // Left join for sales
+            ->leftJoin('sales', 'sales_product.sales_id', '=', 'sales.id')
+            ->leftJoin('purchase_product', 'products.id', '=', 'purchase_product.product_id') // Left join for purchases
+            ->leftJoin('purchases', 'purchase_product.purchase_id', '=', 'purchases.id')
+            ->where(function ($query) use ($startDate, $endDate) {
+                // Condition to check if there is a sale or a purchase within the date range
+                $query->whereBetween('sales.created_at', [$startDate, $endDate])
+                      ->orWhereBetween('purchases.created_at', [$startDate, $endDate]);
+            })
+            ->select(
+                'products.name',
+                'products.shop_id', // Specify table for shop_id
+                DB::raw('DATE(IFNULL(sales.created_at, purchases.created_at)) as date'), // Use the sale or purchase date
+                DB::raw('GROUP_CONCAT(products.id) as ids'),
+                DB::raw('COUNT(sales_product.product_id) as number'), // Count of sales
+                DB::raw('SUM(sales_product.quantity) as quantity'), // Sum of sold quantity
+                DB::raw('SUM(sales_product.price) as price'), // Sum of sales price
+                DB::raw('COUNT(purchase_product.product_id) as purchase_number'), // Count of purchases
+                DB::raw('SUM(purchase_product.quantity) as purchase_quantity'), // Sum of purchased quantity
+                DB::raw('SUM(purchase_product.price) as purchase_price') // Sum of purchase price
+            )
+            ->groupBy('products.name')
+            ->orderBy('products.name', 'ASC')
+            ->get();
+
+        // Map additional data to products
+        $products = $products->map(function ($product) use ($startDate, $endDate) {
+            $productIds = explode(',', $product->ids);
+
+            // Get purchase data within date range
+            $purchasedWithinDateRange = \App\PurchaseProduct::whereIn('purchase_product.product_id', $productIds) // Specify table for product_id
+                ->whereBetween('purchase_product.created_at', [$startDate, $endDate]) // Specify table for created_at
+                ->join('purchases', 'purchases.id', '=', 'purchase_product.purchase_id')
+                ->where('purchases.type', "TRANSFER")
+                ->get();
+
+            // Get sales data within date range
+            $soldWithinDateRange = \App\SalesProduct::whereIn('sales_product.product_id', $productIds) // Specify table for product_id
+                ->whereBetween('sales_product.created_at', [$startDate, $endDate]) // Specify table for created_at
+                ->join('sales', 'sales.id', '=', 'sales_product.sales_id')
+                ->where('sales.type', "TRANSFER")
+                ->get();
+
+            // Calculate quantities and prices
+            $product->purchase_quantity = $purchasedWithinDateRange->sum('quantity');
+            $product->purchase_price = $purchasedWithinDateRange->sum('price');
+
+            $product->sales_quantity = $soldWithinDateRange->sum('quantity');
+            $product->sales_price = $soldWithinDateRange->sum('price');
+            $product->price = $soldWithinDateRange->isNotEmpty() ? $soldWithinDateRange->first()->price : 0;
+
+            return $product;
+        });
+
+        return $products;
+    }
+}
+
+if (!function_exists('getAggregatedAutoValuationData')) {
+    function getAggregatedAutoValuationData(int $businessId, string $searchFrom, string $searchTo)
+    {
+        $products = Product::where('shop_id', $businessId)
+            ->with([
+                'sale' => function ($query) use ($searchFrom, $searchTo) {
+                    $query->selectRaw('product_id, SUM(quantity) AS total_quantity, SUM(quantity * price) AS total_amount')
+                        ->join('sales', 'sales.id', '=', 'sales_product.sales_id')
+                        ->where('sales.status', "Paid")
+                        ->where('sales_product.created_at', '<=', $searchTo)
+                        ->groupBy('product_id');
+                },
+                'purchase' => function ($query) use ($searchFrom, $searchTo) {
+                    $query->selectRaw('product_id, SUM(quantity) AS total_quantity, SUM(quantity * price) AS total_amount')
+                        ->where('created_at', '<=', $searchTo)
+                        ->groupBy('product_id');
+                },
+                'defect' => function ($query) use ($searchFrom, $searchTo) {
+                    $query->selectRaw('product_id, SUM(quantity) AS total_quantity, SUM(quantity * amount) AS total_amount')
+                        ->where('created_at', '<=', $searchTo)
+                        ->groupBy('product_id');
+                }
+            ])
+            ->get();
+
+        $totals = [
+            'quantity' => 0,
+            'sold' => 0,
+            'purchased' => 0,
+            'defected' => 0,
+            'valuation' => 0,
+            'selling_valuation' => 0,
+        ];
+
+        foreach ($products as $product) {
+            $cp = CurrencyConverter::convert($product->cp() ?? 0);
+            $sp = CurrencyConverter::convert($product->sp() ?? 0);
+            $quantity = $product->C_quantity() ?? 0;
+
+            $salesQuantity = $product->sale->sum('total_quantity') ?? 0;
+            $purchasesQuantity = $product->purchase->sum('total_quantity') ?? 0;
+            $defectsQuantity = $product->defect->sum('total_quantity') ?? 0;
+
+            if ($quantity > 0) {
+                $totals['quantity'] += $quantity;
+                $totals['sold'] += $salesQuantity;
+                $totals['purchased'] += $purchasesQuantity;
+                $totals['defected'] += $defectsQuantity;
+                $totals['valuation'] += $cp * $quantity;
+                $totals['selling_valuation'] += $sp * $quantity;
+            }
+
+            $product->average_cp = $cp;
+            $product->average_sp = $sp;
+            $product->quantity_available = $quantity;
+            $product->quantity_sold = $salesQuantity;
+            $product->quantity_purchased = $purchasesQuantity;
+            $product->quantity_defected = $defectsQuantity;
+            $product->valuation_cost = $cp * $quantity;
+            $product->valuation_selling = $sp * $quantity;
+        }
+
+        return [
+            'products' => $products,
+            'totals' => $totals,
+            'currencyCode' => CurrencyConverter::getShopCurrencyCode($businessId),
+        ];
+    }
+}
+
+
+
+
 
 if (!function_exists('purchase')) {
     function purchase($id, $from, $to, $business)

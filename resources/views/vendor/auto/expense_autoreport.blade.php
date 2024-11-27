@@ -42,12 +42,19 @@
 </head>
 
 <body>
-    <div class="header">
-        <h1>{{ $business->name }}</h1>
-        <p>{{ $business->address }}</p>
-        <p>{{ $business->local }}</p>
-        <h2>{{ $title }}</h2>
-    </div>
+        <div class="header">
+           @if($business->image_logo)
+           <img src="{{ storage_path('app/files/' . $business->image_logo) }}" alt="Business Logo" style="width: 100%;">
+           <br/>
+           <h2>{{ $title }}</h2>
+   
+           @else
+           <h1>{{ $business->name }}</h1>
+           <p>{{ $business->address }}</p>
+           <p>{{ $business->local }}</p>
+           <h2>{{ $title }}</h2>
+           @endif
+       </div>
 
     <table class="table">
         <thead>
@@ -62,20 +69,27 @@
         <tbody>
             @php
                 $total = 0;
+                $aggregatedExpenseData = getAggregatedAutoExpenseData($business->id, $search['from'], $search['to']);
             @endphp
-            @foreach ($expenses as $k => $expense)
-                <tr>
-                    <td>{{$k + 1}}</td>
-                    <td>{{$expense->category->name}}</td>
-                  
-                    <td>{{ $expense->title }}</td>
-                    <td>{{ $expense->created_at->format('d/m/Y') }}</td>
-                    <td class="text-right">{{$expense->amount}}</td>
-                </tr>
-               @php
-               $total += $expense->amount;
-               @endphp
-            @endforeach
+            @if( $aggregatedExpenseData->isNotEmpty())
+                @foreach ($aggregatedExpenseData as $k => $expense)
+                    <tr>
+                        <td>{{ $k + 1 }}</td>
+                    
+                        <td>{{ $expense->category ? $expense->category->name : "None" }}</td>
+                        <td>{{ $expense->title }}</td>
+                        <td>{{ $expense->created_at->format('d/m/Y') }}</td>
+                        <td class="text-right">
+                            {{ App\Helpers\CurrencyConverter::convert($expense->amount) }}
+                            {{ App\Helpers\CurrencyConverter::getShopCurrencyCode($business->id) }}
+                        </td>
+                    </tr>
+                @endforeach
+            @else
+            <tr>
+                <td colspan="10" style="text-align: center;">@lang('general.No Transactions')</td>
+            </tr>
+            @endif
 
             <tr>
                 <th></th>
@@ -86,6 +100,10 @@
             </tr>
         </tbody>
     </table>
+    <p style="text-align: center; font-size: 15px;">
+        Printed From FinancialMaster &copy; <script>document.write(new Date().getFullYear());</script> Sozo Empire Ltd. All Rights Reserved
+    </p>
+
 </body>
 
 </html>
