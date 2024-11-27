@@ -43,7 +43,7 @@ class ExpensesController extends Controller
         $expenses = Expenses::where('business_id', get_b());
 
         if ($request->get('category')) {
-            $search['category'] = $request->get('category');
+            $search['category'] = $request->get('category') ?? 0;
             $expenses = $expenses->where('expenses_category', $search['category']);
         }
         
@@ -248,7 +248,7 @@ class ExpensesController extends Controller
     public function update(Request $request, $slug)
     {
         $expense = Expenses::whereSlug($slug)->first();
-        if (\Auth::user()->hasPermissions(get_b(), 'update_expenses') && $expense->created_at->isToday()) {
+        if (\Auth::user()->hasPermissions(get_b(), 'update_expenses') && $expense->updated_at->isToday()) {
             $this->validate($request, [
                 'amount' => 'required',
                 'title' => 'required',
