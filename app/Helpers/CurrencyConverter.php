@@ -67,6 +67,14 @@ class CurrencyConverter
 
         return $business->business_currency;
     }
+    public static function getShopCurrencyCode($business_id)
+    {
+        // Fetch the business details
+        $businessId = get_b();
+        $business = Business::find($business_id);
+
+        return $business->business_currency;
+    }
      public static function getCurrencyIcon($currencyCode)
     {
         switch ($currencyCode) {

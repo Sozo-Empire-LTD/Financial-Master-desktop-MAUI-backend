@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\BusinessReport;
+use App\ScheduledReport;
 use Faker\Factory;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -14,14 +14,14 @@ class ReportSettings extends Seeder
      */
     public function run()
     {
-        if (BusinessReport::count() > 0) {
+        if (ScheduledReport::count() > 0) {
             return;
         }
 
         $faker = Factory::create();
         $date = new \DateTime();
         foreach (config('constants.FREQUENCY') as $interval) {
-            DB::table('business_report')->insert([
+            DB::table('scheduled_report')->insert([
                 'name' => $interval,
                 'created_at' => $faker->date('Y-m-d h:i:s', 'now'),
                 'updated_at' => $faker->date('Y-m-d h:i:s', 'now'),

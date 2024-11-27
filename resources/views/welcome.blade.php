@@ -86,10 +86,10 @@
                             </ul>
                             <div class="nav-btn">
                                 <a href="{{ route('user.register') }}" class="btn btn-border">@lang('welcome.Create Account')</a>
-                            </div>
-                            <div class="nav-btn">
+                           
                                 <a href="{{ route('user.login') }}" class="btn btn-border">@lang('welcome.Sign In')</a>
                             </div>
+                            
 
                             
                         </div>
@@ -109,12 +109,20 @@
                                 <h1>@lang('welcome.Flexible accounting for small businesses')</h1>
                                 <div class="spce"></div>
                                 <p class="large">@lang('welcome.Track income & expenses, run reports and more - all in one place.')</p>
-                                <div class="btn-holder">
+                                <!-- <div class="btn-holder">
                                     <a href="{{ route('user.login') }}"><img alt=""
                                             src="image/is-badge.png"></a>
                                     <a href="{{ route('user.register') }}"><img alt=""
                                             src="image/an-badge.png"></a>
+                                </div>   -->
+                                <div class="btn-holder grad-yellow">
+                                    <a class="btn grdnt-yellow" href="{{ route('user.login') }}">
+                                        <i class="fa fa-unlock" aria-hidden="true"></i><span>Sign in</span></a>
+                                    <a class="btn grdnt-yellow fill" href="{{ route('user.register') }}">
+                                        <i class="fa fa-paper-plane clip-txt ,mt-5" aria-hidden="true"></i><span
+                                            class="clip-txt">Create account</span></a>
                                 </div>
+
                             </div>
                         </div>
                         <div class="col-sm-6 col-md-7 img-pre jump-anim">
@@ -143,12 +151,13 @@
                                     small and medium sized businesses/organizations</p>
                             </div>
                             <div class="btn-holder grad-yellow">
-                                <a class="btn grdnt-yellow" href="{{ route('user.login') }}">
-                                    <i class="fa fa-unlock" aria-hidden="true"></i><span>Sign in</span></a>
-                                <a href="{{ route('user.register') }}" class="btn grdnt-yellow fill" href="#">
-                                    <i class="fa fa-paper-plane clip-txt" aria-hidden="true"></i><span
-                                        class="clip-txt">Create account</span></a>
-                            </div>
+                                    <a class="btn grdnt-yellow" href="{{ route('user.login') }}">
+                                        <i class="fa fa-unlock" aria-hidden="true"></i><span>Sign in</span></a>
+                                    <a class="btn grdnt-yellow fill" href="{{ route('user.register') }}">
+                                        <i class="fa fa-paper-plane clip-txt ,mt-5" aria-hidden="true"></i><span
+                                            class="clip-txt">Create account</span></a>
+                                </div>
+
                         </div>
                         <div class="col-md-7 col-md-offset-1 col-sm-6 animated wow fadeInUp" data-wow-duration="4s">
                             <img alt="" src="image/img-j.png">
@@ -183,12 +192,13 @@
                                         present different types of reports in real-time</p>
                                 </div>
                                 <div class="btn-holder grad-yellow">
-                                    <a class="btn grdnt-yellow" href="#">
+                                    <a class="btn grdnt-yellow" href="{{ route('user.login') }}">
                                         <i class="fa fa-unlock" aria-hidden="true"></i><span>Sign in</span></a>
-                                    <a class="btn grdnt-yellow fill" href="#">
-                                        <i class="fa fa-paper-plane clip-txt" aria-hidden="true"></i><span
+                                    <a class="btn grdnt-yellow fill" href="{{ route('user.register') }}">
+                                        <i class="fa fa-paper-plane clip-txt ,mt-5" aria-hidden="true"></i><span
                                             class="clip-txt">Create account</span></a>
                                 </div>
+
                             </div>
                         </div>
                     </div>

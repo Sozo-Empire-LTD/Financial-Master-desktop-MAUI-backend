@@ -246,6 +246,7 @@ return [
     'Select All' => 'Select All',
     'Add Product' => 'Add Product',
     'Import' => 'Import',
+    'Set Time Ranges' => 'Set Time Ranges',
     'All' => 'All',
     'Sell' => 'Sell',
     'Select file' => 'Select File',

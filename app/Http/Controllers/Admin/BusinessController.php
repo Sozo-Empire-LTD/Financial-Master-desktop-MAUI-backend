@@ -273,7 +273,15 @@ class BusinessController extends Controller
             // business activate
             $data['email'] = $business->email;
 
-            Mail::to($data['email'])->send(new Businesses($data));
+
+            try {
+                Mail::to($data['email'])->send(new Businesses($data));
+                return back()->with('success', 'Business Activated successfully!');
+            } catch (\Exception $e) {
+                // Log the error for debugging if necessary
+                \Log::error('Email sending failed: ' . $e->getMessage());
+                return back()->with('error', 'Email not sent. Check Internet connection.');
+            }
         }
         if ($action == 'suspend') {
             $business->suspend();

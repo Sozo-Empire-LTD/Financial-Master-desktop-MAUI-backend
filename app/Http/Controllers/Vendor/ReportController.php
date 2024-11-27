@@ -16,6 +16,7 @@ use App\SalesProduct;
 use App\ServicePlan;
 use App\SalesService;
 use App\Service;
+use App\Shift;
 use App\DefectsProduct;
 use App\TransactionType;
 use App\Helpers\CurrencyConverter;
@@ -321,9 +322,11 @@ class ReportController extends Controller
         
 
       
+        $selectedDayNumeric = Business::getSelectedDayNumeric();
+        $carbonStartOfWeek = Carbon::now()->startOfWeek($selectedDayNumeric);
         $now = Carbon::now()->addDay()->toDateString();
         $data['value1'] = $this->net_sales2(Carbon::now());
-        $data['value2'] = $this->net_sales3(Carbon::now()->endOfWeek()->subWeek()->toDateString(), $now);
+        $data['value2'] = $this->net_sales3($carbonStartOfWeek, $now);
         $data['value3'] = $this->net_sales3(Carbon::now()->startOfMonth()->toDateString(), $now);
         $data['busdat'] = $data['business'];
     
@@ -338,14 +341,14 @@ class ReportController extends Controller
         $defaultTo = Carbon::now()->endOfDay()->format('Y-m-d H:i:s');
     
         // Get search dates from request or use defaults
+        // Retrieve and normalize 'from' and 'to' values
         $search = [
-            'from' => $request->get('from', $defaultFrom),
+            'from' => $request->get('from', $defaultFrom), // 'from' date in Y-m-d format
             'to' => $request->get('to', $defaultTo),
         ];
-    
-        $startDate = $search['from'] ?? $defaultFrom;
-        $endDate = $search['to'] ?? $defaultTo;
 
+        $startDate = Carbon::parse($search['from'])->startOfDay()->format('Y-m-d H:i:s'); // Start of the day
+        $endDate = Carbon::parse($search['to'])->endOfDay()->format('Y-m-d H:i:s'); // End of the day
     
         // Retrieve additional data
         $data['businessa'] = Business::find(get_b());
@@ -353,11 +356,13 @@ class ReportController extends Controller
     
         // Define various conversion values
         $now = Carbon::now()->addDay()->toDateString();
+        $carbonStartOfWeek = Carbon::now()->startOfWeek(Business::getSelectedDayNumeric());
         $data['value1'] = CurrencyConverter::convert($this->net_transfer_in2(Carbon::now()));
-        $data['value2'] = CurrencyConverter::convert($this->net_transfer_in1(Carbon::now()->endOfWeek()->subWeek()->toDateString(), $now));
+        $data['value2'] = CurrencyConverter::convert($this->net_transfer_in1($carbonStartOfWeek, $now));
         $data['value3'] = CurrencyConverter::convert($this->net_transfer_in1(Carbon::now()->startOfMonth()->toDateString(), $now));
         
-        $carbonStartOfWeek = Carbon::now()->startOfWeek(Business::getSelectedDayNumeric());
+      
+        
         $data['value4'] = CurrencyConverter::convert($this->net_transfer_out2(Carbon::now()));
         $data['value5'] = CurrencyConverter::convert($this->net_transfer_out1($carbonStartOfWeek->subWeek()->format('d/m/Y')));
         $data['value6'] = CurrencyConverter::convert($this->net_transfer_out1(Carbon::now()->startOfMonth()->subMonth()->format('d/m/Y')));
@@ -1060,6 +1065,25 @@ class ReportController extends Controller
         }
     
         $title = 'Daily Sales For ' . Carbon::parse($date)->format('j F Y');
+        // Define time ranges
+        $businessId = get_b();
+        $timeRange = Shift::getTimeRanges($businessId);
+        
+        if ($timeRange) {
+            // Output: ['morning' => ['07:00:00', '14:00:00'], ...]
+            $timeRanges = $timeRange;
+           
+        } else {
+            // Default time ranges
+            $timeRanges = [
+                'morning' => ['08:00:00', '14:00:00'],
+                'afternoon' => ['14:00:00', '21:00:00'],
+                'night' => ['21:00:00', '07:00:00'],
+            ];
+            
+        }
+       
+       
     
         if(!(\App\Business::find(get_b())->isServiceShop())){
 
@@ -1071,12 +1095,8 @@ class ReportController extends Controller
                 ->with('products')
                 ->get();
         
-            // Define time ranges
-            $timeRanges = [
-                'morning' => ['07:00:00', '14:00:00'],
-                'afternoon' => ['14:00:00', '21:00:00'],
-                'night' => ['21:00:00', '07:00:00'],
-            ];
+            
+            
         
             // Filter sales based on time ranges using one-time Carbon parsing
             $salesByTimeRange = function($sales, $startTime, $endTime) {
@@ -1197,6 +1217,7 @@ class ReportController extends Controller
                 'totalDefectsNight' => $nightData['totalDefects'],
                 'totalAmountNight' => $nightData['totalAmount'],
                 'date' => $date,
+                'timeRanges' => $timeRanges,
                 'title' => $title,
             ];
         }else {
@@ -1208,13 +1229,7 @@ class ReportController extends Controller
                 ->with('services')
                 ->get();
         
-            // Define time ranges
-            $timeRanges = [
-                'morning' => ['07:00:00', '14:00:00'],
-                'afternoon' => ['14:00:00', '21:00:00'],
-                'night' => ['21:00:00', '07:00:00'],
-            ];
-        
+           
             // Filter sales based on time ranges using one-time Carbon parsing
             $salesByTimeRange = function($sales, $startTime, $endTime) {
                 return $sales->filter(function ($sale) use ($startTime, $endTime) {
@@ -1293,12 +1308,45 @@ class ReportController extends Controller
                 'totalAmountNight' => $nightData['totalAmount'],
                 'date' => $date,
                 'title' => $title,
+                'timeRanges' => $timeRanges,
             ];
         }
         
     
         // Return the view with the data
         return view('vendor.report.daily_sales_report')->with($data);
+    }
+
+    public function updateShifts(Request $request)
+    {
+        // Validate the input data
+        $validatedData = $request->validate([
+            'timeRanges.morning.start' => 'required|date_format:H:i',
+            'timeRanges.morning.end' => 'required|date_format:H:i',
+            'timeRanges.afternoon.start' => 'required|date_format:H:i',
+            'timeRanges.afternoon.end' => 'required|date_format:H:i',
+            'timeRanges.night.start' => 'required|date_format:H:i',
+            'timeRanges.night.end' => 'required|date_format:H:i',
+        ]);
+
+        // Find the existing shift record by business_id (Assuming business_id comes from session or other logic)
+        $businessId = get_b(); // Replace with actual logic to get the business_id
+        $shift = Shift::firstOrNew(['business_id' => $businessId]);
+
+        // Update or create shift times
+        $shift->business_id = get_b();
+        $shift->morning_start = $validatedData['timeRanges']['morning']['start'];
+        $shift->morning_end = $validatedData['timeRanges']['morning']['end'];
+        $shift->afternoon_start = $validatedData['timeRanges']['afternoon']['start'];
+        $shift->afternoon_end = $validatedData['timeRanges']['afternoon']['end'];
+        $shift->night_start = $validatedData['timeRanges']['night']['start'];
+        $shift->night_end = $validatedData['timeRanges']['night']['end'];
+
+        // Save to database
+        $shift->save();
+
+        // Redirect back with success message
+        return redirect()->back()->with('success', 'Shift times updated successfully!');
     }
     
     

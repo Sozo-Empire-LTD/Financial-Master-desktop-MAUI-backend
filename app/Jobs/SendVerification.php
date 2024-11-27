@@ -42,7 +42,17 @@ class SendVerification implements ShouldQueue
             if ($tokenData) {
                 $data['link'] = $link;
                 $data['email'] = $user->email;
-                Mail::to($user->email)->send(new verificationEmail($data));
+                try {
+                    // Send the verification email
+                    Mail::to($user->email)->send(new VerificationEmail($data));
+                } catch (\Exception $e) {
+                    // Log the error for debugging purposes
+                    \Log::error('Verification email sending failed: ' . $e->getMessage());
+                
+                    // Return a user-friendly error message
+                    return redirect()->back()->with('error', 'Verification email not sent. Check Internet connection.');
+                }
+                
             }
         }
     }

@@ -319,6 +319,8 @@ class SalesController extends Controller
         $data['sale'] = null;
         $data['sales_item'] = null;
 
+        $data['customers'] = \App\Business::find(get_b())->customers();
+
         return view('vendor.shop.sales.create')->with($data);
     }
 
