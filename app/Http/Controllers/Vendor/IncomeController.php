@@ -42,7 +42,7 @@ class IncomeController extends Controller
 
 
         if ($request->get('category')) {
-            $search['category'] = $request->get('category');
+            $search['category'] = $request->get('category') ?? 0;
             $incomes = $incomes->where('income_category', $search['category']);
         }
         
@@ -249,7 +249,7 @@ class IncomeController extends Controller
     public function update(Request $request, $slug)
     {
         $income = Income::whereSlug($slug)->first();
-        if (\Auth::user()->hasPermissions(get_b(), 'update_income') && $income->created_at->isToday()) {
+        if (\Auth::user()->hasPermissions(get_b(), 'update_income') && $income->updated_at->isToday()) {
             $this->validate($request, [
                 'amount' => 'required',
                 'title' => 'required',
