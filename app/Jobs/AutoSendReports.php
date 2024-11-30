@@ -97,27 +97,27 @@ class AutoSendReports implements ShouldQueue
                     $pdfPaths = [];
 
                     // Generate reports based on business settings
-                    if ($businessReport->sales === 'YES') {
-                        $pdfPaths[] = $this->generateSalesReport($search, $business);
-                    }
-                    if ($businessReport->purchases === 'YES') {
-                        $pdfPaths[] = $this->generatePurchaseReport($search, $business);
-                    }
-                    if ($businessReport->income === 'YES') {
-                        $pdfPaths[] = $this->generateIncomeReport($search, $business);
-                    }
-                    if ($businessReport->expense === 'YES') {
-                        $pdfPaths[] = $this->generateExpenseReport($search, $business);
-                    }
-                    if ($businessReport->transfers === 'YES') {
-                        $pdfPaths[] = $this->generateTransferReport($search, $business);
-                    }
+                    // if ($businessReport->sales === 'YES') {
+                    //     $pdfPaths[] = $this->generateSalesReport($search, $business);
+                    // }
+                    // if ($businessReport->purchases === 'YES') {
+                    //     $pdfPaths[] = $this->generatePurchaseReport($search, $business);
+                    // }
+                    // if ($businessReport->income === 'YES') {
+                    //     $pdfPaths[] = $this->generateIncomeReport($search, $business);
+                    // }
+                    // if ($businessReport->expense === 'YES') {
+                    //     $pdfPaths[] = $this->generateExpenseReport($search, $business);
+                    // }
+                    // if ($businessReport->transfers === 'YES') {
+                    //     $pdfPaths[] = $this->generateTransferReport($search, $business);
+                    // }
                     if ($businessReport->valuation === 'YES') {
                         $pdfPaths[] = $this->generateValuationReport($search, $business);
                     }
-                    // if ($businessReport->general === 'YES') {
-                    //     $pdfPaths[] = $this->generateGeneralReport($search, $business);
-                    // }
+                    if ($businessReport->general === 'YES') {
+                        $pdfPaths[] = $this->generateGeneralReport($search, $business);
+                    }
                 
 
                     // Send email with PDFs if paths are generated
@@ -265,19 +265,28 @@ class AutoSendReports implements ShouldQueue
         return $pdfPath;
     }
 
-    protected function generateGeneralReport($search)
+    protected function generateGeneralReport(array $search, $business): string
     {
-        $data['business_a'] = [$this->business->id];
-        $data['business'] = $this->business;
+       
+        $search = [
+            'from' => $search['from'] ?? Carbon::now()->subWeek()->format('d/m/Y'),
+            'to' => $search['to'] ?? date('d/m/Y'),
+        ];
+        
 
-        $search['from'] = $search['from'] ?? Carbon::now()->subWeek()->format('d/m/Y');
-        $search['to'] = $search['to'] ?? date('d/m/Y');
+        $results = TransactionType::all();
+        $data['title'] = 'GENERAL REPORT FOR : ' . $business->name . '';
+        $data = [
+            'search' => $search,
+            'business' => $business,
+            'business_a' => [$business->id],
+            'results' =>  $results,
+            'title' => 'GENERAL REPORT REPORT FROM ' . Carbon::parse($search['from'])->format('d M, Y') . ' TO ' . Carbon::parse($search['to'])->format('d M, Y'),
+        ];
 
-        $data['results'] = TransactionType::all();
-        $data['title'] = 'GENERAL REPORT FOR : ' . $this->business->name . '';
 
         $pdf = Pdf::loadView('vendor.auto.general_autoreport', $data);
-        $pdfPath = storage_path('app/reports/general_report_' . $this->business->name . '_' . Carbon::now()->format('Ymd_His') . '.pdf');
+        $pdfPath = storage_path('app/reports/general_report_' . $business->name . '_' . Carbon::now()->format('Ymd_His') . '.pdf');
         $pdf->save($pdfPath);
 
         return $pdfPath;
@@ -286,18 +295,12 @@ class AutoSendReports implements ShouldQueue
     protected function sendEmailWithReports(array $pdfPaths, $business): void
     {
         try {
-            Mail::to($business->email)->send(new SalesReportMail($business, $pdfPaths));
+            // Mail::to($business->email)->send(new SalesReportMail($business, $pdfPaths));
             ScheduledReport::updateOrCreate(
                 ['business_id' => $business->id],
                 [
                     'last_sent_at' => Carbon::now(),
-                    'valuation' => "NO",
-                    'income' => "NO",
-                    'expense' => "NO",
-                    'sales' => "NO",
-                    'transfers' => "NO",
-                    'purchases' => "NO",
-                    'general' => "NO"
+                    
                 ]
             );
             

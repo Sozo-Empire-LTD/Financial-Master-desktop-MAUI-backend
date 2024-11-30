@@ -152,20 +152,7 @@
                                             <b>{{ App\Helpers\CurrencyConverter::convert($defect) }}</b>
                                             </td>
                                         </tr>
-                                        <!-- <tr>
-                                            <td>6</td>
-                                            <td>@lang('general.Total Transfer In') </td>
-                                            <td class="pull-right">
-                                            <b>{{ App\Helpers\CurrencyConverter::convert($transfer_in) }}</b>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>7</td>
-                                            <td>@lang('general.Total Transfer Out') </td>
-                                            <td class="pull-right">
-                                            <b>{{ App\Helpers\CurrencyConverter::convert($transfer_out) }}</b>
-                                            </td>
-                                        </tr> -->
+                                      
                                     @elseif(\App\Business::find(get_b())->isServiceShop())
                                        
                                         <tr>

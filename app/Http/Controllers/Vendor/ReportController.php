@@ -782,7 +782,13 @@ class ReportController extends Controller
             $data['categoriesa'] = Category::whereIn('business_id', $data['business'])
                 ->where('type', 'income') // Ensure it's an 'income' category
                 ->where('parent', 1) // Only consider parent categories
-                ->get(); // Fetch all parent categories with incomes within the date range
+                ->whereExists(function ($query) {
+                    $query->select(DB::raw(1))
+                        ->from('categories as sub_categories')
+                        ->whereColumn('sub_categories.category_id', 'categories.id'); // Check if id matches category_id
+                })
+                ->get();
+         // Fetch all parent categories with incomes within the date range
         
             // Get the IDs of the parent categories to fetch subcategories
             $categoryIds = $data['categoriesa']->pluck('id'); // Pluck the category IDs

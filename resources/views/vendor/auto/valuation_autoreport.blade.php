@@ -8,6 +8,9 @@
         body {
             font-family: Arial, Helvetica, sans-serif;
         }
+        .content{
+            height:99%;
+        }
 
         .header {
             text-align: center;
@@ -39,6 +42,16 @@
             background-color: #f2f2f2;
         }
 
+        .footer {
+            text-align: center;
+            font-size: 10px;
+            height:1%;
+            
+        }
+        .footer p{
+            opacity: ;
+        }
+
         @page {
             size: landscape;
             margin: 20mm;
@@ -47,6 +60,7 @@
 </head>
 
 <body>
+    <div class="content">
         <div class="header">
            @if($business->image_logo)
            <img src="{{ storage_path('app/files/' . $business->image_logo) }}" alt="Business Logo" style="width: 100%;">
@@ -117,10 +131,12 @@
             </tr>
         </tbody>
     </table>
-    <p style="text-align: center; font-size: 15px;">
-        Printed From FinancialMaster &copy; <script>document.write(new Date().getFullYear());</script> Sozo Empire Ltd. All Rights Reserved
-    </p>
+    </div>
 
+    <div class="footer">
+        <p>Printed From FinancialMaster.app</p>
+    </div>
+    
 </body>
 
 

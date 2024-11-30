@@ -321,6 +321,7 @@ return [
     'Product' => 'Product',
     'Customer' => 'Customer',
     'Parent Category' => 'Parent Category',
+    'Normal Category' => 'Normal Category',
     'Unit Price' => 'Unit Price',
     'Restore Units' => 'Restore Units',
     'Insurance' => 'Insurance',
