@@ -1,6 +1,8 @@
 @extends('layout.vendor')
+<link rel="stylesheet" type="text/css" href="{{ url('/css/respo.css') }}">
 @section('section')
     <x-bread stitle="Report" route="user.dashboard" :title="$title ?? ''" />
+    <div class="repcontainer">
 
     @if(!(\App\Business::find(get_b())->isServiceShop()))
     <div class="row">
@@ -101,28 +103,50 @@
                                 </tr>
                             </thead>
                             <tbody>
+                                @php
+                                    $total = 0;
+                                @endphp
                                 @foreach ($expenses as $k => $expense)
                                     <tr>
                                         <td>{{ $k + 1 }}</td>
                                     
                                         <td>{{ $expense->category ? $expense->category->name : "None" }}</td>
                                         <td>{{ $expense->title }}</td>
+                                        <td class="show-on-mobile text-right">
+                                            {{ App\Helpers\CurrencyConverter::convert($expense->amount) }}
+                                            {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
+                                        </td>
                                         <td>{{ $expense->created_at->format('d/m/Y') }}</td>
                                         <td>{{ $expense->updated_at->format('d/m/Y') }}</td>
-                                        <td class="text-right">
+                                        <td class="hide-on-mobile text-right">
                                             {{ App\Helpers\CurrencyConverter::convert($expense->amount) }}
                                             {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
                                         </td>
                                     </tr>
+                                    @php
+                                        $total += $expense->amount;
+                                    @endphp
                                 @endforeach
-                                <tr>
-                                    <th></th>
-                                    <th></th>
-                                    <th></th>
-                                    <th></th>
-                                    <th>@lang('general.Total')</th>
-                                    <th class="text-right">{{ App\Helpers\CurrencyConverter::convert($total) }}</th>
-                                </tr>
+                                <tr class="dontslide">
+                                        <th class="hide-on-mobile"></th>
+                                        <th></th>
+                                        <th></th>
+                                        <th class="hide-on-mobile"></th>
+                                        <th>@lang('general.Page Total')</th>
+                                        <th class="text-right">{{ App\Helpers\CurrencyConverter::convert($total) }}</th>
+                                        <th class="show-on-mobile"></th>
+                                        <th class="show-on-mobile"></th>
+                                    </tr>
+                                    <tr class="dontslide">
+                                        <th class="hide-on-mobile"></th>
+                                        <th></th>
+                                        <th></th>
+                                        <th class="hide-on-mobile"></th>
+                                        <th>@lang('general.Overall Total')</th>
+                                        <th class="text-right">{{ App\Helpers\CurrencyConverter::convert($overall) }}</th>
+                                        <th class="show-on-mobile"></th>
+                                        <th class="show-on-mobile"></th>
+                                    </tr>
                             </tbody>
 
                         </table>
@@ -236,6 +260,7 @@
             }
             </script>
 
+        </div>
     </div>
 @endsection
 

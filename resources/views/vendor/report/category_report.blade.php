@@ -33,11 +33,15 @@
                                     <tr>
                                         <td>{{ $k + 1 }}</td>
                                         <td>{{ $category->name }}</td>
-                                        <td class="text-right">
-                                            {{ $category->amount($search['type'], $search['from'], $search['to']) }}</td>
+                                        <!-- <td class="text-right">
+                                            {{ $category->amount($search['type'], $search['from'], $search['to']) }}</td> -->
+                                            <td class="text-right">
+                                            {{ number_format($category->total_amount, 2, '.', '') }}</td>
+
                                     </tr>
                                     @php
-                                        $total += $category->amount($search['type'], $search['from'], $search['to']);
+                                     
+                                        $total += $category->total_amount;
                                     @endphp
                                 @endforeach
                                 <tr>
@@ -84,12 +88,7 @@
                                 <label for="category-select">Select Category Type</label>
                                 <select class="selectpicker form-control show-tick border border-4 rounded"
                                     data-style="btn-white text-dark" data-width="100%" name="type" id="category-select">
-                                    <option value="expense" {{ request('type', 'expense') == 'expense' ? 'selected' : '' }}>
-                                        @lang('vendor/shop/purchase/index.Expenses Category Report')</option>
-                                    <option value="income" {{ request('type', 'income') == 'income' ? 'selected' : '' }}>
-                                        @lang('vendor/shop/purchase/index.Income Category Report')</option>
-                                    <option value="location" {{ request('type', 'location') == 'location' ? 'selected' : '' }}>
-                                        @lang('vendor/shop/purchase/index.Location Category Report')</option>
+                                  
                                     
                                     @if(\App\Business::find(get_b())->isShop())
                                         <option value="product" {{ request('type', 'product') == 'product' ? 'selected' : '' }}>
@@ -100,6 +99,12 @@
                                         <option value="service" {{ request('type', 'service') == 'service' ? 'selected' : '' }}>
                                             @lang('vendor/shop/purchase/index.Service Category Report')</option>
                                     @endif
+                                    <option value="expense" {{ request('type', 'expense') == 'expense' ? 'selected' : '' }}>
+                                        @lang('vendor/shop/purchase/index.Expenses Category Report')</option>
+                                    <option value="income" {{ request('type', 'income') == 'income' ? 'selected' : '' }}>
+                                        @lang('vendor/shop/purchase/index.Income Category Report')</option>
+                                    <option value="location" {{ request('type', 'location') == 'location' ? 'selected' : '' }}>
+                                        @lang('vendor/shop/purchase/index.Location Category Report')</option>
                                 </select>
                             </div>
 

@@ -22,20 +22,27 @@ class Category extends Model
 
     protected $with = ['parent'];
 
-    public function products() {
-        return $this->hasMany(Product::class);
+    // In your Category model
+    public function products()
+    {
+        return $this->hasMany(Product::class, 'category_id', 'id'); // Adjust as necessary depending on your schema
     }
+
+    
 
     public function expenses()
     {
         return $this->hasMany(Expenses::class, 'expenses_category');
     }
+    
 
     public function services()
     {
         return $this->hasMany(Service::class, 'category_id');
     }
     
+    
+
     
 
 
@@ -92,5 +99,10 @@ class Category extends Model
     
         return $total;
     }
+    public function subCategories()
+    {
+        return $this->hasMany(Category::class, 'category_id', 'id');
+    }
+
     
 }

@@ -1,0 +1,51 @@
+body {
+    overflow: auto;
+    height: 100vh; /* Ensure the body takes full height */
+    margin: 0;
+}
+
+.repcontainer {
+    max-height: calc(100vh - 100px); /* Adjust based on your header/footer height */
+    overflow-y: auto;
+}
+
+.table-responsive {
+    overflow-x: auto; /* Enable horizontal scrolling */
+}
+.show-on-mobile {
+    display: none !important;
+}
+.pagination {
+    display: flex !important;
+    visibility: visible !important;
+    padding-bottom: 70px;
+}
+
+
+
+@media (max-width: 576px) {
+    /* Hide specific columns on mobile */
+    .hide-on-mobile {
+        display: none !important;
+    }
+
+    /* Show specific columns on mobile */
+    .show-on-mobile {
+        display: table-cell !important;
+    }
+    .dontslide {
+        position: sticky;
+        bottom: 0;
+        background-color: white; /* Optional: Set background color to prevent content underneath from showing */
+        z-index: 1; /* Ensure the total row stays on top of the table */
+    }
+    .pagination {
+        display: flex !important; /* Enable flexbox layout */
+        visibility: visible !important; /* Ensure it's visible */
+        padding-bottom: 140px; /* Optional: Add spacing below */
+        justify-content: center; /* Center horizontally */
+        align-items: center; /* Center vertically within the container */
+        margin: 0 auto; /* Center the block itself within its parent */
+    }
+    
+}

@@ -137,6 +137,8 @@ return [
     //Others
     'Recorded Date' => 'Recorded Date',
     'Total' => 'Total',
+    'Page Total' => 'Page Total',
+    'Overall Total' => 'Overall Total',
     'Product Category' => 'Product Category',
     'Product Categories' => 'Product Categories',
     'Select Company' => 'Select Company',

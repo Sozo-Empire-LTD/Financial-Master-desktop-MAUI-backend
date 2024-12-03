@@ -420,6 +420,19 @@ Route::group(['middleware' => [
 
     Route::post('/update-shifts', [ReportController::class, 'updateShifts'])->name('shifts.update');
 
+    Route::group(['middleware' => 'auth'], function () {
+        Route::get('profile', ['as' => 'profile', 'uses' => 'Auth\ProfileController@index']);
+        Route::post('profile', ['as' => 'profile', 'uses' => 'Auth\ProfileController@update']);
+        Route::post('profilever', ['as' => 'profilever', 'uses' => 'Auth\ProfileController@updatever']);
+    });
+    
+    Route::get('/set_current/{slug}', function ($slug) {
+        Log::info('Setting current business: ' . $slug);
+        session()->put('current_business', $slug);
+        Log::info('Current business in session: ' . session('current_business'));
+        
+        return redirect(Auth::user()->isAdmin() ? route('admin.dashboard') : route('user.dashboard'));
+    })->name('set_current');
 
     // End of Middleware
 
@@ -429,19 +442,7 @@ Route::group(['middleware' => [
 Route::get('/denied', [UserController::class, 'custom403ErrorPage'])->name('custom_403_error');
     
 
-Route::group(['middleware' => 'auth'], function () {
-    Route::get('profile', ['as' => 'profile', 'uses' => 'Auth\ProfileController@index']);
-    Route::post('profile', ['as' => 'profile', 'uses' => 'Auth\ProfileController@update']);
-    Route::post('profilever', ['as' => 'profilever', 'uses' => 'Auth\ProfileController@updatever']);
-});
 
-Route::get('/set_current/{slug}', function ($slug) {
-    Log::info('Setting current business: ' . $slug);
-    session()->put('current_business', $slug);
-    Log::info('Current business in session: ' . session('current_business'));
-    
-    return redirect(Auth::user()->isAdmin() ? route('admin.dashboard') : route('user.dashboard'));
-})->name('set_current');
 
 
 Route::get('/language/{locale}', function ($locale) {

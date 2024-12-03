@@ -1,3 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 th[title]:hover::after {
     /* Set the background color, padding, and border of the tooltip */
     background-color: #fff;
