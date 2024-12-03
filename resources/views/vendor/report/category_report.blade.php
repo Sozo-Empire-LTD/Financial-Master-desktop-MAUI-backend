@@ -1,6 +1,8 @@
 @extends('layout.vendor')
 @section('section')
     <x-bread stitle="Category Report" route="user.dashboard" :title="$title" />
+    <div class="repcontainer">
+    <link rel="stylesheet" type="text/css" href="{{ url('/css/respo.css') }}">
     <div class="row">
         <div class="col-xl-8 order-xl-1 order-2">
             <div class="card">
@@ -138,11 +140,12 @@
                         <button type="submit" class="btn btn-success waves-effect  waves-light">@lang('general.Apply Filter')</button>
                     </div>
 
-            </div> <!-- end row-->
-            </form>
+                </div> <!-- end row-->
+                </form>
 
-        </div> <!-- end card-box-->
-    </div> <!-- end col -->
+            </div> <!-- end card-box-->
+        </div> <!-- end col -->
+        </div>
     </div>
 @endsection
 
