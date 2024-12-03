@@ -28,6 +28,9 @@ Version:1.0;
    ========================================================================== */
 
 /*Josefin sans font*/
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 @font-face {
     font-family: "josefin sans";
     src: url("../fonts/josefin-sans/josefinsans-bold-webfont.eot");

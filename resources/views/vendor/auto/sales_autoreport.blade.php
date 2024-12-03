@@ -120,7 +120,7 @@
         </tbody>
     </table>
     <p style="text-align: center; font-size: 15px;">
-        Printed From FinancialMaster &copy; <script>document.write(new Date().getFullYear());</script> Sozo Empire Ltd. All Rights Reserved
+        Printed From FinancialMaster.app
     </p>
 
 </body>

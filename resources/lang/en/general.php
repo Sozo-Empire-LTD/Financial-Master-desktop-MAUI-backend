@@ -137,6 +137,8 @@ return [
     //Others
     'Recorded Date' => 'Recorded Date',
     'Total' => 'Total',
+    'Page Total' => 'Page Total',
+    'Overall Total' => 'Overall Total',
     'Product Category' => 'Product Category',
     'Product Categories' => 'Product Categories',
     'Select Company' => 'Select Company',
@@ -321,6 +323,7 @@ return [
     'Product' => 'Product',
     'Customer' => 'Customer',
     'Parent Category' => 'Parent Category',
+    'Normal Category' => 'Normal Category',
     'Unit Price' => 'Unit Price',
     'Restore Units' => 'Restore Units',
     'Insurance' => 'Insurance',

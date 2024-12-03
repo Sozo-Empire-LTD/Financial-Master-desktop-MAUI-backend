@@ -1,5 +1,5 @@
-const mix = require('laravel-mix');
-
+let mix = require('laravel-mix');
+const tailwindcss = require('tailwindcss');
 /*
  |--------------------------------------------------------------------------
  | Mix Asset Management
@@ -10,6 +10,8 @@ const mix = require('laravel-mix');
  | file for the application as well as bundling up all the JS files.
  |
  */
-
+// Mix asset compilation
 mix.js('resources/js/app.js', 'public/js')
-    .sass('resources/sass/app.scss', 'public/css');
+    .postCss('resources/css/app.css', 'public/css', [
+        tailwindcss('./tailwind.config.js'), // Use Tailwind CSS
+    ]);

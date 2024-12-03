@@ -1,209 +1,172 @@
 @extends('layout.vendor')
+<link rel="stylesheet" type="text/css" href="{{ url('/css/respo.css') }}">
 @section('section')
     <x-bread stitle="Report" route="user.dashboard" :title="$title" />
-    <div class="row">
-        <div class="col-md-6 col-xl-4">
-            <div class="widget-rounded-circle card-box">
-                <div class="row">
-                    <div class="col-6">
-                        <div class="avatar-lg rounded-circle bg-soft-success border-success border">
-                            <i class="{{ \App\Helpers\CurrencyConverter::getCurrencyIcon($businessa->business_currency) }} font-22 avatar-title text-success"></i>
-                        </div>
-                    </div>
-                    <div class="col-6">
-                        <div class="text-right">
-                            <h3 class="text-dark mt-1">{{$currencyCode}} <span data-plugin="counterup"> {{ round($netSales, 2) }}</span>
-                            </h3>
-                            <p class="text-muted mb-1 text-truncate">@lang('general.Sales')</p>
-                        </div>
-                    </div>
-                </div> <!-- end row-->
-            </div> <!-- end widget-rounded-circle-->
-        </div> <!-- end col-->
 
-        <div class="col-md-6 col-xl-4">
-            <div class="widget-rounded-circle card-box">
-                <div class="row">
-                    <div class="col-6">
-                        <div class="avatar-lg rounded-circle bg-soft-success border-success border">
-                            <i class="{{ \App\Helpers\CurrencyConverter::getCurrencyIcon($businessa->business_currency) }} font-22 avatar-title text-success"></i>
-                        </div>
-                    </div>
-                    <div class="col-6">
-                        <div class="text-right">
-                            <h3 class="text-dark mt-1">{{$currencyCode}} <span data-plugin="counterup"> {{ round($netIncome, 2) }}</span>
-                            </h3>
-                            <p class="text-muted mb-1 text-truncate">Other income</p>
-                        </div>
-                    </div>
-                </div> <!-- end row-->
-            </div> <!-- end widget-rounded-circle-->
-        </div> <!-- end col-->
-
-        <div class="col-md-6 col-xl-4">
-            <div class="widget-rounded-circle card-box">
-                <div class="row">
-                    <div class="col-6">
-                        <div class="avatar-lg rounded-circle bg-soft-success border-success border">
-                            <i class="{{ \App\Helpers\CurrencyConverter::getCurrencyIcon($businessa->business_currency) }} font-22 avatar-title text-success"></i>
-                        </div>
-                    </div>
-                    <div class="col-6">
-                        <div class="text-right">
-                            <h3 class="text-dark mt-1">{{$currencyCode}} <span data-plugin="counterup">{{ round($todIncome, 2) }}</span></h3>
-                            <p class="text-muted mb-1 text-truncate">Today's Income</p>
-                        </div>
-                    </div>
-                </div> <!-- end row-->
-            </div> <!-- end widget-rounded-circle-->
-        </div> <!-- end col-->
-    </div>
-
-    <div class="row">
-        <div class="col-xl-8 order-xl-1 order-2">
-            <div class="card">
-                <div class="card-body">
-                    <div class="row mb-2">
-                        <div class="col-lg-12">
-                            <div class="text-lg-right">
-                                <button type="button" onclick="print()" title="Print income reports"
-                                    class="btn btn-light waves-effect mb-2">@lang('general.Print')</button>
+    <div class="repcontainer">
+  
+        <div class="row">
+            <div class="col-xl-8 order-xl-1 order-2">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row mb-2">
+                            <div class="col-lg-12">
+                                <div class="text-lg-right">
+                                    <button type="button" onclick="print()" title="Print income reports"
+                                        class="btn btn-light waves-effect mb-2">@lang('general.Print')</button>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <div id="layout" class="table-responsive">
-                        <table id="datatable-buttons" class="table table-striped dt-responsive nowrap">
-                            <thead>
-                                <tr>
-                                    <th>@lang('general.SN')</th>
-                                    <th>@lang('general.Category')</th>
-                                    <th>@lang('general.Title')</th>
-                                    <th>@lang('general.Actual Date')</th>
-                                    <th>@lang('general.Registered Date')</th>
-                                    <th class="text-right">@lang('general.Total')</th>
-                                </tr>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @php
-                                    $total = 0;
-                                @endphp
-                                @foreach ($incomes as $k => $income)
+                        <div id="layout" class="table-responsive">
+                        <div class="table-container">
+                            <table id="datatable-buttons" class="table table-striped dt-responsive nowrap">
+                                <thead>
                                     <tr>
-                                        <td>{{ $k + 1 }}</td>
-                                        <td>{{ $income->category ? $income->category->name : "None" }}</td>
-                                        <td>{{ $income->title }}</td>
-                                        <td>{{ $income->created_at->format('d/m/Y') }}</td>
-                                        <td>{{ $income->updated_at->format('d/m/Y') }}</td>
-                                        <td class="text-right">{{ App\Helpers\CurrencyConverter::convert($income->amount) }} {{App\Helpers\CurrencyConverter::getCurrencyCode()}}</td>
+                                        <th>@lang('general.SN')</th>
+                                        <th>@lang('general.Category')</th>
+                                        <th>@lang('general.Title')</th>
+                                        <th class="text-right show-on-mobile">@lang('general.Amount')</th>
+                                        <th>@lang('general.Actual Date')</th>
+                                        <th>@lang('general.Registered Date')</th>
+                                        <th class="text-right hide-on-mobile">@lang('general.Amount')</th>
+                                       
                                     </tr>
+                                </thead>
+                                <tbody>
                                     @php
-                                        $total += $income->amount;
+                                        $total = 0;
                                     @endphp
-                                @endforeach
+                                    @foreach ($incomes as $k => $income)
+                                        <tr>
+                                            <td>{{ $k + 1 }}</td>
+                                            <td>{{ $income->category ? $income->category->name : "None" }}</td>
+                                            <td>{{ $income->title }}</td>
+                                            <td class="show-on-mobile text-right">{{ App\Helpers\CurrencyConverter::convert($income->amount) }} {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}</td>
+                                            <td>{{ $income->created_at->format('d/m/Y') }}</td>
+                                            <td>{{ $income->updated_at->format('d/m/Y') }}</td>
+                                            <td class="hide-on-mobile text-right">{{ App\Helpers\CurrencyConverter::convert($income->amount) }} {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}</td>
+                                        </tr>
+                                        @php
+                                            $total += $income->amount;
+                                        @endphp
+                                    @endforeach
 
-                                <tr>
-                                    <th></th>
-                                    <th></th>
-                                    <th></th>
-                                    <th></th>
-                                    <th>@lang('general.Total')</th>
-                                    <th class="text-right">{{ App\Helpers\CurrencyConverter::convert($total) }}</th>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
+                                    <tr class="dontslide">
+                                        <th class="hide-on-mobile"></th>
+                                        <th></th>
+                                        <th></th>
+                                        <th class="hide-on-mobile"></th>
+                                        <th>@lang('general.Page Total')</th>
+                                        <th class="text-right">{{ App\Helpers\CurrencyConverter::convert($total) }}</th>
+                                        <th class="show-on-mobile"></th>
+                                        <th class="show-on-mobile"></th>
+                                    </tr>
+                                    <tr class="dontslide">
+                                        <th class="hide-on-mobile"></th>
+                                        <th></th>
+                                        <th></th>
+                                        <th class="hide-on-mobile"></th>
+                                        <th>@lang('general.Overall Total')</th>
+                                        <th class="text-right">{{ App\Helpers\CurrencyConverter::convert($overall) }}</th>
+                                        <th class="show-on-mobile"></th>
+                                        <th class="show-on-mobile"></th>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
 
-                </div> <!-- end card body-->
-                {{ $incomes->links('vendor.pagination.default') }}
-            </div> <!-- end card -->
+                        </div>
+
+                    </div> <!-- end card body-->
+                    {{ $incomes->links('vendor.pagination.default') }}
+                </div> <!-- end card -->
 
 
 
-        </div> <!-- end col -->
+            </div> <!-- end col -->
 
-        <div class="col-xl-4 order-xl-2 order-1">
-                <div class="card-box">
-                    <h4 class="header-title mb-3">@lang('general.Filters')</h4>
+            <div class="col-xl-4 order-xl-2 order-1">
+                    <div class="card-box">
+                        <h4 class="header-title mb-3">@lang('general.Filters')</h4>
 
-                    <form method="GET">
-                        <div class="row">
-                            <div class="col-lg-12">
-
-                                <!-- New Select Option for Range and Period -->
+                        <form method="GET">
+                            <div class="row">
                                 <div class="col-lg-12">
-                                        
-                                        <div class="form-group m-2">
-                                        <label for="example-select">Search Name</label>
-                                            <div class="form-group">
-                                                <input type="text" placeholder="Search by name" value="{{ $search['q'] }}"
-                                                    class="form-control" name="q">
+
+                                    <!-- New Select Option for Range and Period -->
+                                    <div class="col-lg-12">
+                                            
+                                            <div class="form-group m-2">
+                                            <label for="example-select">Search Name</label>
+                                                <div class="form-group">
+                                                    <input type="text" placeholder="Search by name" value="{{ $search['q'] }}"
+                                                        class="form-control" name="q">
+                                                </div>
                                             </div>
+
+                                        
+
+                                            <div class="form-group m-2">
+                                                <label for="example-select">Select Category</label>
+                                                <select class="selectpicker form-control show-tick border border-4 rounded"
+                                                    data-style="btn-white text-dark" data-live-search="true"
+                                                    data-live-search-placeholder="Search" name="category" id="example-select">
+                                                    <option selected>All Categories</option>
+                                                    @foreach (\App\Business::find(get_b())->i_categories as $expenseCat)
+                                                        <option {{ $search['category'] == $expenseCat->id ? 'selected' : '' }}
+                                                            value="{{ $expenseCat->id }}">{{ $expenseCat->name }}</option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+
+                                            <!-- New Select Option for Range and Period -->
+                                    <div class="form-group m-2">
+                                        <label for="date-filter-type">Date Filter Type</label>
+                                        <select class="form-control" id="date-filter-type" name="date_filter_type" onchange="toggleDateFilter()">
+                                            <option value="range" {{ $search['date_filter_type'] == 'range' ? 'selected' : '' }}>Range</option>
+                                            <option value="period" {{ $search['date_filter_type'] == 'period' ? 'selected' : '' }}>Period</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Range Inputs -->
+                                    <div id="date-range-inputs" class="form-group m-2" style="{{ $search['date_filter_type'] == 'range' ? 'display: block;' : 'display: none;' }}">
+                                        <div class="input-group">
+                                            <input type="date" placeholder="From..." value="{{ $search['from'] }}"
+                                                class="form-control m-2" data-date-format="dd/mm/yyyy" name="from">
+                                            <span class="input-group-addon d-flex align-items-center justify-content-center m-2">To</span>
+                                            <input type="date" placeholder="To..." value="{{ $search['to'] }}"
+                                                class="form-control m-2" data-date-format="dd/mm/yyyy" name="to">
                                         </div>
+                                    </div>
 
-                                      
 
-                                        <div class="form-group m-2">
-                                            <label for="example-select">Select Category</label>
-                                            <select class="selectpicker form-control show-tick border border-4 rounded"
-                                                data-style="btn-white text-dark" data-live-search="true"
-                                                data-live-search-placeholder="Search" name="category" id="example-select">
-                                                <option selected>All Categories</option>
-                                                @foreach (\App\Business::find(get_b())->i_categories as $expenseCat)
-                                                    <option {{ $search['category'] == $expenseCat->id ? 'selected' : '' }}
-                                                        value="{{ $expenseCat->id }}">{{ $expenseCat->name }}</option>
+                                    <!-- Period Inputs -->
+                                    <div id="date-period-inputs" class="form-group m-2" style="{{ $search['date_filter_type'] == 'period' ? 'display: block;' : 'display: none;' }}">
+                                        <div class="input-group">
+                                            <select class="form-control m-2" name="month">
+                                                @foreach (range(1, 12) as $month)
+                                                    <option value="{{ $month }}" {{ $search['month'] == $month ? 'selected' : '' }}>
+                                                        {{ date("F", mktime(0, 0, 0, $month, 10)) }}
+                                                    </option>
                                                 @endforeach
                                             </select>
+                                            <select class="form-control m-2" name="year">
+                                                @for ($i = date('Y'); $i >= 2000; $i--)
+                                                    <option value="{{ $i }}" {{ $search['year'] == $i ? 'selected' : '' }}>{{ $i }}</option>
+                                                @endfor
+                                            </select>
                                         </div>
-
-                                        <!-- New Select Option for Range and Period -->
-                                <div class="form-group m-2">
-                                    <label for="date-filter-type">Date Filter Type</label>
-                                    <select class="form-control" id="date-filter-type" name="date_filter_type" onchange="toggleDateFilter()">
-                                        <option value="range" {{ $search['date_filter_type'] == 'range' ? 'selected' : '' }}>Range</option>
-                                        <option value="period" {{ $search['date_filter_type'] == 'period' ? 'selected' : '' }}>Period</option>
-                                    </select>
-                                </div>
-
-                                <!-- Range Inputs -->
-                                <div id="date-range-inputs" class="form-group m-2" style="{{ $search['date_filter_type'] == 'range' ? 'display: block;' : 'display: none;' }}">
-                                    <div class="input-group">
-                                        <input type="date" placeholder="From..." value="{{ $search['from'] }}"
-                                            class="form-control m-2" data-date-format="dd/mm/yyyy" name="from">
-                                        <span class="input-group-addon d-flex align-items-center justify-content-center m-2">To</span>
-                                        <input type="date" placeholder="To..." value="{{ $search['to'] }}"
-                                            class="form-control m-2" data-date-format="dd/mm/yyyy" name="to">
                                     </div>
                                 </div>
-
-
-                                <!-- Period Inputs -->
-                                <div id="date-period-inputs" class="form-group m-2" style="{{ $search['date_filter_type'] == 'period' ? 'display: block;' : 'display: none;' }}">
-                                    <div class="input-group">
-                                        <select class="form-control m-2" name="month">
-                                            @foreach (range(1, 12) as $month)
-                                                <option value="{{ $month }}" {{ $search['month'] == $month ? 'selected' : '' }}>
-                                                    {{ date("F", mktime(0, 0, 0, $month, 10)) }}
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                        <select class="form-control m-2" name="year">
-                                            @for ($i = date('Y'); $i >= 2000; $i--)
-                                                <option value="{{ $i }}" {{ $search['year'] == $i ? 'selected' : '' }}>{{ $i }}</option>
-                                            @endfor
-                                        </select>
-                                    </div>
+                                    
                                 </div>
-                            </div>
-                                
-                            </div>
 
-                            <div class="col-lg-12 col-md-12 m-2">
-                                <button type="submit" class="btn btn-success waves-effect waves-light">@lang('general.Apply Filter')</button>
-                            </div>
-                        </div> <!-- end row-->
-                    </form>
-                </div> <!-- end card-box-->
+                                <div class="col-lg-12 col-md-12 m-2">
+                                    <button type="submit" class="btn btn-success waves-effect waves-light">@lang('general.Apply Filter')</button>
+                                </div>
+                            </div> <!-- end row-->
+                        </form>
+                    </div> <!-- end card-box-->
             </div> <!-- end col -->
 
             <script>
@@ -221,6 +184,8 @@
                 }
             }
             </script>
+        </div>
+          
     </div>
 @endsection
 
