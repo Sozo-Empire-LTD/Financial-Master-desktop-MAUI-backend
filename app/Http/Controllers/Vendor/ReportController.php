@@ -1027,7 +1027,8 @@ class ReportController extends Controller
                         Carbon::make($search['to']),
                     ]);
                 }])
-                ->paginate(20);
+                ->paginate(5)
+                ->appends($request->all());
 
                 // Calculate total_amount for each category from filtered salesfr
                 foreach ($data['categories'] as $category) {
