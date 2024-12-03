@@ -120,6 +120,9 @@
             </tr>
         </tbody>
     </table>
+    <p style="text-align: center; font-size: 15px;">
+        Printed From FinancialMaster.app
+    </p>
 </body>
 
 </html>

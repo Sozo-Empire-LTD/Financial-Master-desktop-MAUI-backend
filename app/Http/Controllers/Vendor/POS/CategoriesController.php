@@ -95,21 +95,24 @@ class CategoriesController extends Controller
         // Validate the request
         foreach ($request->name as $k => $name) {
             $category_id = $request->input('parentCategory_' . $k);
-
+            $type = $request->input('type'); // Assuming 'type' is passed as part of the request
+        
             $this->validate($request, [
                 'name.' . $k => [
                     'required',
-                    Rule::unique('categories', 'name')->where(function ($query) use ($category_id) {
+                    Rule::unique('categories', 'name')->where(function ($query) use ($category_id, $type) {
                         return $query->where('business_id', get_b())
-                                    ->where('category_id', $category_id);
+                                     ->where('category_id', $category_id)
+                                     ->where('type', $type); // Include 'type' in the uniqueness check
                     }),
                 ],
                 'description.' . $k => 'nullable',
                 'type' => 'nullable',
             ], [
-                'name.' . $k . '.unique' => 'The combination of name and Parent already exists. Please choose a different name or Parent.',
+                'name.' . $k . '.unique' => 'The combination of name, Parent, and Type already exists. Please choose a different name, Parent, or Type.',
             ]);
         }
+        
 
         // Store the categories
         foreach ($request->name as $k => $name) {
@@ -145,13 +148,21 @@ class CategoriesController extends Controller
     public function storeParent(Request $request)
     {
         // Validate the request for parent category
+       
+
         $request->validate([
-            'categories.0.name' => 'required|unique:categories,name', // Validate the name is unique in the categories table
+            'categories.0.name' => [
+                'required',
+                Rule::unique('categories', 'name')->where(function ($query) use ($request) {
+                    return $query->where('type', $request->input('categories.0.type')); // Include 'type' in the uniqueness check
+                }),
+            ],
             'categories.0.description' => 'nullable|string', // Description is optional
         ], [
             'categories.0.name.required' => 'Category name is required.',
-            'categories.0.name.unique' => 'This category name already exists. Please choose a different name.'
+            'categories.0.name.unique' => 'This category name already exists for the same type. Please choose a different name or type.',
         ]);
+        
 
         // Store the parent category
         $categoryData = $request->categories[0];
