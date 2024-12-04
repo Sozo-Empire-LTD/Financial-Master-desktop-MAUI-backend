@@ -16,10 +16,15 @@ body {
     display: none !important;
 }
 .pagination {
-    display: flex !important;
-    visibility: visible !important;
-    padding-bottom: 70px;
+    display: flex !important; /* Enable flexbox layout */
+        visibility: visible !important; /* Ensure it's visible */
+        padding-bottom: 130px; /* Optional: Add spacing below */
+        justify-content: center; /* Center horizontally */
+        align-items: center; /* Center vertically within the container */
+        margin: 0 auto; /* Center the block itself within its parent */
 }
+
+
 
 
 
@@ -46,6 +51,30 @@ body {
         justify-content: center; /* Center horizontally */
         align-items: center; /* Center vertically within the container */
         margin: 0 auto; /* Center the block itself within its parent */
+    }
+    .dprmobile{
+        display: flex;
+        align-items: center; /* Align items vertically */
+        flex-wrap: wrap; /* Allow wrapping for small screens */
+        gap: 0.5rem; /* Add space between form elements */
+    }
+
+    .littlespace{
+        margin: 0px;
+
+    }
+    .scrollin{
+        overflow: auto;
+    }
+
+    .ptext{
+        font-size: 9px;
+    }
+    .ptexthead{
+        font-size: 12px;
+    }
+    .ptexthead1{
+        font-size: 15px;
     }
     
 }

@@ -135,19 +135,24 @@
                                     <input type="text" name="tax_payers_no" value="{{old('tax_payers_no')}}" id="short-name" class="form-control">
                                 </div>
                             </div>
+                            <div class="mt-2">
+                                <input type="file" name="image_logo" class=" dropify" data-max-file-size="1M" />
+                                <p class="text-muted  text-center mt-2 mb-0">Upload Letter Head - 738 × 548 </p>
+                            </div>
                         </div>
 
                         <div class="col-lg-6">
 
                             <div class="form-group mb-3">
                                 <label for="example-textarea">About organization</label>
-                                <textarea class="form-control" name="about" value="{{old('about')}}" id="example-textarea" rows="7"></textarea>
+                                <textarea class="form-control" name="about" value="{{old('about')}}" id="example-textarea" rows="3"></textarea>
                             </div>
 
-                            <div class="mt-3">
+                            <div class="mt-2">
                                 <input type="file" name="image" class="dropify" data-max-file-size="1M" />
                                 <p class="text-muted text-center mt-2 mb-0">Max File size: 1M</p>
                             </div>
+                           
 
                         </div>
 

@@ -1,6 +1,8 @@
 @extends('layout.vendor')
+<link rel="stylesheet" type="text/css" href="{{ url('/css/respo.css') }}">
 @section('section')
     <x-bread stitle="Report" route="user.dashboard" :title="$title" />
+    <div class="repcontainer">
     <div class="row">
         <div class="col-md-6 col-xl-4">
             <div class="widget-rounded-circle card-box">
@@ -12,12 +14,12 @@
                     </div>
                     <div class="col-8">
                         <div class="text-right">
-                            <h3 class="text-dark mt-1">{{$currencyCode}} <span data-plugin="counterup"> {{ round($value1, 2) }}</span>
+                            <h3 class="text-dark ptexthead1 mt-1">{{$currencyCode}} <span data-plugin="counterup"> {{ round($value1, 2) }}</span>
                             </h3>
-                            <p class="text-muted mb-1 text-truncate">Today's Transfers Out</p>
-                            <h3 class="text-dark mt-1">{{$currencyCode}} <span data-plugin="counterup"> {{ round($value4, 2) }}</span>
+                            <p class="text-muted ptexthead mb-1 text-truncate">Today's Transfers Out</p>
+                            <h3 class="text-dark ptexthead1 mt-1">{{$currencyCode}} <span data-plugin="counterup"> {{ round($value4, 2) }}</span>
                             </h3>
-                            <p class="text-muted mb-1 text-truncate">Today's Transfers In</p>
+                            <p class="text-muted ptexthead mb-1 text-truncate">Today's Transfers In</p>
                         </div>
                     </div>
                 </div> <!-- end row-->
@@ -34,12 +36,12 @@
                     </div>
                     <div class="col-8">
                         <div class="text-right">
-                            <h3 class="text-dark mt-1">{{$currencyCode}} <span data-plugin="counterup"> {{ round($value2, 2) }}</span>
+                            <h3 class="text-dark ptexthead1 mt-1">{{$currencyCode}} <span data-plugin="counterup"> {{ round($value2, 2) }}</span>
                             </h3>
-                            <p class="text-muted mb-1 text-truncate">This Week Transfers Out</p>
-                            <h3 class="text-dark mt-1">{{$currencyCode}} <span data-plugin="counterup"> {{ round($value5, 2) }}</span>
+                            <p class="text-muted ptexthead mb-1 text-truncate">This Week Transfers Out</p>
+                            <h3 class="text-dark ptexthead1 mt-1">{{$currencyCode}} <span data-plugin="counterup"> {{ round($value5, 2) }}</span>
                             </h3>
-                            <p class="text-muted mb-1 text-truncate">This Week Transfers In</p>
+                            <p class="text-muted mb-1 ptexthead text-truncate">This Week Transfers In</p>
                         </div>
                     </div>
                 </div> <!-- end row-->
@@ -56,12 +58,12 @@
                     </div>
                     <div class="col-8">
                         <div class="text-right">
-                            <h3 class="text-dark mt-1">{{$currencyCode}} <span data-plugin="counterup"> {{ round($value3, 2) }}</span>
+                            <h3 class="text-dark ptexthead1 mt-1">{{$currencyCode}} <span data-plugin="counterup"> {{ round($value3, 2) }}</span>
                             </h3>
-                            <p class="text-muted mb-1 text-truncate">This Month Transfers Out</p>
-                            <h3 class="text-dark mt-1">{{$currencyCode}} <span data-plugin="counterup"> {{ round($value6, 2) }}</span>
+                            <p class="text-muted ptexthead mb-1 text-truncate">This Month Transfers Out</p>
+                            <h3 class="text-dark ptexthead1 mt-1">{{$currencyCode}} <span data-plugin="counterup"> {{ round($value6, 2) }}</span>
                             </h3>
-                            <p class="text-muted mb-1 text-truncate">This Month Transfers In</p>
+                            <p class="text-muted ptexthead mb-1 text-truncate">This Month Transfers In</p>
                         </div>
                     </div>
                 </div> <!-- end row-->
@@ -123,7 +125,7 @@
                     <div id="layout" class="table-responsive">
                         <table id="datatable-buttons" class="table table-striped dt-responsive nowrap">
                             <thead>
-                                <tr>
+                                <tr class="ptexthead">
                                     <th>SN</th>
                                     <th>@lang('general.Product Name')</th>
                                     <th>@lang('general.Product Price')</th>
@@ -135,23 +137,24 @@
                                 </tr>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody class="ptext">
                                 @php
                                     $total = 0;
-                                    $i = 0;
+                                    $i = 0; // Custom counter for continuous numbering
                                     $total_TI = 0;
                                     $total_TO = 0;
                                     $totalQ_TI = 0;
                                     $totalQ_TO = 0;
+                                    $startingIndex = ($products->currentPage() - 1) * $products->perPage();
                                 @endphp
-                                @foreach ($products as $product)
+                                @foreach ($products as $k => $product)
                                     @if ($product->purchase_quantity > 0 || $product->sales_quantity > 0)
                                         @php
-                                            $i++;
+                                            $i++; // Increment only when the row meets the condition
                                         @endphp
 
                                         <tr>
-                                            <td>{{ $i }}</td>
+                                            <td>{{ $startingIndex + $i }}</td> <!-- Use $startingIndex + $i for continuous numbering -->
                                             <td>{{ $product->name }}</td>
                                             <td>{{ $product->price }}</td>
                                             <td>{{ $product->purchase_quantity }}</td>
@@ -169,28 +172,39 @@
                                     @endif
                                 @endforeach
 
-
                                 <tr>
                                     <th></th>
                                     <th></th>
-
-                                    <th>@lang('general.Total')</th>
+                                    <th>@lang('general.Page Total')</th>
                                     <th>{{ round($totalQ_TO, 2) }}</th>
                                     <th>{{ round(App\Helpers\CurrencyConverter::convert($total_TO), 2) }}</th>
                                     <th></th>
                                     <th>{{ round($totalQ_TI, 2) }}</th>
                                     <th>{{ round(App\Helpers\CurrencyConverter::convert($total_TI), 2) }}</th>
                                 </tr>
+                                <tr>
+                                    <th></th>
+                                    <th></th>
+                                    <th>@lang('general.Overall Total')</th>
+                                    <th>{{ round($overallTotalPurchaseQuantity, 2) }}</th>
+                                    <th>{{ round(App\Helpers\CurrencyConverter::convert($overallTotalPurchasePrice), 2) }}</th>
+                                    <th></th>
+                                    <th>{{ round($overallTotalSalesQuantity, 2) }}</th>
+                                    <th>{{ round(App\Helpers\CurrencyConverter::convert($overallTotalSalesPrice), 2) }}</th>
+                                </tr>
                             </tbody>
+
                         </table>
                     </div>
 
                 </div> <!-- end card body-->
+                {{ $products->links('vendor.pagination.default') }}
             </div> <!-- end card -->
 
 
 
         </div> <!-- end col -->
+    </div>
     </div>
 @endsection
 

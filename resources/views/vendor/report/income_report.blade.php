@@ -21,30 +21,31 @@
                         <div class="table-container">
                             <table id="datatable-buttons" class="table table-striped dt-responsive nowrap">
                                 <thead>
-                                    <tr>
+                                    <tr class="ptexthead">
                                         <th>@lang('general.SN')</th>
                                         <th>@lang('general.Category')</th>
                                         <th>@lang('general.Title')</th>
                                         <th class="text-right show-on-mobile">@lang('general.Amount')</th>
                                         <th>@lang('general.Actual Date')</th>
-                                        <th>@lang('general.Registered Date')</th>
+                                        <th class="hide-on-mobile">@lang('general.Registered Date')</th>
                                         <th class="text-right hide-on-mobile">@lang('general.Amount')</th>
                                        
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody class="ptext">
                                     @php
                                         $total = 0;
+                                        $startingIndex = ($incomes->currentPage() - 1) * $incomes->perPage();
                                     @endphp
                                     @foreach ($incomes as $k => $income)
                                         <tr>
-                                            <td>{{ $k + 1 }}</td>
+                                            <td>{{ $startingIndex + $k + 1 }}</td>
                                             <td>{{ $income->category ? $income->category->name : "None" }}</td>
                                             <td>{{ $income->title }}</td>
-                                            <td class="show-on-mobile text-right">{{ App\Helpers\CurrencyConverter::convert($income->amount) }} {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}</td>
-                                            <td>{{ $income->created_at->format('d/m/Y') }}</td>
+                                            
+                                            <td class="hide-on-mobile">{{ $income->created_at->format('d/m/Y') }}</td>
                                             <td>{{ $income->updated_at->format('d/m/Y') }}</td>
-                                            <td class="hide-on-mobile text-right">{{ App\Helpers\CurrencyConverter::convert($income->amount) }} {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}</td>
+                                            <td class="text-right">{{ App\Helpers\CurrencyConverter::convert($income->amount) }} {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}</td>
                                         </tr>
                                         @php
                                             $total += $income->amount;
@@ -55,21 +56,19 @@
                                         <th class="hide-on-mobile"></th>
                                         <th></th>
                                         <th></th>
-                                        <th class="hide-on-mobile"></th>
+                                        <th ></th>
                                         <th>@lang('general.Page Total')</th>
                                         <th class="text-right">{{ App\Helpers\CurrencyConverter::convert($total) }}</th>
-                                        <th class="show-on-mobile"></th>
-                                        <th class="show-on-mobile"></th>
+                                 
                                     </tr>
                                     <tr class="dontslide">
                                         <th class="hide-on-mobile"></th>
                                         <th></th>
                                         <th></th>
-                                        <th class="hide-on-mobile"></th>
+                                        <th ></th>
                                         <th>@lang('general.Overall Total')</th>
                                         <th class="text-right">{{ App\Helpers\CurrencyConverter::convert($overall) }}</th>
-                                        <th class="show-on-mobile"></th>
-                                        <th class="show-on-mobile"></th>
+                                        
                                     </tr>
                                 </tbody>
                             </table>
@@ -96,19 +95,19 @@
                                     <!-- New Select Option for Range and Period -->
                                     <div class="col-lg-12">
                                             
-                                            <div class="form-group m-2">
+                                            <div class="ptexthead form-group m-2">
                                             <label for="example-select">Search Name</label>
                                                 <div class="form-group">
                                                     <input type="text" placeholder="Search by name" value="{{ $search['q'] }}"
-                                                        class="form-control" name="q">
+                                                        class="ptexthead form-control" name="q">
                                                 </div>
                                             </div>
 
                                         
 
-                                            <div class="form-group m-2">
+                                            <div class="ptexthead form-group m-2">
                                                 <label for="example-select">Select Category</label>
-                                                <select class="selectpicker form-control show-tick border border-4 rounded"
+                                                <select class="selectpicker ptexthead form-control show-tick border border-4 rounded"
                                                     data-style="btn-white text-dark" data-live-search="true"
                                                     data-live-search-placeholder="Search" name="category" id="example-select">
                                                     <option selected>All Categories</option>
@@ -120,7 +119,7 @@
                                             </div>
 
                                             <!-- New Select Option for Range and Period -->
-                                    <div class="form-group m-2">
+                                    <div class="ptexthead form-group m-2">
                                         <label for="date-filter-type">Date Filter Type</label>
                                         <select class="form-control" id="date-filter-type" name="date_filter_type" onchange="toggleDateFilter()">
                                             <option value="range" {{ $search['date_filter_type'] == 'range' ? 'selected' : '' }}>Range</option>

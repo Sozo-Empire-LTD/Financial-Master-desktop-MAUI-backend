@@ -43,26 +43,35 @@ class OrganisationController extends Controller
             'registration_number' => 'nullable',
             'about' => 'nullable',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,jpg|max:1024',
+           
         ]);
 
         try {
             DB::beginTransaction();
+
             $image = '';
             if ($request->file('image') != null) {
                 $image = explode('/', $request->image->store('files'))[1];
             }
-
+            
+            $image_logo = '';
+            if ($request->file('image_logo') != null) {
+                $image_logo = explode('/', $request->image_logo->store('files'))[1]; // Fixed the variable used here
+            }
+            
             $date = new \DateTime();
             $slug = Hash::make($request->name . $date->format('Y-m-d H:i:s'));
-
+            
             $input = $request->all();
             $input['slug'] = str_replace('/', '', $slug);
             $input['logo'] = $image;
+            $input['image_logo'] = $image_logo;
             $input['previous_currency'] = $request->business_currency;
-            $input['email'] = $request->email ? $request->email : \Auth::user()->email;
+            $input['email'] = $request->email ?? \Auth::user()->email; // Use null coalescing operator for clarity
             $input['logged_by'] = \Auth::user()->id;
+            
             $business = Business::create($input);
-
+            
             $role = Roles::create([
                 'name' => 'Admin',
                 'logged_by' => \Auth::user()->id,
@@ -174,6 +183,7 @@ class OrganisationController extends Controller
             'registration_number' => 'required',
             'about' => 'nullable',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,jpg|max:1024',
+            'image_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,jpg|max:1024',
         ]);
 
         $business = Business::whereSlug($slug)->first();

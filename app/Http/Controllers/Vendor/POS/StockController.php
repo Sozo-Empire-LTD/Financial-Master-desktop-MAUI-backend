@@ -197,6 +197,40 @@ class StockController extends Controller
                 'end' => $data['end']->format('Y-m-d'),
                 'business' => $businessIds
             ]);
+         $products = Product::whereIn('shop_id', $businessIds)
+            ->with([
+                'sale' => function ($query) use ($data) {
+                    $query->join('sales', 'sales.id', '=', 'sales_product.sales_id')   // Join with the sales table first
+                        ->selectRaw('sales_product.product_id, 
+                                     SUM(sales_product.quantity) AS total_quantity, 
+                                     SUM(sales_product.quantity * sales_product.price) AS total_amount, 
+                                   SUM(CASE WHEN sales.type = "TRANSFER" THEN 1 ELSE 0 END) AS transfer_out')
+
+                        ->where('sales.status', 'Paid')                               // Filter for Paid status
+                        ->whereDate('sales_product.created_at', '<=', $data['end'])
+                        ->whereDate('sales_product.created_at', '>=',  $data['start'])
+                        ->groupBy('sales_product.product_id');
+                },
+                
+                'purchase' => function ($query) use ($data) {
+                    $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * price) as total_amount')
+                        ->whereDate('created_at', '<=', $data['end'])
+                        ->whereDate('created_at', '>=',  $data['start'])
+                        ->groupBy('product_id');
+                },
+                'defect' => function ($query) use ($data) {
+                    $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * amount) as total_amount')
+                        ->whereDate('created_at', '<=', $data['end'])
+                        ->whereDate('created_at', '>=',  $data['start'])
+                        ->groupBy('product_id');
+                }
+            ])
+            ->paginate($perPage, ['*'], 'page', $page)
+            ->appends([
+                'start' => $data['start']->format('Y-m-d'),
+                'end' => $data['end']->format('Y-m-d'),
+                'business' => $businessIds
+            ]);
     
         // Initialize totals
         $totals = [
@@ -250,6 +284,8 @@ class StockController extends Controller
                 $totals['transfer_in'] += $transferInQuantity;
                 $totals['transfer_out'] += $transferOutQuantity;
             }
+
+            
             
     
             // Attach calculated data to each product
@@ -274,6 +310,73 @@ class StockController extends Controller
             }
             
         }
+
+         // Fetch all products (for overall totals calculation)
+    $allProducts = Product::whereIn('shop_id', $businessIds)
+        ->with([
+            'sale' => function ($query) use ($data) {
+                $query->join('sales', 'sales.id', '=', 'sales_product.sales_id')
+                    ->selectRaw('sales_product.product_id, 
+                                SUM(sales_product.quantity) AS total_quantity, 
+                                SUM(sales_product.quantity * sales_product.price) AS total_amount')
+                    ->where('sales.status', 'Paid')
+                    ->whereBetween('sales_product.created_at', [$data['start'], $data['end']])
+                    ->groupBy('sales_product.product_id');
+            },
+            'purchase' => function ($query) use ($data) {
+                $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * price) as total_amount')
+                    ->whereBetween('created_at', [$data['start'], $data['end']])
+                    ->groupBy('product_id');
+            },
+            'defect' => function ($query) use ($data) {
+                $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * amount) as total_amount')
+                    ->whereBetween('created_at', [$data['start'], $data['end']])
+                    ->groupBy('product_id');
+            }
+        ])
+        ->get();
+
+    // Initialize overall totals
+    $overallTotals = [
+        'quantity' => 0,
+        'sold' => 0,
+        'purchased' => 0,
+        'defected' => 0,
+        'profit' => 0,
+        'loss' => 0,
+        'transfer_in' => 0,
+        'transfer_out' => 0,
+    ];
+
+    // Calculate overall totals
+    foreach ($allProducts as $product) {
+        $cp = CurrencyConverter::convert($product->cp());
+        $sp = CurrencyConverter::convert($product->sp());
+        $quantity = $product->C_quantity();
+
+        $salesQuantity = $product->sale->sum('total_quantity');
+        $purchasesQuantity = $product->purchase->sum('total_quantity');
+        $defectsQuantity = $product->defect->sum('total_quantity');
+        $transferOutQuantity = $product->transferOutDates($data['start'], $data['end']);
+        $transferInQuantity = $product->transferInDates($data['start'], $data['end']);
+
+        if ($quantity > 0) {
+            $overallTotals['quantity'] += $quantity;
+            $overallTotals['sold'] += $salesQuantity;
+            $overallTotals['purchased'] += $purchasesQuantity;
+            $overallTotals['defected'] += $defectsQuantity;
+
+            $profit = (($sp - $cp) * $salesQuantity) - ($cp * $defectsQuantity);
+            if ($profit > 0) {
+                $overallTotals['profit'] += abs($profit);
+            } else {
+                $overallTotals['loss'] += abs($profit);
+            }
+
+            $overallTotals['transfer_in'] += $transferInQuantity;
+            $overallTotals['transfer_out'] += $transferOutQuantity;
+        }
+    }
     
         // Pass processed products and totals to the view
         return view('vendor.shop.range_stock', [
@@ -283,6 +386,7 @@ class StockController extends Controller
             'title' => $data['title'],
             'products' => $products, // Use paginated products
             'totals' => $totals,
+            'overallTotals' => $overallTotals,
         ]);
     }
     

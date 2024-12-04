@@ -1,6 +1,8 @@
 @extends('layout.vendor')
+<link rel="stylesheet" type="text/css" href="{{ url('/css/respo.css') }}">
 @section('section')
     <x-bread stitle="Report" route="user.dashboard" :title="$title" />
+    <div class="repcontainer">
     <div class="row">
         <div class="col-md-6 col-xl-4">
             <div class="widget-rounded-circle card-box">
@@ -12,11 +14,11 @@
                     </div>
                     <div class="col-8">
                         <div class="text-right">
-                            <h3 class="text-dark mt-1">{{ $currencyCode }} <span
+                            <h3 class="text-dark ptexthead1 mt-1">{{ $currencyCode }} <span
                                     data-plugin="counterup">
                                     {{ round(App\Helpers\CurrencyConverter::convert($value1), 2) }}</span>
                             </h3>
-                            <p class="text-muted mb-1 text-truncate">Today's Sales</p>
+                            <p class="text-muted mb-1 ptexthead1 text-truncate">Today's Sales</p>
                         </div>
                     </div>
                 </div> <!-- end row-->
@@ -33,11 +35,11 @@
                     </div>
                     <div class="col-8">
                         <div class="text-right">
-                            <h3 class="text-dark mt-1">{{ $currencyCode }} <span
+                            <h3 class="text-dark ptexthead1 mt-1">{{ $currencyCode }} <span
                                     data-plugin="counterup">
                                     {{ round(App\Helpers\CurrencyConverter::convert($value2), 2) }}</span>
                             </h3>
-                            <p class="text-muted mb-1 text-truncate">This Week Sales</p>
+                            <p class="text-muted mb-1 ptexthead1 text-truncate">This Week Sales</p>
                         </div>
                     </div>
                 </div> <!-- end row-->
@@ -54,11 +56,11 @@
                     </div>
                     <div class="col-8">
                         <div class="text-right">
-                            <h3 class="text-dark mt-1">{{ $currencyCode }} <span
+                            <h3 class="text-dark ptexthead1 mt-1">{{ $currencyCode }} <span
                                     data-plugin="counterup">
                                     {{ round(App\Helpers\CurrencyConverter::convert($value3), 2) }}</span>
                             </h3>
-                            <p class="text-muted mb-1 text-truncate">This Month Sales</p>
+                            <p class="text-muted ptexthead1 mb-1 text-truncate">This Month Sales</p>
                         </div>
                     </div>
                 </div> <!-- end row-->
@@ -67,12 +69,13 @@
     </div>
     <div class="row">
         <div class="col-xl-12">
+    
             <div class="card">
                 <div class="card-body">
                     <div class="row mb-2">
                         <div class="col-lg-9">
                             <form id="form1" class="form-row">
-                                <div class="form-group col-md-12">
+                                <div class=" form-group col-md-12">
                                     <div class="input-group">
                                         <input type="date" placeholder="From..." value="{{ $search['from'] }}"
                                             class="form-control m-2 rounded" name="from">
@@ -126,7 +129,7 @@
 
                         <div class="col-lg-3">
                             <div class="text-lg-right">
-                                <button type="button" onclick="print()"title="Print sales report"
+                                <button type="button" onclick="print()" title="Print sales report"
                                     class="btn btn-light m-2 waves-effect">@lang('general.Print')</button>
                             </div>
                         </div>
@@ -134,7 +137,7 @@
                     <div id="layout" class="table-responsive">
                     <table id="datatable-buttons" class="table table-striped dt-responsive nowrap">
                         <thead>
-                            <tr>
+                            <tr class="ptexthead">
                                 <th>SN</th>
                                 <th>@lang('general.Product Name')</th>
                                 <th>@lang('general.Order/Unit Sold')</th>
@@ -142,15 +145,19 @@
                                 <th class="text-right">@lang('general.Total')</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            @php
+                        <tbody class="ptext">
+                           
+
+                             @php
                                 $total = 0;
-                                $i = 0;
+                                $i = 1;
+                               
+                               
                             @endphp
 
                             @if(\App\Business::find(get_b())->isServiceShop())
-
-                            @foreach ($servicesData as $data)
+                           
+                            @foreach ($servicesData as $k => $data)
                                     @php
                                         $service = $data['service'];
                                         $quantity = $data['total_quantity'];
@@ -163,7 +170,7 @@
 
                                    
                                         <tr>
-                                            <td>{{ $i }}</td>
+                                            <td>{{ $k + 1 }}</td>
                                             <td>{{ $service->name }}</td>
                                             <td>{{ $quantity }}</td>
                                             <td>{{ round((float) App\Helpers\CurrencyConverter::convert($avgPrice, 2, '.', ''), 2) }}</td>
@@ -175,7 +182,9 @@
                                 @endforeach
                                 
                             @else
-                                @foreach ($productsData as $data)
+
+                              
+                                @foreach ($productsData as $k => $data)
                                     @php
                                         $product = $data['product'];
                                         $quantity = $data['total_quantity'];
@@ -188,7 +197,7 @@
 
                                     @if ($quantity > 0)
                                         <tr>
-                                            <td>{{ $i }}</td>
+                                            <td>{{ $k + 1 }}</td>
                                             <td>{{ $product->name }}</td>
                                             <td>{{ $quantity }}</td>
                                             <td>{{ round((float) App\Helpers\CurrencyConverter::convert($avgPrice, 2, '.', ''), 2) }}</td>
@@ -206,11 +215,22 @@
                                 <th></th>
                                 <th></th>
                                 <th></th>
-                                <th>@lang('general.Total')</th>
+                                <th>@lang('general.Page Total')</th>
                                 <th class="text-right">
                                     {{ round(App\Helpers\CurrencyConverter::convert($total), 2) }}
                                 </th>
                             </tr>
+                            <tr>
+                                <th></th>
+                                <th></th>
+                                <th></th>
+                                <th>@lang('general.Overall Total')</th>
+                                <th class="text-right">
+                                    {{ round(App\Helpers\CurrencyConverter::convert($overallTotals['total_sales']), 2) }}
+                                </th>
+                            </tr>
+                           
+
                         </tbody>
                     </table>
 
@@ -218,10 +238,13 @@
 
                 </div> <!-- end card body-->
             </div> <!-- end card -->
-
-
-
         </div> <!-- end col -->
+            @if(\App\Business::find(get_b())->isServiceShop())
+                {{ $servicesData->links('vendor.pagination.default') }}
+            @else
+                {{ $productsData->links('vendor.pagination.default') }}
+            @endif
+    </div>
     </div>
 @endsection
 

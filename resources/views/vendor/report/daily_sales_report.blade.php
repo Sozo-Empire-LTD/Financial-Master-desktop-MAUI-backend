@@ -1,6 +1,7 @@
 @extends('layout.vendor')
 @section('style')
 <link href="{{ url('/assets') }}/libs/custombox/custombox.min.css" rel="stylesheet">
+
     
 @endsection
 @section('section')

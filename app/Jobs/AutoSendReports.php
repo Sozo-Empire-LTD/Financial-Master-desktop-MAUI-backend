@@ -295,7 +295,7 @@ class AutoSendReports implements ShouldQueue
     protected function sendEmailWithReports(array $pdfPaths, $business): void
     {
         try {
-            // Mail::to($business->email)->send(new SalesReportMail($business, $pdfPaths));
+            Mail::to($business->email)->send(new SalesReportMail($business, $pdfPaths));
             ScheduledReport::updateOrCreate(
                 ['business_id' => $business->id],
                 [
