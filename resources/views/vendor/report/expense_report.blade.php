@@ -15,13 +15,13 @@
                     </div>
                 </div>
                
-                    <div class="col-6">
+                    <div class="col-6 ">
                         <div class="text-right">
-                            <h4 class="text-dark mt-1">{{ $currencyCode }} <span
+                            <h4 class="text-dark ptexthead1 mt-1">{{ $currencyCode }} <span
                                     data-plugin="counterup">
                                     {{ round($netPurch, 2) }}</span>
                             </h4>
-                            <p class="text-muted mb-1 text-truncate">@lang('general.Purchases')</p>
+                            <p class="text-muted ptexthead1 mb-1 text-truncate">@lang('general.Purchases')</p>
                         </div>
                     </div>
                  
@@ -41,11 +41,11 @@
 
                     <div class="col-6">
                         <div class="text-right">
-                            <h4 class="text-dark mt-1">{{ $currencyCode }} <span
+                            <h4 class="text-dark ptexthead1 mt-1">{{ $currencyCode }} <span
                                     data-plugin="counterup">
                                     {{ round($netExp, 2) }}</span>
                             </h4>
-                            <p class="text-muted mb-1 text-truncate">Other Expenses</p>
+                            <p class="text-muted ptexthead1 mb-1 text-truncate">Other Expenses</p>
                         </div>
                     </div>
                 </div> <!-- end row-->
@@ -63,10 +63,10 @@
 
                     <div class="col-6">
                         <div class="text-right">
-                            <h4 class="text-dark mt-1">{{ $currencyCode }} <span data-plugin="counterup">
+                            <h4 class="text-dark ptexthead1 mt-1">{{ $currencyCode }} <span data-plugin="counterup">
                                     {{ round($totExp, 2) }}</span>
                             </h4>
-                            <p class="text-muted mb-1 text-truncate">Total Expenses</p>
+                            <p class="text-muted ptexthead1 mb-1 text-truncate">Total Expenses</p>
                         </div>
                     </div>
                 </div> <!-- end row-->
@@ -91,34 +91,32 @@
                     </div>
                     <div id="layout" class="table-responsive">
                         <table id="datatable-buttons" class="table table-striped dt-responsive nowrap">
-                            <thead>
+                            <thead class="ptexthead">
                                 <tr>
                                     <th>SN</th>
                                     <th>@lang('general.Category')</th>
                                     <th>Title</th>
                                     <th>@lang('general.Actual Date')</th>
-                                    <th>Registered Date</th>
+                                    <th class="hide-on-mobile">Registered Date</th>
                                     <th class="text-right">@lang('general.Total')</th>
                                 </tr>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody class="ptext">
                                 @php
                                     $total = 0;
+                                    $startingIndex = ($expenses->currentPage() - 1) * $expenses->perPage();
                                 @endphp
                                 @foreach ($expenses as $k => $expense)
                                     <tr>
-                                        <td>{{ $k + 1 }}</td>
+                                        <td>{{ $startingIndex + $k + 1 }}</td>
                                     
                                         <td>{{ $expense->category ? $expense->category->name : "None" }}</td>
                                         <td>{{ $expense->title }}</td>
-                                        <td class="show-on-mobile text-right">
-                                            {{ App\Helpers\CurrencyConverter::convert($expense->amount) }}
-                                            {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
-                                        </td>
-                                        <td>{{ $expense->created_at->format('d/m/Y') }}</td>
+                                       
+                                        <td class="hide-on-mobile">{{ $expense->created_at->format('d/m/Y') }}</td>
                                         <td>{{ $expense->updated_at->format('d/m/Y') }}</td>
-                                        <td class="hide-on-mobile text-right">
+                                        <td class="text-right">
                                             {{ App\Helpers\CurrencyConverter::convert($expense->amount) }}
                                             {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
                                         </td>
@@ -131,21 +129,21 @@
                                         <th class="hide-on-mobile"></th>
                                         <th></th>
                                         <th></th>
-                                        <th class="hide-on-mobile"></th>
+                                        <th ></th>
                                         <th>@lang('general.Page Total')</th>
                                         <th class="text-right">{{ App\Helpers\CurrencyConverter::convert($total) }}</th>
-                                        <th class="show-on-mobile"></th>
-                                        <th class="show-on-mobile"></th>
+                                       
+                                        
                                     </tr>
                                     <tr class="dontslide">
                                         <th class="hide-on-mobile"></th>
                                         <th></th>
                                         <th></th>
-                                        <th class="hide-on-mobile"></th>
+                                        <th ></th>
                                         <th>@lang('general.Overall Total')</th>
                                         <th class="text-right">{{ App\Helpers\CurrencyConverter::convert($overall) }}</th>
-                                        <th class="show-on-mobile"></th>
-                                        <th class="show-on-mobile"></th>
+                                      
+                                        
                                     </tr>
                             </tbody>
 
@@ -161,7 +159,7 @@
         </div> <!-- end col -->
 
         <div class="col-xl-4 order-xl-2 order-1">
-                <div class="card-box">
+                <div class="card-box ptexthead1">
                     <h4 class="header-title mb-3">@lang('general.Filters')</h4>
 
                     <form method="GET">
@@ -171,9 +169,9 @@
                                 <!-- New Select Option for Range and Period -->
                                 <div class="col-lg-12">
                                         
-                                        <div class="form-group m-2">
+                                        <div class="ptexthead form-group m-2">
                                         <label for="example-select">Search Name</label>
-                                            <div class="form-group">
+                                            <div class="ptexthead form-group">
                                                 <input type="text" placeholder="Search by name" value="{{ $search['q'] }}"
                                                     class="form-control" name="q">
                                             </div>
@@ -181,7 +179,7 @@
 
                                        
 
-                                        <div class="form-group m-2">
+                                        <div class="ptexthead form-group m-2">
                                             <label for="example-select">Select Category</label>
                                             <select class="selectpicker form-control show-tick border border-4 rounded"
                                                 data-style="btn-white text-dark" data-live-search="true"
@@ -195,7 +193,7 @@
                                         </div>
 
                                         <!-- New Select Option for Range and Period -->
-                                <div class="form-group m-2">
+                                <div class="ptexthead form-group m-2">
                                     <label for="date-filter-type">Date Filter Type</label>
                                     <select class="form-control" id="date-filter-type" name="date_filter_type" onchange="toggleDateFilter()">
                                         <option value="range" {{ $search['date_filter_type'] == 'range' ? 'selected' : '' }}>Range</option>

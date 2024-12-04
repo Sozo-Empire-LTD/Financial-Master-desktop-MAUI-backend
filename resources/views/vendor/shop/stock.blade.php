@@ -1,6 +1,8 @@
 @extends('layout.vendor')
+<link rel="stylesheet" type="text/css" href="{{ url('/css/respo.css') }}">
 @section('section')
     <x-bread stitle="Categories" route="user.shop.categories.index" :title="$title" />
+    <div class="repcontainer">
 
     <div class="row">
         <div class="col-12">
@@ -8,14 +10,14 @@
                 <div class="card-body">
                     <div class="row mb-2">
                         <div class="col-lg-9">
-                            <form action="{{ route('user.shop.stock') }}" class="d-flex justify-content-start flex-sm-nowrap">
+                            <form action="{{ route('user.shop.stock') }}" class="dprmobile d-flex justify-content-start flex-sm-nowrap">
                                 <div class="form-group m-2">
                                     <input type="date" name="date" value="{{ $date }}" id="basic-datepicker"
                                         class="form-control" placeholder="yyyy-mm-dd">
                                 </div>
                                 <div class="form-group m-2">
                                     <select name="business[]" value="[4,1]" id="business"
-                                        class="form-control selectpicker show-tick border border-4 rounded" multiple
+                                        class="form-control  selectpicker show-tick border border-4 rounded" multiple
                                         data-style="btn-white text-dark" data-width="100%" class="mr-0 ml-5">
                                         @php
                                             $business_ids = $business;
@@ -63,7 +65,7 @@
                     <div id="layout" class="table-responsive">
                         <table class="table table-centered mb-0">
                             <thead class="thead-light">
-                                <tr>
+                                <tr class="ptexthead">
                                     <th>#</th>
                                     <th>@lang('general.Product Name')</th>
                                     <th>@lang('general.Average Cost')</th>
@@ -79,7 +81,7 @@
                                     <th>@lang('general.Loss') ({{ App\Helpers\CurrencyConverter::getCurrencyCode() }})</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody class="ptext">
                                 <?php $totalQuantity = 0;
                                 $totalQuantitySoled = 0;
                                 $totalQuantityPurchased = 0;
@@ -207,6 +209,7 @@
                 </div> <!-- end card-body-->
             </div> <!-- end card-->
         </div> <!-- end col -->
+    </div>
     </div>
     <!-- end row -->
 @endsection
