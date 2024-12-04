@@ -28,6 +28,7 @@ class Business extends Model
         'registration_number',
         'about',
         'logo',
+        'image_logo',
         'slug',
         'logged_by',
         'business_currency',

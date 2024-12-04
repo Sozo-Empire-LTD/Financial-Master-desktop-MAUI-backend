@@ -1,14 +1,16 @@
 @extends('layout.vendor')
+<link rel="stylesheet" type="text/css" href="{{ url('/css/respo.css') }}">
 @section('section')
     <x-bread stitle="Report" route="user.dashboard" :title="$title" />
+    <div class="repcontainer">
     <div class="row">
         <div class="col-xl-12">
             <div class="card">
                 <div class="card-body">
                     <div class="row mb-2">
-                        <div class="col-lg-9">
-                            <form action="" class="d-flex justify-content-start flex-sm-nowrap m-2 ">
-                                <div class="form-group mx-sm-4 mb-2">
+                        <div class="">
+                            <form action="" class="dprmobile d-flex  flex-sm-nowrap m-2 ">
+                                <div class="form-group ">
                                     <select class="selectpicker show-tick border border-4 m-2 rounded" multiple
                                         data-style="btn-white text-dark" data-live-search="true" date-width='100px'
                                         data-live-search-placeholder="Search" name="business[]" value="[4,1]"
@@ -33,7 +35,7 @@
                                                     @endif
                                     </select>
                                 </div>
-                                <div id="date-period-inputs" class="form-group mx-sm-5 mb-2" style="width: 300px;" >
+                                <div id="date-period-inputs" class="form-group mx-sm-2 mb-2" style="width: 300px;" >
                                     <div class="input-group">
                                         <select class="form-control m-2" name="month">
                                             @foreach (range(1, 12) as $month)
@@ -52,17 +54,17 @@
 
                                 <div class="form-group m-2">
                                     <button
-                                        class="btn btn-success waves-effect h-75 text-nowrap waves-light btn-sm">@lang('general.Get')</button>
+                                        class="btn mb-4 littlespace btn-success waves-effect text-nowrap waves-light">@lang('general.Get')</button>
 
                                 </div>
                             </form>
                         </div>
-                        <div class="col-lg-3">
-                            <div class="text-lg-right">
+                       
+                            <div class="col-lg-3  mt-2 text-lg-right">
                                 <button type="button" onclick="print()" title="Print general reports"
                                     class="btn m-2 btn-light waves-effect mb-2">@lang('general.Print')</button>
                             </div>
-                        </div>
+                       
                     </div>
                     <div id="layout">
                         <div class="table-responsive">
@@ -200,6 +202,7 @@
 
 
         </div> <!-- end col -->
+    </div>
     </div>
 @endsection
 
