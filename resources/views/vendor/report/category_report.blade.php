@@ -1,4 +1,5 @@
 @extends('layout.vendor')
+<link rel="stylesheet" type="text/css" href="{{ url('/css/respo.css') }}">
 @section('section')
     <x-bread stitle="Category Report" route="user.dashboard" :title="$title" />
     <div class="repcontainer">
@@ -17,23 +18,24 @@
                     </div>
                     <div id="layout" class="table-responsive">
                         <table id="datatable-buttons" class="table table-striped dt-responsive nowrap">
+                          
                             <thead>
-                                <tr>
-                                    <thead>
-                                        <tr>
-                                            <th>SN</th>
-                                            <th>@lang('general.Category')</th>
-                                            <th class="text-right">@lang('general.Total'){{App\Helpers\CurrencyConverter::getCurrencyCode()}}</th>
-                                        </tr>
+                                <tr class="ptexthead">
+                                    <th>SN</th>
+                                    <th>@lang('general.Category')</th>
+                                    <th class="text-right">@lang('general.Total'){{App\Helpers\CurrencyConverter::getCurrencyCode()}}</th>
                                 </tr>
+
                             </thead>
-                            <tbody>
+                            <tbody class="ptext">
                                 @php
                                     $total = 0;
+                                    $startingIndex = ($categories->currentPage() - 1) * $categories->perPage();
                                 @endphp
+                                
                                 @foreach ($categories as $k => $category)
                                     <tr>
-                                        <td>{{ $k + 1 }}</td>
+                                         <td>{{ $startingIndex + $k + 1 }}</td>
                                         <td>{{ $category->name }}</td>
                                         <!-- <td class="text-right">
                                             {{ $category->amount($search['type'], $search['from'], $search['to']) }}</td> -->

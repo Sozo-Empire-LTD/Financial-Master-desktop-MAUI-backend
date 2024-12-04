@@ -78,37 +78,77 @@
                 $i = 0;
                 $aggregatedSalesData = getAggregatedAutoSalesData($business->id, $search['from'], $search['to']);
             @endphp
+            @if (\App\Business::find($business->id)->isServiceShop() )
+                @php
+                    $aggregatedSalesData = getAggregatedAutoSalesServData($business->id, $search['from'], $search['to']);
+                @endphp
+                @if($aggregatedSalesData->isNotEmpty())
+                    @foreach ( $aggregatedSalesData as $k => $data)
+                        @php
+                            $product = $data['product'];
+                            $quantity = $data['total_quantity'];
+                            $avgPrice = $data['avg_price'];
+                            $totalSales = $data['total_sales'];
+                            
+                            $total += $totalSales;
+                            $i++;
+                        @endphp
 
+                        @if ($quantity > 0)
+                            <tr>
+                                <td>{{ $i }}</td>
+                                <td>{{ $product->name }}</td>
+                                <td>{{ $quantity }}</td>
+                                <td>{{ round((float) App\Helpers\CurrencyConverter::convert($avgPrice, 2, '.', ''), 2) }}</td>
+                                <td class="text-right">
+                                    {{ round(App\Helpers\CurrencyConverter::convert($totalSales), 2) }}
+                                </td>
+                            </tr>
+                        @endif
+                    @endforeach
+                @else
+                <tr>
+                    <td colspan="10" style="text-align: center;">@lang('general.No Transactions')</td>
+                </tr>
+                @endif
 
-            @if($aggregatedSalesData->isNotEmpty())
-                @foreach ( $aggregatedSalesData as $k => $data)
-                    @php
-                        $product = $data['product'];
-                        $quantity = $data['total_quantity'];
-                        $avgPrice = $data['avg_price'];
-                        $totalSales = $data['total_sales'];
-                        
-                        $total += $totalSales;
-                        $i++;
-                    @endphp
-
-                    @if ($quantity > 0)
-                        <tr>
-                            <td>{{ $i }}</td>
-                            <td>{{ $product->name }}</td>
-                            <td>{{ $quantity }}</td>
-                            <td>{{ round((float) App\Helpers\CurrencyConverter::convert($avgPrice, 2, '.', ''), 2) }}</td>
-                            <td class="text-right">
-                                {{ round(App\Helpers\CurrencyConverter::convert($totalSales), 2) }}
-                            </td>
-                        </tr>
-                    @endif
-                @endforeach
             @else
-            <tr>
-                <td colspan="10" style="text-align: center;">@lang('general.No Transactions')</td>
-            </tr>
+                @php
+                    $aggregatedSalesData = getAggregatedAutoSalesData($business->id, $search['from'], $search['to']);
+                @endphp
+                @if($aggregatedSalesData->isNotEmpty())
+                    @foreach ( $aggregatedSalesData as $k => $data)
+                        @php
+                            $product = $data['product'];
+                            $quantity = $data['total_quantity'];
+                            $avgPrice = $data['avg_price'];
+                            $totalSales = $data['total_sales'];
+                            
+                            $total += $totalSales;
+                            $i++;
+                        @endphp
+
+                        @if ($quantity > 0)
+                            <tr>
+                                <td>{{ $i }}</td>
+                                <td>{{ $product->name }}</td>
+                                <td>{{ $quantity }}</td>
+                                <td>{{ round((float) App\Helpers\CurrencyConverter::convert($avgPrice, 2, '.', ''), 2) }}</td>
+                                <td class="text-right">
+                                    {{ round(App\Helpers\CurrencyConverter::convert($totalSales), 2) }}
+                                </td>
+                            </tr>
+                        @endif
+                    @endforeach
+                @else
+                <tr>
+                    <td colspan="10" style="text-align: center;">@lang('general.No Transactions')</td>
+                </tr>
+                @endif
             @endif
+
+
+           
 
             <tr>
                 <th></th>

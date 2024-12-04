@@ -1,7 +1,9 @@
 @extends('layout.vendor')
 
+<link rel="stylesheet" type="text/css" href="{{ url('/css/respo.css') }}">
 @section('section')
     <x-bread stitle="Categories" route="user.shop.categories.index" :title="$title" />
+    <div class="repcontainer">
 
     <div class="row">
         <div class="col-12">
@@ -40,7 +42,7 @@
                         <table class="table table-centered mb-0">
                            
                             <thead class="thead-light">
-                                <tr>
+                                <tr class="ptexthead">
                                     <th>#</th>
                                     <th>@lang('general.Product Name')</th>
                                     <th>Average Cost Price</th>
@@ -55,11 +57,14 @@
                                     <th>@lang('general.Loss') ({{ App\Helpers\CurrencyConverter::getCurrencyCode() }})</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                @php $i = 1; @endphp
-                                @foreach ($products as $product)
+                            <tbody class="ptext">
+                                @php 
+                                    $i = 1; 
+                                    $startingIndex = ($products->currentPage() - 1) * $products->perPage();
+                                @endphp
+                                @foreach ($products as $k => $product)
                                     <tr>
-                                        <td>{{ $i++ }}</td>
+                                        <td>{{ $startingIndex + $k + 1 }}</td>
                                         <td>{{ $product->name }}</td>
                                         <td>{{ round($product->average_cp, 2) }}</td>
                                         <td>{{ round($product->average_sp, 2) }}</td>
@@ -78,7 +83,7 @@
                                 @endforeach
 
                                 <tr>
-                                    <td colspan="4"><b>@lang('general.Total')</b></td>
+                                    <td colspan="4"><b>@lang('general.Page Total')</b></td>
                                     <td><b>{{ $totals['quantity'] }}</b></td>
                                     <td><b>{{ $totals['transfer_in'] }}</b></td>
                                     <td><b>{{ $totals['sold'] }}</b></td>
@@ -89,12 +94,26 @@
                                     <td><b>{{ round($totals['loss'], 2) }}</b></td>
                                    
                                 </tr>
+                                <tr>
+                                    <td colspan="4"><b>@lang('general.Overall Total')</b></td>
+                                    <td><b>{{ $overallTotals['quantity'] }}</b></td>
+                                    <td><b>{{ $overallTotals['transfer_in'] }}</b></td>
+                                    <td><b>{{ $overallTotals['sold'] }}</b></td>
+                                    <td><b>{{ $overallTotals['purchased'] }}</b></td>
+                                    <td><b>{{ $overallTotals['defected'] }}</b></td>
+                                    <td><b>{{ $overallTotals['transfer_out'] }}</b></td>
+                                    <td><b>{{ round($overallTotals['profit'], 2) }}</b></td>
+                                    <td><b>{{ round($overallTotals['loss'], 2) }}</b></td>
+                                   
+                                </tr>
                             </tbody>
                         </table>
                     </div>
                 </div>
+                {{ $products->links('vendor.pagination.default') }}
             </div>
-            {{ $products->links() }}
+           
         </div>
+    </div>
     </div>
 @endsection

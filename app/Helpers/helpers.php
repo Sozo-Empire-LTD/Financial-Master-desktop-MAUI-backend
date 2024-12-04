@@ -221,6 +221,51 @@ if (!function_exists('getAggregatedAutoSalesData')) {
     }
 }
 
+if (!function_exists('getAggregatedAutoSalesServData')) {
+    function getAggregatedAutoSalesServData($businessId, $from, $to)
+    {
+        // Fetch sales within the date range for the specified business
+        $sales = Sales::where('shop_id', $businessId)
+            ->whereDate('created_at', '>=', $from)
+            ->whereDate('created_at', '<=', $to)
+            ->with(['salesService.service']) // Eager load the associated products
+            ->get();
+
+        // Extract unique product IDs from sales records
+        $serviceIds = $sales->flatMap(function ($sale) {
+            return $sale->salesService->pluck('service_id');
+        })->unique();
+
+        // Fetch sales products within the specified date range and group by product ID
+        $salesServices = SalesService::whereIn('service_id', $serviceIds)
+            ->whereHas('sale', function ($query) use ($from, $to) {
+                $query->whereDate('created_at', '>=', $from)
+                    ->whereDate('created_at', '<=', $to);
+            })
+            ->get()
+            ->groupBy('service_id');
+
+        // Fetch the products
+        $services = Service::whereIn('id', $servicesIds)->get();
+
+        // Aggregate the data for each product
+        $aggregatedData = $services->map(function ($service) use ($salesServices) {
+            $serviceSales = $salesServices->get($service->id, collect());
+
+            return [
+                'product' => $service,
+                'total_quantity' => $serviceSales->count(),
+                'avg_price' => $serviceSales->avg('price'),
+                'total_sales' =>$serviceSales->sum(function ($saleService) {
+                    return $saleService->price * $saleService->quantity;
+                }),
+            ];
+        });
+
+        return $aggregatedData;
+    }
+}
+
 if (!function_exists('getAggregatedAutoPurchaseData')) {
     function getAggregatedAutoPurchaseData($businessId, $startDat, $endDat)
     {

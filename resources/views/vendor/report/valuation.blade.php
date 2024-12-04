@@ -1,10 +1,11 @@
 @extends('layout.vendor')
-
+<link rel="stylesheet" type="text/css" href="{{ url('/css/respo.css') }}">
 @section('section')
     <x-bread stitle="Report" route="user.shop.categories.index" :title="$title" />
+    <div class="repcontainer">
 
     <div class="row">
-        <div class="col-12">
+        <div class="card">
             <div class="card">
                 <div class="card-body">
                          @php
@@ -15,48 +16,48 @@
                
                         <div class="row d-flex">
 
-<div class="col-md-6">
-    <div class="widget-rounded-circle card-box">
-        <div class="row">
-            <div class="col-6">
-                <div class="avatar-lg rounded-circle bg-soft-success border-success border">
-                    <i class="{{\App\Helpers\CurrencyConverter::getCurrencyIcon($busin->business_currency)}} font-22 avatar-title text-success"></i>
-                </div>
-            </div>
-            <div class="col-6">
-                <div class="text-right">
-                    <h3 class="text-dark mt-1">{{$currencyCode}} <span data-plugin="counterup">{{ round($totalz['valuation_cost'], 2) }}</span></h3>
-                    <p class="text-muted mb-1 text-truncate">Total Valuation By Cost Price</p>
-                </div>
-            </div>
-        </div> <!-- end row-->
-    </div> <!-- end widget-rounded-circle-->
-</div> <!-- end col-->
+                            <div class="col-md-6">
+                                <div class="widget-rounded-circle card-box">
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <div class="avatar-lg rounded-circle bg-soft-success border-success border">
+                                                <i class="{{\App\Helpers\CurrencyConverter::getCurrencyIcon($busin->business_currency)}} font-22 avatar-title text-success"></i>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="text-right">
+                                                <h3 class="text-dark ptexthead1 mt-1">{{$currencyCode}} <span data-plugin="counterup">{{ round($totalz['valuation_cost'], 2) }}</span></h3>
+                                                <p class="text-muted mb-1 ptext text-truncate">Total Valuation By Cost Price</p>
+                                            </div>
+                                        </div>
+                                    </div> <!-- end row-->
+                                </div> <!-- end widget-rounded-circle-->
+                            </div> <!-- end col-->
 
-<div class="col-md-6">
-    <div class="widget-rounded-circle card-box">
-        <div class="row">
-            <div class="col-6">
-                <div class="avatar-lg rounded-circle bg-soft-success border-success border">
-                    <i class="{{\App\Helpers\CurrencyConverter::getCurrencyIcon($busin->business_currency)}} font-22 avatar-title text-success"></i>
-                </div>
-            </div>
-            <div class="col-6">
-                <div class="text-right">
-                    <h3 class="text-dark mt-1">{{$currencyCode}} <span data-plugin="counterup">{{ round($totalz['valuation_selling'], 2) }}</span></h3>
-                    <p class="text-muted mb-1 text-truncate">Total Valuation By Selling Price</p>
-                </div>
-            </div>
-        </div> <!-- end row-->
-    </div> <!-- end widget-rounded-circle-->
-</div> <!-- end col-->
+                            <div class="col-md-6">
+                                <div class="widget-rounded-circle card-box">
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <div class="avatar-lg rounded-circle bg-soft-success border-success border">
+                                                <i class="{{\App\Helpers\CurrencyConverter::getCurrencyIcon($busin->business_currency)}} font-22 avatar-title text-success"></i>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="text-right">
+                                                <h3 class="text-dark ptexthead1 mt-1">{{$currencyCode}} <span data-plugin="counterup">{{ round($totalz['valuation_selling'], 2) }}</span></h3>
+                                                <p class="text-muted mb-1 ptext text-truncate">Total Valuation By Selling Price</p>
+                                            </div>
+                                        </div>
+                                    </div> <!-- end row-->
+                                </div> <!-- end widget-rounded-circle-->
+                            </div> <!-- end col-->
 
-</div> <!-- end row -->
+                        </div> <!-- end row -->
 
             
                     <div class="row mb-2">
                         <div class="col-lg-6">
-                            <form action="" class="d-flex justify-content-start flex-sm-nowrap">
+                            <form action="" class="dprmobile d-flex justify-content-start flex-sm-nowrap">
                                 <div class="form-group mx-sm-3 mb-2">
                                     <input type="date" name="date" value="{{ $date }}" id="basic-datepicker"
                                         class="form-control" placeholder="yyyy-mm-dd">
@@ -92,7 +93,7 @@
                     <div id="layout" class="table-responsive">
                         <table class="table table-centered mb-0">
                             <thead class="thead-light">
-                                <tr>
+                                <tr class="ptexthead">
                                     <th>#</th>
                                     <th>@lang('general.Product Name')</th>
                                     <th>Average Cost Price</th>
@@ -107,12 +108,13 @@
                             </thead>
                             <tbody>
                             @php
-                                $i = ($products->currentPage() - 1) * $products->perPage() + 1;
+                               
+                                $startingIndex = ($products->currentPage() - 1) * $products->perPage();
                             @endphp
 
-                                @foreach ($products as $product)
-                                    <tr>
-                                        <td>{{ $i++ }}</td>
+                                @foreach ($products as $k => $product)
+                                    <tr class="ptext">
+                                        <td>{{ $startingIndex + $k + 1 }}</td>
                                         <td>{{ $product->name }}</td>
                                         <td>{{ round($product->average_cp, 2) }}</td>
                                         <td>{{ round($product->average_sp, 2) }}</td>
@@ -125,8 +127,8 @@
                                     </tr>
                                 @endforeach
 
-                                <tr>
-                                    <td colspan="4"><b>@lang('general.Total')</b></td>
+                                <tr class="ptexthead">
+                                    <td colspan="4"><b>@lang('general.Page Total')</b></td>
                                     <td><b>{{ $totals['quantity'] }}</b></td>
                                     <td><b>{{ $totals['sold'] }}</b></td>
                                     <td><b>{{ $totals['purchased'] }}</b></td>
@@ -134,15 +136,25 @@
                                     <td><b>{{ round($totals['valuation'], 2) }}</b></td>
                                     <td><b>{{ round($totals['selling_valuation'], 2) }}</b></td>
                                 </tr>
+                                <tr>
+                                    <td colspan="4"><b>@lang('general.Overall Total')</b></td>
+                                    <td><b>{{ $overallTotals['quantity'] }}</b></td>
+                                    <td><b>{{ $overallTotals['sold'] }}</b></td>
+                                    <td><b>{{ $overallTotals['purchased'] }}</b></td>
+                                    <td><b>{{ $overallTotals['defected'] }}</b></td>
+                                    <td><b>{{ round($overallTotals['valuation'], 2) }}</b></td>
+                                    <td><b>{{ round($overallTotals['selling_valuation'], 2) }}</b></td>
+                                </tr>
                             </tbody>
                         </table>
                         
                     </div>
                 </div>
             </div>
-            {{ $products->links() }}
+            {{ $products->links('vendor.pagination.default') }}
 
         </div>
+    </div>
     </div>
 @endsection
 

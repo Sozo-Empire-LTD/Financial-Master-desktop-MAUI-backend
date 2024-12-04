@@ -1,6 +1,8 @@
 @extends('layout.vendor')
+<link rel="stylesheet" type="text/css" href="{{ url('/css/respo.css') }}">
 @section('section')
     <x-bread stitle="Report" route="user.dashboard" :title="$title" />
+    <div class="repcontainer">
     <div class="row">
         <div class="col-md-6 col-xl-4">
             <div class="widget-rounded-circle card-box">
@@ -33,10 +35,10 @@
                     </div>
                     <div class="col-8">
                         <div class="text-right">
-                            <h3 class="text-dark mt-1">{{ App\Helpers\CurrencyConverter::getCurrencyCode() }} <span
+                            <h3 class="text-dark ptexthead1 mt-1">{{ App\Helpers\CurrencyConverter::getCurrencyCode() }} <span
                                     data-plugin="counterup">
                                     {{ round(App\Helpers\CurrencyConverter::convert($value1), 2) }}</span></h3>
-                            <p class="text-muted mb-1 text-truncate">Today's Purchase</p>
+                            <p class="text-muted mb-1 ptexthead text-truncate">Today's Purchase</p>
                         </div>
                     </div>
                 </div> <!-- end row-->
@@ -71,10 +73,10 @@
                     </div>
                     <div class="col-8">
                         <div class="text-right">
-                            <h3 class="text-dark mt-1">{{ App\Helpers\CurrencyConverter::getCurrencyCode() }} <span
+                            <h3 class="text-dark ptexthead1 mt-1">{{ App\Helpers\CurrencyConverter::getCurrencyCode() }} <span
                                     data-plugin="counterup">{{ round(App\Helpers\CurrencyConverter::convert($value2), 2) }}</span>
                             </h3>
-                            <p class="text-muted mb-1 text-truncate">This Week Purchase</p>
+                            <p class="text-muted mb-1 ptexthead text-truncate">This Week Purchase</p>
                         </div>
                     </div>
                 </div> <!-- end row-->
@@ -109,10 +111,10 @@
                     </div>
                     <div class="col-8">
                         <div class="text-right">
-                            <h3 class="text-dark mt-1">{{ App\Helpers\CurrencyConverter::getCurrencyCode() }} <span
+                            <h3 class="text-dark ptexthead1 mt-1">{{ App\Helpers\CurrencyConverter::getCurrencyCode() }} <span
                                     data-plugin="counterup"> {{ App\Helpers\CurrencyConverter::convert($value3) }}</span>
                             </h3>
-                            <p class="text-muted mb-1 text-truncate">This Month Purchase</p>
+                            <p class="text-muted mb-1 ptexthead text-truncate">This Month Purchase</p>
                         </div>
                     </div>
                 </div> <!-- end row-->
@@ -170,22 +172,39 @@
                     <div id="layout" class="table-responsive">
                         <table id="datatable-buttons" class="table table-striped dt-responsive nowrap">
                             <thead>
-                                <tr>
-                                    <thead>
-                                        <tr>
-                                            <th>@lang('general.SN')</th>
-                                            <th>@lang('general.Product Name')</th>
-                                            <th>@lang('general.Quantity Purchased')</th>
-                                            <th>@lang('general.Average Purchase Price')</th>
-                                            <th class="text-right">@lang('general.Total')</th>
-                                        </tr>
+                                <tr class="ptexthead">
+                                   
+                                    <th>@lang('general.SN')</th>
+                                    <th>@lang('general.Product Name')</th>
+                                    <th>@lang('general.Quantity Purchased')</th>
+                                    <th>@lang('general.Average Purchase Price')</th>
+                                    <th class="text-right">@lang('general.Total')</th>
                                 </tr>
+                              
                             </thead>
-                            <tbody>
+                            <tbody class="ptext">
                                 @php
                                     $total = 0;
+                                    $overalltotal = 0;
                                     $i = 0;
                                 @endphp
+                                
+                                @foreach ($unpaginatedproducts ?? '' as $k => $product)
+                                    @php
+                                        $product_ids = explode(',', $product->ids);
+                                        $purchase = (object) ['quantity' => 0, 'total' => 0];
+
+                                        logger($products);
+
+                                        foreach ($product_ids as $id) {
+                                            $purchases = purchase($id, $search['from'], $search['to'], $business_ids);
+                                            $purchase->quantity += $purchases->quantity;
+                                            $purchase->total += $purchases->total;
+                                        }
+
+                                        $overalltotal += $purchase->total;
+                                    @endphp
+                                @endforeach
 
                                 @foreach ($products ?? '' as $k => $product)
                                     @php
@@ -209,7 +228,7 @@
                                         @endphp
                                         <tr>
                                             {{ logger($products ?? '') }}
-                                            <td>{{ $i }}</td>
+                                            <td>{{ $k + 1 }}</td>
                                             <td>{{ $product->name }}</td>
                                             <td>{{ $purchase->quantity }}</td>
                                             <td>{{ round((float) App\Helpers\CurrencyConverter::convert($averagePrice, 2, '.', ''), 2) }}
@@ -226,16 +245,27 @@
                                     <th></th>
                                     <th></th>
                                     <th></th>
-                                    <th>@lang('general.Total')</th>
+                                    <th>@lang('general.Page Total')</th>
                                     <th class="text-right">{{ round(App\Helpers\CurrencyConverter::convert($total), 2) }}
+                                    </th>
+                                </tr>
+                                <tr>
+                                    <th></th>
+                                    <th></th>
+                                    <th></th>
+                                    <th>@lang('general.Overall Total')</th>
+                                    <th class="text-right">{{ round(App\Helpers\CurrencyConverter::convert($overalltotal), 2) }}
                                     </th>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
                 </div> <!-- end card body-->
+                {{ $products->links('vendor.pagination.default') }}
             </div> <!-- end card -->
+            
         </div> <!-- end col -->
+    </div>
     </div>
 @endsection
 
