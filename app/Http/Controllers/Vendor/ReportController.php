@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Vendor;
 use App\Business;
 use App\BusinessAllow;
 use App\Category;
+use App\Budgeting;
+use App\BudgetSection;
 use App\Expenses;
 use App\Http\Controllers\Controller;
 use App\Income;
@@ -716,6 +718,70 @@ class ReportController extends Controller
     
         // Return view with data
         return view('vendor.report.purchase_report')->with($data);
+    }
+
+      /**
+     * Summary of purchase.
+     * @param Request $request
+     * @return \Illuminate\View\View|mixed
+     */
+    public function budgeting(Request $request)
+    {
+        // Define default search dates
+        $defaultFrom = Carbon::now()->subWeek()->format('Y-m-d');
+        $defaultTo = Carbon::now()->format('Y-m-d');
+    
+        // Get search dates from request or use defaults
+        $search = [
+            'from' => $request->get('from', $defaultFrom),
+            'to' => $request->get('to', $defaultTo),
+            'limit' => $request->get('limit', 20),
+        ];
+    
+        // Get business IDs from request or default
+        
+    
+        $data['title'] = ucwords('Budget report from ') . Carbon::createFromFormat('Y-m-d', $search['from'])->format('d M, Y') . ' to ' .
+            Carbon::createFromFormat('Y-m-d', $search['to'])->format('d M, Y');
+
+            $business = Business::find(get_b());  // Fetch the business, replace with your logic
+            $startOfLastYear = now()->subYear()->startOfYear(); // Start of last year
+            $endOfLastYear = now()->subYear()->endOfYear(); // End of last year
+
+            // Get the total income for last year
+            $data['incomesLastYear'] = $business->incomes()
+                ->whereBetween('created_at', [$startOfLastYear, $endOfLastYear])
+                ->sum('amount');
+
+            $data['expensesLastYear'] = $business->expenses()
+                ->whereBetween('created_at', [$startOfLastYear, $endOfLastYear])
+                ->sum('amount');
+    
+        
+      // Fetch and process products
+      $data['budgetIncomeSections'] = BudgetSection::where('business_id', get_b())
+         ->where('type', 'income')
+        ->with(['budgetings' => function ($query) {
+            $query->with(['budgetGroup', 'category']);
+        }])
+        ->get();
+
+     $data['budgetExpenseSections'] = BudgetSection::where('business_id', get_b())
+        ->where('type', 'expense')
+        ->with(['budgetings' => function ($query) {
+            $query->with(['budgetGroup', 'category']);
+        }])
+        ->get();
+
+
+
+    
+    
+        $data['search'] = $search;
+       
+    
+        // Return view with data
+        return view('vendor.report.budget_report')->with($data);
     }
     
 
