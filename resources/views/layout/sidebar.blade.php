@@ -89,16 +89,17 @@
                                         </a>
                                     </li>
                                 @endif
-                                @if (!(\App\Business::find(get_b())->isServiceShop()))
-                               
-                                    <li>
-                                        <a href="{{ route('user.shop.budgeting.index') }}">
-                                            <i class=" fa fa-list "></i>
-                                            <span>@lang('general.Budgeting')</span>
-                                        </a>
-                                    </li>
-                                @endif
+
                             @endif
+                            @if (!(\App\Business::find(get_b())->isServiceShop()))
+                               
+                               <li>
+                                   <a href="{{ route('user.shop.budgeting.index') }}">
+                                       <i class=" fa fa-list "></i>
+                                       <span>@lang('general.Budgeting')</span>
+                                   </a>
+                               </li>
+                           @endif
                       
                             @if (\App\Business::find(get_b())->isServiceShop())
 
