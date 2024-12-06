@@ -89,6 +89,15 @@
                                         </a>
                                     </li>
                                 @endif
+                                @if (!(\App\Business::find(get_b())->isServiceShop()))
+                               
+                                    <li>
+                                        <a href="{{ route('user.shop.budgeting.index') }}">
+                                            <i class=" fa fa-list "></i>
+                                            <span>@lang('general.Budgeting')</span>
+                                        </a>
+                                    </li>
+                                @endif
                             @endif
                       
                             @if (\App\Business::find(get_b())->isServiceShop())
@@ -293,6 +302,14 @@
                                     <a href="{{ route('user.purchase_report') }}">
                                         <i class="fe-shopping-bag"></i>
                                         <span> @lang('general.Purchase Report')</span>
+                                    </a>
+                                </li>
+                            @endif
+                            @if (!(\App\Business::find(get_b())->isServiceShop()))
+                                <li>
+                                    <a href="{{ route('user.budget_report') }}">
+                                        <i class="fe-shopping-bag"></i>
+                                        <span> @lang('general.Budget Report')</span>
                                     </a>
                                 </li>
                             @endif

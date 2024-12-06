@@ -130,6 +130,24 @@ class Business extends Model
         return (($endDayNumeric + 6) % 7) + 1; // Add 1 to match Carbon's numeric representation
     }
 
+    public function budgetSections()
+    {
+        return $this->hasMany(BudgetSection::class, 'business_id');
+    }
+
+    public function i_budgetSections()
+    {
+        return $this->hasMany(BudgetSection::class, 'business_id')->where('type', 'income');
+    }
+
+    /**
+     * Define the relationship to BudgetSection where type is 'expense'
+     */
+    public function x_budgetSections()
+    {
+        return $this->hasMany(BudgetSection::class, 'business_id')->where('type', 'expense');
+    }
+
     public function isOrg()
     {
         return $this->business_type == 1;
@@ -230,10 +248,26 @@ class Business extends Model
     {
         return $this->hasMany(Category::class, 'business_id')->where('type', 'income');
     }
+    public function i_parent_categories()
+    {
+        return $this->hasMany(Category::class, 'business_id')->where('type', 'income')->where('parent', 1);
+    }
+    public function i_norm_categories()
+    {
+        return $this->hasMany(Category::class, 'business_id')->where('type', 'income')->where('parent', 0);
+    }
 
     public function x_categories()
     {
         return $this->hasMany(Category::class, 'business_id')->where('type', 'expense');
+    }
+    public function x_parent_categories()
+    {
+        return $this->hasMany(Category::class, 'business_id')->where('type', 'expense')->where('parent', 1);
+    }
+    public function x_norm_categories()
+    {
+        return $this->hasMany(Category::class, 'business_id')->where('type', 'expense')->where('parent', 0);
     }
     public function s_categories()
     {

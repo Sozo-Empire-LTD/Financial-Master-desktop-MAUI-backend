@@ -432,6 +432,28 @@ return [
     'Payment Method' => 'Payment Method',
 
     'Share Proforma Invoice' => 'Share Proforma Invoice',
+
+    // Budgeting
+
+    'Budgeting' => 'Budgeting',
+    'Budget' => 'Budget',
+    'Budget Code' => 'Budget Code',
+    'Budget Group' => 'Budget Group',
+    'Budget Section' => 'Budget Section',
+    'Budget Name' => 'Budget Name',
+    'Year' => 'Year',
+    'Select Type' => 'Select Type',
+    'Budgets to Register' => 'Budgets to Register',
+    'Budget Report' => 'Budget Report',
+    'Create New Budget Section' => 'Create New Budget Section',
+    'First Report' => 'First Report',
+    'Second Report' => 'Second Report',
+    'Third Report' => 'Third Report',
+    'Fourth Report' => 'Fourth Report',
+    'Positive' => 'Positive',
+    'Negative' => 'Negative',
+    'Code' => 'Code',
+    
     
     // Unit
     'Kg' => 'Kg',

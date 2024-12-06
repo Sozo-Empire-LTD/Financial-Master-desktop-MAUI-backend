@@ -30,6 +30,7 @@ use App\Http\Controllers\Vendor\POS\AttendantController;
 use App\Http\Controllers\Vendor\POS\CashierController;
 use App\Http\Controllers\Vendor\POS\CategoriesController;
 use App\Http\Controllers\Vendor\POS\DefectController;
+use App\Http\Controllers\Vendor\POS\BudgetingController;
 use App\Http\Controllers\Vendor\POS\ProductController;
 use App\Http\Controllers\Vendor\POS\ServiceController;
 use App\Http\Controllers\Vendor\POS\PromotionController;
@@ -171,6 +172,7 @@ Route::name('user.')->group(function () {
                 Route::resource('liabilities', LiabilitiesController::class);
                 Route::resource('shop/assets', AssetsController::class);
                 Route::resource('defects', DefectController::class);
+                Route::resource('budgeting', BudgetingController::class);
                 Route::resource('purchase', PurchaseController::class);
                 Route::resource('promotions', PromotionController::class);
                 Route::resource('purchase_order', PurchaseOrderController::class);
@@ -408,6 +410,7 @@ Route::group(['middleware' => [
         Route::get('report/daily_sales', 'daily_sales')->name('user.daily_sales_report');
         Route::get('report/transfers', 'transfers')->name('user.transfers_report');
         Route::get('report/purchase', 'purchase')->name('user.purchase_report');
+        Route::get('report/budget', 'budgeting')->name('user.budget_report');
         Route::get('report/general', 'general')->name('user.general_report');
         Route::get('report/valuation', 'valuation')->name('user.valuation_report');
         Route::get('report/category', 'category')->name('user.category_report');
@@ -434,6 +437,7 @@ Route::group(['middleware' => [
         return redirect(Auth::user()->isAdmin() ? route('admin.dashboard') : route('user.dashboard'));
     })->name('set_current');
 
+    Route::post('/budget-sections', [BudgetingController::class, 'budgetSectionStore'])->name('budget-sections.store');
     // End of Middleware
 
 });
