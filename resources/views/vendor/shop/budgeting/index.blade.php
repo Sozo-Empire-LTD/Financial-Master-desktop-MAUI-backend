@@ -222,6 +222,7 @@
 
         </div> <!-- end card-box-->
     </div> <!-- end col -->
+    @if(isset($budget))
     <div class="modal fade" id="editModal{{ $budget->id }}" tabindex="-1" role="dialog" aria-labelledby="editModalLabel{{ $budget->id }}" aria-hidden="true">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
@@ -301,6 +302,7 @@
             </div>
         </div>
     </div>
+    @endif
 
 
 
