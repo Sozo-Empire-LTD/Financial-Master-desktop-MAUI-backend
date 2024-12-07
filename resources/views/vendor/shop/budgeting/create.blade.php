@@ -56,36 +56,34 @@
     
 
     <form onkeydown="return event.key != 'Enter';" method="put" action="#" enctype="multipart/form-data">
-        <div class="row">
-            @csrf
-            {{-- Form entry --}}
-            <div class="col-xl-5 order-xl-1 order-2x" id="form_body">
-                <div class="card-box mb-2" id="expenses_form">
-                    
-                <div class="form-row">
-                <div class="form-group col-md-6">
-                    <label for="type-select">@lang('general.Select Type')</label>
-                    <select class="form-control" id="type-select">
-                        <option value="income" selected>Income</option>
-                        <option value="expense">Expense</option>
-                    </select>
-                </div>
+    <div class="row">
+        @csrf
+        {{-- Form entry --}}
+        <div class="col-xl-5 order-xl-1 order-2x" id="form_body">
+            <div class="card-box mb-2" id="expenses_form">
 
-                <div class="form-group col-md-6">
-                    <label for="parent-category-select">@lang('general.Budget Group')</label>
-                    <select class="form-control" name="parent_category" id="parent-category-select">
-                        <!-- Default options for 'Income' -->
-                        @foreach (\App\Business::find(get_b())->i_parent_categories as $incomeParentCat)
-                            <option value="{{ $incomeParentCat->id }}">{{ $incomeParentCat->name }}</option>
-                        @endforeach
-                    </select>
+                <div class="form-row">
+                    <div class="form-group col-md-6">
+                        <label for="type-select">@lang('general.Select Type')</label>
+                        <select class="form-control" id="type-select" name="type" required>
+                            <option value="income" selected>Income</option>
+                            <option value="expense">Expense</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group col-md-6">
+                        <label for="parent-category-select">@lang('general.Budget Group')</label>
+                        <select class="form-control" name="parent_category" id="parent-category-select" required>
+                            @foreach (\App\Business::find(get_b())->i_parent_categories as $incomeParentCat)
+                                <option value="{{ $incomeParentCat->id }}">{{ $incomeParentCat->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
                 </div>
-            </div>
 
                 <div class="form-group">
                     <label for="category-select">@lang('general.Budget Name')</label>
-                    <select class="form-control" name="liabilities_category" id="category-select">
-                        <!-- Default options for 'Income' -->
+                    <select class="form-control" name="liabilities_category" id="category-select" required>
                         @foreach (\App\Business::find(get_b())->i_norm_categories as $incomeCat)
                             <option value="{{ $incomeCat->id }}">{{ $incomeCat->name }}</option>
                         @endforeach
@@ -94,120 +92,108 @@
 
                 <div class="form-group">
                     <label for="budget-section-select">@lang('general.Budget Section')</label>
-                    <select class="form-control" name="budget_section" id="budget-section-select">
-                   
-                        <!-- Default options for 'Income' -->
+                    <select class="form-control" name="budget_section" id="budget-section-select" required>
                         @foreach (\App\Business::find(get_b())->i_budgetSections as $incomeCat)
                             <option value="{{ $incomeCat->id }}">{{ $incomeCat->name }}</option>
                         @endforeach
                     </select>
                 </div>
 
-
-
-                    <div class="form-row">
-                       
-
-                        <div class="form-group col-md-6">
-                            <label for="amount" class="col-form-label">@lang('general.Amount')</label>
-                            <input type="number" step='0.01' name="amount" class="form-control" id="amount"
-                                placeholder="">
-                        </div>
-                        <div class="form-group col-md-6">
-                            <label for="year" class="col-form-label">@lang('general.Year')</label>
-                            <select name="year" id="year" class="form-control">
-                                <option selected disabled>Select Year</option>
-                                @for ($year = \Carbon\Carbon::now()->year; $year >= 1900; $year--)
-                                    <option value="{{ $year }}">{{ $year }}</option>
-                                @endfor
-                            </select>
-                        </div>
-                        
-
+                <div class="form-row">
+                    <div class="form-group col-md-6">
+                        <label for="amount" class="col-form-label">@lang('general.Amount')</label>
+                        <input type="number" step="0.01" name="amount" class="form-control" id="amount" required>
                     </div>
-                    <div class="form-group">
-                        <label for="budget_code">@lang('general.Budget Code')</label>
-                        <input type="text"  name="budget_code" class="form-control" id="budget_code"
-                        placeholder="">
+                    <div class="form-group col-md-6">
+                        <label for="year" class="col-form-label">@lang('general.Year')</label>
+                        <select name="year" id="year" class="form-control" required>
+                            @for ($year = \Carbon\Carbon::now()->year; $year >= 1900; $year--)
+                                <option value="{{ $year }}">{{ $year }}</option>
+                            @endfor
+                        </select>
                     </div>
-
-                    <div class="form-group">
-                        <label for="textarea">@lang('general.Description')</label>
-                        <textarea class="form-control" name="comment" id="textarea" rows="5"></textarea>
-                    </div>
-
-                    <div class="form-group">
-                        
-                         <div class="mt-3">
-                      
-                    </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-xl-5">
-                            <div class="text-start mb-2 mt-3">
-
-                                <span id="add-to-cart" class="btn btn-sm btn-primary waves-effect waves-light">Add to
-                                    Cart</span>
-                            </div>
-                          
-                        </div>
-                    </div>
-
                 </div>
 
-            </div> <!-- end card body-->
-
-            {{-- Cart section --}}
-            <div class="col-xl-7 order-xl-2 order-1x">
-                <div class="card-box">
-                    <div class="row">
-                        <div class="col-sm-6 align-content-center">
-                            <h4 class="header-title mb-3">@lang('general.Budgets to Register')</h4>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="div1">
-                            <table class=" table mb-0">
-                                <thead class="thead-dark">
-                                    <tr class="trs">
-                                        <th class="first-col">@lang('general.SN')</th>
-                                        <th class="second-col">@lang('general.Type')</th>
-                                        <th>@lang('general.Budget Group')</th>
-                                        <th>@lang('general.Name') </th>
-                                        <th>@lang('general.Budget Section') </th>
-                                        <th>@lang('general.Budget Code') </th>
-                                        <th>@lang('general.Budget')({{ App\Helpers\CurrencyConverter::getCurrencyCode() }})</th>
-                                        <th>@lang('general.Year')</th>
-                                        <th>@lang('general.Description')</th>                                        
-                                        <th style="width: 125px;">@lang('general.Action')</th>
-
-                                    </tr>
-                                </thead>
-                                <tbody id="income_body">
-
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                </div> <!-- end card-box-->
-            </div> <!-- end col -->
-
-        </div>
-
-        <div class="row">
-            <div class="col-12">
-                <div class="text-center mb-3">`
-                    <a href="{{ route('user.shop.budgeting.index') }}" type="button"
-                        class="btn w-sm btn-light waves-effect">@lang('general.Cancel')</a>
-                        <button id="deleteAll" type="button" class="btn w-sm btn-danger waves-effect waves-light">@lang('general.Clear All')</button>
-                    <button id="submit" type="submit"
-                        class="btn w-sm btn-success waves-effect waves-light">@lang('general.Save')</button>
+                <div class="form-group">
+                    <label for="budget_code">@lang('general.Budget Code')</label>
+                    <input type="text" name="budget_code" class="form-control" id="budget_code" required>
                 </div>
-            </div> <!-- end col -->
+
+                <div class="form-group">
+                    <label for="textarea">@lang('general.Description')</label>
+                    <textarea class="form-control" name="comment" id="textarea" rows="5" required></textarea>
+                </div>
+
+                <div class="form-group">
+                    <div class="mt-3"></div>
+                </div>
+
+                <div class="row">
+                    <div class="col-xl-5">
+                        <div class="text-start mb-2 mt-3">
+                            <span id="add-to-cart" class="btn btn-sm btn-primary waves-effect waves-light">
+                                Add to Cart
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div> <!-- end card body -->
+
+        {{-- Cart section --}}
+        <div class="col-xl-7 order-xl-2 order-1x">
+            <div class="card-box">
+                <div class="row">
+                    <div class="col-sm-6 align-content-center">
+                        <h4 class="header-title mb-3">@lang('general.Budgets to Register')</h4>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="div1">
+                        <table class="table mb-0">
+                            <thead class="thead-dark">
+                                <tr class="trs">
+                                    <th class="first-col">@lang('general.SN')</th>
+                                    <th class="second-col">@lang('general.Type')</th>
+                                    <th>@lang('general.Budget Group')</th>
+                                    <th>@lang('general.Name')</th>
+                                    <th>@lang('general.Budget Section')</th>
+                                    <th>@lang('general.Budget Code')</th>
+                                    <th>@lang('general.Budget')({{ App\Helpers\CurrencyConverter::getCurrencyCode() }})</th>
+                                    <th>@lang('general.Year')</th>
+                                    <th>@lang('general.Description')</th>
+                                    <th style="width: 125px;">@lang('general.Action')</th>
+                                </tr>
+                            </thead>
+                            <tbody id="income_body">
+                                <!-- Cart items will be displayed here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div> <!-- end card-box -->
+        </div> <!-- end col -->
+
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="text-center mb-3">
+                <a href="{{ route('user.shop.budgeting.index') }}" type="button" class="btn w-sm btn-light waves-effect">
+                    @lang('general.Cancel')
+                </a>
+                <button id="deleteAll" type="button" class="btn w-sm btn-danger waves-effect waves-light">
+                    @lang('general.Clear All')
+                </button>
+                <button id="submit" type="submit" class="btn w-sm btn-success waves-effect waves-light">
+                    @lang('general.Save')
+                </button>
+            </div>
         </div>
-    </form>
+    </div>
+</form>
+
 
     <!-- Hidden Print Section -->
     <div class="d-none">
@@ -327,7 +313,13 @@
                 let year = $("#year").val();
                 let comment = $("#textarea").val();
 
-                if (category && amount && year) {
+               
+                if (category && amount && year && budget_code &&   !Number.isInteger(parent_category_id)&&
+            
+                    budget_section_id > 0 &&
+                    parent_category_id > 0 &&
+                    category_id > 0
+                    ) {
                     let id = Date.now();
 
                     let item = {

@@ -111,17 +111,24 @@ class BudgetingController extends Controller
     {
         set_time_limit(0);
         DB::beginTransaction();
-
+    
         try {
             $dData = json_decode($request->input('cart'), true);
-
+    
             if (empty($dData)) {
                 return redirect()->back()->with('error', 'Add at least one Budget to cart');
             }
-
+    
             foreach ($dData as $index => $item) {
-                // Validate necessary keys
-              
+                // Validation to prevent invalid entries
+                if (
+                    empty($item['parent_category_id']) || $item['parent_category_id'] == 0 || 
+                    empty($item['category_id']) || $item['category_id'] == 0 || 
+                    empty($item['budget_section_id']) || strtolower($item['budget_section_id']) == 'None'
+                ) {
+                    return redirect()->back()->with('error', 'Invalid data in cart. Please ensure all fields are properly filled.');
+                }
+    
                 // Create a new entry in the budgeting table
                 $budgeta = new Budgeting();
                 $budgeta->budget_type = $item['type'];
@@ -133,36 +140,34 @@ class BudgetingController extends Controller
                 $budgeta->year = $item['year'];
                 $budgeta->budget_code = $item['budget_code'];
                 $budgeta->business_id = get_b();
-
+    
+                // Generate a slug
                 $slug = Hash::make($item['category_id'] . now());
                 $budgeta->slug = str_replace('/', '', $slug);
-
-                // Generate a slug
-
+    
                 $budgeta->save();
-
+    
                 // Store transaction details
                 $transaction = new Transactions();
                 $transaction->amount = CurrencyConverter::invert($item['amount']);
                 $transaction->business_id = get_b();
                 $transaction->logged_by = Auth::user()->id;
                 $transaction->type_id = 9; // Assuming 9 represents budgets
-                
                 $transaction->slug = $budgeta->slug;
                 $transaction->save();
             }
-
+    
             DB::commit();
-
+    
             session()->flash('success', __('New budgeting entries saved successfully'));
             return redirect()->route('user.shop.budgeting.index');
-
-
+    
         } catch (Exception $e) {
             DB::rollback();
             return redirect()->back()->withInput()->with('error', $e->getMessage());
         }
     }
+    
 
 
     /**
