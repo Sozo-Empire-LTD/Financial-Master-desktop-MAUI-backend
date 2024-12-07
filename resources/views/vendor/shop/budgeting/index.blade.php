@@ -136,7 +136,7 @@
                                         {{ $budget->budget_type }}
                                     </td>
                       
-                                    <td>{{ $budget->budgetGroup->name }}</td>
+                                    <td>{{  $budget->budgetGroup ? $budget->budgetGroup->name : "None"  }}</td>
                                     <td>{{ $budget->category ? $budget->category->name : "None" }}</td>
                                    
                                     <td>
