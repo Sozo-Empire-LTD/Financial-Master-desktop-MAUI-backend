@@ -1348,7 +1348,6 @@ class ReportController extends Controller
                 'date' => $date,
                 'business' => $businessIds
             ]);
-        
     
         // Initialize totals
         $totals = [
@@ -1391,60 +1390,6 @@ class ReportController extends Controller
             $product->valuation_cost = $cp * $quantity;
             $product->valuation_selling = $sp * $quantity;
         }
-
-        // Fetch all products (for overall totals calculation)
-        $allProducts = Product::whereIn('shop_id', $businessIds)
-        ->with([
-            'sale' =>function ($query) use ($date) {
-                $query->selectRaw('product_id, SUM(quantity) AS total_quantity, SUM(quantity * price) AS total_amount')
-                    ->join('sales', 'sales.id', '=', 'sales_product.sales_id')
-                    ->where('sales.status', "Paid")
-                    ->whereDate('sales_product.created_at', '<=', $date) // Specify sales_product or sales for clarity
-                    ->groupBy('product_id');
-            },
-            
-            'purchase' => function ($query) use ($date) {
-                $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * price) as total_amount')
-                    ->whereDate('created_at', '<=', $date)
-                    ->groupBy('product_id');
-            },
-            'defect' => function ($query) use ($date) {
-                $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * amount) as total_amount')
-                    ->whereDate('created_at', '<=', $date)
-                    ->groupBy('product_id');
-            }
-        ])->get();
-        
-        // Initialize overall totals
-        $overallTotals = [
-            'quantity' => 0,
-            'sold' => 0,
-            'purchased' => 0,
-            'defected' => 0,
-            'valuation' => 0,
-            'selling_valuation' => 0,
-        ];
-        
-        // Calculate overall totals (across all records)
-        foreach ($allProducts as $product) {
-            $cp = CurrencyConverter::convert($product->cp());
-            $sp = CurrencyConverter::convert($product->sp());
-            $quantity = $product->C_quantity();
-        
-            $salesQuantity = $product->sale->sum('total_quantity');
-            $purchasesQuantity = $product->purchase->sum('total_quantity');
-            $defectsQuantity = $product->defect->sum('total_quantity');
-        
-            if ($quantity > 0) {
-                $overallTotals['quantity'] += $quantity;
-                $overallTotals['sold'] += $salesQuantity;
-                $overallTotals['purchased'] += $purchasesQuantity;
-                $overallTotals['defected'] += $defectsQuantity;
-                $overallTotals['valuation'] += $cp * $quantity;
-                $overallTotals['selling_valuation'] += $sp * $quantity;
-            }
-        }
-
         $currencyCode = CurrencyConverter::getCurrencyCode();
     
         // Pass processed products and totals to the view
@@ -1454,10 +1399,11 @@ class ReportController extends Controller
             'title' => $title,
             'products' => $products,
             'totals' => $totals,
-            'overallTotals' => $overallTotals,
             'currencyCode' => $currencyCode,
         ]);
     }
+    
+    
     
     
 
