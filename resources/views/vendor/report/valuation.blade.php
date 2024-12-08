@@ -136,15 +136,7 @@
                                     <td><b>{{ round($totals['valuation'], 2) }}</b></td>
                                     <td><b>{{ round($totals['selling_valuation'], 2) }}</b></td>
                                 </tr>
-                                <tr>
-                                    <td colspan="4"><b>@lang('general.Overall Total')</b></td>
-                                    <td><b>{{ $overallTotals['quantity'] }}</b></td>
-                                    <td><b>{{ $overallTotals['sold'] }}</b></td>
-                                    <td><b>{{ $overallTotals['purchased'] }}</b></td>
-                                    <td><b>{{ $overallTotals['defected'] }}</b></td>
-                                    <td><b>{{ round($overallTotals['valuation'], 2) }}</b></td>
-                                    <td><b>{{ round($overallTotals['selling_valuation'], 2) }}</b></td>
-                                </tr>
+                               
                             </tbody>
                         </table>
                         
