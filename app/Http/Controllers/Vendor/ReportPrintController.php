@@ -552,8 +552,9 @@ class ReportPrintController extends Controller
 
     // Extract search parameters
   
-    $month = $request->get('month');
-    $year = $request->get('year');
+    $month = $request->get('month', Carbon::now()->format('m'));
+    $year = $request->get('year', Carbon::now()->format('Y'));
+    
     // Fetch business IDs from request or use default
     $businessIds = $request->get('business', [get_b()]);
     

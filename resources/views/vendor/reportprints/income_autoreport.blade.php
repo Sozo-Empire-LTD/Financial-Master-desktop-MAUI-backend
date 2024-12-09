@@ -93,11 +93,11 @@
         <tbody>
             @php
                 $total = 0;
-                $startingIndex = ($incomes->currentPage() - 1) * $incomes->perPage();
+               
             @endphp
             @foreach ($incomes as $k => $income)
                 <tr>
-                    <td>{{ $startingIndex + $k + 1 }}</td>
+                    <td>{{ $k + 1 }}</td>
                     <td>{{ $income->category ? $income->category->name : "None" }}</td>
                     <td>{{ $income->title }}</td>
                     
