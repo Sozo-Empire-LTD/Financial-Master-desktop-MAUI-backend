@@ -8,27 +8,53 @@
         <div class="row">
             <div class="col-xl-8 order-xl-1 order-2">
                 <div class="card">
+                    
                     <div class="card-body">
+                        
                         <div class="row mb-2">
+                            
                             <div class="col-lg-12">
+                                
                                 <div class="text-lg-right">
-                                    <button type="button" onclick="print()" title="Print income reports"
-                                        class="btn btn-light waves-effect mb-2">@lang('general.Print')</button>
+                                    
+                                <a href="{{ route('print.income.report', [
+                                    'from' => $search['from'], 
+                                    'to' => $search['to'], 
+                                    'business' => $business
+                                ]) }}" 
+                                class="btn btn-primary">
+                                    Print Report
+                                </a>
                                 </div>
                             </div>
+                            <div class="dropdown  col-lg-3">
+                                        <button class="btn btn-outline-danger  " id="resultCount"
+                                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                            {{ $search['limit'] ?: 20 }} <i class=" ml-2 fa fa-angle-down"></i></button>
+                                        <div class="dropdown-menu w-25 " aria-labelledby="resultCount">
+                                            <a class="dropdown-item"
+                                                href="{{ route('user.income_report', ['q' => $search['q'], 'limit' => 10, 'from' => $search['from'], 'to' => $search['to']]) }}">10</a>
+                                            <a class="dropdown-item"
+                                                href="{{ route('user.income_report', ['q' => $search['q'], 'limit' => 20, 'from' => $search['from'], 'to' => $search['to']]) }}">20</a>
+                                            <a class="dropdown-item"
+                                                href="{{ route('user.income_report', ['q' => $search['q'], 'limit' => 50, 'from' => $search['from'], 'to' => $search['to']]) }}">50</a>
+                                            <a class="dropdown-item"
+                                                href="{{ route('user.income_report', ['q' => $search['q'], 'limit' => 100, 'from' => $search['from'], 'to' => $search['to']]) }}">100</a>
+                                        </div>
+                                    </div>
                         </div>
                         <div id="layout" class="table-responsive">
                         <div class="table-container">
-                            <table id="datatable-buttons" class="table table-striped dt-responsive nowrap">
+                            <table id="datatable-buttons" class="table table-striped mb-5 dt-responsive nowrap">
                                 <thead>
                                     <tr class="ptexthead">
                                         <th>@lang('general.SN')</th>
                                         <th>@lang('general.Category')</th>
                                         <th>@lang('general.Title')</th>
-                                        <th class="text-right show-on-mobile">@lang('general.Amount')</th>
+                                     
                                         <th>@lang('general.Actual Date')</th>
                                         <th class="hide-on-mobile">@lang('general.Registered Date')</th>
-                                        <th class="text-right hide-on-mobile">@lang('general.Amount')</th>
+                                        <th class="text-right ">@lang('general.Amount')</th>
                                        
                                     </tr>
                                 </thead>
@@ -43,8 +69,8 @@
                                             <td>{{ $income->category ? $income->category->name : "None" }}</td>
                                             <td>{{ $income->title }}</td>
                                             
-                                            <td class="hide-on-mobile">{{ $income->created_at->format('d/m/Y') }}</td>
-                                            <td>{{ $income->updated_at->format('d/m/Y') }}</td>
+                                            <td>{{ $income->created_at->format('d/m/Y') }}</td>
+                                            <td class="hide-on-mobile">{{ $income->updated_at->format('d/m/Y') }}</td>
                                             <td class="text-right">{{ App\Helpers\CurrencyConverter::convert($income->amount) }} {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}</td>
                                         </tr>
                                         @php
@@ -84,7 +110,7 @@
 
             </div> <!-- end col -->
 
-            <div class="col-xl-4 order-xl-2 order-1">
+            <div class="col-xl-4  order-xl-2 order-1">
                     <div class="card-box">
                         <h4 class="header-title mb-3">@lang('general.Filters')</h4>
 
@@ -161,7 +187,7 @@
                                 </div>
 
                                 <div class="col-lg-12 col-md-12 m-2">
-                                    <button type="submit" class="btn btn-success waves-effect waves-light">@lang('general.Apply Filter')</button>
+                                    <button type="submit" class=" col-lg-12 btn btn-success waves-effect waves-light">@lang('general.Apply Filter')</button>
                                 </div>
                             </div> <!-- end row-->
                         </form>

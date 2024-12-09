@@ -33,7 +33,7 @@ class TransactionType extends Model
 
     public function amountt($business, $month = null, $year = null)
     {
-        Log::debug('Business IDs:', $business);
+       
 
         // Set the default to contain the current business ID, but override if other businesses are selected
         $data['business'] = !empty($business) ? $business : [get_b()];

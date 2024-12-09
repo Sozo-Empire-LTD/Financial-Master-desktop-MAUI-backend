@@ -84,13 +84,33 @@
                     <div class="row mb-2">
                         <div class="col-lg-12">
                             <div class="text-lg-right">
-                                <button type="button" onclick="print()"title="Print expense reports"
-                                    class="btn btn-light waves-effect mb-2">@lang('general.Print')</button>
+                            <a href="{{ route('print.expense.report', array_merge($search, ['business' => $business])) }}" 
+                            class="btn btn-primary">
+                                Print Report
+                            </a>
+
+                            
+
                             </div>
+                            <div class="dropdown  col-lg-3">
+                                        <button class="btn btn-outline-danger  " id="resultCount"
+                                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                            {{ $search['limit'] ?: 20 }} <i class=" ml-2 fa fa-angle-down"></i></button>
+                                        <div class="dropdown-menu w-25 " aria-labelledby="resultCount">
+                                            <a class="dropdown-item"
+                                                href="{{ route('user.expense_report', ['q' => $search['q'], 'limit' => 10, 'from' => $search['from'], 'to' => $search['to']]) }}">10</a>
+                                            <a class="dropdown-item"
+                                                href="{{ route('user.expense_report', ['q' => $search['q'], 'limit' => 20, 'from' => $search['from'], 'to' => $search['to']]) }}">20</a>
+                                            <a class="dropdown-item"
+                                                href="{{ route('user.expense_report', ['q' => $search['q'], 'limit' => 50, 'from' => $search['from'], 'to' => $search['to']]) }}">50</a>
+                                            <a class="dropdown-item"
+                                                href="{{ route('user.expense_report', ['q' => $search['q'], 'limit' => 100, 'from' => $search['from'], 'to' => $search['to']]) }}">100</a>
+                                        </div>
+                                    </div>
                         </div>
                     </div>
                     <div id="layout" class="table-responsive">
-                        <table id="datatable-buttons" class="table table-striped dt-responsive nowrap">
+                        <table id="datatable-buttons" class="table mb-5 table-striped dt-responsive nowrap">
                             <thead class="ptexthead">
                                 <tr>
                                     <th>SN</th>
@@ -114,8 +134,8 @@
                                         <td>{{ $expense->category ? $expense->category->name : "None" }}</td>
                                         <td>{{ $expense->title }}</td>
                                        
-                                        <td class="hide-on-mobile">{{ $expense->created_at->format('d/m/Y') }}</td>
-                                        <td>{{ $expense->updated_at->format('d/m/Y') }}</td>
+                                        <td >{{ $expense->created_at->format('d/m/Y') }}</td>
+                                        <td class="hide-on-mobile">{{ $expense->updated_at->format('d/m/Y') }}</td>
                                         <td class="text-right">
                                             {{ App\Helpers\CurrencyConverter::convert($expense->amount) }}
                                             {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
@@ -235,7 +255,7 @@
                             </div>
 
                             <div class="col-lg-12 col-md-12 m-2">
-                                <button type="submit" class="btn btn-success waves-effect waves-light">@lang('general.Apply Filter')</button>
+                                <button type="submit" class="btn col-lg-12 btn-success waves-effect waves-light">@lang('general.Apply Filter')</button>
                             </div>
                         </div> <!-- end row-->
                     </form>

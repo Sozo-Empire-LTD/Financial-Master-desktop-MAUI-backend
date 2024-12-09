@@ -38,9 +38,8 @@ class Category extends Model
 
     public function services()
     {
-        return $this->hasMany(Service::class, 'category_id');
+        return $this->hasMany(Service::class, 'category_id', 'id'); // Adjust as necessary depending on your schema
     }
-    
     
 
     

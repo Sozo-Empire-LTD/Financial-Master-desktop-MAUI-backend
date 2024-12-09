@@ -9,6 +9,19 @@
             <div class="card">
                 <div class="card-body">
                     <div class="row mb-2">
+                    <div class="dropdown col-lg-3">
+                                        <button class="btn btn-outline-danger" id="resultCount" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                            {{ $search['limit'] ?: 20 }} <i class="ml-2 fa fa-angle-down"></i>
+                                        </button>
+                                        <div class="dropdown-menu w-25" aria-labelledby="resultCount">
+                                            @foreach ([10, 20, 50, 100] as $limit)
+                                                <a class="dropdown-item"
+                                                href="{{ route('user.category_report', array_merge($search, ['limit' => $limit])) }}">
+                                                    {{ $limit }}
+                                                </a>
+                                            @endforeach
+                                        </div>
+                                    </div>
                         <div class="col-lg-12">
                             <div class="text-lg-right">
                                 <button type="button" onclick="print()" title="Print category reports"
@@ -17,7 +30,7 @@
                         </div>
                     </div>
                     <div id="layout" class="table-responsive">
-                        <table id="datatable-buttons" class="table table-striped dt-responsive nowrap">
+                        <table id="datatable-buttons" class="table md-5 table-striped dt-responsive nowrap">
                           
                             <thead>
                                 <tr class="ptexthead">
@@ -69,25 +82,25 @@
             <div class="card-box">
                 <h4 class="header-title mb-3">@lang('general.Filters')</h4>
 
-                <form>
-                    <div class="row">
-                        <div class="col-lg-12">
-                            <div class="form-group">
-                                <label for="example-select">Select Businesses</label>
-                                <select class="selectpicker form-control show-tick border border-4 rounded" multiple
-                                    data-style="btn-white text-dark" data-live-search="true" data-width="73%"
-                                    data-live-search-placeholder="Search" name="business[]" value="[4,1]" id="business" class="mr-0 ml-5">
-                                    @php
-                                        $business_ids = $business;
-                                    @endphp
-                                    @foreach (\Auth::user()->business()->get() as $business)
-                                        @if ($business->business_type == 2)
-                                            <option value="{{ $business->id }}">{{ $business->name }}</option>
-                                        @endif
-                                    @endforeach
-                                </select>
-                            </div>
+                <form class="form-row">
+                    <div class="row ">
+                      
+                        <div class="col-lg-12 form-group">
+                            <label for="example-select">Select Businesses</label>
+                            <select class="selectpicker form-control show-tick border border-4 rounded" 
+                                data-style="btn-white text-dark" data-live-search="true" data-width="100%"
+                                data-live-search-placeholder="Search" name="business[]" value="[4,1]" id="business" class="mr-0 ml-5">
+                                @php
+                                    $business_ids = $business;
+                                @endphp
+                                @foreach (\Auth::user()->business()->get() as $business)
+                                    @if ($business->business_type == 2)
+                                        <option value="{{ $business->id }}">{{ $business->name }}</option>
+                                    @endif
+                                @endforeach
+                            </select>
                         </div>
+                      
                         <div class="form-group m-2">
                                 <label for="category-select">Select Category Type</label>
                                 <select class="selectpicker form-control show-tick border border-4 rounded"
@@ -112,7 +125,7 @@
                                 </select>
                             </div>
 
-                            <div class="form-group m-2">
+                            <div class="form-group col-lg-12 mt-2">
                                 <label for="category-type-select">Select Category</label>
                                 <select class="selectpicker form-control show-tick border border-4 rounded"
                                     data-style="btn-white text-dark" data-width="100%" name="category_type" id="category-type-select">
@@ -139,7 +152,7 @@
                     </div>
 
                     <div class="col-lg-12 col-md-12 m-2">
-                        <button type="submit" class="btn btn-success waves-effect  waves-light">@lang('general.Apply Filter')</button>
+                        <button type="submit" class="btn flexmaxwidth btn-success waves-effect  waves-light">@lang('general.Apply Filter')</button>
                     </div>
 
                 </div> <!-- end row-->

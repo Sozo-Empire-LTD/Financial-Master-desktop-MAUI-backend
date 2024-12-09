@@ -2,10 +2,10 @@
 <link rel="stylesheet" type="text/css" href="{{ url('/css/respo.css') }}">
 @section('section')
     <x-bread stitle="Report" route="user.shop.categories.index" :title="$title" />
-    <div class="repcontainer">
+    <div class="repcontainer hidden-scrollbar">
 
     <div class="row">
-        <div class="card">
+        <div class="col-12">
             <div class="card">
                 <div class="card-body">
                          @php
@@ -27,7 +27,7 @@
                                         <div class="col-6">
                                             <div class="text-right">
                                                 <h3 class="text-dark ptexthead1 mt-1">{{$currencyCode}} <span data-plugin="counterup">{{ round($totalz['valuation_cost'], 2) }}</span></h3>
-                                                <p class="text-muted mb-1 ptext text-truncate">Total Valuation By Cost Price</p>
+                                                <p class="text-muted ptexthead mb-1 ">Total Valuation By Cost Price</p>
                                             </div>
                                         </div>
                                     </div> <!-- end row-->
@@ -45,24 +45,41 @@
                                         <div class="col-6">
                                             <div class="text-right">
                                                 <h3 class="text-dark ptexthead1 mt-1">{{$currencyCode}} <span data-plugin="counterup">{{ round($totalz['valuation_selling'], 2) }}</span></h3>
-                                                <p class="text-muted mb-1 ptext text-truncate">Total Valuation By Selling Price</p>
+                                                <p class="text-muted mb-1 ptexthead ">Total Valuation By Selling Price</p>
                                             </div>
                                         </div>
                                     </div> <!-- end row-->
                                 </div> <!-- end widget-rounded-circle-->
                             </div> <!-- end col-->
 
-                        </div> <!-- end row -->
+                            </div> <!-- end row -->
 
             
                     <div class="row mb-2">
                         <div class="col-lg-6">
+                            
                             <form action="" class="dprmobile d-flex justify-content-start flex-sm-nowrap">
+                            <div class="dropdown  col-lg-3">
+                                        <button class="btn btn-outline-danger  " id="resultCount"
+                                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                            {{ $search['limit'] ?: 20 }} <i class=" ml-2 fa fa-angle-down"></i></button>
+                                        <div class="dropdown-menu w-25 " aria-labelledby="resultCount">
+                                            <a class="dropdown-item"
+                                                href="{{ route('user.valuation_report', ['q' => $search['q'], 'limit' => 10]) }}">10</a>
+                                            <a class="dropdown-item"
+                                                href="{{ route('user.valuation_report', ['q' => $search['q'], 'limit' => 20]) }}">20</a>
+                                            <a class="dropdown-item"
+                                                href="{{ route('user.valuation_report', ['q' => $search['q'], 'limit' => 50]) }}">50</a>
+                                            <a class="dropdown-item"
+                                                href="{{ route('user.valuation_report', ['q' => $search['q'], 'limit' => 100]) }}">100</a>
+                                        </div>
+                                    </div>
+                                    
                                 <div class="form-group mx-sm-3 mb-2">
                                     <input type="date" name="date" value="{{ $date }}" id="basic-datepicker"
                                         class="form-control" placeholder="yyyy-mm-dd">
                                 </div>
-                                <div style="width: 50%;" class="input-group mx-sm-2 mb-2">
+                                <div style="width: 100%;" class="input-group mx-sm-2 mb-2">
                                     <select class="selectpicker show-tick border border-4 rounded" multiple
                                         data-style="btn-white text-dark" data-live-search="true" name="business[]" id="business"
                                         class="form-control">
@@ -84,8 +101,12 @@
                                 <a href="{{ route('user.shop.export_product') }}" title="Export valuation report"
                                     class="btn btn-danger waves-effect waves-light mb-2 mr-2"><i
                                         class="mdi mdi-printer mr-1"></i> @lang('general.Export')</a>
-                                <button type="button" onclick="print()" title="Print valuation report"
-                                    class="btn btn-light waves-effect mb-2">@lang('general.Print')</button>
+                                        <a href="{{ route('print.valuation.report', array_merge(['business' => $businessIds, 'date' => $date])) }}" 
+                                            class="btn mb-2 btn-primary">
+                                                Print Report
+                                            </a>
+
+
                             </div>
                         </div>
                     </div>
@@ -93,7 +114,7 @@
                     <div id="layout" class="table-responsive">
                         <table class="table table-centered mb-0">
                             <thead class="thead-light">
-                                <tr class="ptexthead">
+                                <tr>
                                     <th>#</th>
                                     <th>@lang('general.Product Name')</th>
                                     <th>Average Cost Price</th>
@@ -108,13 +129,12 @@
                             </thead>
                             <tbody>
                             @php
-                               
-                                $startingIndex = ($products->currentPage() - 1) * $products->perPage();
+                                $i = ($products->currentPage() - 1) * $products->perPage() + 1;
                             @endphp
 
-                                @foreach ($products as $k => $product)
-                                    <tr class="ptext">
-                                        <td>{{ $startingIndex + $k + 1 }}</td>
+                                @foreach ($products as $product)
+                                    <tr>
+                                        <td>{{ $i++ }}</td>
                                         <td>{{ $product->name }}</td>
                                         <td>{{ round($product->average_cp, 2) }}</td>
                                         <td>{{ round($product->average_sp, 2) }}</td>
@@ -127,8 +147,8 @@
                                     </tr>
                                 @endforeach
 
-                                <tr class="ptexthead">
-                                    <td colspan="4"><b>@lang('general.Page Total')</b></td>
+                                <tr>
+                                    <td colspan="4"><b>@lang('general.Total')</b></td>
                                     <td><b>{{ $totals['quantity'] }}</b></td>
                                     <td><b>{{ $totals['sold'] }}</b></td>
                                     <td><b>{{ $totals['purchased'] }}</b></td>
@@ -136,17 +156,17 @@
                                     <td><b>{{ round($totals['valuation'], 2) }}</b></td>
                                     <td><b>{{ round($totals['selling_valuation'], 2) }}</b></td>
                                 </tr>
-                               
                             </tbody>
                         </table>
                         
                     </div>
                 </div>
+                {{ $products->links('vendor.pagination.default') }}
             </div>
-            {{ $products->links('vendor.pagination.default') }}
+            
 
+            </div>
         </div>
-    </div>
     </div>
 @endsection
 
@@ -157,15 +177,12 @@
 
         function print() {
             var printContents = $('#layout').html();
-            var copyrightText = '<div class="d-flex justify-content-center" style="font-size: 15px;">Printed From FinancialMaster &copy; ' + thisYear + ' Sozo Empire Ltd. All Rights Reserved</div>';
-
             var w = window.open();
             w.document.write('<html><head>');
             w.document.write('<link rel="stylesheet" href="{{ url("/assets/css/bootstrap.min.css") }}" />');
             w.document.write('<link rel="stylesheet" href="{{ url("/assets/css/app.min.css") }}" />');
             w.document.write('</head><body>');
             w.document.write(printContents);
-            w.document.write(copyrightText);
             w.document.write('</body></html>');
             w.document.close();
             w.focus();

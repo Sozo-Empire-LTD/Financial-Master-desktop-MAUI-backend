@@ -10,8 +10,8 @@
                     <div class="row mb-2">
                         <div class="">
                             <form action="" class="dprmobile d-flex  flex-sm-nowrap m-2 ">
-                                <div class="form-group ">
-                                    <select class="selectpicker show-tick border border-4 m-2 rounded" multiple
+                                <div class="form-group flexmaxwidth">
+                                    <select class="selectpicker show-tick border border-4 mt-2 rounded" multiple
                                         data-style="btn-white text-dark" data-live-search="true" date-width='100px'
                                         data-live-search-placeholder="Search" name="business[]" value="[4,1]"
                                         id="business">
@@ -35,16 +35,16 @@
                                                     @endif
                                     </select>
                                 </div>
-                                <div id="date-period-inputs" class="form-group mx-sm-2 mb-2" style="width: 300px;" >
+                                <div id="date-period-inputs" class="flexmaxwidth form-group mx-sm-2 mb-2" style="width: 300px;" >
                                     <div class="input-group">
-                                        <select class="form-control m-2" name="month">
+                                        <select class="form-control mt-2" name="month">
                                             @foreach (range(1, 12) as $month)
                                                 <option value="{{ $month }}" {{ $search['month'] == $month ? 'selected' : '' }}>
                                                     {{ date("F", mktime(0, 0, 0, $month, 10)) }}
                                                 </option>
                                             @endforeach
                                         </select>
-                                        <select class="form-control m-2"  name="year">
+                                        <select class="form-control mt-2 ml-2"  name="year">
                                             @for ($i = date('Y'); $i >= 2000; $i--)
                                                 <option value="{{ $i }}" {{ $search['year'] == $i ? 'selected' : '' }}>{{ $i }}</option>
                                             @endfor
@@ -52,17 +52,24 @@
                                     </div>
                                 </div>
 
-                                <div class="form-group m-2">
-                                    <button
-                                        class="btn mb-4 littlespace btn-success waves-effect text-nowrap waves-light">@lang('general.Get')</button>
+                                
+                                    <button type="submit"
+                                        class="btn btn-success flexmaxwidth waves-effect mt-2 waves-light rounded h-100">@lang('general.Get')</button>
 
-                                </div>
+                          
                             </form>
                         </div>
                        
                             <div class="col-lg-3  mt-2 text-lg-right">
-                                <button type="button" onclick="print()" title="Print general reports"
-                                    class="btn m-2 btn-light waves-effect mb-2">@lang('general.Print')</button>
+                            <a href="{{ route('print.general.report', [
+                                'month' => $search['month'],
+                                'year' => $search['year'],
+                                'business' => $business_a // This should now be passed as an array
+                            ]) }}" class="btn mt-2 btn-primary">
+                                Print Report
+                            </a>
+
+
                             </div>
                        
                     </div>

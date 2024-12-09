@@ -14,7 +14,8 @@
                     <div class="row mb-2">
                         <div class="col-lg-6">
                             <form action="{{ route('user.daily_sales_report') }}"
-                                class="d-flex justify-content-start flex-sm-nowrap">
+                                class="d-flex flexmaxwidth justify-content-start flex-sm-nowrap">
+                                
                                 <div class="form-group m-2">
                                     <input type="date" name="date" value="{{ $date }}" id="basic-datepicker"
                                         class="form-control" placeholder="yyyy-mm-dd">
@@ -27,16 +28,16 @@
                             
                         </div>
                         <div class="col-lg-4">
-                            <div class="text-lg-right m-2">
+                            <div class=" mt-2 text-lg-right flexmaxwidth ">
                                 
                                 <a href="{{ route('user.shop.export_product') }}" title="Export Daily profit reports"
-                                    class="btn btn-danger waves-effect waves-light mb-2 mr-2"><i
+                                    class="btn btn-danger waves-effect waves-light "><i
                                         class="mdi mdi-printer mr-1"></i> @lang('general.Export')</a>
                                 <button type="button" onclick="print()" title="Print Daily profit reports"
-                                    class="btn btn-light waves-effect mb-2">@lang('general.Print')</button>
+                                    class="btn btn-light waves-effect ">@lang('general.Print')</button>
                                
                                  
-                                <button type="button" class="btn btn-light waves-effect mb-2" data-toggle="modal" data-target="#exampleModal">
+                                <button type="button" class="btn btn-light waves-effect " data-toggle="modal" data-target="#exampleModal">
                                     @lang('general.Set Time Ranges')
                                 </button>
 

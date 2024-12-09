@@ -143,7 +143,7 @@
                         @if (\Auth::user()->hasPermissions(get_b(), 'see_expenses', 'see_income'))
                             <a href="javascript: void(0);" >
                                 <i class="fas fa-money-bill"></i>
-                                <span>@lang('general.Income & Expenses')</span>
+                                <span>@lang('general.Income & Expenditures')</span>
                                 <span class="menu-arrow"></span>
                             </a>
                             <ul class="nav-second-level" aria-expanded="false">

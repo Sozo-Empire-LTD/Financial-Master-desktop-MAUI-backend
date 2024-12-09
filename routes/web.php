@@ -40,6 +40,7 @@ use App\Http\Controllers\Vendor\POS\SalesController;
 use App\Http\Controllers\Vendor\POS\StockController;
 use App\Http\Controllers\Vendor\POS\TransferController;
 use App\Http\Controllers\Vendor\ReportController;
+use App\Http\Controllers\Vendor\ReportPrintController;
 use App\Http\Controllers\Vendor\UserController as VendorUserController;
 use App\Http\Controllers\VerifyAccountController;
 use Illuminate\Support\Facades\Auth;
@@ -438,6 +439,14 @@ Route::group(['middleware' => [
     })->name('set_current');
 
     Route::post('/budget-sections', [BudgetingController::class, 'budgetSectionStore'])->name('budget-sections.store');
+
+    Route::get('/print-sales-report', [ReportPrintController::class, 'printSalesReportPdf'])->name('print.sales.report');
+    Route::get('/print-purchase-report', [ReportPrintController::class, 'printPurchaseReportPdf'])->name('print.purchase.report');
+    Route::get('/print-income-report', [ReportPrintController::class, 'printIncomeReportPdf'])->name('print.income.report');
+    Route::get('/print-expense-report', [ReportPrintController::class, 'printExpenseReportPdf'])->name('print.expense.report');
+    Route::get('/print-transfer-report', [ReportPrintController::class, 'printTransferReportPdf'])->name('print.transfers.report');
+    Route::get('/print-valuation-report', [ReportPrintController::class, 'printValuationReportPdf'])->name('print.valuation.report');
+    Route::get('/print-general-report', [ReportPrintController::class, 'printGeneralReportPdf'])->name('print.general.report');
     // End of Middleware
 
 });
