@@ -8,7 +8,7 @@
     <div class="row">
         <div class="col-xl-12 order-xl-2 order-1x">
             <div class="card-box">
-                <h4 class="header-title mb-0">Recent Expenses</h4>
+                <h4 class="header-title mb-0">Recent Expenditures</h4>
 
 
                 <div class="filter">

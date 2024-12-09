@@ -129,7 +129,22 @@
                         <div class="col-lg-9">
                             <form class="form-row">
                                 <div class="form-group col-md-12">
+                                <div class="dropdown col-lg-3">
+                                    <button class="btn btn-outline-danger" id="resultCount" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        {{ $search['limit'] ?: 20 }} <i class="ml-2 fa fa-angle-down"></i>
+                                    </button>
+                                    <div class="dropdown-menu w-25" aria-labelledby="resultCount">
+                                        @foreach ([10, 20, 50, 100] as $limit)
+                                            <a class="dropdown-item"
+                                                href="{{ route('user.purchase_report', array_merge($search, ['limit' => $limit])) }}">
+                                                {{ $limit }}
+                                            </a>
+                                        @endforeach
+                                    </div>
+                                </div>
+
                                     <div class="input-group">
+                                        
                                         <input type="date" placeholder="From..." value="{{ $search['from'] }}"
                                             class="form-control m-2 rounded" data-date-format="dd/mm/yyyy" name="from">
                                         <span
@@ -138,8 +153,8 @@
                                             class="form-control m-2 rounded" data-date-format="dd/mm/yyyy" name="to">
 
                                         <div class="col-md-3">
-                                            <div class="form-group">
-                                                <select class="selectpicker show-tick border border-4 m-2 rounded"
+                                            <div class="flexmaxwidth form-group">
+                                                <select class="selectpicker show-tick border border-4 mt-2 rounded"
                                                     data-style="btn-white text-dark" data-live-search="true" multiple
                                                     date-width='100px' data-live-search-placeholder="Search"
                                                     name="business[]" value="[4,1]" id="business">
@@ -156,7 +171,7 @@
                                             </div>
                                         </div>
                                         <button type="submit"
-                                            class="btn btn-success waves-effect m-2 waves-light rounded h-100">@lang('general.Apply Filter')</button>
+                                            class="btn btn-success flexmaxwidth waves-effect mt-2 waves-light rounded h-100">@lang('general.Apply Filter')</button>
                                     </div>
                                 </div>
                             </form>
@@ -164,13 +179,19 @@
 
                         <div class="col-lg-3">
                             <div class="text-lg-right">
-                                <button type="button" onclick="print()" title="Print purchase report"
-                                    class="btn btn-light m-2  waves-effect">@lang('general.Print')</button>
+                                <a href="{{ route('print.purchase.report', [
+                                    'from' => $search['from'], 
+                                    'to' => $search['to'], 
+                                    'business' => $business_ids
+                                ]) }}" 
+                                class="btn mt-2 btn-primary">
+                                    Print Report
+                                </a>
                             </div>
                         </div>
                     </div>
                     <div id="layout" class="table-responsive">
-                        <table id="datatable-buttons" class="table table-striped dt-responsive nowrap">
+                        <table id="datatable-buttons" class="table md-5 table-striped dt-responsive nowrap">
                             <thead>
                                 <tr class="ptexthead">
                                    

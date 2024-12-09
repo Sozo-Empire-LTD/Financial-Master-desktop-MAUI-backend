@@ -11,6 +11,21 @@
                     <div class="row mb-2">
                         <div class="col-lg-9">
                             <form action="{{ route('user.shop.stock') }}" class="dprmobile d-flex justify-content-start flex-sm-nowrap">
+                                    <div class="dropdown forth form-group m-2 ">
+                                        <button class="btn btn-outline-danger  " id="resultCount"
+                                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                            {{ $search['limit'] ?: 20 }} <i class=" ml-2 fa fa-angle-down"></i></button>
+                                        <div class="dropdown-menu w-25 " aria-labelledby="resultCount">
+                                            <a class="dropdown-item"
+                                                href="{{ route('user.shop.stock', ['q' => $search['q'], 'limit' => 10]) }}">10</a>
+                                            <a class="dropdown-item"
+                                                href="{{ route('user.shop.stock', ['q' => $search['q'], 'limit' => 20]) }}">20</a>
+                                            <a class="dropdown-item"
+                                                href="{{ route('user.shop.stock', ['q' => $search['q'], 'limit' => 50]) }}">50</a>
+                                            <a class="dropdown-item"
+                                                href="{{ route('user.shop.stock', ['q' => $search['q'], 'limit' => 100]) }}">100</a>
+                                        </div>
+                                    </div>
                                 <div class="form-group m-2">
                                     <input type="date" name="date" value="{{ $date }}" id="basic-datepicker"
                                         class="form-control" placeholder="yyyy-mm-dd">

@@ -1,5 +1,4 @@
 @extends('layout.vendor')
-
 <link rel="stylesheet" type="text/css" href="{{ url('/css/respo.css') }}">
 @section('section')
     <x-bread stitle="Categories" route="user.shop.categories.index" :title="$title" />
@@ -10,6 +9,21 @@
             <div class="card">
                 <div class="card-body">
                     <form action="{{ route('user.shop.stock_range') }}" class="form-row">
+                                <div class="dropdown forth form-group m-1 ">
+                                        <button class="btn btn-outline-danger  " id="resultCount"
+                                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                            {{ $search['limit'] ?: 20 }} <i class=" ml-2 fa fa-angle-down"></i></button>
+                                        <div class="dropdown-menu w-25 " aria-labelledby="resultCount">
+                                            <a class="dropdown-item"
+                                                href="{{ route('user.shop.stock_range', ['q' => $search['q'], 'limit' => 10]) }}">10</a>
+                                            <a class="dropdown-item"
+                                                href="{{ route('user.shop.stock_range', ['q' => $search['q'], 'limit' => 20]) }}">20</a>
+                                            <a class="dropdown-item"
+                                                href="{{ route('user.shop.stock_range', ['q' => $search['q'], 'limit' => 50]) }}">50</a>
+                                            <a class="dropdown-item"
+                                                href="{{ route('user.shop.stock_range', ['q' => $search['q'], 'limit' => 100]) }}">100</a>
+                                        </div>
+                                    </div>
                         <div class="form-group col-lg-8">
                             <div class="input-group">
                                 <input type="date" name="start" value="{{ $start }}" id="basic-datepicker" class="form-control m-1" placeholder="yyyy-mm-dd">
@@ -42,7 +56,7 @@
                         <table class="table table-centered mb-0">
                            
                             <thead class="thead-light">
-                                <tr class="ptexthead">
+                                <tr>
                                     <th>#</th>
                                     <th>@lang('general.Product Name')</th>
                                     <th>Average Cost Price</th>
@@ -57,14 +71,11 @@
                                     <th>@lang('general.Loss') ({{ App\Helpers\CurrencyConverter::getCurrencyCode() }})</th>
                                 </tr>
                             </thead>
-                            <tbody class="ptext">
-                                @php 
-                                    $i = 1; 
-                                    $startingIndex = ($products->currentPage() - 1) * $products->perPage();
-                                @endphp
-                                @foreach ($products as $k => $product)
+                            <tbody>
+                                @php $i = 1; @endphp
+                                @foreach ($products as $product)
                                     <tr>
-                                        <td>{{ $startingIndex + $k + 1 }}</td>
+                                        <td>{{ $i++ }}</td>
                                         <td>{{ $product->name }}</td>
                                         <td>{{ round($product->average_cp, 2) }}</td>
                                         <td>{{ round($product->average_sp, 2) }}</td>
@@ -83,7 +94,7 @@
                                 @endforeach
 
                                 <tr>
-                                    <td colspan="4"><b>@lang('general.Page Total')</b></td>
+                                    <td colspan="4"><b>@lang('general.Total')</b></td>
                                     <td><b>{{ $totals['quantity'] }}</b></td>
                                     <td><b>{{ $totals['transfer_in'] }}</b></td>
                                     <td><b>{{ $totals['sold'] }}</b></td>
@@ -94,14 +105,13 @@
                                     <td><b>{{ round($totals['loss'], 2) }}</b></td>
                                    
                                 </tr>
-                               
                             </tbody>
                         </table>
                     </div>
                 </div>
-                {{ $products->links('vendor.pagination.default') }}
+                {{ $products->links('vendor.pagination.default')}}
             </div>
-           
+            
         </div>
     </div>
     </div>

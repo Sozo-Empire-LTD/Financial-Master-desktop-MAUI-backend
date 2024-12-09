@@ -7,7 +7,11 @@ body {
 .repcontainer {
     max-height: calc(100vh - 100px); /* Adjust based on your header/footer height */
     overflow-y: auto;
+    overflow: auto; /* Keep the scrolling functionality */
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE and Edge */
 }
+
 
 .table-responsive {
     overflow-x: auto; /* Enable horizontal scrolling */
@@ -29,6 +33,18 @@ body {
 
 
 @media (max-width: 576px) {
+    .repcontainer {
+        max-height: calc(100vh - 100px); /* Adjust based on your header/footer height */
+        overflow-y: auto;
+        overflow: auto; /* Keep the scrolling functionality */
+        scrollbar-width: none; /* Firefox */
+        -ms-overflow-style: none; /* IE and Edge */
+    }
+
+    .repcontainer::-webkit-scrollbar {
+        display: none; /* Hide the scrollbar */
+    }
+
     /* Hide specific columns on mobile */
     .hide-on-mobile {
         display: none !important;
@@ -76,5 +92,35 @@ body {
     .ptexthead1{
         font-size: 15px;
     }
+
+    /* valuation report */
+
+    .vertical-center-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100vh; /* Full height of the viewport */
+    }
+    
+    .vertical-center {
+        width: 100%; /* Adjust width as needed */
+        max-width: 600px; /* Limit the form's maximum width */
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1); /* Optional styling */
+        background-color: #fff; /* Optional styling */
+        border-radius: 8px; /* Optional styling */
+    }
+
+    .flexmaxwidth {
+        width: 100%; /* Full width */
+        flex: 0 0 100%; /* Flex properties to ensure it behaves as a column */
+        max-width: 100%; /* Prevents overflowing */
+    }
+    
+    
     
 }

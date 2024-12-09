@@ -78,7 +78,22 @@
                         <div class="col-lg-9">
                             <form class="form-row">
                                 <div class="form-group col-md-12">
+                                <div class="dropdown col-lg-3">
+                                        <button class="btn btn-outline-danger" id="resultCount" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                            {{ $search['limit'] ?: 20 }} <i class="ml-2 fa fa-angle-down"></i>
+                                        </button>
+                                        <div class="dropdown-menu w-25" aria-labelledby="resultCount">
+                                            @foreach ([10, 20, 50, 100] as $limit)
+                                                <a class="dropdown-item"
+                                                    href="{{ route('user.transfers_report', array_merge($search, ['limit' => $limit])) }}">
+                                                    {{ $limit }}
+                                                </a>
+                                            @endforeach
+                                        </div>
+                                    </div>
+
                                     <div class="input-group">
+                                        
                                         <input type="date" placeholder="From..." value="{{ $search['from'] }}"
                                             class="form-control m-2 rounded" name="from">
                                         <span
@@ -91,7 +106,7 @@
 
                                         <div class="col-md-3">
                                             <div class="form-group">
-                                                <select class="selectpicker show-tick border border-4 m-2 rounded" multiple
+                                                <select class="selectpicker show-tick border border-4 mt-2 rounded" multiple
                                                     data-style="btn-white text-dark" data-live-search="true"
                                                     date-width='100px' data-live-search-placeholder="Search"
                                                     name="business[]" value="[4,1]" id="business">
@@ -109,7 +124,7 @@
                                             </div>
                                         </div>
                                         <button type="submit"
-                                            class="btn btn-success m-2 waves-effect h-25 waves-light">@lang('general.Apply Filter')</button>
+                                            class="btn flexmaxwidth btn-success mt-2 waves-effect h-25 waves-light">@lang('general.Apply Filter')</button>
                                     </div>
                                 </div>
                             </form>
@@ -117,13 +132,16 @@
 
                         <div class="col-lg-3">
                             <div class="text-lg-right">
-                                <button type="button" onclick="print()"title="Print transfer reports"
-                                    class="btn btn-light m-2 waves-effect">@lang('general.Print')</button>
+                            <a href="{{ route('print.transfers.report', array_merge($search, ['business' => $businessIds])) }}" 
+                                class="btn mt-2 btn-primary">
+                                    Print Report
+                                </a>
+
                             </div>
                         </div>
                     </div>
                     <div id="layout" class="table-responsive">
-                        <table id="datatable-buttons" class="table table-striped dt-responsive nowrap">
+                        <table id="datatable-buttons" class="table mb-5 table-striped dt-responsive nowrap">
                             <thead>
                                 <tr class="ptexthead">
                                     <th>SN</th>

@@ -108,7 +108,7 @@
                             <div class="intro-text light">
                                 <h1>@lang('welcome.Flexible accounting for small businesses')</h1>
                                 <div class="spce"></div>
-                                <p class="large">@lang('welcome.Track income & expenses, run reports and more - all in one place.')</p>
+                                <p class="large">@lang('welcome.Track Income & Expenditures, run reports and more - all in one place.')</p>
                                 <!-- <div class="btn-holder">
                                     <a href="{{ route('user.login') }}"><img alt=""
                                             src="image/is-badge.png"></a>
@@ -215,7 +215,7 @@
                 <div class="section-text grad-yellow text-center  wow animated fadeInUp" data-wow-duration="1s"
                     data-wow-delay=".2s">
                     <p class="meta-head">@lang('welcome.Why use Financial Master?')</p>
-                    <h3>@lang('welcome.Track income & expenses, run reports and more - all in one place.')</h3>
+                    <h3>@lang('welcome.Track Income & Expenditures, run reports and more - all in one place.')</h3>
                 </div>
                 <div class="items row">
                     <div class="text-center col-feat shad-item">
