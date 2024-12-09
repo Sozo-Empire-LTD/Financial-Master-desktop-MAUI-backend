@@ -79,7 +79,7 @@ class ExpensesController extends Controller
             $data['onboardStatus'] = 0;
         }
         $data['search'] = $search;
-        $data['title'] = 'All Expenses';
+        $data['title'] = 'All Expenditures';
         $data['expenses'] = $expenses->paginate($search['limit']);
 
         // $data['expenses'] = \App\Business::find(get_b())->expenses()->orderBy('id', 'DESC')->paginate(10);

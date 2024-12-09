@@ -58,7 +58,7 @@ class ReportController extends Controller
         $search = [
             'q' => $request->get('q', ''),
             'category' => $request->get('category', 'All Categories'),
-            'limit' => min($request->get('limit', 20), 50), // Limit to a max of 50
+            'limit' => $request->get('limit', 20), // Limit to a max of 50
             'to' => $request->get('to', Carbon::now()->toDateString()),
             'from' => $request->get('from', Carbon::now()->startOfWeek()->subWeek()->toDateString()),
             'month' => $request->get('month'),
@@ -117,7 +117,7 @@ class ReportController extends Controller
             'businessa' => $businessa,
             'search' => $search,
             'overall' => $overall,
-            'title' => 'All Expenses from ' . Carbon::parse($search['from'])->format('d M, Y')
+            'title' => 'All Expenditures from ' . Carbon::parse($search['from'])->format('d M, Y')
                         . ' to ' . Carbon::parse($search['to'])->format('d M, Y'),
             'expenses' => $expenses,
            
@@ -147,7 +147,7 @@ class ReportController extends Controller
         $search = [
             'q' => $request->get('q', ''),
             'category' => $request->get('category', 'All Categories'),
-            'limit' => $request->get('limit', 50),
+            'limit' => $request->get('limit', 20),
             'to' => $request->get('to', Carbon::now()->toDateString()),
             'from' => $request->get('from', Carbon::now()->startOfWeek()->subWeek()->toDateString()),
             'month' => $request->get('month'),
@@ -227,7 +227,9 @@ class ReportController extends Controller
             'to' => Carbon::now()->format('Y-m-d'),
             'from' => Carbon::now()->subWeek()->format('Y-m-d'),
             'limit' => $request->get('limit', 20),
+            'q' => $request->get('q', null),
         ];
+      
     
         if (!empty($request->from)) {
             $search['from'] = $request->get('from');
@@ -367,10 +369,12 @@ class ReportController extends Controller
         // Get search dates from request or use defaults
         // Retrieve and normalize 'from' and 'to' values
         $search = [
-            'from' => $request->get('from', $defaultFrom), // 'from' date in Y-m-d format
-            'to' => $request->get('to', $defaultTo),
-            'limit' => $request->get('limit', 5),
+            'from' => $request->get('from', Carbon::now()->subWeek()->format('Y-m-d')),
+            'to' => $request->get('to', Carbon::now()->format('Y-m-d')),
+            'limit' => $request->get('limit', 20),
+            'q' => $request->get('q', null), // Add other filters like 'q' if needed
         ];
+        
     
         $startDate = Carbon::parse($search['from'])->startOfDay()->format('Y-m-d H:i:s'); // Start of the day
         $endDate = Carbon::parse($search['to'])->endOfDay()->format('Y-m-d H:i:s'); // End of the day
@@ -1174,54 +1178,107 @@ class ReportController extends Controller
             $filteredCategories = [];
 
             // Loop through the paginated categories
-            foreach ($data['categories'] as $category) {
-                // Initialize total amount for the category
-                $category->total_amount = 0;
+            if(\App\Business::find(get_b())->isShop()){
+                foreach ($data['categories'] as $category) {
+                    // Initialize total amount for the category
+                    $category->total_amount = 0;
 
-                // Initialize an array for valid subcategories
-                $validSubcategories = [];
+                    // Initialize an array for valid subcategories
+                    $validSubcategories = [];
 
-                // Loop through subcategories
-                foreach ($category->subCategories as $subcategory) {
-                    // Fetch products with matching location (subcategory.name)
-                    $subcategory->products = DB::table('products')
-                        ->join('sales_product', 'sales_product.product_id', '=', 'products.id') // Join with sales_product
-                        ->join('sales', 'sales.id', '=', 'sales_product.sales_id') // Join with sales table to ensure sales_product is linked
-                        ->where('products.shop_id', $category->business_id) // Ensure the product belongs to the correct business
-                        ->where('products.location', $subcategory->name) // Ensure the product location matches the subcategory name
-                        ->whereBetween('sales_product.created_at', [
-                            Carbon::make($search['from']),
-                            Carbon::make($search['to']),
-                        ]) // Filter sales_product records within the date range
-                        ->select('products.*', 'sales_product.price', 'sales_product.quantity') // Select relevant columns
-                        ->get(); // Get the products for the subcategory
+                    // Loop through subcategories
+                    foreach ($category->subCategories as $subcategory) {
+                        // Fetch products with matching location (subcategory.name)
+                        $subcategory->products = DB::table('products')
+                            ->join('sales_product', 'sales_product.product_id', '=', 'products.id') // Join with sales_product
+                            ->join('sales', 'sales.id', '=', 'sales_product.sales_id') // Join with sales table to ensure sales_product is linked
+                            ->where('products.shop_id', $category->business_id) // Ensure the product belongs to the correct business
+                            ->where('products.location', $subcategory->name) // Ensure the product location matches the subcategory name
+                            ->whereBetween('sales_product.created_at', [
+                                Carbon::make($search['from']),
+                                Carbon::make($search['to']),
+                            ]) // Filter sales_product records within the date range
+                            ->select('products.*', 'sales_product.price', 'sales_product.quantity') // Select relevant columns
+                            ->get(); // Get the products for the subcategory
 
-                    // If the subcategory has no products with sales in the specified range, skip it
-                    if ($subcategory->products->isEmpty()) {
-                        continue; // Skip this subcategory if no products are found
+                        // If the subcategory has no products with sales in the specified range, skip it
+                        if ($subcategory->products->isEmpty()) {
+                            continue; // Skip this subcategory if no products are found
+                        }
+
+                        // Now, for each product in the subcategory, calculate the total amount (price * quantity)
+                        $subcategory->total_amount = $subcategory->products->sum(function ($product) {
+                            return $product->price * $product->quantity; // Calculate total sale amount for each product
+                        });
+
+                        // Add the subcategory to valid subcategories if it has a total amount greater than 0
+                        if ($subcategory->total_amount > 0) {
+                            $validSubcategories[] = $subcategory;
+
+                            // Add the subcategory's total amount to the category's total amount
+                            $category->total_amount += $subcategory->total_amount;
+                        }
                     }
 
-                    // Now, for each product in the subcategory, calculate the total amount (price * quantity)
-                    $subcategory->total_amount = $subcategory->products->sum(function ($product) {
-                        return $product->price * $product->quantity; // Calculate total sale amount for each product
-                    });
+                    // If the category has valid subcategories and total amount > 0, add it to the filtered list
+                    if ($category->total_amount > 0) {
+                        // Update the subCategories with the valid ones
+                        $category->subCategories = $validSubcategories;
 
-                    // Add the subcategory to valid subcategories if it has a total amount greater than 0
-                    if ($subcategory->total_amount > 0) {
-                        $validSubcategories[] = $subcategory;
-
-                        // Add the subcategory's total amount to the category's total amount
-                        $category->total_amount += $subcategory->total_amount;
+                        // Add the category to the filtered categories array
+                        $filteredCategories[] = $category;
                     }
                 }
+            }else{
+                foreach ($data['categories'] as $category) {
+                    // Initialize total amount for the category
+                    $category->total_amount = 0;
 
-                // If the category has valid subcategories and total amount > 0, add it to the filtered list
-                if ($category->total_amount > 0) {
-                    // Update the subCategories with the valid ones
-                    $category->subCategories = $validSubcategories;
+                    // Initialize an array for valid subcategories
+                    $validSubcategories = [];
 
-                    // Add the category to the filtered categories array
-                    $filteredCategories[] = $category;
+                    // Loop through subcategories
+                    foreach ($category->subCategories as $subcategory) {
+                        // Fetch products with matching location (subcategory.name)
+                        $subcategory->services = DB::table('services')
+                            ->join('sales_service', 'sales_service.service_id', '=', 'services.id') // Join with sales_product
+                            ->join('sales', 'sales.id', '=', 'sales_service.sales_id') // Join with sales table to ensure sales_product is linked
+                            ->where('services.business_id', $category->business_id) // Ensure the product belongs to the correct business
+                            ->where('services.locations', 'LIKE', '%'.$subcategory->name.'%') // Ensure the product location matches the subcategory name
+                            ->whereBetween('sales_service.created_at', [
+                                Carbon::make($search['from']),
+                                Carbon::make($search['to']),
+                            ]) // Filter sales_product records within the date range
+                            ->select('services.*', 'sales_service.price') // Select relevant columns
+                            ->get(); // Get the products for the subcategory
+
+                        // If the subcategory has no products with sales in the specified range, skip it
+                        if ($subcategory->services->isEmpty()) {
+                            continue; // Skip this subcategory if no products are found
+                        }
+
+                        // Now, for each product in the subcategory, calculate the total amount (price * quantity)
+                        $subcategory->total_amount = $subcategory->services->sum(function ($service) {
+                            return $service->price; // Calculate total sale amount for each product
+                        });
+
+                        // Add the subcategory to valid subcategories if it has a total amount greater than 0
+                        if ($subcategory->total_amount > 0) {
+                            $validSubcategories[] = $subcategory;
+
+                            // Add the subcategory's total amount to the category's total amount
+                            $category->total_amount += $subcategory->total_amount;
+                        }
+                    }
+
+                    // If the category has valid subcategories and total amount > 0, add it to the filtered list
+                    if ($category->total_amount > 0) {
+                        // Update the subCategories with the valid ones
+                        $category->subCategories = $validSubcategories;
+
+                        // Add the category to the filtered categories array
+                        $filteredCategories[] = $category;
+                    }
                 }
             }
 
@@ -1316,10 +1373,16 @@ class ReportController extends Controller
         // Prepare title based on sorting
         $sort = $request->get('sort');
         $title = 'Valuation Report' . ($sort ? ' sorted by ' . $sort : '');
+
+        $search = [
+            'q' => $request->get('q', null),
+            'limit' => $request->get('limit', 20),
+
+            
+        ];
+        $data['search'] = $search;
     
-        // Define pagination parameters
-        $perPage = 20;
-        $page = $request->get('page', 1);
+        
     
         // Fetch products with sales, purchases, and defects pre-aggregated
         $products = Product::whereIn('shop_id', $businessIds)
@@ -1343,11 +1406,8 @@ class ReportController extends Controller
                         ->groupBy('product_id');
                 }
             ])
-            ->paginate($perPage, ['*'], 'page', $page)
-            ->appends([
-                'date' => $date,
-                'business' => $businessIds
-            ]);
+            ->paginate($search['limit'])
+            ->appends($request->all());
     
         // Initialize totals
         $totals = [
@@ -1400,6 +1460,7 @@ class ReportController extends Controller
             'products' => $products,
             'totals' => $totals,
             'currencyCode' => $currencyCode,
+            'search' => $search,
         ]);
     }
     

@@ -162,7 +162,7 @@ return [
     'Average Selling Price' => 'Average Selling Price',
     'Average Price' => 'Average Price',
     'Income Description' => 'Income Description',
-    'Income & Expenses' => 'Income & Expenses',
+    'Income & Expenditures' => 'Income & Expenditures',
 
     //Product
     'Product Name' => 'Product Name',

@@ -103,7 +103,7 @@ return [
     'Quantity Sold' => 'Quantité vendue',
     'Average Selling Price' => 'Prix de vente moyen',
     'Income Description' => 'Description des revenus',
-    'Income & Expenses' => 'Revenus et dépenses',
+    'Income & Expenditures' => 'Revenus et dépenses',
 
     //Product
     'Product Name' => 'Nom du produit',

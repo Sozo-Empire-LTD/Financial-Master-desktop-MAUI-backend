@@ -19,6 +19,12 @@ class StockController extends Controller
     public function stock(Request $request)
     {
         Log::debug($request);
+        $search = [
+            'q' => $request->get('q', null),
+            'limit' => $request->get('limit'),
+            
+        ];
+        $data['search'] = $search;
 
         // Set the date and business defaults
         $data['date'] = $request->date ?? date('Y-m-d');
@@ -137,7 +143,8 @@ class StockController extends Controller
         // Step 5: Pass the data to the view
         $data['transfer_in'] = $transfer_in;
         $data['transfer_out'] = $transfer_out;
-        $data['products'] = $products;
+        $data['products'] = $products->paginate($search['limit'])
+        ->appends($request->all());
 
         return view('vendor.shop.stock')->with($data);
     }
@@ -147,6 +154,13 @@ class StockController extends Controller
 
     public function stock_range(Request $request)
     {
+        $search = [
+            'q' => $request->get('q', null),
+            'limit' => $request->get('limit', 20),
+
+            
+        ];
+        $data['search'] = $search;
         // Initialize date and fetch business IDs
         $data['start'] = $request->start ? Carbon::parse($request->start)->startOfDay() : Carbon::now()->subWeek()->startOfDay();
         $data['end'] = $request->end ? Carbon::parse($request->end)->endOfDay() : Carbon::now()->endOfDay();
@@ -159,8 +173,7 @@ class StockController extends Controller
         $data['title'] = 'Date Range Report';
     
         // Define pagination parameters
-        $perPage = 20;
-        $page = $request->get('page', 1);
+        
     
         // Fetch products with sales, purchases, and defects pre-aggregated
         $products = Product::whereIn('shop_id', $businessIds)
@@ -191,12 +204,8 @@ class StockController extends Controller
                         ->groupBy('product_id');
                 }
             ])
-            ->paginate($perPage, ['*'], 'page', $page)
-            ->appends([
-                'start' => $data['start']->format('Y-m-d'),
-                'end' => $data['end']->format('Y-m-d'),
-                'business' => $businessIds
-            ]);
+            ->paginate($search['limit'])
+        ->appends($request->all());
     
         // Initialize totals
         $totals = [
@@ -283,6 +292,7 @@ class StockController extends Controller
             'title' => $data['title'],
             'products' => $products, // Use paginated products
             'totals' => $totals,
+            'search' => $search,
         ]);
     }
     
