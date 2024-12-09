@@ -843,8 +843,9 @@ class ReportController extends Controller
         $search = [
             'to' => $request->get('to', $now->format('d/m/Y')),
             'from' => $request->get('from', $now->subWeek()->format('d/m/Y')),
-            'month' => $request->get('month'),
-            'year' => $request->get('year'),
+            'month' => $request->get('month', Carbon::now()->format('m')),
+            'year' => $request->get('year', Carbon::now()->format('Y')),
+
             
         ];
 
