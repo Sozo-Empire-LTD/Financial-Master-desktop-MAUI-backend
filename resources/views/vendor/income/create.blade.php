@@ -60,10 +60,7 @@
                                 <span id="add-to-cart" class="btn btn-sm btn-primary waves-effect waves-light">Add to
                                     Cart</span>
                             </div>
-                            <div class="text-start mb-2 mt-3">
-                                
-                                <span  class="btn btn-sm btn-primary waves-effect waves-light">You Can't Add to Cart Without Creating Categories</span>
-                            </div>
+                           
                         </div>
                     </div>
 
@@ -98,6 +95,7 @@
                                 <tbody id="income_body">
 
                                 </tbody>
+                                
                             </table>
                         </div>
                     </div>
@@ -268,8 +266,11 @@
 
             function renderCart(cart) {
                 let html = "";
+                let totalAmount = 0; // Initialize total amount variable
+
                 for (let i = 0; i < cart.length; i++) {
                     let item = cart[i];
+                    totalAmount += parseFloat(item.amount); // Accumulate total amount
                     html += "<tr>" +
                         "<td>" + (i + 1) + "</td>" +
                         "<td>" + item.category + "</td>" +
@@ -282,8 +283,17 @@
                         "'><span>@php echo __('general.Delete') @endphp</span> <i class='mdi mdi-trash-can'></i></button></td>" +
                         "</tr>";
                 }
-                $("#income_body").html(html);
 
+                // Add a footer row for the total amount
+                html += "<tr class='font-weight-bold text-right'>" +
+                    "<td class='text-center' colspan='3'>@php echo __('general.Total Income') @endphp</td>" +
+                    "<td colspan='1'>" + totalAmount.toFixed(2) + "</td>" + // Display total amount with 2 decimal places
+                    "<td colspan='4'></td>" +
+                    "</tr>";
+
+                $("#income_body").html(html); // Update table body
+
+                // Show or hide buttons based on cart length
                 if (cart.length == 0) {
                     $('#deleteAll').addClass('d-none');
                     $('#submit').addClass('d-none');
@@ -292,6 +302,7 @@
                     $('#submit').removeClass('d-none');
                 }
             }
+
 
             console.log(cart);
 

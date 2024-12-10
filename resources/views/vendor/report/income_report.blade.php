@@ -17,14 +17,10 @@
                                 
                                 <div class="text-lg-right">
                                     
-                                <a href="{{ route('print.income.report', [
-                                    'from' => $search['from'], 
-                                    'to' => $search['to'], 
-                                    'business' => $business
-                                ]) }}" 
-                                class="btn btn-primary">
-                                    Print Report
-                                </a>
+                                <a href="{{ route('print.income.report', array_merge($search, ['business' => $business])) }}" 
+                            class="btn btn-primary">
+                                Print Report
+                            </a>
                                 </div>
                             </div>
                             <div class="dropdown  col-lg-3">

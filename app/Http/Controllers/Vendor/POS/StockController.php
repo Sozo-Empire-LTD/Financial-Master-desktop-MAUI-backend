@@ -21,7 +21,7 @@ class StockController extends Controller
         Log::debug($request);
         $search = [
             'q' => $request->get('q', null),
-            'limit' => $request->get('limit'),
+            'limit' => $request->get('limit', 20),
             
         ];
         $data['search'] = $search;
@@ -29,9 +29,11 @@ class StockController extends Controller
         // Set the date and business defaults
         $data['date'] = $request->date ?? date('Y-m-d');
         $data['business'] = $request->business ?? [get_b()];
+        $data['businessIdpass'] = $request->business ?? [get_b()];
+
 
         // Sorting and title preparation
-        $sort = $request->get('sort');
+        $sort = $request->get('sort', 'name');
         $data['sort'] = $sort;
         $data['title'] = 'Daily profit report' . ($sort ? ' sorted by ' . $sort : '');
 
@@ -114,6 +116,10 @@ class StockController extends Controller
                 $salesW = $product->t_sales($data['date']);
                 $sales->quantity += $salesW->quantity;
                 $sales->price += $salesW->price;
+
+                // Check for division by zero
+                $avgPrice = $sales->quantity > 0 ? $sales->price / $sales->quantity : 0;
+
 
                 // Check if the sale is a transfer
                 foreach ($product->sale as $saleProduct) {

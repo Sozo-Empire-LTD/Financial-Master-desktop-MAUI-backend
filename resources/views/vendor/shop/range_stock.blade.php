@@ -48,12 +48,16 @@
                             <a href="{{ route('user.shop.export_product') }}" class="btn btn-danger waves-effect waves-light mb-2 mr-2" title="Export date range reports">
                                 <i class="mdi mdi-printer mr-1"></i> @lang('general.Export')
                             </a>
-                            <button type="button" onclick="print()" class="btn btn-light waves-effect mb-2" title="Print date range reports">@lang('general.Print')</button>
+                            <a href="{{ route('print.range_stock.report', array_merge($search, ['business' => (array) $business])) }}" 
+                                    class="btn mb-2 btn-primary">
+                                    Print Report
+                                </a>
+
                         </div>
                     </form>
 
                     <div id="layout" class="table-responsive">
-                        <table class="table table-centered mb-0">
+                        <table class="table table-centered mb-5">
                            
                             <thead class="thead-light">
                                 <tr>
