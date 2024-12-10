@@ -447,6 +447,9 @@ Route::group(['middleware' => [
     Route::get('/print-transfer-report', [ReportPrintController::class, 'printTransferReportPdf'])->name('print.transfers.report');
     Route::get('/print-valuation-report', [ReportPrintController::class, 'printValuationReportPdf'])->name('print.valuation.report');
     Route::get('/print-general-report', [ReportPrintController::class, 'printGeneralReportPdf'])->name('print.general.report');
+    Route::get('/print-range_stock-report', [ReportPrintController::class, 'printRangeStockReportPdf'])->name('print.range_stock.report');
+    Route::get('/print-stock-report', [ReportPrintController::class, 'printStockReportPdf'])->name('print.stock.report');
+    Route::get('/print-daily_sales-report', [ReportPrintController::class, 'printDailySalesReportPdf'])->name('print.daily_sales.report');
     // End of Middleware
 
 });

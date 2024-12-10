@@ -212,7 +212,7 @@ class CategoriesController extends Controller
             $data['title'] = 'Create Income Categories';
             $categories = Business::find(get_b())->i_categories();
         } elseif ($request->get('type') == 'expense') {
-            $data['title'] = 'Create Expense Categories';
+            $data['title'] = 'Create Expenditure Categories';
             $categories = Business::find(get_b())->x_categories();
         } elseif ($request->get('type') == 'location') {
             $data['title'] = 'Create Location Categories';

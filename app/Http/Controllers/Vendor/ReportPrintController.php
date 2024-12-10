@@ -214,47 +214,43 @@ class ReportPrintController extends Controller
         $search = [
             'q' => $request->get('q', ''),
             'category' => $request->get('category', 'All Categories'),
-            
+            'limit' => $request->get('limit', 20),
             'to' => $request->get('to', Carbon::now()->toDateString()),
             'from' => $request->get('from', Carbon::now()->startOfWeek()->subWeek()->toDateString()),
             'month' => $request->get('month'),
             'year' => $request->get('year'),
             'date_filter_type' => $request->get('date_filter_type', 'range'),
-            'business' => $request->get('business', [get_b()]), // Simplified to reuse businessId
+            'business' => $request->get('business', [get_b()]),
         ];
-
-        // Store business ID once
-        $businessId = $request->get('business', [get_b()]);
+    
+        // Get the current business
+        $businessId = get_b();
         $data['business'] = $businessId;
-
-        // Start the query for incomes (optional: eager load relationships if necessary)
-        $incomes = Business::find($businessId)->incomes();
         $data['businessa'] = Business::find($businessId);
-
-        // Filter by category if specified and not 'All Categories'
+    
+        // Start the query for incomes
+        $incomes = Business::find($businessId)->incomes();
+    
+        // Apply filters
         if ($search['category'] !== 'All Categories') {
             $incomes->where('income_category', $search['category']);
         }
-
-        // Filter by search query 'q'
+    
         if (!empty($search['q'])) {
             $incomes->where(function ($query) use ($search) {
                 $query->where('title', 'like', '%' . $search['q'] . '%')
                     ->orWhere('comment', 'like', '%' . $search['q'] . '%');
             });
         }
-
-        // Handle date filter type
+    
         if ($search['date_filter_type'] == 'period' && $search['month'] && $search['year']) {
-            // Filter by period (month and year)
             $fromDate = Carbon::create($search['year'], $search['month'], 1)->startOfMonth();
             $toDate = Carbon::create($search['year'], $search['month'], 1)->endOfMonth();
             $incomes->whereBetween('created_at', [$fromDate, $toDate]);
         } else {
-            // Filter by range (from and to dates)
             $fromDate = !empty($search['from']) ? Carbon::parse($search['from'])->startOfDay() : null;
             $toDate = !empty($search['to']) ? Carbon::parse($search['to'])->endOfDay() : null;
-
+    
             if ($fromDate) {
                 $incomes->whereDate('created_at', '>=', $fromDate);
             }
@@ -262,30 +258,29 @@ class ReportPrintController extends Controller
                 $incomes->whereDate('created_at', '<=', $toDate);
             }
         }
-
-        // Apply pagination and retrieve the filtered incomes
+    
        
-
+    
+            $data['incomes'] = $incomes->orderBy('created_at', 'asc')->get(); // Fetch all results
+       
+    
+        // Calculate additional data
         $data['currencyCode'] = CurrencyConverter::getCurrencyCode();
-
-        $data['netSales'] = CurrencyConverter::convert((\App\Business::find(get_b())->isServiceShop()) ? net_salesa(get_b()) : net_sales(get_b()));
+        $data['netSales'] = CurrencyConverter::convert(Business::find(get_b())->isServiceShop() ? net_salesa(get_b()) : net_sales(get_b()));
         $data['netIncome'] = CurrencyConverter::convert(net_income(get_b()));
-       
         $data['mainbusiness'] = Business::find(get_b());
         $data['search'] = $search;
-        $data['title'] = 'All Income from ';
-        $data['overall'] = $incomes->sum('amount');
-
-        $data['incomes'] = $incomes->orderBy('created_at', 'asc');
-           
-
+        $data['title'] = ucwords('Income report from ') . Carbon::createFromFormat('Y-m-d', $search['from'])->format('d M, Y') . ' to ' .
+            Carbon::createFromFormat('Y-m-d', $search['to'])->format('d M, Y');
+        $data['overall'] = $incomes->sum('amount'); // Sum all amounts
+    
         // Load the view for PDF generation
         $pdf = Pdf::loadView('vendor.reportprints.income_autoreport', $data);
-
+    
         // Stream the PDF to the browser for viewing
         return $pdf->stream('Income_report_' . now()->format('Ymd_His') . '.pdf');
     }
-
+    
     public function printExpenseReportPdf(Request $request)
     {
         // Initialize search parameters
@@ -545,39 +540,421 @@ class ReportPrintController extends Controller
 
 
     public function printGeneralReportPdf(Request $request)
-{
-    // Initialize search parameters
-    $now = Carbon::now();
-   
+    {
+        // Initialize search parameters
+        $now = Carbon::now();
+    
 
-    // Extract search parameters
-  
-    $month = $request->get('month', Carbon::now()->format('m'));
-    $year = $request->get('year', Carbon::now()->format('Y'));
+        // Extract search parameters
     
-    // Fetch business IDs from request or use default
-    $businessIds = $request->get('business', [get_b()]);
+        $month = $request->get('month', Carbon::now()->format('m'));
+        $year = $request->get('year', Carbon::now()->format('Y'));
+        
+        // Fetch business IDs from request or use default
+        $businessIds = $request->get('business', [get_b()]);
+        
     
-   
-    // Prepare data for PDF
-    $data = [
-        'business_a' => $businessIds,
-        'business_ids' => $businessIds,
-        'results' => TransactionType::all(),
-        'title' => ucwords('General Report for ' . Carbon::parse($year . '-' . $month . '-01')->format('F Y')),
+        // Prepare data for PDF
+        $data = [
+            'business_a' => $businessIds,
+            'business_ids' => $businessIds,
+            'results' => TransactionType::all(),
+            'title' => ucwords('General Report for ' . Carbon::parse($year . '-' . $month . '-01')->format('F Y')),
+
+            
+            'month' => $month,
+            'year' => $year,
+            'mainbusiness' => Business::find(get_b()),
+        ];
+
+        // Load the view into PDF
+        $pdf = Pdf::loadView('vendor.reportprints.general_autoreport', $data);
+
+        // Stream the PDF to the browser
+        return $pdf->stream('General_report_' . now()->format('Ymd_His') . '.pdf');
+    }
+
+    public function printRangeStockReportPdf(Request $request)
+    {
+        $search = [
+            'q' => $request->get('q', null),
+            'limit' => $request->get('limit', 20),
+
+            
+        ];
+        $data['search'] = $search;
+        // Initialize date and fetch business IDs
+        $data['start'] = $request->start ? Carbon::parse($request->start)->startOfDay() : Carbon::now()->subWeek()->startOfDay();
+        $data['end'] = $request->end ? Carbon::parse($request->end)->endOfDay() : Carbon::now()->endOfDay();
+        $data['business'] = $request->get('business', [get_b()]);
+        $date = $request->get('date', date('Y-m-d'));
+        $businessIds = $request->get('business', [get_b()]);
+
+        // Prepare title based on sorting
+        $sort = $request->get('sort');
+        $data['title'] = 'Date Range Report';
+
 
         
-        'month' => $month,
-        'year' => $year,
-        'mainbusiness' => Business::find(get_b()),
-    ];
 
-    // Load the view into PDF
-    $pdf = Pdf::loadView('vendor.reportprints.general_autoreport', $data);
+        // Fetch products with sales, purchases, and defects pre-aggregated without pagination
+        $products = Product::whereIn('shop_id', $businessIds)
+        ->with([
+            'sale' => function ($query) use ($data) {
+                $query->join('sales', 'sales.id', '=', 'sales_product.sales_id')   // Join with the sales table first
+                    ->selectRaw('sales_product.product_id, 
+                                SUM(sales_product.quantity) AS total_quantity, 
+                                SUM(sales_product.quantity * sales_product.price) AS total_amount, 
+                                SUM(CASE WHEN sales.type = "TRANSFER" THEN 1 ELSE 0 END) AS transfer_out')
+                    ->where('sales.status', 'Paid')                               // Filter for Paid status
+                    ->whereDate('sales_product.created_at', '<=', $data['end'])
+                    ->whereDate('sales_product.created_at', '>=',  $data['start'])
+                    ->groupBy('sales_product.product_id');
+            },
+            
+            'purchase' => function ($query) use ($data) {
+                $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * price) as total_amount')
+                    ->whereDate('created_at', '<=', $data['end'])
+                    ->whereDate('created_at', '>=',  $data['start'])
+                    ->groupBy('product_id');
+            },
+            
+            'defect' => function ($query) use ($data) {
+                $query->selectRaw('product_id, sum(quantity) as total_quantity, sum(quantity * amount) as total_amount')
+                    ->whereDate('created_at', '<=', $data['end'])
+                    ->whereDate('created_at', '>=',  $data['start'])
+                    ->groupBy('product_id');
+            }
+        ])
+        ->get();  // Use get() to fetch all results without pagination
 
-    // Stream the PDF to the browser
-    return $pdf->stream('General_report_' . now()->format('Ymd_His') . '.pdf');
-}
+
+        // Initialize totals
+        $totals = [
+            'quantity' => 0,
+            'sold' => 0,
+            'purchased' => 0,
+            'defected' => 0,
+            'profit' => 0,
+            'loss' => 0,
+            'transfer_in' => 0,
+            'transfer_out' => 0,
+        ];
+
+        // Process each product for valuation report
+        foreach ($products as $product) {
+            // Calculate CP, SP, and quantities once per product
+            $cp = CurrencyConverter::convert($product->cp());
+            $sp = CurrencyConverter::convert($product->sp());
+            $quantity = $product->C_quantity();
+
+            $salesQuantity = $product->sale->sum('total_quantity');
+            $purchasesQuantity = $product->purchase->sum('total_quantity');
+            $defectsQuantity = $product->defect->sum('total_quantity');
+            $transferOutQuantity = $product->transferOutDates($data['start'], $data['end']);
+            $transferInQuantity = $product->transferInDates($data['start'], $data['end']);
+
+
+            // Only process products with available quantity
+            if ($quantity > 0) {
+                $totals['quantity'] += $quantity;
+                $totals['sold'] += $salesQuantity;
+                $totals['purchased'] += $purchasesQuantity;
+                $totals['defected'] += $defectsQuantity;
+            
+                // Calculate profit
+                $profit = (($sp - $cp) * $salesQuantity) - ($cp * $defectsQuantity);
+                
+                // If profit is negative, store it in loss
+                if ($profit > 0) {
+                
+                    $totals['profit'] += abs($profit); // Store the profit
+                    $totals['loss'] += 0;
+                } else {
+                    $totals['loss'] += abs($profit); // Store the absolute value of the loss
+                    $totals['profit'] += 0;
+                }
+            
+            
+            
+                // Transfer quantities
+                $totals['transfer_in'] += $transferInQuantity;
+                $totals['transfer_out'] += $transferOutQuantity;
+            }
+            
+
+            // Attach calculated data to each product
+            $product->average_cp = $cp;
+            $product->average_sp = $sp;
+            $product->quantity_available = $quantity;
+            $product->quantity_sold = $salesQuantity;
+            $product->quantity_purchased = $purchasesQuantity;
+            $product->quantity_defected = $defectsQuantity;
+            $product->valuation_cost = $cp * $quantity;
+            $product->valuation_selling = $sp * $quantity;
+            $product->transferIn = $transferInQuantity;
+            $product->transferOut = $transferOutQuantity;
+
+            $profit = ((($sp - $cp) * $salesQuantity)-($cp * $defectsQuantity));
+            if ($profit > 0) {
+                $product->profit = abs($profit);
+                $product->loss = 0;
+            } else{
+                $product->profit = 0;
+                $product->loss = abs($profit);
+            }
+            
+        }
+
+        $mainbusiness = Business::find(get_b());
+
+        // Pass processed products and totals to the view
+        $data = [
+            'start' => $data['start']->format('Y-m-d'), // Format it for date input fields
+            'end' => $data['end']->format('Y-m-d'),
+            'business' => $data['business'],
+            'title' => $data['title'],
+            'mainbusiness' => $mainbusiness,
+            'products' => $products, // Use paginated products
+            'totals' => $totals,
+            'search' => $search,
+        ];
+
+        // Load the view into PDF
+        $pdf = Pdf::loadView('vendor.reportprints.stock_range_autoreport', $data)->setOption('orientation', 'landscape');;
+
+        // Stream the PDF to the browser
+        return $pdf->stream('Date_range_report_' . now()->format('Ymd_His') . '.pdf');
+
+
+    }
+
+    public function printStockReportPdf(Request $request)
+    {
+        
+
+
+        $search = [
+            'q' => $request->get('q', null),
+        ];
+        $data['search'] = $search;
+
+        // Set the date and business defaults
+        $data['date'] = $request->date ?? date('Y-m-d');
+    
+        $businessIds = $request->get('business', [get_b()]);
+        $data['business'] = $businessIds;
+
+        // Sorting and title preparation
+        $sort = $request->get('sort', 'name');
+        $data['sort'] = $sort;
+        $data['title'] = 'Daily profit report' . ($sort ? ' sorted by ' . $sort : '');
+
+        // Step 1: Fetch sales with status 'paid' for the selected date and business
+        $salesForDate = Sales::whereDate('created_at', $data['date'])
+            ->where('status', "Paid")
+            ->whereIn('shop_id', $data['business'])
+            ->with('salesProduct')  // Eager load sales products
+            ->with('salesService')  // Eager load sales service
+            ->get();
+
+        // Step 2: Extract product IDs from the sales
+        $productIds = $salesForDate->pluck('salesProduct.*.product_id')->flatten()->unique();
+        
+        if ($productIds->isEmpty()) {
+            // If no sales, return early with empty data
+            $data['products'] = collect(); // Empty collection
+            $data['transfer_in'] = (object) ['quantity' => 0, 'price' => 0];
+            $data['transfer_out'] = (object) ['quantity' => 0, 'price' => 0];
+
+        
+        }
+
+        // Step 3: Fetch products based on the extracted product IDs
+        $productsQuery = Product::whereIn('id', $productIds)
+            ->whereIn('shop_id', $data['business']);
+
+        // Apply sorting based on request
+        if ($sort === 'name') {
+            $products = $productsQuery->orderBy('name', 'ASC')
+                ->selectRaw('name, group_concat(id) as ids')
+                ->groupBy('name')
+                ->get();
+        } elseif ($sort === 'quantity') {
+            $products = $productsQuery->orderBy('name', 'ASC')
+                ->selectRaw('name, group_concat(id) as ids')
+                ->groupBy('name')
+                ->get();
+        } elseif ($sort === 'sold') {
+            $products = $productsQuery
+                ->leftJoin('sales_product', 'products.id', '=', 'sales_product.product_id')
+                ->selectRaw('products.*, COALESCE(SUM(sales_product.quantity), 0) AS total')
+                ->selectRaw('group_concat(products.id) as ids')
+                ->groupBy('products.name')
+                ->orderBy('total', 'desc')
+                ->get();
+        } elseif ($sort === 'purchase') {
+            $products = $productsQuery
+                ->leftJoin('purchase_product', 'products.id', '=', 'purchase_product.product_id')
+                ->selectRaw('products.*, COALESCE(SUM(purchase_product.quantity), 0) AS total')
+                ->selectRaw('group_concat(products.id) as ids')
+                ->groupBy('products.name')
+                ->orderBy('total', 'desc')
+                ->get();
+        } else {
+            $products = $productsQuery->orderBy('name', 'ASC')
+                ->selectRaw('group_concat(id) as ids, name')
+                ->groupBy('name')
+                ->get();
+        }
+
+        // Initialize variables for totals
+        $sales = (object) ['quantity' => 0, 'price' => 0];
+        $purchase = (object) ['quantity' => 0, 'price' => 0];
+        $defect = (object) ['quantity' => 0, 'price' => 0];
+        $transfer_in = (object) ['quantity' => 0, 'price' => 0];
+        $transfer_out = (object) ['quantity' => 0, 'price' => 0];
+
+        // Step 4: Loop through products and calculate the respective data
+        foreach ($products as $productGroup) {
+            $ids = explode(',', $productGroup->ids);
+
+            // Eager load related data for all products in the group
+            $productsWithRelations = Product::whereIn('id', $ids)
+                ->with(['sale', 'purchase', 'defect'])
+                ->get();
+
+            foreach ($productsWithRelations as $product) {
+                // Calculate sales
+                $salesW = $product->t_sales($data['date']);
+                $sales->quantity += $salesW->quantity;
+                $sales->price += $salesW->price;
+
+                // Check if the sale is a transfer
+                foreach ($product->sale as $saleProduct) {
+                    $sale = $saleProduct->sales;
+                    if ($sale && $sale->type === 'TRANSFER') {
+                        $transfer_out->quantity += $salesW->quantity;
+                        $transfer_out->price += $salesW->price;
+                    }
+                }
+
+                // Calculate purchases
+                $purchaseW = $product->t_purchase($data['date']);
+                $purchase->quantity += $purchaseW->quantity;
+                $purchase->price += $purchaseW->price;
+
+                // Check if the purchase is a transfer
+                foreach ($product->purchase as $purchaseProduct) {
+                    $purchasez = $purchaseProduct->purchase;
+                    if ($purchasez && $purchasez->type === 'TRANSFER') {
+                        $transfer_in->quantity += $purchaseW->quantity;
+                        $transfer_in->price += $purchaseW->price;
+                    }
+                }
+            }
+        }
+
+        // Step 5: Pass the data to the view
+        $data['mainbusiness'] = Business::find(get_b());
+        $data['transfer_in'] = $transfer_in;
+        $data['transfer_out'] = $transfer_out;
+        $data['products'] = $products;
+
+        // Load the view into PDF
+        $pdf = Pdf::loadView('vendor.reportprints.stock_autoreport', $data);
+
+        // Stream the PDF to the browser
+        return $pdf->stream('Daily_profit_report_' . now()->format('Ymd_His') . '.pdf');
+
+
+
+    }
+
+    public function printDailySalesReportPdf(Request $request)
+    {
+        // Retrieve date passed from the route
+        $date = $request->get('date');
+        
+        // Check if it's a Service Shop or Product Shop
+        if (\App\Business::find(get_b())->isServiceShop()) {
+            // For Service Shop
+            $servicesMorning = $request->get('servicesMorning', []); // Default to empty array if not set
+            $servicesAfternoon = $request->get('servicesAfternoon', []);
+            $servicesNight = $request->get('servicesNight', []);
+            $totalSoldMorning = $request->get('totalSoldMorning', 0); // Default to 0 if not set
+            $totalAmountMorning = $request->get('totalAmountMorning', 0); 
+            $totalSoldAfternoon = $request->get('totalSoldAfternoon', 0);
+            $totalAmountAfternoon = $request->get('totalAmountAfternoon', 0);
+            $totalSoldNight = $request->get('totalSoldNight', 0);
+            $totalAmountNight = $request->get('totalAmountNight', 0);
+        } else {
+            // For Product Shop
+            $productsMorning = $request->get('productsMorning', []); // Default to empty array if not set
+            $productsAfternoon = $request->get('productsAfternoon', []);
+            $productsNight = $request->get('productsNight', []);
+            $totalSoldMorning = $request->get('totalSoldMorning', 0); // Default to 0 if not set
+            $totalAmountMorning = $request->get('totalAmountMorning', 0); 
+            $totalSoldAfternoon = $request->get('totalSoldAfternoon', 0);
+            $totalAmountAfternoon = $request->get('totalAmountAfternoon', 0);
+            $totalSoldNight = $request->get('totalSoldNight', 0);
+            $totalAmountNight = $request->get('totalAmountNight', 0);
+        }
+    
+        // Retrieve time ranges
+        $timeRanges = [
+            'morning' => $request->get('morningTimeRange', ['07:00 AM', '02:00 PM']),
+            'afternoon' => $request->get('afternoonTimeRange', ['02:00 PM', '09:00 PM']),
+            'night' => $request->get('nightTimeRange', ['09:00 PM', '07:00 AM']),
+        ];
+    
+        // Prepare the data for the view
+        $data = [
+            'date' => $date,
+            'timeRanges' => $timeRanges,
+            'mainbusiness' => Business::find(get_b()),
+            'business' => Business::find(get_b()),
+            'title' => 'Daily Sales Report for ' . Carbon::createFromFormat('Y-m-d', $date)->format('d M, Y'),
+        ];
+    
+        // For Service Shop, merge service-related data
+        if (\App\Business::find(get_b())->isServiceShop()) {
+            $data = array_merge($data, [
+                'servicesMorning' => $servicesMorning,
+                'servicesAfternoon' => $servicesAfternoon,
+                'servicesNight' => $servicesNight,
+                'totalSoldMorning' => $totalSoldMorning,
+                'totalAmountMorning' => $totalAmountMorning,
+                'totalSoldAfternoon' => $totalSoldAfternoon,
+                'totalAmountAfternoon' => $totalAmountAfternoon,
+                'totalSoldNight' => $totalSoldNight,
+                'totalAmountNight' => $totalAmountNight,
+            ]);
+        } else {
+            // For Product Shop, merge product-related data
+            $data = array_merge($data, [
+                'productsMorning' => $productsMorning,
+                'productsAfternoon' => $productsAfternoon,
+                'productsNight' => $productsNight,
+                'totalSoldMorning' => $totalSoldMorning,
+                'totalAmountMorning' => $totalAmountMorning,
+                'totalSoldAfternoon' => $totalSoldAfternoon,
+                'totalAmountAfternoon' => $totalAmountAfternoon,
+                'totalSoldNight' => $totalSoldNight,
+                'totalAmountNight' => $totalAmountNight,
+            ]);
+        }
+    
+        // For PDF generation
+        $pdf = Pdf::loadView('vendor.reportprints.dailysales_autoreport', $data);
+    
+        // Stream the PDF to the browser
+        return $pdf->stream('Daily_sales_report_' . now()->format('Ymd_His') . '.pdf');
+    }
+    
+    
+    
+
 
     
 
