@@ -262,8 +262,12 @@
 
             function renderCart(cart) {
                 let html = "";
+                let totalAmount = 0; // Initialize the total amount variable
+
                 for (let i = 0; i < cart.length; i++) {
                     let item = cart[i];
+                    totalAmount += parseFloat(item.amount); // Add each item's amount to the total
+
                     html += "<tr>" +
                         "<td>" + (i + 1) + "</td>" +
                         "<td>" + item.category + "</td>" +
@@ -276,8 +280,17 @@
                         "'><span>@php echo __('general.Delete') @endphp</span> <i class='mdi mdi-trash-can'></i></button></td>" +
                         "</tr>";
                 }
-                $("#expenses_body").html(html);
 
+                // Add a footer row to display the total amount
+                html += "<tr class='font-weight-bold text-right'>" +
+                    "<td class='text-center' colspan='3'>@php echo __('general.Total Expense') @endphp</td>" +
+                    "<td colspan='1'>" + totalAmount.toFixed(2) + "</td>" + // Display total amount with 2 decimal places
+                    "<td colspan='4'></td>" +
+                    "</tr>";
+
+                $("#expenses_body").html(html); // Update the table body with the generated rows
+
+                // Show or hide buttons based on the cart length
                 if (cart.length == 0) {
                     $('#deleteAll').addClass('d-none');
                     $('#submit').addClass('d-none');
@@ -286,6 +299,7 @@
                     $('#submit').removeClass('d-none');
                 }
             }
+
 
             console.log(cart);
 

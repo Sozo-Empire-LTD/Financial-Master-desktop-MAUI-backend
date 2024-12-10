@@ -380,14 +380,7 @@ class ServiceController extends Controller
         try {
             DB::beginTransaction();
     
-            // Check if barcode already exists
-            if ($request->code) {
-                $product = Service::where('code', $request->code)->where('business_id', get_b())->first();
-                if (!empty($product)) {
-                    $request->session()->flash('error', "Bar Code Belongs to {$product->name}");
-                    return redirect()->back()->withInput();
-                }
-            }
+           
     
             // Product name similarity check
             $products = Service::where('business_id', get_b())->get();
@@ -422,7 +415,7 @@ class ServiceController extends Controller
             $input['created_by'] = Auth::user()->id;
             $input['business_id'] = get_b();
             $input['category_id'] = $request->category;
-            $input['code'] = $request->code;
+           
             $input['locations'] = implode(',', $input['locations']);
             $input['cost'] = null;
     

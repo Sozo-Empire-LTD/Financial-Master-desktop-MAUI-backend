@@ -35,6 +35,44 @@
                                         class="mdi mdi-printer mr-1"></i> @lang('general.Export')</a>
                                 <button type="button" onclick="print()" title="Print Daily profit reports"
                                     class="btn btn-light waves-effect ">@lang('general.Print')</button>
+
+                                    <!-- @if(\App\Business::find(get_b())->isServiceShop())
+                                       
+                                        <a href="{{ route('print.daily_sales_report', [
+                                            'date' => $date,
+                                            'servicesMorning' => $servicesMorning, 
+                                            'servicesAfternoon' => $servicesAfternoon, 
+                                            'servicesNight' => $servicesNight, 
+                                            'totalSoldMorning' => $totalSoldMorning, 
+                                            'totalAmountMorning' => $totalAmountMorning,
+                                            'totalSoldAfternoon' => $totalSoldAfternoon, 
+                                            'totalAmountAfternoon' => $totalAmountAfternoon, 
+                                            'totalSoldNight' => $totalSoldNight, 
+                                            'totalAmountNight' => $totalAmountNight, 
+                                            'morningTimeRange' => $timeRanges['morning'], 
+                                            'afternoonTimeRange' => $timeRanges['afternoon'], 
+                                            'nightTimeRange' => $timeRanges['night']
+                                        ]) }}" class="btn btn-primary">Print Service Report</a>
+                                    @else
+                                       
+                                        <a href="{{ route('print.daily_sales.report', [
+                                            'date' => $date, 
+                                            'productsMorning' => $productsMorning, 
+                                            'productsAfternoon' => $productsAfternoon, 
+                                            'productsNight' => $productsNight, 
+                                            'totalSoldMorning' => $totalSoldMorning, 
+                                            'totalAmountMorning' => $totalAmountMorning, 
+                                            'totalSoldAfternoon' => $totalSoldAfternoon, 
+                                            'totalAmountAfternoon' => $totalAmountAfternoon, 
+                                            'totalSoldNight' => $totalSoldNight, 
+                                            'totalAmountNight' => $totalAmountNight, 
+                                            'morningTimeRange' => $timeRanges['morning'], 
+                                            'afternoonTimeRange' => $timeRanges['afternoon'], 
+                                            'nightTimeRange' => $timeRanges['night']
+                                        ]) }}" class="btn btn-light waves-effect no-print" title="Print Daily Sales Report">
+                                            @lang('general.Print')
+                                        </a>
+                                    @endif -->
                                
                                  
                                 <button type="button" class="btn btn-light waves-effect " data-toggle="modal" data-target="#exampleModal">
@@ -324,79 +362,7 @@
             </div> <!-- end card-->
         </div> <!-- end col -->
 
-        <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalLabel">Change Shifts</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-            <form method="POST" action="{{ route('shifts.update') }}" class="p-4">
-                    @csrf
-                    @method('POST')
 
-                    <!-- Morning -->
-                    <div class="mb-4 d-flex justify-content-between align-items-center">
-                        <label for="morning_start" class="text-sm font-medium text-gray-700">Morning Start</label>
-                        <input type="time" id="morning_start" name="timeRanges[morning][start]" 
-                            value="{{ old('timeRanges.morning.start', substr($timeRanges['morning']['0'] ?? '07:00:00', 0, 5)) }}"
-                            class="form-control ms-auto w-auto">
-                    </div>
-                    <div class="mb-4 d-flex justify-content-between align-items-center">
-                        <label for="morning_end" class="text-sm font-medium text-gray-700">Morning End</label>
-                        <input type="time" id="morning_end" name="timeRanges[morning][end]" 
-                            value="{{ old('timeRanges.morning.end', substr($timeRanges['morning']['1'] ?? '14:00:00', 0, 5)) }}"
-                            class="form-control ms-auto w-auto">
-                    </div>
-
-                    <!-- Afternoon -->
-                    <div class="mb-4 d-flex justify-content-between align-items-center">
-                        <label for="afternoon_start" class="text-sm font-medium text-gray-700">Afternoon Start</label>
-                        <input type="time" id="afternoon_start" name="timeRanges[afternoon][start]" 
-                            value="{{ old('timeRanges.afternoon.start', substr($timeRanges['afternoon']['0'] ?? '14:00:00', 0, 5)) }}"
-                            class="form-control ms-auto w-auto">
-                    </div>
-                    <div class="mb-4 d-flex justify-content-between align-items-center">
-                        <label for="afternoon_end" class="text-sm font-medium text-gray-700">Afternoon End</label>
-                        <input type="time" id="afternoon_end" name="timeRanges[afternoon][end]" 
-                            value="{{ old('timeRanges.afternoon.end', substr($timeRanges['afternoon']['1'] ?? '21:00:00', 0, 5)) }}"
-                            class="form-control ms-auto w-auto">
-                    </div>
-
-                    <!-- Night -->
-                    <div class="mb-4 d-flex justify-content-between align-items-center">
-                        <label for="night_start" class="text-sm font-medium text-gray-700">Night Start</label>
-                        <input type="time" id="night_start" name="timeRanges[night][start]" 
-                            value="{{ old('timeRanges.night.start', substr($timeRanges['night']['0'] ?? '21:00:00', 0, 5)) }}"
-                            class="form-control ms-auto w-auto">
-                    </div>
-                    <div class="mb-4 d-flex justify-content-between align-items-center">
-                        <label for="night_end" class="text-sm font-medium text-gray-700">Night End</label>
-                        <input type="time" id="night_end" name="timeRanges[night][end]" 
-                            value="{{ old('timeRanges.night.end', substr($timeRanges['night']['1'] ?? '07:00:00', 0, 5)) }}"
-                            class="form-control ms-auto w-auto">
-                    </div>
-
-                    <!-- Modal Footer -->
-                    <div class="d-flex justify-content-end">
-                        <button type="button" id="cancelTimeRangeModal" data-dismiss="modal" aria-label="Close" 
-                                class="btn btn-danger waves-effect mr-2">
-                            Cancel
-                        </button>
-                        <button type="submit"  
-                                class="btn btn-light waves-effect ms-2">
-                            Save Changes
-                        </button>
-                    </div>
-                </form>
-
-            </div>
-        </div>
-    </div>
-</div>
 
       
     </div>

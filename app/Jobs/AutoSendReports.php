@@ -97,21 +97,21 @@ class AutoSendReports implements ShouldQueue
                     $pdfPaths = [];
 
                     // Generate reports based on business settings
-                    // if ($businessReport->sales === 'YES') {
-                    //     $pdfPaths[] = $this->generateSalesReport($search, $business);
-                    // }
-                    // if ($businessReport->purchases === 'YES') {
-                    //     $pdfPaths[] = $this->generatePurchaseReport($search, $business);
-                    // }
-                    // if ($businessReport->income === 'YES') {
-                    //     $pdfPaths[] = $this->generateIncomeReport($search, $business);
-                    // }
-                    // if ($businessReport->expense === 'YES') {
-                    //     $pdfPaths[] = $this->generateExpenseReport($search, $business);
-                    // }
-                    // if ($businessReport->transfers === 'YES') {
-                    //     $pdfPaths[] = $this->generateTransferReport($search, $business);
-                    // }
+                    if ($businessReport->sales === 'YES') {
+                        $pdfPaths[] = $this->generateSalesReport($search, $business);
+                    }
+                    if ($businessReport->purchases === 'YES') {
+                        $pdfPaths[] = $this->generatePurchaseReport($search, $business);
+                    }
+                    if ($businessReport->income === 'YES') {
+                        $pdfPaths[] = $this->generateIncomeReport($search, $business);
+                    }
+                    if ($businessReport->expense === 'YES') {
+                        $pdfPaths[] = $this->generateExpenseReport($search, $business);
+                    }
+                    if ($businessReport->transfers === 'YES') {
+                        $pdfPaths[] = $this->generateTransferReport($search, $business);
+                    }
                     if ($businessReport->valuation === 'YES') {
                         $pdfPaths[] = $this->generateValuationReport($search, $business);
                     }

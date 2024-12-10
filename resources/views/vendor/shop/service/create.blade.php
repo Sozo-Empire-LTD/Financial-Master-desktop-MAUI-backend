@@ -14,7 +14,7 @@
                     <h5 class="text-uppercase bg-light p-2 mt-0 mb-3">@lang("general.General")</h5>
 
                     <div class="form-group mb-3">
-                        <label for="product-name">@lang("general.Product Name") <span class="text-danger">*</span></label>
+                        <label for="product-name">@lang("general.Service Name") <span class="text-danger">*</span></label>
                         <input type="text" id="product-name" value="{{old('name')}}" name="name" class="form-control" placeholder="e.g : Apple iMac">
                     </div>
 
@@ -70,10 +70,7 @@
                 <div class="card-box">
                     <h5 class="text-uppercase mt-0 mb-3 bg-light p-2">@lang("general.Extras")</h5>
 
-                    <div class="form-group mb-3">
-                        <label for="product-description">@lang("general.BarCode")</label>
-                        <input class="form-control" value="{{old('code')}}" type="number" name="code" id="min-product" placeholder="@lang("general.BarCode")">
-                    </div>
+                   
 
                     <h5 class="text-uppercase mt-0 mb-3 bg-light p-2">@lang("general.Product Images")</h5>
                     <div class="mt-3">
