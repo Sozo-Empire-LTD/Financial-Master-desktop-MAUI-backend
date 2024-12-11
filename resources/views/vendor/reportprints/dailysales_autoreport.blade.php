@@ -50,7 +50,7 @@
         <br/>
         <h2>{{ $title }}</h2>
         @php
-            $businessList = App\Business::whereIn('id', $business)->get();
+            $businessList = App\Business::whereIn('id', $mainbusiness)->get();
         @endphp
         <p> <b>Businesses: </b>
         @foreach ($businessList as $businessItem)
@@ -66,7 +66,7 @@
         <p>{{ $mainbusiness->local }}</p>
         <h2>{{ $title }}</h2>
         @php
-            $businessList = App\Business::whereIn('id', $business)->get();
+            $businessList = App\Business::whereIn('id', $mainbusiness)->get();
         @endphp
         <p> <b>Businesses: </b>
         @foreach ($businessList as $businessItem)
@@ -241,8 +241,8 @@
                                     <tr>
                                         <th colspan="4">@lang('general.Total')</th>
                                         <th>{{ $totalSoldMorning }}</th>
-                                        <!-- <th>{{ $totalPurchasedMorning }}</th>
-                                        <th>{{ $totalDefectsMorning }}</th> -->
+                                        <th>{{ $totalPurchasedMorning }}</th>
+                                        <th>{{ $totalDefectsMorning }}</th>
                                         <th>{{ $totalAmountMorning }}</th>
                                     </tr>
                                 </tfoot>
@@ -282,8 +282,8 @@
                                     <tr>
                                         <th colspan="4">@lang('general.Total')</th>
                                         <th>{{ $totalSoldAfternoon }}</th>
-                                        <!-- <th>{{ $totalPurchasedAfternoon }}</th>
-                                        <th>{{ $totalDefectsAfternoon }}</th> -->
+                                        <th>{{ $totalPurchasedAfternoon }}</th>
+                                        <th>{{ $totalDefectsAfternoon }}</th>
                                         <th>{{ $totalAmountAfternoon }}</th>
                                     </tr>
                                 </tfoot>
@@ -325,8 +325,8 @@
                                     <tr>
                                         <th colspan="4">@lang('general.Final Total Of The Day')</th>
                                         <th>{{ $totalSoldNight + $totalSoldAfternoon + $totalSoldMorning }}</th>
-                                        <!-- <th>{{ $totalPurchasedNight + $totalPurchasedAfternoon + $totalPurchasedMorning }}</th> 
-                                        <th>{{ $totalDefectsNight + $totalDefectsAfternoon + $totalDefectsMorning }}</th> -->
+                                        <th>{{ $totalPurchasedNight + $totalPurchasedAfternoon + $totalPurchasedMorning }}</th> 
+                                        <th>{{ $totalDefectsNight + $totalDefectsAfternoon + $totalDefectsMorning }}</th>
                                         <th>{{ $totalAmountNight + $totalAmountAfternoon + $totalAmountMorning }}</th>
                                     </tr>
                                 </tfoot>
@@ -335,8 +335,8 @@
                                     <tr>
                                         <th colspan="4">@lang('general.Total')</th>
                                         <th>{{ $totalSoldNight }}</th>
-                                        <!-- <th>{{ $totalPurchasedNight }}</th>
-                                        <th>{{ $totalDefectsNight }}</th> -->
+                                        <th>{{ $totalPurchasedNight }}</th>
+                                        <th>{{ $totalDefectsNight }}</th>
                                         <th>{{ $totalAmountNight }}</th>
                                     </tr>
                                 </tfoot> 

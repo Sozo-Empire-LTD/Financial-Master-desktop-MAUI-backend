@@ -116,7 +116,7 @@ class BudgetingController extends Controller
             $dData = json_decode($request->input('cart'), true);
     
             if (empty($dData)) {
-                return redirect()->back()->with('error', 'Add at least one Budget to cart');
+                return $this->handleErrorResponse($request, 'Add at least one Budget to cart.');
             }
     
             foreach ($dData as $index => $item) {
@@ -124,9 +124,33 @@ class BudgetingController extends Controller
                 if (
                     empty($item['parent_category_id']) || $item['parent_category_id'] == 0 || 
                     empty($item['category_id']) || $item['category_id'] == 0 || 
-                    empty($item['budget_section_id']) || strtolower($item['budget_section_id']) == 'None'
+                    empty($item['budget_section_id']) || strtolower($item['budget_section_id']) == 'none'
                 ) {
-                    return redirect()->back()->with('error', 'Invalid data in cart. Please ensure all fields are properly filled.');
+                    return $this->handleErrorResponse($request, 'Invalid data in cart. Please ensure all fields are properly filled.');
+                }
+    
+                $businessId = get_b();
+    
+                // Check if a budget already exists with the same budget_code for this business
+                $existingBudgetCode = Budgeting::where('business_id', $businessId)
+                    ->where('budget_code', $item['budget_code'])
+                    ->where('budget_type', $item['type'])
+                    ->where('year', $item['year'])
+                    ->exists();
+    
+                if ($existingBudgetCode) {
+                    return $this->handleErrorResponse($request, "A budget with the code '{$item['budget_code']}' already exists for this businesses '{$item['type']}' '{$item['year']}'.");
+                }
+    
+                // Check if a budget already exists with the same category_id for this business
+                $existingCategory = Budgeting::where('business_id', $businessId)
+                    ->where('category_id', $item['category_id'])
+                    ->where('budget_type', $item['type'])
+                    ->where('year', $item['year'])
+                    ->exists();
+    
+                if ($existingCategory) {
+                    return $this->handleErrorResponse($request, "A budget for the category '{$item['category_id']}' already exists for this business '{$item['type']}' '{$item['year']}'.");
                 }
     
                 // Create a new entry in the budgeting table
@@ -139,18 +163,17 @@ class BudgetingController extends Controller
                 $budgeta->budgeting_section = $item['budget_section_id'];
                 $budgeta->year = $item['year'];
                 $budgeta->budget_code = $item['budget_code'];
-                $budgeta->business_id = get_b();
+                $budgeta->business_id = $businessId;
     
                 // Generate a slug
                 $slug = Hash::make($item['category_id'] . now());
                 $budgeta->slug = str_replace('/', '', $slug);
-    
                 $budgeta->save();
     
                 // Store transaction details
                 $transaction = new Transactions();
                 $transaction->amount = CurrencyConverter::invert($item['amount']);
-                $transaction->business_id = get_b();
+                $transaction->business_id = $businessId;
                 $transaction->logged_by = Auth::user()->id;
                 $transaction->type_id = 9; // Assuming 9 represents budgets
                 $transaction->slug = $budgeta->slug;
@@ -159,13 +182,26 @@ class BudgetingController extends Controller
     
             DB::commit();
     
-            session()->flash('success', __('New budgeting entries saved successfully'));
-            return redirect()->route('user.shop.budgeting.index');
+            return response()->json([
+                'redirect_url' => route('user.shop.budgeting.index'),
+                'success' => 'New budgeting entries saved successfully'
+            ]);
     
         } catch (Exception $e) {
             DB::rollback();
-            return redirect()->back()->withInput()->with('error', $e->getMessage());
+            return $this->handleErrorResponse($request, $e->getMessage());
         }
+    }
+    
+    /**
+     * Handle error responses for both AJAX and non-AJAX requests.
+     */
+    protected function handleErrorResponse(Request $request, string $message)
+    {
+        if ($request->ajax()) {
+            return response()->json(['error' => $message], 422);
+        }
+        return redirect()->back()->withInput()->with('error', $message);
     }
     
 
