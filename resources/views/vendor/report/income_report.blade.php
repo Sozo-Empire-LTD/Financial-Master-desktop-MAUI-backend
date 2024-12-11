@@ -190,21 +190,7 @@
                     </div> <!-- end card-box-->
             </div> <!-- end col -->
 
-            <script>
-            function toggleDateFilter() {
-                var filterType = document.getElementById('date-filter-type').value;
-                var rangeInputs = document.getElementById('date-range-inputs');
-                var periodInputs = document.getElementById('date-period-inputs');
-
-                if (filterType === 'range') {
-                    rangeInputs.style.display = 'block';
-                    periodInputs.style.display = 'none';
-                } else {
-                    rangeInputs.style.display = 'none';
-                    periodInputs.style.display = 'block';
-                }
-            }
-            </script>
+           
         </div>
           
     </div>
@@ -270,4 +256,32 @@
             return true;
         }
     </script>
+
+<script>
+                    function toggleDateFilter() {
+                        const filterType = document.getElementById('date-filter-type').value;
+                        const rangeInputs = document.getElementById('date-range-inputs');
+                        const periodInputs = document.getElementById('date-period-inputs');
+                        if (filterType === 'range') {
+                            rangeInputs.style.display = 'block';
+                            periodInputs.style.display = 'none';
+                            clearPeriod();
+                        } else if (filterType === 'period') {
+                            rangeInputs.style.display = 'none';
+                            periodInputs.style.display = 'block';
+                            clearRange();
+                        }
+                    }
+
+                    function clearRange() {
+                        document.getElementById('from-date').value = '';
+                        document.getElementById('to-date').value = '';
+                    }
+
+                    function clearPeriod() {
+                        document.getElementById('month-select').value = '';
+                        document.getElementById('year-select').value = '';
+                    }
+                </script>
+    
 @endsection

@@ -58,78 +58,96 @@ class ReportController extends Controller
         $search = [
             'q' => $request->get('q', ''),
             'category' => $request->get('category', 'All Categories'),
-            'limit' => $request->get('limit', 20), // Limit to a max of 50
-            'to' => $request->get('to', Carbon::now()->toDateString()),
-            'from' => $request->get('from', Carbon::now()->startOfWeek()->subWeek()->toDateString()),
+            'limit' => $request->get('limit', 20),
+            'date_filter_type' => $request->get('date_filter_type', 'range'),
             'month' => $request->get('month'),
             'year' => $request->get('year'),
-            'date_filter_type' => $request->get('date_filter_type', 'range'),
+            'to' => $request->get('to'),
+            'from' => $request->get('from'),
             'business' => $request->get('business', [get_b()]),
         ];
-
+    
         $businessId = get_b();
         $businessa = Business::find($businessId);
         $expensesQuery = $businessa->expenses();
-
+    
+        // Determine date range or period
+        $fromDate = null;
+        $toDate = null;
+        $titleDateRange = '';
+    
+        if ($search['date_filter_type'] === 'period' && $search['month'] && $search['year']) {
+            // Use month and year for filtering
+            $fromDate = Carbon::create($search['year'], $search['month'], 1)->startOfMonth();
+            $toDate = Carbon::create($search['year'], $search['month'], 1)->endOfMonth();
+            $search['from'] = null;
+            $search['to'] = null;
+            $titleDateRange = 'for ' . $fromDate->format('F Y');
+        } elseif ($search['date_filter_type'] === 'range' && $search['from'] && $search['to']) {
+            // Use from and to dates for filtering
+            $fromDate = Carbon::parse($search['from'])->startOfDay();
+            $toDate = Carbon::parse($search['to'])->endOfDay();
+            $search['month'] = null;
+            $search['year'] = null;
+            $titleDateRange = 'from ' . $fromDate->format('d M, Y') . ' to ' . $toDate->format('d M, Y');
+        } else {
+            // Default to the current week if neither is provided
+            $fromDate = Carbon::now()->startOfWeek()->subWeek()->startOfDay();
+            $toDate = Carbon::now()->endOfDay();
+            $titleDateRange = 'from ' . $fromDate->format('d M, Y') . ' to ' . $toDate->format('d M, Y');
+        }
+    
         // Filter by category if specified
         if ($search['category'] !== 'All Categories') {
             $expensesQuery->where('expenses_category', $search['category']);
         }
-
-        // Filter by search query (optimize with full-text search if possible)
+    
+        // Filter by search query
         if (!empty($search['q'])) {
             $expensesQuery->where(function ($query) use ($search) {
                 $query->where('title', 'like', '%' . $search['q'] . '%')
                     ->orWhere('comment', 'like', '%' . $search['q'] . '%');
             });
         }
-
-        // Handle date filtering
-        if ($search['date_filter_type'] == 'period' && !empty($search['month']) && !empty($search['year'])) {
-            $startOfMonth = Carbon::create($search['year'], $search['month'])->startOfMonth();
-            $endOfMonth = Carbon::create($search['year'], $search['month'])->endOfMonth();
-            $expensesQuery->whereBetween('created_at', [$startOfMonth, $endOfMonth]);
-        } else {
-            $fromDate = Carbon::parse($search['from'])->startOfDay();
-            $toDate = Carbon::parse($search['to'])->endOfDay();
+    
+        // Apply date range filtering
+        if ($fromDate && $toDate) {
             $expensesQuery->whereBetween('created_at', [$fromDate, $toDate]);
         }
-
+    
         // Calculate total amount before pagination
         $total = $expensesQuery->clone()->sum('amount'); // Clone to avoid modifying the original query
-
-        $overall = $expensesQuery->sum('amount');
+    
         // Paginate expenses
         $expenses = $expensesQuery->orderBy('created_at', 'asc')
             ->paginate($search['limit'])
             ->appends($request->all());
-
+    
         // Get expense categories
         $expensecata = $businessa->x_categories;
         $currencyCode = CurrencyConverter::getCurrencyCode();
         $netPurch = CurrencyConverter::convert(net_purchases(get_b()));
         $netExp = CurrencyConverter::convert(net_expense(get_b()));
-        $totExp = $netPurch +  $netExp;
-
+        $totExp = $netPurch + $netExp;
+    
         // Prepare data for the view
         $data = [
             'business' => $businessId,
             'businessa' => $businessa,
             'search' => $search,
-            'overall' => $overall,
-            'title' => 'All Expenditures from ' . Carbon::parse($search['from'])->format('d M, Y')
-                        . ' to ' . Carbon::parse($search['to'])->format('d M, Y'),
+            'overall' => $total,
+            'title' => 'All Expenditures ' . $titleDateRange,
             'expenses' => $expenses,
-           
             'expensecata' => $expensecata,
             'currencyCode' => $currencyCode,
             'netPurch' => $netPurch,
             'netExp' => $netExp,
             'totExp' => $totExp,
         ];
-
+    
         return view('vendor.report.expense_report')->with($data);
     }
+    
 
     
     
@@ -148,27 +166,52 @@ class ReportController extends Controller
             'q' => $request->get('q', ''),
             'category' => $request->get('category', 'All Categories'),
             'limit' => $request->get('limit', 20),
-            'to' => $request->get('to', Carbon::now()->toDateString()),
-            'from' => $request->get('from', Carbon::now()->startOfWeek()->subWeek()->toDateString()),
+            'date_filter_type' => $request->get('date_filter_type', 'range'),
             'month' => $request->get('month'),
             'year' => $request->get('year'),
-            'date_filter_type' => $request->get('date_filter_type', 'range'),
+            'to' => $request->get('to'),
+            'from' => $request->get('from'),
             'business' => $request->get('business', [get_b()]), // Simplified to reuse businessId
         ];
-
-        // Store business ID once
+    
+        // Determine date range or period
+        $fromDate = null;
+        $toDate = null;
+        $titleDateRange = '';
+    
+        if ($search['date_filter_type'] === 'period' && $search['month'] && $search['year']) {
+            // Use month and year for filtering
+            $fromDate = Carbon::create($search['year'], $search['month'], 1)->startOfMonth();
+            $toDate = Carbon::create($search['year'], $search['month'], 1)->endOfMonth();
+            $search['from'] = null;
+            $search['to'] = null;
+            $titleDateRange = 'for ' . $fromDate->format('F Y');
+        } elseif ($search['date_filter_type'] === 'range' && $search['from'] && $search['to']) {
+            // Use from and to dates for filtering
+            $fromDate = Carbon::parse($search['from'])->startOfDay();
+            $toDate = Carbon::parse($search['to'])->endOfDay();
+            $search['month'] = null;
+            $search['year'] = null;
+            $titleDateRange = 'from ' . $fromDate->format('d M, Y') . ' to ' . $toDate->format('d M, Y');
+        } else {
+            // Default to the current week if neither is provided
+            $fromDate = Carbon::now()->startOfWeek()->subWeek()->startOfDay();
+            $toDate = Carbon::now()->endOfDay();
+            $titleDateRange = 'from ' . $fromDate->format('d M, Y') . ' to ' . $toDate->format('d M, Y');
+        }
+    
+        // Start the query for incomes (optional: eager load relationships if necessary)
         $businessId = get_b();
         $data['business'] = $businessId;
-
-        // Start the query for incomes (optional: eager load relationships if necessary)
-        $incomes = Business::find($businessId)->incomes();
         $data['businessa'] = Business::find($businessId);
-
+    
+        $incomes = Business::find($businessId)->incomes();
+    
         // Filter by category if specified and not 'All Categories'
         if ($search['category'] !== 'All Categories') {
             $incomes->where('income_category', $search['category']);
         }
-
+    
         // Filter by search query 'q'
         if (!empty($search['q'])) {
             $incomes->where(function ($query) use ($search) {
@@ -176,46 +219,28 @@ class ReportController extends Controller
                     ->orWhere('comment', 'like', '%' . $search['q'] . '%');
             });
         }
-
-        // Handle date filter type
-        if ($search['date_filter_type'] == 'period' && $search['month'] && $search['year']) {
-            // Filter by period (month and year)
-            $fromDate = Carbon::create($search['year'], $search['month'], 1)->startOfMonth();
-            $toDate = Carbon::create($search['year'], $search['month'], 1)->endOfMonth();
+    
+        // Apply date range filtering
+        if ($fromDate && $toDate) {
             $incomes->whereBetween('created_at', [$fromDate, $toDate]);
-        } else {
-            // Filter by range (from and to dates)
-            $fromDate = !empty($search['from']) ? Carbon::parse($search['from'])->startOfDay() : null;
-            $toDate = !empty($search['to']) ? Carbon::parse($search['to'])->endOfDay() : null;
-
-            if ($fromDate) {
-                $incomes->whereDate('created_at', '>=', $fromDate);
-            }
-            if ($toDate) {
-                $incomes->whereDate('created_at', '<=', $toDate);
-            }
         }
-
+    
         // Apply pagination and retrieve the filtered incomes
-        $data['value1'] = $this->net_income2(Carbon::now()) + $this->net_sales2(Carbon::now()) ;
-
+        $data['value1'] = $this->net_income2(Carbon::now()) + $this->net_sales2(Carbon::now());
         $data['currencyCode'] = CurrencyConverter::getCurrencyCode();
-
-        $data['netSales'] = CurrencyConverter::convert((\App\Business::find(get_b())->isServiceShop()) ? net_salesa(get_b()) : net_sales(get_b()) );
+        $data['netSales'] = CurrencyConverter::convert((\App\Business::find(get_b())->isServiceShop()) ? net_salesa(get_b()) : net_sales(get_b()));
         $data['netIncome'] = CurrencyConverter::convert(net_income(get_b()));
         $data['todIncome'] = CurrencyConverter::convert($data['value1']);
-
         $data['search'] = $search;
-        $data['title'] = 'All Income from ';
+        $data['title'] = 'All Income ' . $titleDateRange;
         $data['overall'] = $incomes->sum('amount');
-       
-        $data['incomes'] = $incomes->orderBy('created_at', 'asc') 
-        ->paginate($search['limit'])
-        ->appends($request->all());
-
+        $data['incomes'] = $incomes->orderBy('created_at', 'asc')
+            ->paginate($search['limit'])
+            ->appends($request->all());
+    
         return view('vendor.report.income_report')->with($data);
     }
-
+    
 
     /**
      * @param Request $request
