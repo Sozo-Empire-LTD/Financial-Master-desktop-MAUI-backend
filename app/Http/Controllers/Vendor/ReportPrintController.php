@@ -7,6 +7,8 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use App\Sales;
 use Carbon\Carbon;
+use App\Shift;
+use App\DefectsProduct;
 use App\Product;
 use App\Service;
 use App\TransactionType;
@@ -873,77 +875,264 @@ class ReportPrintController extends Controller
 
     public function printDailySalesReportPdf(Request $request)
     {
-        // Retrieve date passed from the route
-        $date = $request->get('date');
+         // Fetch the date from the request
+         $date = $request->input('date', date('Y-m-d'));
+         $data['date'] = $date;
+         $data['business'] = [get_b()];
+     
+         if ($request->has('business')) {
+             $data['business'] = $request->input('business');
+         }
+     
+         $title = 'Daily Sales For ' . Carbon::parse($date)->format('j F Y');
+         // Define time ranges
+         $businessId = get_b();
+         $timeRange = Shift::getTimeRanges($businessId);
+         
+         if ($timeRange) {
+             // Output: ['morning' => ['07:00:00', '14:00:00'], ...]
+             $timeRanges = $timeRange;
+            
+         } else {
+             // Default time ranges
+             $timeRanges = [
+                 'morning' => ['08:00:00', '14:00:00'],
+                 'afternoon' => ['14:00:00', '21:00:00'],
+                 'night' => ['21:00:00', '07:00:00'],
+             ];
+             
+         }
         
-        // Check if it's a Service Shop or Product Shop
-        if (\App\Business::find(get_b())->isServiceShop()) {
-            // For Service Shop
-            $servicesMorning = $request->get('servicesMorning', []); // Default to empty array if not set
-            $servicesAfternoon = $request->get('servicesAfternoon', []);
-            $servicesNight = $request->get('servicesNight', []);
-            $totalSoldMorning = $request->get('totalSoldMorning', 0); // Default to 0 if not set
-            $totalAmountMorning = $request->get('totalAmountMorning', 0); 
-            $totalSoldAfternoon = $request->get('totalSoldAfternoon', 0);
-            $totalAmountAfternoon = $request->get('totalAmountAfternoon', 0);
-            $totalSoldNight = $request->get('totalSoldNight', 0);
-            $totalAmountNight = $request->get('totalAmountNight', 0);
-        } else {
-            // For Product Shop
-            $productsMorning = $request->get('productsMorning', []); // Default to empty array if not set
-            $productsAfternoon = $request->get('productsAfternoon', []);
-            $productsNight = $request->get('productsNight', []);
-            $totalSoldMorning = $request->get('totalSoldMorning', 0); // Default to 0 if not set
-            $totalAmountMorning = $request->get('totalAmountMorning', 0); 
-            $totalSoldAfternoon = $request->get('totalSoldAfternoon', 0);
-            $totalAmountAfternoon = $request->get('totalAmountAfternoon', 0);
-            $totalSoldNight = $request->get('totalSoldNight', 0);
-            $totalAmountNight = $request->get('totalAmountNight', 0);
-        }
-    
-        // Retrieve time ranges
-        $timeRanges = [
-            'morning' => $request->get('morningTimeRange', ['07:00 AM', '02:00 PM']),
-            'afternoon' => $request->get('afternoonTimeRange', ['02:00 PM', '09:00 PM']),
-            'night' => $request->get('nightTimeRange', ['09:00 PM', '07:00 AM']),
-        ];
-    
-        // Prepare the data for the view
-        $data = [
-            'date' => $date,
-            'timeRanges' => $timeRanges,
-            'mainbusiness' => Business::find(get_b()),
-            'business' => Business::find(get_b()),
-            'title' => 'Daily Sales Report for ' . Carbon::createFromFormat('Y-m-d', $date)->format('d M, Y'),
-        ];
-    
-        // For Service Shop, merge service-related data
-        if (\App\Business::find(get_b())->isServiceShop()) {
-            $data = array_merge($data, [
-                'servicesMorning' => $servicesMorning,
-                'servicesAfternoon' => $servicesAfternoon,
-                'servicesNight' => $servicesNight,
-                'totalSoldMorning' => $totalSoldMorning,
-                'totalAmountMorning' => $totalAmountMorning,
-                'totalSoldAfternoon' => $totalSoldAfternoon,
-                'totalAmountAfternoon' => $totalAmountAfternoon,
-                'totalSoldNight' => $totalSoldNight,
-                'totalAmountNight' => $totalAmountNight,
-            ]);
-        } else {
-            // For Product Shop, merge product-related data
-            $data = array_merge($data, [
-                'productsMorning' => $productsMorning,
-                'productsAfternoon' => $productsAfternoon,
-                'productsNight' => $productsNight,
-                'totalSoldMorning' => $totalSoldMorning,
-                'totalAmountMorning' => $totalAmountMorning,
-                'totalSoldAfternoon' => $totalSoldAfternoon,
-                'totalAmountAfternoon' => $totalAmountAfternoon,
-                'totalSoldNight' => $totalSoldNight,
-                'totalAmountNight' => $totalAmountNight,
-            ]);
-        }
+        
+     
+         if(!(\App\Business::find(get_b())->isServiceShop())){
+ 
+         
+             // Retrieve sales for the specified date, eager load products to avoid N+1 issue
+             $sales = Sales::whereDate('created_at', $date)
+                 ->where('shop_id', get_b())
+                 ->where('status', "Paid")
+                 ->with('products')
+                 ->get();
+         
+             
+             
+         
+             // Filter sales based on time ranges using one-time Carbon parsing
+             $salesByTimeRange = function($sales, $startTime, $endTime) {
+                 return $sales->filter(function ($sale) use ($startTime, $endTime) {
+                     $saleTime = Carbon::parse($sale->created_at)->format('H:i:s');
+                     if ($startTime < $endTime) {
+                         return $saleTime >= $startTime && $saleTime < $endTime;
+                     } else {
+                         return $saleTime >= $startTime || $saleTime < $endTime;
+                     }
+                 });
+             };
+         
+             $salesMorning = $salesByTimeRange($sales, $timeRanges['morning'][0], $timeRanges['morning'][1]);
+             $salesAfternoon = $salesByTimeRange($sales, $timeRanges['afternoon'][0], $timeRanges['afternoon'][1]);
+             $salesNight = $salesByTimeRange($sales, $timeRanges['night'][0], $timeRanges['night'][1]);
+         
+             // Define function to get product details and calculate totals in one query
+             $getProductDetailsAndTotals = function ($sales, $startTime, $endTime) use ($date) {
+                 $productIds = $sales->flatMap(function ($sale) {
+                     return $sale->products->pluck('id');
+                 })->unique();
+             
+                 // Define a helper function to filter by time range
+                 $filterByTimeRange = function ($query) use ($startTime, $endTime) {
+                     if ($startTime < $endTime) {
+                         $query->whereTime('created_at', '>=', $startTime)
+                               ->whereTime('created_at', '<', $endTime);
+                     } else {
+                         $query->where(function ($q) use ($startTime, $endTime) {
+                             $q->whereTime('created_at', '>=', $startTime)
+                               ->orWhereTime('created_at', '<', $endTime);
+                         });
+                     }
+                 };
+             
+                 // Filtered sales data
+                 $salesData = SalesProduct::whereIn('product_id', $productIds)
+                     ->whereDate('created_at', $date)
+                     ->where($filterByTimeRange)
+                     ->selectRaw('product_id, COUNT(*) as sales_count, AVG(price) as avg_price, SUM(price) as sum_price')
+                     ->groupBy('product_id')
+                     ->get()->keyBy('product_id');
+             
+                 // Filtered purchases data
+                 $purchasesData = PurchaseProduct::whereIn('product_id', $productIds)
+                     ->whereDate('created_at', $date)
+                     ->where($filterByTimeRange)
+                     ->selectRaw('product_id, COUNT(*) as purchase_count')
+                     ->groupBy('product_id')
+                     ->get()->keyBy('product_id');
+             
+                 // Filtered defects data
+                 $defectsData = DefectsProduct::whereIn('product_id', $productIds)
+                     ->whereDate('created_at', $date)
+                     ->where($filterByTimeRange)
+                     ->selectRaw('product_id, COUNT(*) as defects_count')
+                     ->groupBy('product_id')
+                     ->get()->keyBy('product_id');
+             
+                 // Map product details
+                 $products = Product::whereIn('id', $productIds)->get()->map(function ($product) use ($salesData, $purchasesData, $defectsData) {
+                     $product->average_price = optional($salesData->get($product->id))->avg_price;
+                     $product->number_of_sales = optional($salesData->get($product->id))->sales_count ?? 0;
+                     $product->number_of_purchases = optional($purchasesData->get($product->id))->purchase_count ?? 0;
+                     $product->number_of_defects = optional($defectsData->get($product->id))->defects_count ?? 0;
+                     $product->num_sum_price = optional($salesData->get($product->id))->sum_price ?? 0;
+             
+                     return $product;
+                 });
+             
+                 // Calculate totals
+                 $totalSold = $products->sum('number_of_sales');
+                 $totalPurchased = $products->sum('number_of_purchases');
+                 $totalDefects = $products->sum('number_of_defects');
+                 $totalAmount = $products->sum('num_sum_price');
+             
+                 return [
+                     'products' => $products,
+                     'totalSold' => $totalSold,
+                     'totalPurchased' => $totalPurchased,
+                     'totalDefects' => $totalDefects,
+                     'totalAmount' => $totalAmount,
+                 ];
+             };
+             
+             // Call with time range
+             $morningData = $getProductDetailsAndTotals($salesMorning, $timeRanges['morning'][0], $timeRanges['morning'][1]);
+             $afternoonData = $getProductDetailsAndTotals($salesAfternoon, $timeRanges['afternoon'][0], $timeRanges['afternoon'][1]);
+             $nightData = $getProductDetailsAndTotals($salesNight, $timeRanges['night'][0], $timeRanges['night'][1]);
+             $mainbusiness = Business::find(get_b());
+         
+             // Get product details and totals for each time range
+             // $morningData = $getProductDetailsAndTotals($salesMorning);
+             // $afternoonData = $getProductDetailsAndTotals($salesAfternoon);
+             // $nightData = $getProductDetailsAndTotals($salesNight);
+         
+             // Prepare the data to be passed to the view
+             $data = [
+                 'salesMorning' => $salesMorning,
+                 'salesAfternoon' => $salesAfternoon,
+                 'salesNight' => $salesNight,
+                 'productsMorning' => $morningData['products'],
+                 'productsAfternoon' => $afternoonData['products'],
+                 'productsNight' => $nightData['products'],
+                 'totalSoldMorning' => $morningData['totalSold'],
+                 'totalPurchasedMorning' => $morningData['totalPurchased'],
+                 'totalDefectsMorning' => $morningData['totalDefects'],
+                 'totalAmountMorning' => $morningData['totalAmount'],
+ 
+                 'totalSoldAfternoon' => $afternoonData['totalSold'],
+                 'totalPurchasedAfternoon' => $afternoonData['totalPurchased'],
+                 'totalDefectsAfternoon' => $afternoonData['totalDefects'],
+                 'totalAmountAfternoon' => $afternoonData['totalAmount'],
+                 'mainbusiness' => $mainbusiness,
+ 
+                 'totalSoldNight' => $nightData['totalSold'],
+                 'totalPurchasedNight' => $nightData['totalPurchased'],
+                 'totalDefectsNight' => $nightData['totalDefects'],
+                 'totalAmountNight' => $nightData['totalAmount'],
+                 'date' => $date,
+                 'timeRanges' => $timeRanges,
+                 'title' => $title,
+             ];
+         }else {
+             // Retrieve sales for the specified date, eager load services to avoid N+1 issue
+             $sales = Sales::whereDate('created_at', $date)
+                 ->where('shop_id', get_b())
+                 ->where('status', "Paid")
+                 ->where('type', "SERVICE")
+                 ->with('services')
+                 ->get();
+         
+            
+             // Filter sales based on time ranges using one-time Carbon parsing
+             $salesByTimeRange = function($sales, $startTime, $endTime) {
+                 return $sales->filter(function ($sale) use ($startTime, $endTime) {
+                     $saleTime = Carbon::parse($sale->created_at)->format('H:i:s');
+                     if ($startTime < $endTime) {
+                         return $saleTime >= $startTime && $saleTime < $endTime;
+                     } else {
+                         return $saleTime >= $startTime || $saleTime < $endTime;
+                     }
+                 });
+             };
+         
+             $salesMorning = $salesByTimeRange($sales, $timeRanges['morning'][0], $timeRanges['morning'][1]);
+             $salesAfternoon = $salesByTimeRange($sales, $timeRanges['afternoon'][0], $timeRanges['afternoon'][1]);
+             $salesNight = $salesByTimeRange($sales, $timeRanges['night'][0], $timeRanges['night'][1]);
+         
+             // Define function to get service details and calculate totals in one query for each time range
+             $getProductDetailsAndTotals = function ($sales, $startTime, $endTime) use ($date) {
+                 $serviceIds = $sales->flatMap(function ($sale) {
+                     return $sale->services->pluck('id');
+                 })->unique();
+         
+                 // Filter SalesService data based on time range
+                 $salesData = SalesService::whereIn('service_id', $serviceIds)
+                     ->whereDate('created_at', $date)
+                     ->whereTime('created_at', '>=', $startTime)
+                     ->whereTime('created_at', '<', $endTime)
+                     ->whereHas('sale', function($query) {
+                         $query->where('status', 'Paid');
+                     })
+                     ->selectRaw('service_id, COUNT(*) as sales_count, AVG(price) as avg_price, SUM(price) as sum_price')
+                     ->groupBy('service_id')
+                     ->get()
+                     ->keyBy('service_id');
+         
+                 // Create service details with totals
+                 $services = Service::whereIn('id', $serviceIds)->get()->map(function ($service) use ($salesData) {
+                     $service->average_price = optional($salesData->get($service->id))->avg_price;
+                     $service->number_of_sales = optional($salesData->get($service->id))->sales_count ?? 0;
+                     $service->num_sum_price = optional($salesData->get($service->id))->sum_price ?? 0;
+         
+                     return $service;
+                 });
+         
+                 // Calculate totals
+                 $totalSold = $services->sum('number_of_sales');
+                 $totalAmount = $services->sum('num_sum_price');
+         
+                 return [
+                     'services' => $services,
+                     'totalSold' => $totalSold,
+                     'totalAmount' => $totalAmount,
+                 ];
+             };
+         
+             // Get service details and totals for each time range
+             $morningData = $getProductDetailsAndTotals($salesMorning, $timeRanges['morning'][0], $timeRanges['morning'][1]);
+             $afternoonData = $getProductDetailsAndTotals($salesAfternoon, $timeRanges['afternoon'][0], $timeRanges['afternoon'][1]);
+             $nightData = $getProductDetailsAndTotals($salesNight, $timeRanges['night'][0], $timeRanges['night'][1]);
+         
+             $mainbusiness = Business::find(get_b());
+             // Prepare the data to be passed to the view
+             $data = [
+                 'salesMorning' => $salesMorning,
+                 'salesAfternoon' => $salesAfternoon,
+                 'salesNight' => $salesNight,
+                 'servicesMorning' => $morningData['services'],
+                 'servicesAfternoon' => $afternoonData['services'],
+                 'servicesNight' => $nightData['services'],
+                 'totalSoldMorning' => $morningData['totalSold'],
+                 'totalAmountMorning' => $morningData['totalAmount'],
+         
+                 'totalSoldAfternoon' => $afternoonData['totalSold'],
+                 'totalAmountAfternoon' => $afternoonData['totalAmount'],
+                 'mainbusiness' => $mainbusiness,
+                 'totalSoldNight' => $nightData['totalSold'],
+                 'totalAmountNight' => $nightData['totalAmount'],
+                 'date' => $date,
+                 'title' => $title,
+                 'timeRanges' => $timeRanges,
+             ];
+         }
     
         // For PDF generation
         $pdf = Pdf::loadView('vendor.reportprints.dailysales_autoreport', $data);
