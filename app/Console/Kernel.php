@@ -42,67 +42,14 @@ class Kernel extends ConsoleKernel
 
         $schedule->command('promotions:delete-expired')->daily();
 
-       /*
-        * Job for Automatic Generation and Sending of Reports
-        */
-        // $schedule->call(function () {
-        //     $businesses = Business::all();
+    
 
-        //     foreach ($businesses as $business) {
-        //         try {
-        //             $businessReport = ScheduledReport::where('business_id', $business->id)->first();
-
-        //             // Skip businesses without a scheduled report
-        //             if (!$businessReport) {
-        //                 continue;
-        //             }
-
-        //             $interval = $businessReport->report_intervals ?? 'weekly';
-        //             $lastSentAt = $businessReport->last_sent_at;
-        //             $shouldDispatch = false;
-
-        //             if ($lastSentAt === null) {
-        //                 // No report sent yet, should dispatch
-        //                 $shouldDispatch = true;
-        //             } else {
-        //                 // Check if enough time has elapsed based on the interval
-        //                 $lastSent = Carbon::parse($lastSentAt);
-        //                 $now = Carbon::now();
-
-        //                 switch ($interval) {
-        //                     case 'daily':
-        //                         $shouldDispatch = $lastSent->lt($now->subDay());
-        //                         break;
-        //                     case 'weekly':
-        //                         $shouldDispatch = $lastSent->lt($now->subWeek());
-        //                         break;
-        //                     case 'monthly':
-        //                         $shouldDispatch = $lastSent->lt($now->subMonth());
-        //                         break;
-        //                     case 'quarterly':
-        //                         $shouldDispatch = $lastSent->lt($now->subQuarter());
-        //                         break;
-        //                     case 'semiannually':
-        //                         $shouldDispatch = $lastSent->lt($now->subMonths(6));
-        //                         break;
-        //                     case 'annually':
-        //                         $shouldDispatch = $lastSent->lt($now->subYear());
-        //                         break;
-        //                 }
-        //             }
-
-        //             // Dispatch the job if conditions are met
-        //             if ($shouldDispatch) {
-        //                 AutoSendReports::dispatch($business);
-        //             }
-        //         } catch (\Exception $e) {
-        //             // Log errors for debugging purposes
-        //             \Log::error('Error processing report for business ID: ' . $business->id . ' - ' . $e->getMessage());
-        //         }
-        //     }
-        // })->daily();
-
-        $schedule->job(new AutoSendReports())->daily()  ;
+        $schedule->job(new AutoSendReports())->daily()->onSuccess(function () {
+            \Log::info('AutoSendReports job completed successfully.');
+        })->onFailure(function () {
+            \Log::error('AutoSendReports job failed.');
+        });
+        
 
 
         
