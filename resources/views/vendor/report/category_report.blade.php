@@ -22,15 +22,25 @@
                                             @endforeach
                                         </div>
                                     </div>
-                        <div class="col-lg-12">
-                            <div class="text-lg-right">
-                                <button type="button" onclick="print()" title="Print category reports"
-                                    class="btn btn-light waves-effect mb-2">@lang('general.Print')</button>
+                                <div class="col-lg-12">
+                                    <div class="text-lg-right">
+                                    <a href="{{ route('print.category.report', [
+                                                    'from' => $search['from'],
+                                                    'to' => $search['to'],
+                                                    'type' =>  $search['type'],
+                                                    'category_type' =>  request('category_type', 'normal'),
+                                                    'business' => $business,
+                                                    'search'  => $search                                                  
+                                                       
+                                                ]) }}" 
+                                                class="btn  btn-primary">
+                                                    Print Report
+                                                </a>
+                                    </div>
+                                </div>
                             </div>
-                        </div>
-                    </div>
-                    <div id="layout" class="table-responsive">
-                        <table id="datatable-buttons" class="table md-5 table-striped dt-responsive nowrap">
+                            <div id="layout" class="table-responsive">
+                                <table id="datatable-buttons" class="table mb-5 table-striped dt-responsive nowrap">
                           
                             <thead>
                                 <tr class="ptexthead">
@@ -61,10 +71,16 @@
                                         $total += $category->total_amount;
                                     @endphp
                                 @endforeach
+                               
                                 <tr>
                                     <th></th>
-                                    <th>@lang('general.Total')</th>
+                                    <th>@lang('general.Page Total')</th>
                                     <th class="text-right">{{ App\Helpers\CurrencyConverter::convert($total) }}</th>
+                                </tr>
+                                <tr>
+                                    <th></th>
+                                    <th>@lang('general.Overall Total')</th>
+                                    <th class="text-right">{{ App\Helpers\CurrencyConverter::convert( $overall_total_amount) }}</th>
                                 </tr>
                             </tbody>
                         </table>
