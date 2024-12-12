@@ -37,14 +37,14 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
 
-        $schedule->job(new CheckBusinessReports())->everySecond();
+        $schedule->job(new CheckBusinessReports())->everySecond()->withoutOverlapping();
         // $schedule->job(new SendVerification())->daily();
 
-        $schedule->command('promotions:delete-expired')->daily();
+        $schedule->command('promotions:delete-expired')->daily()->withoutOverlapping();
 
     
 
-        $schedule->job(new AutoSendReports())->daily()->onSuccess(function () {
+        $schedule->job(new AutoSendReports())->daily()->withoutOverlapping()->onSuccess(function () {
             \Log::info('AutoSendReports job completed successfully.');
         })->onFailure(function () {
             \Log::error('AutoSendReports job failed.');
@@ -54,7 +54,7 @@ class Kernel extends ConsoleKernel
 
         
 
-        $schedule->job(new SuspendUnverifiedUser())->everyMinute();
+        // $schedule->job(new SuspendUnverifiedUser())->everyMinute();
 
         /*
          * Run Expire products and Product Finish Job
@@ -127,7 +127,7 @@ class Kernel extends ConsoleKernel
                     }
                 }
             }
-        })->everyFourHours();
+        })->everyFourHours()->withoutOverlapping();
 
         \Log::debug('schedule run');
     }

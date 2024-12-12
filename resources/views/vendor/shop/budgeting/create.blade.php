@@ -398,6 +398,8 @@
                 formData.append("_token", $('input[name="_token"]').val());
                 formData.append("cart", JSON.stringify(cart));
 
+                
+
                 $.ajax({
                     type: "POST",
                     url: "{{ route('user.shop.budgeting.store') }}",
@@ -406,17 +408,29 @@
                     contentType: false,
                     success: function (response) {
                         if (response.redirect_url) {
+                            // Redirect to the success page
                             window.location.href = response.redirect_url;
+                        } else if (response.error) {
+                            // Handle validation errors
+                            alert(response.error);
+                        } else {
+                            // Default fallback if neither redirect nor error is provided
+                            alert("Unexpected response. Please try again.");
                         }
-                        preparePrintContent(cart);
-                        printReceipt();
                     },
                     error: function (e) {
-                        console.log(e);
-                        alert("An error occurred while saving the incomes. Please try again.");
+                        if (e.status === 422) {
+                            // Validation errors
+                            let errors = e.responseJSON.errors || [e.responseJSON.error];
+                            alert("Error: " + errors.join("\n"));
+                        } else {
+                            // Other errors
+                            alert("An unexpected error occurred. Please try again.");
+                        }
                     },
                 });
             });
+
 
             // Remove item event
             $(document).on("click", ".delete-item", function () {

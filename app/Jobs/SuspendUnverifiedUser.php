@@ -40,7 +40,7 @@ class SuspendUnverifiedUser implements ShouldQueue
             $diff = $today->diffInDays($specificDate);
             if ($diff >= 3) {
                 $user = \DB::table('users')->where('id', $user->id)->first();
-                $user->status = 'unconfirmed';
+                $user->status = 'suspended';
                 \DB::table('users')->where('id', $user->id)->update(['status' => $user->status]);
             }
         }
