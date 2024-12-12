@@ -450,6 +450,7 @@ Route::group(['middleware' => [
     Route::get('/print-range_stock-report', [ReportPrintController::class, 'printRangeStockReportPdf'])->name('print.range_stock.report');
     Route::get('/print-stock-report', [ReportPrintController::class, 'printStockReportPdf'])->name('print.stock.report');
     Route::get('/print-daily_sales-report', [ReportPrintController::class, 'printDailySalesReportPdf'])->name('print.daily_sales.report');
+    Route::get('/print-category-report', [ReportPrintController::class, 'printCategoryReportPdf'])->name('print.category.report');
     // End of Middleware
 
 });
