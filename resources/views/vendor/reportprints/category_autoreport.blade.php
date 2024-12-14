@@ -92,7 +92,7 @@
                 
                 <tr>
                     <th></th>
-                    <th>@lang('general.Page Total')</th>
+                    <th>@lang('general.Total')</th>
                     <th class="text-right">{{ App\Helpers\CurrencyConverter::convert($total) }}</th>
                 </tr>
                

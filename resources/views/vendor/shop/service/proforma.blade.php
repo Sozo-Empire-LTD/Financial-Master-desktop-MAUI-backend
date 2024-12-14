@@ -152,7 +152,7 @@
     <!-- Update Invoice Header Button -->
     <button class="btn btn-warning" data-toggle="modal" data-target="#updateInvoiceHeaderModal">Update Invoice Header</button>
 
-    <button class="btn btn-danger" type="button" onclick="goBackAndRefresh()">Cancel</button>
+    <button class="btn btn-success" type="button" onclick="goBackAndRefresh()">Done</button>
 
 </div>
 

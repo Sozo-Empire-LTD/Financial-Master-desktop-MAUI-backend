@@ -106,7 +106,7 @@ class SalesController extends Controller
         $data['search'] = $search;
         $data['title'] = ucwords(__('general.All Sales from ')) . Carbon::make($search['from'])->format('d M, Y')
             . ' to ' . Carbon::make($search['to'])->format('d M, Y');
-        $data['sales'] = $sales->orderBy('sales.updated_at', 'DESC')->paginate($search['limit']);
+        $data['sales'] = $sales->orderBy('sales.created_at', 'DESC')->paginate($search['limit']);
 
         return view('vendor.shop.sales.index')->with($data);
     }

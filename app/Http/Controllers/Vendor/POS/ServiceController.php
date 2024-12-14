@@ -110,54 +110,47 @@ class ServiceController extends Controller
         // Initialize search parameters
         $search = [
             'q' => $request->get('q', null),
-            'limit' => $request->get('limit', Session::get('per_page', 20)),
-            'to' => $request->get('to') ? Carbon::make($request->get('to'))->endOfDay()->format('Y-m-d') : Carbon::now()->endOfDay()->format('Y-m-d'),
-            'from' => $request->get('from') ? Carbon::make($request->get('from'))->startOfDay()->format('Y-m-d') : Carbon::now()->subWeek()->startOfDay()->format('Y-m-d'),
+            'limit' => is_numeric($request->get('limit')) && $request->get('limit') > 0 && $request->get('limit') <= 100
+                ? $request->get('limit')
+                : Session::get('per_page', 20),
+            'to' => $request->get('to') ? Carbon::make($request->get('to'))->endOfDay() : Carbon::now()->endOfDay(),
+            'from' => $request->get('from') ? Carbon::make($request->get('from'))->startOfDay() : Carbon::now()->subWeek()->startOfDay(),
         ];
     
         // Start building the query
         $salesQuery = $business->sales()->where('type', "SERVICE")->where('status', "Paid");
     
-        // Condition for Searching by query string (client name, amount, service name, agent name)
+        // Condition for searching by query string
         if ($search['q']) {
             $salesQuery->where(function ($query) use ($search) {
                 $columns = ['client_name', 'amount'];
-    
                 foreach ($columns as $column) {
                     $query->orWhere($column, 'LIKE', '%' . $search['q'] . '%');
                 }
-    
                 $query->orWhereHas('services', function ($q) use ($search) {
                     $q->where('name', 'LIKE', '%' . $search['q'] . '%');
                 });
-    
                 $query->orWhereHas('user', function ($q) use ($search) {
-                    $nameParts = explode(' ', $search['q']);
-                    $firstName = $nameParts[0];
-                    $lastName = $nameParts[1] ?? '';
-    
-                    $q->where('first_name', 'LIKE', '%' . $firstName . '%');
-    
-                    if ($lastName) {
-                        $q->where('last_name', 'LIKE', '%' . $lastName . '%');
-                    }
+                    $q->where('first_name', 'LIKE', '%' . $search['q'] . '%')
+                      ->orWhere('last_name', 'LIKE', '%' . $search['q'] . '%');
                 });
             });
         }
     
         // Date range filtering
-        $salesQuery->whereBetween('sales.updated_at', [$search['from'], $search['to']]);
+        $salesQuery->whereBetween('created_at', [$search['from'], $search['to']]);
     
         // Filter by agent if provided
         if ($request->filled('agent_name')) {
-            $salesQuery->where('agent_id', $request->input('agent_name'));
+            $agentId = User::where('name', 'LIKE', '%' . $request->input('agent_name') . '%')->value('id');
+            $salesQuery->where('agent_id', $agentId);
         }
     
         // Save limit to session
         Session::put('per_page', $search['limit']);
     
-        // Fetch the sales with ordering and pagination
-        $sales = $salesQuery->orderBy('sales.updated_at', 'DESC')->paginate($search['limit']);
+        // Fetch the sales
+        $sales = $salesQuery->with(['services', 'user'])->orderBy('updated_at', 'DESC')->paginate($search['limit']);
     
         // Fetch distinct sales agents
         $salesAgents = $business->sales()
@@ -168,17 +161,17 @@ class ServiceController extends Controller
             ->get();
     
         // Check onboarding status for purchase
-        $onboard = \DB::table('onboarding')->where('business_id', get_b())->where('type', 'service')->first();
+        $onboard = \DB::table('onboarding')->where('business_id', $businessId)->where('type', 'service')->first();
         $data['onboardStatus'] = $onboard ? $onboard->dontShow : 0;
     
         // Prepare data for view
         $data['agents'] = $salesAgents;
-        $data['setfrom'] = $request->get('from');
-        $data['setto'] = $request->get('to');
+        $data['setfrom'] = $search['from']->format('Y-m-d');
+        $data['setto'] = $search['to']->format('Y-m-d');
         $data['search'] = $search;
         $data['pendz'] = false;
-        $data['title'] = ucwords(__('general.All Services from ')) . Carbon::make($search['from'])->format('d M, Y')
-            . ' to ' . Carbon::make($search['to'])->format('d M, Y');
+        $data['title'] = ucwords(__('general.All Services from ')) . $search['from']->format('d M, Y')
+            . ' to ' . $search['to']->format('d M, Y');
         $data['onbtitle'] = "Service Orders";
         $data['sales'] = $sales;
     
@@ -190,164 +183,151 @@ class ServiceController extends Controller
     {
         $businessId = get_b();
         $business = Business::find($businessId);
-
+    
         // Initialize search parameters
         $search = [
             'q' => $request->get('q', null),
-            'limit' => $request->get('limit', Session::get('per_page', 20)),
-            'to' => $request->get('to') ? Carbon::make($request->get('to'))->endOfDay()->format('Y-m-d') : Carbon::now()->endOfDay()->format('Y-m-d'),
-            'from' => $request->get('from') ? Carbon::make($request->get('from'))->startOfDay()->format('Y-m-d') : Carbon::now()->subWeek()->startOfDay()->format('Y-m-d'),
+            'limit' => is_numeric($request->get('limit')) && $request->get('limit') > 0 && $request->get('limit') <= 100
+                ? $request->get('limit')
+                : Session::get('per_page', 20),
+            'to' => $request->get('to') ? Carbon::make($request->get('to'))->endOfDay() : Carbon::now()->endOfDay(),
+            'from' => $request->get('from') ? Carbon::make($request->get('from'))->startOfDay() : Carbon::now()->subWeek()->startOfDay(),
         ];
-        // Fetch sales query builder
-        $sales = $business->sales()->where('type', 'SERVICE')->where('status', 'Awaiting Approval');
-
+    
+        // Start building the query
+        $salesQuery = $business->sales()->where('type', "SERVICE")->where('status', "Awaiting Approval");
+    
+        // Condition for searching by query string
+        if ($search['q']) {
+            $salesQuery->where(function ($query) use ($search) {
+                $columns = ['client_name', 'amount'];
+                foreach ($columns as $column) {
+                    $query->orWhere($column, 'LIKE', '%' . $search['q'] . '%');
+                }
+                $query->orWhereHas('services', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', '%' . $search['q'] . '%');
+                });
+                $query->orWhereHas('user', function ($q) use ($search) {
+                    $q->where('first_name', 'LIKE', '%' . $search['q'] . '%')
+                      ->orWhere('last_name', 'LIKE', '%' . $search['q'] . '%');
+                });
+            });
+        }
+    
+        // Date range filtering
+        $salesQuery->whereBetween('created_at', [$search['from'], $search['to']]);
+    
+        // Filter by agent if provided
+        if ($request->filled('agent_name')) {
+            $agentId = User::where('name', 'LIKE', '%' . $request->input('agent_name') . '%')->value('id');
+            $salesQuery->where('agent_id', $agentId);
+        }
+    
+        // Save limit to session
+        Session::put('per_page', $search['limit']);
+    
+        // Fetch the sales
+        $sales = $salesQuery->with(['services', 'user'])->orderBy('updated_at', 'DESC')->paginate($search['limit']);
+    
         // Fetch distinct sales agents
         $salesAgents = $business->sales()
-            ->where('type', 'SERVICE')
+            ->where('type', "SERVICE")
             ->join('users', 'sales.agent_id', '=', 'users.id')
             ->select('users.*')
             ->distinct()
             ->get();
-
-        // Condition for Searching
-        if ($search['q']) {
-            \Log::debug('Search Query: ' . $search['q']); // Debugging the search term
-            
-            $sales = $sales->with('services')->where(function ($query) use ($search) {
-                $columns = ['client_name', 'amount'];
-        
-                foreach ($columns as $column) {
-                    $query->orWhere($column, 'LIKE', '%' . $search['q'] . '%');
-                }
-        
-                $query->orWhereHas('services', function ($q) use ($search) {
-                    $q->where('name', 'LIKE', '%' . $search['q'] . '%');
-                });
-        
-                $query->orWhereHas('user', function ($q) use ($search) {
-                    $nameParts = explode(' ', $search['q']);
-                    $firstName = $nameParts[0];
-                    $lastName = $nameParts[1] ?? '';
-        
-                    $q->where('first_name', 'LIKE', '%' . $firstName . '%');
-        
-                    if ($lastName) {
-                        $q->where('last_name', 'LIKE', '%' . $lastName . '%');
-                    }
-                });
-            });
-        }
-        
-
-        // Date range filtering with table-specific column names to avoid ambiguity
-        $sales = $sales->whereBetween('sales.updated_at', [$search['from'], $search['to']]);
-
-        // Filter by agent if provided
-        if ($request->filled('agent_name')) {
-            $sales = $sales->where('agent_id', $request->input('agent_name'));
-        }
-
-        // Save limit to session
-        Session::put('per_page', $search['limit']);
-
+    
         // Check onboarding status for purchase
-        $onboard = \DB::table('onboarding')->where('business_id', get_b())->where('type', 'service')->first();
+        $onboard = \DB::table('onboarding')->where('business_id', $businessId)->where('type', 'service')->first();
         $data['onboardStatus'] = $onboard ? $onboard->dontShow : 0;
-
+    
         // Prepare data for view
         $data['agents'] = $salesAgents;
-        $data['setfrom'] = $request->get('from');
-        $data['setto'] = $request->get('to');
-        $data['pendz'] = true;
+        $data['setfrom'] = $search['from']->format('Y-m-d');
+        $data['setto'] = $search['to']->format('Y-m-d');
         $data['search'] = $search;
-        $data['title'] = ucwords(__('general.All Pending Services from ')) . Carbon::make($search['from'])->format('d M, Y')
-            . ' to ' . Carbon::make($search['to'])->format('d M, Y');
-        $data['onbtitle'] = "Pending Orders";
-        $data['sales'] = $sales->orderBy('sales.updated_at', 'DESC')->paginate($search['limit']);
-
+        $data['pendz'] = false;
+        $data['title'] = ucwords(__('general.All Services from ')) . $search['from']->format('d M, Y')
+            . ' to ' . $search['to']->format('d M, Y');
+        $data['onbtitle'] = "Service Orders";
+        $data['sales'] = $sales;
+    
         return view('vendor.shop.service.salespend')->with($data);
-
-
     }
+    
 
     public function failedServiceSales(Request $request)
     {
         $businessId = get_b();
         $business = Business::find($businessId);
-
+    
         // Initialize search parameters
         $search = [
             'q' => $request->get('q', null),
-            'limit' => $request->get('limit', Session::get('per_page', 20)),
-            'to' => $request->get('to') ? Carbon::make($request->get('to'))->endOfDay()->format('Y-m-d') : Carbon::now()->endOfDay()->format('Y-m-d'),
-            'from' => $request->get('from') ? Carbon::make($request->get('from'))->startOfDay()->format('Y-m-d') : Carbon::now()->subWeek()->startOfDay()->format('Y-m-d'),
+            'limit' => is_numeric($request->get('limit')) && $request->get('limit') > 0 && $request->get('limit') <= 100
+                ? $request->get('limit')
+                : Session::get('per_page', 20),
+            'to' => $request->get('to') ? Carbon::make($request->get('to'))->endOfDay() : Carbon::now()->endOfDay(),
+            'from' => $request->get('from') ? Carbon::make($request->get('from'))->startOfDay() : Carbon::now()->subWeek()->startOfDay(),
         ];
-
-        // Fetch sales query builder
-        $sales = $business->sales()->where('type', 'SERVICE')->where('status', 'Payment failed');
-
+    
+        // Start building the query
+        $salesQuery = $business->sales()->where('type', "SERVICE")->where('status', "Payment failed");
+    
+        // Condition for searching by query string
+        if ($search['q']) {
+            $salesQuery->where(function ($query) use ($search) {
+                $columns = ['client_name', 'amount'];
+                foreach ($columns as $column) {
+                    $query->orWhere($column, 'LIKE', '%' . $search['q'] . '%');
+                }
+                $query->orWhereHas('services', function ($q) use ($search) {
+                    $q->where('name', 'LIKE', '%' . $search['q'] . '%');
+                });
+                $query->orWhereHas('user', function ($q) use ($search) {
+                    $q->where('first_name', 'LIKE', '%' . $search['q'] . '%')
+                      ->orWhere('last_name', 'LIKE', '%' . $search['q'] . '%');
+                });
+            });
+        }
+    
+        // Date range filtering
+        $salesQuery->whereBetween('created_at', [$search['from'], $search['to']]);
+    
+        // Filter by agent if provided
+        if ($request->filled('agent_name')) {
+            $agentId = User::where('name', 'LIKE', '%' . $request->input('agent_name') . '%')->value('id');
+            $salesQuery->where('agent_id', $agentId);
+        }
+    
+        // Save limit to session
+        Session::put('per_page', $search['limit']);
+    
+        // Fetch the sales
+        $sales = $salesQuery->with(['services', 'user'])->orderBy('updated_at', 'DESC')->paginate($search['limit']);
+    
         // Fetch distinct sales agents
         $salesAgents = $business->sales()
-            ->where('type', 'SERVICE')
+            ->where('type', "SERVICE")
             ->join('users', 'sales.agent_id', '=', 'users.id')
             ->select('users.*')
             ->distinct()
             ->get();
-
-        // Condition for Searching
-        if ($search['q']) {
-            $sales = $sales->with('services')->where(function ($query) use ($search) {
-                $columns = ['client_name', 'amount'];
-
-                foreach ($columns as $column) {
-                    $query->orWhere($column, 'LIKE', '%' . $search['q'] . '%');
-                }
-
-                $query->orWhereHas('services', function ($q) use ($search) {
-                    $q->where('name', 'LIKE', '%' . $search['q'] . '%');
-                });
-
-                $query->orWhereHas('user', function ($q) use ($search) {
-                    $nameParts = explode(' ', $search['q']);
-                    $firstName = $nameParts[0];
-                    $lastName = $nameParts[1] ?? '';
-
-                    $q->where('first_name', 'LIKE', '%' . $firstName . '%');
-
-                    if ($lastName) {
-                        $q->where('last_name', 'LIKE', '%' . $lastName . '%');
-                    }
-                });
-            });
-        }
-
-        // Date range filtering with table-specific column names to avoid ambiguity
-        $sales = $sales->whereBetween('sales.updated_at', [$search['from'], $search['to']]);
-
-        // Filter by agent if provided
-        if ($request->filled('agent_name')) {
-            $sales = $sales->where('agent_id', $request->input('agent_name'));
-        }
-
-        // Save limit to session
-        Session::put('per_page', $search['limit']);
-
-       
-
-        $onboard = \DB::table('onboarding')->where('business_id', get_b())->where('type', 'service')->first();
+    
+        // Check onboarding status for purchase
+        $onboard = \DB::table('onboarding')->where('business_id', $businessId)->where('type', 'service')->first();
         $data['onboardStatus'] = $onboard ? $onboard->dontShow : 0;
-
-
+    
         // Prepare data for view
         $data['agents'] = $salesAgents;
-        $data['setfrom'] = $request->get('from');
-        $data['setto'] = $request->get('to');
-        $data['pendz'] = true;
+        $data['setfrom'] = $search['from']->format('Y-m-d');
+        $data['setto'] = $search['to']->format('Y-m-d');
         $data['search'] = $search;
-        $data['title'] = ucwords(__('general.All Failed Services from ')) . Carbon::make($search['from'])->format('d M, Y')
-            . ' to ' . Carbon::make($search['to'])->format('d M, Y');
-        $data['onbtitle'] = "Failed Orders";
-        $data['sales'] = $sales->orderBy('sales.updated_at', 'DESC')->paginate($search['limit']);
+        $data['pendz'] = false;
+        $data['title'] = ucwords(__('general.All Services from ')) . $search['from']->format('d M, Y')
+            . ' to ' . $search['to']->format('d M, Y');
+        $data['onbtitle'] = "Service Orders";
+        $data['sales'] = $sales;
 
         return view('vendor.shop.service.salesfail')->with($data);
 

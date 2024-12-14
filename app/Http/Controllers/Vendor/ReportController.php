@@ -777,30 +777,47 @@ class ReportController extends Controller
             $startOfLastYear = now()->subYear()->startOfYear(); // Start of last year
             $endOfLastYear = now()->subYear()->endOfYear(); // End of last year
 
-            // Get the total income for last year
-            $data['incomesLastYear'] = $business->incomes()
+            // Calculate the total incomes for last year
+                $data['incomesLastYear'] = $business->budgeting()
                 ->whereBetween('created_at', [$startOfLastYear, $endOfLastYear])
-                ->sum('amount');
+                ->where('budget_type', 'Income') // Filter for income budgets
+                ->with(['category.incomes' => function ($query) use ($startOfLastYear, $endOfLastYear) {
+                    $query->whereBetween('created_at', [$startOfLastYear, $endOfLastYear]);
+                }])
+                ->get()
+                ->sum(function ($budgeting) {
+                    return $budgeting->category->incomes->sum('amount');
+                });
 
-            $data['expensesLastYear'] = $business->expenses()
+            // Calculate the total expenses for last year
+            $data['expensesLastYear'] = $business->budgeting()
                 ->whereBetween('created_at', [$startOfLastYear, $endOfLastYear])
-                ->sum('amount');
-    
+                ->where('budget_type', 'Expense') // Filter for expense budgets
+                ->with(['category.expenses' => function ($query) use ($startOfLastYear, $endOfLastYear) {
+                    $query->whereBetween('created_at', [$startOfLastYear, $endOfLastYear]);
+                }])
+                ->get()
+                ->sum(function ($budgeting) {
+                    return $budgeting->category->expenses->sum('amount');
+                });
+
+            // Calculate carryover
+            $data['carryover'] = $data['incomesLastYear'] - $data['expensesLastYear'];
         
-      // Fetch and process products
-      $data['budgetIncomeSections'] = BudgetSection::where('business_id', get_b())
-         ->where('type', 'income')
-        ->with(['budgetings' => function ($query) {
-            $query->with(['budgetGroup', 'category']);
-        }])
-        ->get();
+            // Fetch and process products
+            $data['budgetIncomeSections'] = BudgetSection::where('business_id', get_b())
+                ->where('type', 'income')
+                ->with(['budgetings' => function ($query) {
+                    $query->with(['budgetGroup', 'category']);
+                }])
+                ->get();
 
-     $data['budgetExpenseSections'] = BudgetSection::where('business_id', get_b())
-        ->where('type', 'expense')
-        ->with(['budgetings' => function ($query) {
-            $query->with(['budgetGroup', 'category']);
-        }])
-        ->get();
+            $data['budgetExpenseSections'] = BudgetSection::where('business_id', get_b())
+                ->where('type', 'expense')
+                ->with(['budgetings' => function ($query) {
+                    $query->with(['budgetGroup', 'category']);
+                }])
+                ->get();
 
 
 
