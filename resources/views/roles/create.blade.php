@@ -26,7 +26,7 @@
                     @elseif (\App\Business::find(get_b())->isOrg())
                         @php
                             // Define an array of permission IDs you want to include
-                            $selectedPermissionIds = [4, 6, 7, 8, 9, 12]; // Replace with your desired IDs
+                            $selectedPermissionIds = [1, 4, 6, 7, 8, 9, 12]; // Replace with your desired IDs
                         @endphp
 
                         @foreach(\App\Permission::whereIn('permission_group_id', $selectedPermissionIds)->get() as $perm)

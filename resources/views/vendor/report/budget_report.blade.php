@@ -53,8 +53,8 @@
                                     <tbody>
                                     <tr>
                                         <td></td>
-                                        <td>Carried Over</td>
-                                        <td colspan="7">{{ $expensesLastYear}}</td>
+                                        <td><b>Carried Over</b></td>
+                                        <td colspan="7">{{ $carryover}}</td>
                                     </tr>
 
                                     @if($budgetExpenseSections && $budgetExpenseSections->isNotEmpty())
@@ -206,11 +206,7 @@
                              
                                     </thead>
                                     <tbody>
-                                    <tr>
-                                        <td></td>
-                                        <td>Carried Over</td>
-                                        <td colspan="7">{{ $incomesLastYear}}</td>
-                                    </tr>
+                                   
 
                                     @if($budgetIncomeSections && $budgetIncomeSections->isNotEmpty())
                                         @php

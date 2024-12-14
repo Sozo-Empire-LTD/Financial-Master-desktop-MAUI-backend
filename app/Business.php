@@ -134,6 +134,10 @@ class Business extends Model
     {
         return $this->hasMany(BudgetSection::class, 'business_id');
     }
+    public function budgeting()
+    {
+        return $this->hasMany(Budgeting::class, 'business_id');
+    }
 
     public function i_budgetSections()
     {

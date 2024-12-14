@@ -103,5 +103,10 @@ class Category extends Model
         return $this->hasMany(Category::class, 'category_id', 'id');
     }
 
+    public function supCategories()
+    {
+        return $this->belongsTo(Category::class, 'category_id', 'id');
+    }
+    
     
 }

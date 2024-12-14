@@ -71,15 +71,20 @@
 
                                 <div class="form-group m-1 ">
 
-                                    <select class="selectpicker form-control show-tick border border-4 rounded"
-                                        data-style="btn-white text-dark" data-live-search="true"
-                                        data-live-search-placeholder="Search" name="category" id="example-select">
-                                        <option selected>All Categories</option>
-                                        @foreach (\App\Business::find(get_b())->x_categories as $expenseCat)
-                                            <option {{ $search['category'] == $expenseCat->id ? 'selected' : '' }}
-                                                value="{{ $expenseCat->id }}">{{ $expenseCat->name }}</option>
-                                        @endforeach
-                                    </select>
+                                <select class="selectpicker form-control show-tick border border-4 rounded"
+                                        data-style="btn-white text-dark" 
+                                        data-live-search="true"
+                                        data-live-search-placeholder="Search" 
+                                        name="category" 
+                                        id="example-select">
+                                    <option value="0" {{ $search['category'] == 0 ? 'selected' : '' }}>All Categories</option>
+                                    @foreach (\App\Business::find(get_b())->x_categories as $expenseCat)
+                                        <option value="{{ $expenseCat->id }}" {{ $search['category'] == $expenseCat->id ? 'selected' : '' }}>
+                                            {{ $expenseCat->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+
                                 </div>
                                 <div class="col-md-3">
                                     <input type="text" name="q" value="{{ $search['q'] }}"

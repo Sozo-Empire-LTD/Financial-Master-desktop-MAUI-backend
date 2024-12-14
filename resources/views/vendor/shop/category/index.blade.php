@@ -92,6 +92,7 @@
                                 <tr>
                                     <th>SN</th>
                                     <th>@lang('general.Category Name')</th>
+                                    <th>@lang('general.Parent Category')</th>
                                     <th>@lang('general.Category Type')</th>
                                     {{-- @if (!request('type'))
                                         <th>@lang('general.Categories')</th>
@@ -109,6 +110,9 @@
                                         </td>
                                         <td><a href="{{ route('user.shop.categories.edit', $category->slug) }}"
                                                 class="text-body font-weight-bold">{{ $category->name }}</a> </td>
+                                            <td>
+                                            {{ $category->supCategories->name ?? 'None' }}
+                                        </td>
                                         {{-- @if (!request('type'))
                                             <td>
                                                 @foreach ($category->products()->paginate(4) as $product)
@@ -126,6 +130,8 @@
                                                 Normal Category
                                             @endif
                                         </td>
+                                      
+
                                         <td>
                                             {{ $category->description }}
                                         </td>
