@@ -32,57 +32,52 @@ class IncomeController extends Controller
     public function index(Request $request)
     {
         $search = [
-            'q' => null,
-            'limit' => 20,
-            'category' => 0,
-            'to' => Carbon::now(),
-            'from' => Carbon::now()->subWeek(),
+            'q' => $request->get('q', null),
+            'limit' => $request->get('limit', 20),
+            'category' => $request->get('category'),
+            'to' => $request->get('to', Carbon::now()->toDateString()),
+            'from' => $request->get('from', Carbon::now()->subWeek()->toDateString()),
         ];
+    
         $incomes = Income::where('business_id', get_b());
-
-
-        if ($request->get('category')) {
-            $search['category'] = $request->get('category') ?? 0;
+    
+        // Apply filters
+        if ($search['category']) {
             $incomes = $incomes->where('income_category', $search['category']);
         }
-        
-        if ($request->get('from')) {
-            $search['from'] = $request->get('from');
-            $incomes = $incomes->where('created_at', '>=', Carbon::make($search['from']));
+    
+        if (!empty($search['from'])) {
+            $incomes = $incomes->where('created_at', '>=', Carbon::make($search['from'])->startOfDay());
         }
-        
-        if ($request->get('to')) {
-            $search['to'] = $request->get('to');
-            $incomes = $incomes->where('created_at', '<=', Carbon::make($search['to']));
+    
+        if (!empty($search['to'])) {
+            $incomes = $incomes->where('created_at', '<=', Carbon::make($search['to'])->endOfDay());
         }
-        
-        if ($request->get('q')) {
-            $search['q'] = $request->get('q');
+    
+        if (!empty($search['q'])) {
             $incomes = $incomes->where(function ($query) use ($search) {
-                $query->where('income.title', 'like', '%' . $search['q'] . '%')
-                      ->orWhere('income.comment', 'like', '%' . $search['q'] . '%');
+                $query->where('title', 'like', '%' . $search['q'] . '%')
+                      ->orWhere('comment', 'like', '%' . $search['q'] . '%');
             });
         }
-        
-        if ($request->get('limit')) {
-            $search['limit'] = $request->get('limit');
-        }
-        
-        $incomes = $incomes->orderBy('id', 'DESC')->get();
-
-        // check onboarding status for income
-        $onboard = \DB::table('onboarding')->where('business_id', get_b())->where('type', 'income')->first();
-        if ($onboard != []) {
-            $data['onboardStatus'] = $onboard->dontShow;
-        } else {
-            $data['onboardStatus'] = 0;
-        }
+    
+        // Order and paginate
+        $incomes = $incomes->orderBy('id', 'DESC')->paginate($search['limit'])->appends($request->all());
+    
+        // Check onboarding status for income
+        $onboard = \DB::table('onboarding')
+            ->where('business_id', get_b())
+            ->where('type', 'income')
+            ->first();
+    
+        $data['onboardStatus'] = $onboard ? $onboard->dontShow : 0;
         $data['search'] = $search;
         $data['title'] = 'All Income';
-        $data['incomes'] = $incomes->paginate($search['limit']);
-
+        $data['incomes'] = $incomes;
+    
         return view('vendor.income.index')->with($data);
     }
+    
 
     public function store(Request $request)
     {

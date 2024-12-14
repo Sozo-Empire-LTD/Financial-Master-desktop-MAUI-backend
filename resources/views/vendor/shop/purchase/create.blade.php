@@ -306,15 +306,13 @@
                 total += (item.quantity * item.cost_price);
             }
 
-            $('#purchase_body').html(html);
-            $('#purchase_total').val(total);
-            $('#dataV').val(sessionStorage.getItem('purchase'));
+       
 
-            if ($('#purchase_body') === null) {} else {
+            if ($('#purchase_body').length) {
                 $('#purchase_body').html(html);
                 $('#purchase_total').val(total);
                 $('#dataV').val(sessionStorage.getItem('purchase'));
-                if (cart.length == 0 || totalQuantity() == 0) {
+                if (!cart || cart.length === 0 || totalQuantity() === 0) {
                     if (!$('#deleteAll').hasClass('d-none')) {
                         $('#deleteAll').addClass('d-none');
                     }
@@ -333,7 +331,7 @@
 
             items = JSON.parse(sessionStorage.getItem('items'));
             let htmlSearch = "";
-                items = JSON.parse(sessionStorage.getItem('items'));
+             
                 items.forEach((item, index) => {
                     if (!hasItemOnCart(item.id)) {
                         calculateAdjustedQuantity(item, function(adjusted_quantity) {
@@ -349,8 +347,11 @@
 
                             if (index === items.length - 1 && items.length === 0) {
                                 htmlSearch += "<tr><td colspan='4' align='center'>@php echo __('vendor/create_purchase_order.No Results found') @endphp</td></tr>";
+                            }else{
+                                $('#product_body').html(htmlSearch);
+
                             }
-                            $('#product_body').html(htmlSearch);
+                            
                         });
                     }
                 });
@@ -358,7 +359,7 @@
             if (items.length == 0) {
                 html += "<tr><td colspan='4' align='center'>@php echo __('vendor/create_purchase_order.No Results found') @endphp</td> </tr>"
             }
-            $('#product_body').html(html);
+             $('#product_body').html(htmlSearch);
         }
 
  
