@@ -916,28 +916,9 @@ class ServiceController extends Controller
             ];
             Transactions::create($transaction);
 
-            $business = Business::find(get_b());
+           
 
-            if ($sale->client_email) {
-                $dataz = [
-                    'sales' => $sale,
-                    'email' => $sale->client_email, // Ensure you have the client's email
-                    'business' => $business,
-                ];
-    
-                
-                try {
-                    Mail::to($dataz['email'])->send(new ProformaEmail($dataz));
-                } catch (\Exception $e) {
-                    // Log the error for debugging purposes
-                    \Log::error('Proforma email sending failed: ' . $e->getMessage());
-                    // Return a user-friendly error message
-                    return redirect()->back()->with('error', 'Proforma email not sent. Check Internet connection.');
-                }
-                
-                
-              
-            }
+           
     
             if ($customer) {
                 $paid = $customer->percentage == null ? (int) $request->payed : $percentage / 100 * $sale->amount;
@@ -957,19 +938,51 @@ class ServiceController extends Controller
                 'updated_at' => now(),
             ]);
             \DB::commit();
-            $data['debt'] = $debt;
-            $data['service'] = Sales::with(['debt.customer', 'debt.company', 'salesProduct'])->findOrFail($sale->id);
-            $data['services_item'] = $sales_item;
-            $data['title'] = 'Create new Sales';
+           
     
             session()->flash('success', __('code.Sales saved successfully'));
+
+
+
+
+            $soles = Sales::whereSlug($sale->slug)->first(); // Fetch the sales data
+            $business = Business::find(get_b());
     
-            if ($request->paymentStatus === 'Pending') {
-                return redirect()->route('user.shop.sales.proforma', $sale->slug);
-            } else {
-                // return redirect()->back()->with($data);
-                return view('vendor.shop.service.record')->with($data);
+            if ($soles && $soles->client_email) {
+                $data = [
+                    'sales' => $soles,
+                    'email' => $soles->client_email, // Ensure you have the client's email
+                    'business' => $business,
+                ];
+    
+                
+                try {
+                    Mail::to($data['email'])->send(new ProformaEmail($data));
+                } catch (\Exception $e) {
+                    // Log the error for debugging purposes
+                    \Log::error('Proforma email sending failed: ' . $e->getMessage());
+                    // Return a user-friendly error message
+                    return redirect()->back()->with('error', 'Proforma email not sent. Check Internet connection.');
+                }
+                
+                $dato['debt'] = $debt;
+                $dato['service'] = Sales::with(['debt.customer', 'debt.company', 'salesProduct'])->findOrFail($sale->id);
+                $dato['services_item'] = $sales_item;
+                $dato['title'] = 'Create new Sales';
+
+                if ($request->paymentStatus === 'Pending') {
+                    return redirect()
+                        ->route('user.shop.sales.proforma', $soles->slug)
+                        ->with('success', 'Proforma invoice sent successfully!');
+                } else {
+                    // Use session()->flash for success message if loading the view
+                    session()->flash('success', 'Proforma invoice sent successfully!');
+                    return view('vendor.shop.service.record', $dato);
+                }
+                
             }
+    
+           
             
         } catch (Exception $e) {
             \DB::rollback();
@@ -1155,7 +1168,7 @@ class ServiceController extends Controller
 
         // Set the invoice header, defaulting to the specified text if it's empty
         $sale->invoice_header = strtoupper(
-            $request->input('invoice_header') ?: 'FEE FOR FINANCIAL MASTER MONTHLY HOSTING, MAINTENANCE AND UPGRADES'
+            $request->input('invoice_header') ?: null
         );
 
         $sale->save();

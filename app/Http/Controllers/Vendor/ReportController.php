@@ -62,6 +62,8 @@ class ReportController extends Controller
             'date_filter_type' => $request->get('date_filter_type', 'range'),
             'month' => $request->get('month'),
             'year' => $request->get('year'),
+            'quartyear' => $request->get('quartyear'),
+            'quarter' => $request->get('quarter', 1),
             'to' => $request->get('to'),
             'from' => $request->get('from'),
             'business' => $request->get('business', [get_b()]),
@@ -82,13 +84,35 @@ class ReportController extends Controller
             $toDate = Carbon::create($search['year'], $search['month'], 1)->endOfMonth();
             $search['from'] = null;
             $search['to'] = null;
+            $search['quartyear'] = null;
             $titleDateRange = 'for ' . $fromDate->format('F Y');
+        } elseif ($search['date_filter_type'] === 'quarter' && $search['quarter'] && $search['quartyear']) {
+            // Use quarter and year for filtering
+            $quarters = [
+                1 => ['start' => '01-01', 'end' => '03-31'],
+                2 => ['start' => '04-01', 'end' => '06-30'],
+                3 => ['start' => '07-01', 'end' => '09-30'],
+                4 => ['start' => '10-01', 'end' => '12-31'],
+            ];
+        
+            if (array_key_exists($search['quarter'], $quarters)) {
+                $fromDate = Carbon::createFromFormat('Y-m-d', $search['quartyear'] . '-' . $quarters[$search['quarter']]['start'])->startOfDay();
+                $toDate = Carbon::createFromFormat('Y-m-d', $search['quartyear'] . '-' . $quarters[$search['quarter']]['end'])->endOfDay();
+                $search['month'] = null;
+                $search['year'] = null;
+                $search['from'] = null;
+                $search['to'] = null;
+                $titleDateRange = 'for Q' . $search['quarter'] . ' ' . $search['year'];
+            } else {
+                throw new InvalidArgumentException('Invalid quarter provided.');
+            }
         } elseif ($search['date_filter_type'] === 'range' && $search['from'] && $search['to']) {
             // Use from and to dates for filtering
             $fromDate = Carbon::parse($search['from'])->startOfDay();
             $toDate = Carbon::parse($search['to'])->endOfDay();
             $search['month'] = null;
             $search['year'] = null;
+            $search['quartyear'] = null;
             $titleDateRange = 'from ' . $fromDate->format('d M, Y') . ' to ' . $toDate->format('d M, Y');
         } else {
             // Default to the current week if neither is provided
@@ -96,6 +120,7 @@ class ReportController extends Controller
             $toDate = Carbon::now()->endOfDay();
             $titleDateRange = 'from ' . $fromDate->format('d M, Y') . ' to ' . $toDate->format('d M, Y');
         }
+        
     
         // Filter by category if specified
         if ($search['category'] !== 'All Categories') {
@@ -169,8 +194,10 @@ class ReportController extends Controller
             'date_filter_type' => $request->get('date_filter_type', 'range'),
             'month' => $request->get('month'),
             'year' => $request->get('year'),
+            'quartyear' => $request->get('quartyear'),
             'to' => $request->get('to'),
             'from' => $request->get('from'),
+            'quarter' => $request->get('quarter', 1),
             'business' => $request->get('business', [get_b()]), // Simplified to reuse businessId
         ];
     
@@ -185,7 +212,28 @@ class ReportController extends Controller
             $toDate = Carbon::create($search['year'], $search['month'], 1)->endOfMonth();
             $search['from'] = null;
             $search['to'] = null;
+            $search['quartyear'] = null;
             $titleDateRange = 'for ' . $fromDate->format('F Y');
+        } elseif ($search['date_filter_type'] === 'quarter' && $search['quarter'] && $search['quartyear']) {
+            // Use quarter and year for filtering
+            $quarters = [
+                1 => ['start' => '01-01', 'end' => '03-31'],
+                2 => ['start' => '04-01', 'end' => '06-30'],
+                3 => ['start' => '07-01', 'end' => '09-30'],
+                4 => ['start' => '10-01', 'end' => '12-31'],
+            ];
+        
+            if (array_key_exists($search['quarter'], $quarters)) {
+                $fromDate = Carbon::createFromFormat('Y-m-d', $search['quartyear'] . '-' . $quarters[$search['quarter']]['start'])->startOfDay();
+                $toDate = Carbon::createFromFormat('Y-m-d', $search['quartyear'] . '-' . $quarters[$search['quarter']]['end'])->endOfDay();
+                $search['month'] = null;
+                $search['year'] = null;
+                $search['from'] = null;
+                $search['to'] = null;
+                $titleDateRange = 'for Q' . $search['quarter'] . ' ' . $search['year'];
+            } else {
+                throw new InvalidArgumentException('Invalid quarter provided.');
+            }
         } elseif ($search['date_filter_type'] === 'range' && $search['from'] && $search['to']) {
             // Use from and to dates for filtering
             $fromDate = Carbon::parse($search['from'])->startOfDay();
@@ -199,6 +247,7 @@ class ReportController extends Controller
             $toDate = Carbon::now()->endOfDay();
             $titleDateRange = 'from ' . $fromDate->format('d M, Y') . ' to ' . $toDate->format('d M, Y');
         }
+        
     
         // Start the query for incomes (optional: eager load relationships if necessary)
         $businessId = get_b();
@@ -917,12 +966,20 @@ class ReportController extends Controller
     public function category(Request $request)
     {
         $search = [
-            'to' => Carbon::today()->endOfDay(),
+           
 
             'limit' => $request->get('limit', 20),
+            
+            'date_filter_type' => $request->get('date_filter_type', 'range'),
+            'month' => $request->get('month', Carbon::now()->month), // Default to the current month
+            'year' => $request->get('year', Carbon::now()->year),    // Default to the current year
+            'to' => Carbon::parse($request->get('to', Carbon::today()))->endOfDay(),
+            'from' => Carbon::parse($request->get('from', Carbon::now()->subWeek()))->startOfDay(),
+
+            'quarter' => $request->get('quarter', 1),
             // date('d/m/Y'),
             'type' => 'income',
-            'from' => Carbon::now()->subWeek(),
+          
             // ->format('d/m/Y')
         ];
 
@@ -935,13 +992,46 @@ class ReportController extends Controller
             }
         }
 
-        if ($request->get('from')) {
-            $search['from'] = $request->get('from');
+        // Determine filtering based on date_filter_type
+        $dateFilterType = $request->get('date_filter_type', 'range'); // Default to 'range'
+
+        // Handle filtering logic
+        if ($dateFilterType === 'range') {
+            // Date range filtering
+            if ($request->get('from')) {
+                $search['from'] = Carbon::parse($request->get('from'))->startOfDay();
+            }
+            if ($request->get('to')) {
+                $search['to'] = Carbon::parse($request->get('to'))->endOfDay();
+            }
+        } elseif ($dateFilterType === 'period') {
+            // Month and year filtering
+            if ($request->get('month') && $request->get('year')) {
+                $year = $request->get('year');
+                $month = $request->get('month');
+                $search['from'] = Carbon::create($year, $month, 1)->startOfMonth();
+                $search['to'] = Carbon::create($year, $month, 1)->endOfMonth();
+            }
+        } elseif ($dateFilterType === 'quarter') {
+            // Quarter filtering
+            if ($request->get('quarter') && $request->get('year')) {
+                $year = $request->get('year');
+                $quarter = $request->get('quarter');
+                $quarterMonths = [
+                    1 => [1, 3],   // Q1: Jan to Mar
+                    2 => [4, 6],   // Q2: Apr to Jun
+                    3 => [7, 9],   // Q3: Jul to Sep
+                    4 => [10, 12], // Q4: Oct to Dec
+                ];
+                if (array_key_exists($quarter, $quarterMonths)) {
+                    $startMonth = $quarterMonths[$quarter][0];
+                    $endMonth = $quarterMonths[$quarter][1];
+                    $search['from'] = Carbon::create($year, $startMonth, 1)->startOfMonth();
+                    $search['to'] = Carbon::create($year, $endMonth, 1)->endOfMonth();
+                }
+            }
         }
 
-        if ($request->get('to')) {
-            $search['to'] = Carbon::parse($request->get('to'))->endOfDay(); // Make sure 'to' is set to end of the day
-        }
          
         $search['type'] = $request->get('type', 'income');
 
@@ -1294,90 +1384,84 @@ class ReportController extends Controller
                     
                 }
 
-        // Add the overall total amount to the response data
-        $data['overall_total_amount'] = $overallTotalAmount;
-
-                // get the sales for these services made in the period
-        }elseif ($type === 'product' && $categoryType === 'parent') {
-            $data['title'] = 'Product Category Report';
-
-            // Calculate overall total amount for all results (not paginated)
-            $overallTotalAmount = Category::whereIn('business_id', $data['business'])
-            ->where('type', 'product') // Filter for 'product' type categories
-            ->where('parent', 1) // Only consider parent categories
-            ->whereHas('subCategories.products.salesfr', function ($query) use ($search) {
-                // Check for salesfr records for products within the given date range
-                $query->whereBetween('sales_product.created_at', [
-                    Carbon::make($search['from']),
-                    Carbon::make($search['to']),
-                ]);
-            })
-            ->get()
-            ->sum(function ($category) use ($data, $search) {
-                // Calculate total amount for each category
-                return Product::whereIn('category_id', $category->subCategories->pluck('id'))
-                    ->whereIn('shop_id', $data['business'])
-                    ->join('sales_product', 'products.id', '=', 'sales_product.product_id')
-                    ->whereBetween('sales_product.created_at', [
-                        Carbon::make($search['from']),
-                        Carbon::make($search['to']),
-                    ])
-                    ->sum(DB::raw('sales_product.price * sales_product.quantity'));
-            });
-            
-            
-            $data['categories'] = Category::whereIn('business_id', $data['business'])
-            ->where('type', 'product') // Ensure it's a 'product' category
-            ->where('parent', 1) // Only consider parent categories
-            ->whereHas('subCategories.products.salesfr', function ($query) use ($search) {
-                // Check if there are any salesfr records for products within the given date range
-                $query->whereBetween('sales_product.created_at', [
-                    Carbon::make($search['from']),
-                    Carbon::make($search['to']),
-                ]);
-            })
-            ->get()
-            ->map(function ($category) use ($data, $search) {
-                // Now calculate the total amount for the category from the sales within the period
-                $totalAmount = Product::whereIn('category_id', $category->subCategories->pluck('id')) // Filter products by subcategories' IDs
-                    ->whereIn('shop_id', $data['business']) // Filter products by business/shop_id
-                    ->join('sales_product', 'products.id', '=', 'sales_product.product_id') // Join the SalesProduct table on product_id
-                    ->whereBetween('sales_product.created_at', [
-                        Carbon::make($search['from']),
-                        Carbon::make($search['to']),
-                    ]) // Filter sales records by date range
-                    ->sum(DB::raw('sales_product.price * sales_product.quantity')); // Sum price * quantity from the joined SalesProduct table
-                
-                // Add the total amount to the category object
-                $category->total_amount = $totalAmount;
-        
-                return $category;
-            })
-            ->paginate($search['limit'])->appends($request->all());
-        
-
+            // Add the overall total amount to the response data
             $data['overall_total_amount'] = $overallTotalAmount;
 
+                // get the sales for these services made in the period
+        } elseif ($type === 'product' && $categoryType === 'parent') {
+                $data['title'] = 'Product Category Report';
+            
+                // Calculate overall total amount for all results (not paginated)
+                $data['overall_total_amount'] = Category::whereIn('business_id', $data['business'])
+                    ->where('type', 'product') // Ensure it's a 'product' category
+                    ->where('parent', 1) // Only consider parent categories
+                    ->whereHas('subCategories.products.salesfr', function ($query) use ($search) {
+                        // Check if there are any salesfr records for products within the given date range
+                        $query->whereBetween('sales_product.created_at', [
+                            Carbon::make($search['from']),
+                            Carbon::make($search['to']),
+                        ]);
+                    })
+                    ->get()
+                    ->sum(function ($category) use ($data, $search) {
+                        // Calculate the total amount for each category
+                        return Product::whereIn('category_id', $category->subCategories->pluck('id')) // Filter products by subcategories' IDs
+                            ->whereIn('shop_id', $data['business']) // Filter products by business/shop_id
+                            ->join('sales_product', 'products.id', '=', 'sales_product.product_id') // Join the SalesProduct table on product_id
+                            ->whereBetween('sales_product.created_at', [
+                                Carbon::make($search['from']),
+                                Carbon::make($search['to']),
+                            ]) // Filter sales records by date range
+                            ->sum(DB::raw('sales_product.price * sales_product.quantity')); // Sum price * quantity
+                    });
+            
+                // Fetch paginated results with total amount per category
+                $data['categories'] = Category::whereIn('business_id', $data['business'])
+                    ->where('type', 'product') // Ensure it's a 'product' category
+                    ->where('parent', 1) // Only consider parent categories
+                    ->whereHas('subCategories.products.salesfr', function ($query) use ($search) {
+                        // Check if there are any salesfr records for products within the given date range
+                        $query->whereBetween('sales_product.created_at', [
+                            Carbon::make($search['from']),
+                            Carbon::make($search['to']),
+                        ]);
+                    })
+                    ->get()
+                    ->map(function ($category) use ($data, $search) {
+                        // Calculate the total amount for the category from the sales within the period
+                        $totalAmount = Product::whereIn('category_id', $category->subCategories->pluck('id')) // Filter products by subcategories' IDs
+                            ->whereIn('shop_id', $data['business']) // Filter products by business/shop_id
+                            ->join('sales_product', 'products.id', '=', 'sales_product.product_id') // Join the SalesProduct table on product_id
+                            ->whereBetween('sales_product.created_at', [
+                                Carbon::make($search['from']),
+                                Carbon::make($search['to']),
+                            ]) // Filter sales records by date range
+                            ->sum(DB::raw('sales_product.price * sales_product.quantity')); // Sum price * quantity
+                        
+                        // Add the total amount to the category object
+                        $category->total_amount = $totalAmount;
+            
+                        return $category;
+                    })
+                    ->paginate($search['limit'])->appends($request->all());
         }elseif ($type === 'product' && $categoryType === 'normal') {
             $data['title'] = 'Product Category Report';
         
-            $overallTotalAmount = Category::whereIn('business_id', $data['business'])
-                ->where('type', 'product')
-                ->where('parent', 0)
-                ->whereHas('products.salesfr', function ($q) use ($search) {
-                    $q->whereBetween('created_at', [
-                        Carbon::make($search['from']),
-                        Carbon::make($search['to']),
-                    ]);
-                })
-                ->get()
-                ->sum(function ($category) {
-                    return $category->products->sum(function ($product) {
-                        return $product->salesfr->sum(function ($sale) {
-                            return $sale->price * $sale->quantity;
-                        });
-                    });
-                });
+            $overallTotalAmountQuery = Category::whereIn('business_id', $data['business'])
+            ->where('type', 'product')
+            ->where('parent', 0)
+            ->whereHas('products.salesfr', function ($q) use ($search) {
+                $q->whereBetween('created_at', [
+                    Carbon::make($search['from']),
+                    Carbon::make($search['to']),
+                ]);
+            })
+            ->with(['products.salesfr' => function ($q) use ($search) {
+                $q->whereBetween('created_at', [
+                    Carbon::make($search['from']),
+                    Carbon::make($search['to']),
+                ]);
+            }]);
 
 
             // Fetch product categories that have sales made between the specified date range
@@ -1403,9 +1487,18 @@ class ReportController extends Controller
                 $category->total_amount = $category->products->sum(function ($product) {
                     return $product->salesfr->sum(function ($sale) {
                         return $sale->price * $sale->quantity;
+                        });
+                    });
+                }
+
+                $overallTotalAmount = $overallTotalAmountQuery->get()->sum(function ($category) {
+                    return $category->products->sum(function ($product) {
+                        return $product->salesfr->sum(function ($sale) {
+                            return $sale->price * $sale->quantity;
+                        });
                     });
                 });
-            }
+    
 
             $data['overall_total_amount'] = $overallTotalAmount;
 
@@ -1413,265 +1506,252 @@ class ReportController extends Controller
         }elseif ($type === 'location'  && $categoryType === 'parent') {
             $data['title'] = 'Location Category Report';
             
-            $data['categories'] = Category::whereIn('business_id', $data['business'])
-                ->where('type', 'location') // Ensure it's a 'location' category
-                ->where('parent', 1) // Only consider parent categories
-                ->with(['subCategories' => function ($query) {
-                    $query->where('type', 'location') // Ensure it's a 'location' type subcategory
-                        ->where('parent', 0); // Subcategories must not have a parent
-                }])
-                ->paginate($search['limit'])->appends($request->all());
+            if(\App\Business::find(get_b())->isServiceShop()){
+
+                 // Calculate overall total amount for all results (not paginated)
+                 $overallTotalAmount = Category::whereIn('business_id', $data['business'])
+                 ->where('type', 'location') // Ensure it's a 'service' category
+                 ->where('parent', 1) // Only consider parent categories
+                 ->get()
+                 ->sum(function ($category) use ($data, $search) {
+                     // Initialize the total amount for the category
+                     $categoryTotalAmount = 0;
+             
+                     // Iterate over each subcategory within the category
+                     foreach ($category->subCategories as $subCategory) {
+                         // Get services for each subcategory where the subcategory ID exists in the service's locations
+                         $services = Service::whereIn('business_id', $data['business'])
+                             ->whereRaw("FIND_IN_SET(?, locations)", [$subCategory->id]) // Ensure the location contains the subcategory ID
+                             ->join('sales_service', 'services.id', '=', 'sales_service.service_id') // Join with the sales_service table
+                             ->whereBetween('sales_service.created_at', [
+                                 Carbon::make($search['from']),
+                                 Carbon::make($search['to']),
+                             ]) // Filter by the date range
+                             ->sum(DB::raw('sales_service.price')); // Sum the prices from sales_service
+             
+                         // Add the services' total amount to the category's total
+                         $categoryTotalAmount += $services;
+                     }
+             
+                     // Return the total amount for this category
+                     return $categoryTotalAmount;
+                 });
+             
 
 
-                $overallTotalAmount = 0;
-
-                if (\App\Business::find(get_b())->isShop()) {
-                    $overallTotalAmount = Category::whereIn('business_id', $data['business'])
-                        ->where('type', 'location')
-                        ->where('parent', 1)
-                        ->with(['subCategories' => function ($query) {
-                            $query->where('type', 'location')->where('parent', 0);
-                        }])
+                    // Fetch parent categories (type = 'service' and parent = 1)
+                
+                    
+                    $data['categories'] = Category::whereIn('business_id', $data['business'])
+                        ->where('type', 'location') // Ensure it's a 'location' category
+                        ->where('parent', 1) // Only consider parent categories
                         ->get()
-                        ->sum(function ($category) use ($search) {
-                            return $category->subCategories->sum(function ($subcategory) use ($category, $search) {
-                                $products = DB::table('products')
-                                    ->join('sales_product', 'sales_product.product_id', '=', 'products.id')
-                                    ->where('products.shop_id', $category->business_id)
-                                    ->where('products.location', $subcategory->name)
-                                    ->whereBetween('sales_product.created_at', [
-                                        Carbon::make($search['from']),
-                                        Carbon::make($search['to']),
-                                    ])
-                                    ->sum(DB::raw('sales_product.price * sales_product.quantity'));
-                                return $products;
-                            });
-                        });
-                } else {
-                    $overallTotalAmount = Category::whereIn('business_id', $data['business'])
-                        ->where('type', 'location')
-                        ->where('parent', 1)
-                        ->with(['subCategories' => function ($query) {
-                            $query->where('type', 'location')->where('parent', 0);
-                        }])
-                        ->get()
-                        ->sum(function ($category) use ($search) {
-                            return $category->subCategories->sum(function ($subcategory) use ($category, $search) {
-                                $services = DB::table('services')
-                                    ->join('sales_service', 'sales_service.service_id', '=', 'services.id')
-                                    ->where('services.business_id', $category->business_id)
-                                    ->where('services.locations', 'LIKE', '%' . $subcategory->name . '%')
+                        ->map(function ($category) use ($data, $search) {
+                            // Initialize the total amount for the category
+                            $totalAmount = 0;
+
+                            // Iterate over each subcategory and calculate its sales
+                            foreach ($category->subCategories as $subCategory) {
+                                $services = Service::whereIn('business_id', $data['business'])
+                                    ->whereRaw("FIND_IN_SET(?, locations)", [$subCategory->id]) // Ensure the location contains the subcategory ID
+                                    ->join('sales_service', 'services.id', '=', 'sales_service.service_id') // Join with the sales_service table
                                     ->whereBetween('sales_service.created_at', [
                                         Carbon::make($search['from']),
                                         Carbon::make($search['to']),
-                                    ])
-                                    ->sum('sales_service.price');
-                                return $services;
-                            });
-                        });
-                }
+                                    ]) // Filter by the date range
+                                    ->sum(DB::raw('sales_service.price')); // Sum the prices from sales_service
 
-            // Initialize an array to hold categories that pass the condition
-            $filteredCategories = [];
+                                // Add the services' total amount to the category total
+                                $totalAmount += $services;
+                            }
 
-            // Loop through the paginated categories
-            if(\App\Business::find(get_b())->isShop()){
-                foreach ($data['categories'] as $category) {
-                    // Initialize total amount for the category
-                    $category->total_amount = 0;
+                            // Assign the calculated total amount to the category object
+                            $category->total_amount = number_format($totalAmount, 2, '.', '');
+                            return $category;
+                        })
+                        // Filter out categories with total_amount == 0
+                        ->filter(function ($category) {
+                            return $category->total_amount > 0;
+                        })
+                        ->values() // Reset keys after filtering
+                        ->paginate($search['limit']) // Paginate results
+                        ->appends(request()->all()); // Append all query parameters to pagination links
 
-                    // Initialize an array for valid subcategories
-                    $validSubcategories = [];
+                
+                
+                
+                    $data['overall_total_amount'] = $overallTotalAmount;
 
-                    // Loop through subcategories
-                    foreach ($category->subCategories as $subcategory) {
-                        // Fetch products with matching location (subcategory.name)
-                        $subcategory->products = DB::table('products')
-                            ->join('sales_product', 'sales_product.product_id', '=', 'products.id') // Join with sales_product
-                            ->join('sales', 'sales.id', '=', 'sales_product.sales_id') // Join with sales table to ensure sales_product is linked
-                            ->where('products.shop_id', $category->business_id) // Ensure the product belongs to the correct business
-                            ->where('products.location', $subcategory->name) // Ensure the product location matches the subcategory name
+            }else{
+
+                $overallTotalAmount = Category::whereIn('business_id', $data['business'])
+                ->where('type', 'location') // Ensure it's a 'location' category
+                ->where('parent', 1) // Only consider subcategories (parent = 1)
+                ->get()
+                ->sum(function ($category) use ($data, $search) {
+                    $categoryTotalAmount = 0;
+            
+                    // Iterate over each subcategory and calculate its total sales
+                    foreach ($category->subCategories as $subCategory) {
+                        $products = Product::whereIn('shop_id', $data['business'])
+                            ->where('location', $subCategory->name) // Match product's location with the subcategory name
+                            ->join('sales_product', 'products.id', '=', 'sales_product.product_id') // Join with the sales_product table
                             ->whereBetween('sales_product.created_at', [
                                 Carbon::make($search['from']),
                                 Carbon::make($search['to']),
-                            ]) // Filter sales_product records within the date range
-                            ->select('products.*', 'sales_product.price', 'sales_product.quantity') // Select relevant columns
-                            ->get(); // Get the products for the subcategory
-
-                        // If the subcategory has no products with sales in the specified range, skip it
-                        if ($subcategory->products->isEmpty()) {
-                            continue; // Skip this subcategory if no products are found
-                        }
-
-                        // Now, for each product in the subcategory, calculate the total amount (price * quantity)
-                        $subcategory->total_amount = $subcategory->products->sum(function ($product) {
-                            return $product->price * $product->quantity; // Calculate total sale amount for each product
-                        });
-
-                        // Add the subcategory to valid subcategories if it has a total amount greater than 0
-                        if ($subcategory->total_amount > 0) {
-                            $validSubcategories[] = $subcategory;
-
-                            // Add the subcategory's total amount to the category's total amount
-                            $category->total_amount += $subcategory->total_amount;
-                        }
+                            ]) // Filter by the date range
+                            ->sum(DB::raw('sales_product.price')); // Sum the prices from sales_product
+            
+                        // Add the subcategory's total amount to the category's total
+                        $categoryTotalAmount += $products;
                     }
+            
+                    return $categoryTotalAmount;
+                });
+            
 
-                    // If the category has valid subcategories and total amount > 0, add it to the filtered list
-                    if ($category->total_amount > 0) {
-                        // Update the subCategories with the valid ones
-                        $category->subCategories = $validSubcategories;
+                        $data['categories'] = Category::whereIn('business_id', $data['business'])
+                        ->where('type', 'location') // Ensure it's a 'location' category
+                        ->where('parent', 1) // Only consider subcategories (parent = 1)
+                        ->get()
+                        ->map(function ($category) use ($data, $search) {
+                            // Initialize the total amount for the category
+                            $categoryTotalAmount = 0;
+                    
+                            // Iterate over each subcategory and calculate its total sales
+                            foreach ($category->subCategories as $subCategory) {
+                                $products = Product::whereIn('shop_id', $data['business'])
+                                    ->where('location', $subCategory->name) // Match product's location with the subcategory name
+                                    ->join('sales_product', 'products.id', '=', 'sales_product.product_id') // Join with the sales_product table
+                                    ->whereBetween('sales_product.created_at', [
+                                        Carbon::make($search['from']),
+                                        Carbon::make($search['to']),
+                                    ]) // Filter by the date range
+                                    ->sum(DB::raw('sales_product.price')); // Sum the prices from sales_product
+                    
+                                // Add the subcategory's total amount to the category's total
+                                $categoryTotalAmount += $products;
+                            }
+                    
+                            // Assign the calculated total amount to the category object
+                            $category->total_amount = number_format($categoryTotalAmount, 2, '.', '');
+                            return $category;
+                        })
+                        // Filter out subcategories with total_amount == 0
+                        ->filter(function ($subCategory) {
+                            return $subCategory->total_amount > 0;
+                        })
+                        ->values() // Reset keys after filtering
+                        ->paginate($search['limit']) // Paginate results
+                        ->appends(request()->all()); // Append all query parameters to pagination links
+                    
 
-                        // Add the category to the filtered categories array
-                        $filteredCategories[] = $category;
-                    }
-                }
-            }else{
-                foreach ($data['categories'] as $category) {
-                    // Initialize total amount for the category
-                    $category->total_amount = 0;
 
-                    // Initialize an array for valid subcategories
-                    $validSubcategories = [];
+                $data['overall_total_amount'] = $overallTotalAmount;
 
-                    // Loop through subcategories
-                    foreach ($category->subCategories as $subcategory) {
-                        // Fetch products with matching location (subcategory.name)
-                        $subcategory->services = DB::table('services')
-                            ->join('sales_service', 'sales_service.service_id', '=', 'services.id') // Join with sales_product
-                            ->join('sales', 'sales.id', '=', 'sales_service.sales_id') // Join with sales table to ensure sales_product is linked
-                            ->where('services.business_id', $category->business_id) // Ensure the product belongs to the correct business
-                            ->where('services.locations', 'LIKE', '%'.$subcategory->name.'%') // Ensure the product location matches the subcategory name
-                            ->whereBetween('sales_service.created_at', [
-                                Carbon::make($search['from']),
-                                Carbon::make($search['to']),
-                            ]) // Filter sales_product records within the date range
-                            ->select('services.*', 'sales_service.price') // Select relevant columns
-                            ->get(); // Get the products for the subcategory
-
-                        // If the subcategory has no products with sales in the specified range, skip it
-                        if ($subcategory->services->isEmpty()) {
-                            continue; // Skip this subcategory if no products are found
-                        }
-
-                        // Now, for each product in the subcategory, calculate the total amount (price * quantity)
-                        $subcategory->total_amount = $subcategory->services->sum(function ($service) {
-                            return $service->price; // Calculate total sale amount for each product
-                        });
-
-                        // Add the subcategory to valid subcategories if it has a total amount greater than 0
-                        if ($subcategory->total_amount > 0) {
-                            $validSubcategories[] = $subcategory;
-
-                            // Add the subcategory's total amount to the category's total amount
-                            $category->total_amount += $subcategory->total_amount;
-                        }
-                    }
-
-                    // If the category has valid subcategories and total amount > 0, add it to the filtered list
-                    if ($category->total_amount > 0) {
-                        // Update the subCategories with the valid ones
-                        $category->subCategories = $validSubcategories;
-
-                        // Add the category to the filtered categories array
-                        $filteredCategories[] = $category;
-                    }
-                }
             }
-
-            // Replace the categories with the filtered categories
-            $data['categories'] = new \Illuminate\Pagination\LengthAwarePaginator(
-                $filteredCategories, 
-                $data['categories']->total(), 
-                $data['categories']->perPage(), 
-                $data['categories']->currentPage(),
-                ['path' => \Illuminate\Pagination\Paginator::resolveCurrentPath()]
-            );
-
-            $data['overall_total_amount'] = $overallTotalAmount;
-
-            // The filtered categories will now have only those with subcategories and total amount > 0
-
-        
       
         
         } elseif ($type === 'location'  && $categoryType === 'normal') {
             
             $data['title'] = 'Location Category Report';
 
-            $overallTotalAmount = Category::whereIn('business_id', $data['business'])
-                ->where('type', 'location')
-                ->where('parent', 0)
-                ->get() // Fetch all categories without pagination
-                ->sum(function ($category) use ($search) {
-                    // Calculate the total amount for all products in each category
-                    $products = DB::table('products')
-                        ->join('sales_product', 'sales_product.product_id', '=', 'products.id')
-                        ->join('sales', 'sales.id', '=', 'sales_product.sales_id')
-                        ->where('products.shop_id', $category->business_id)
-                        ->where('products.location', $category->name)
-                        ->whereBetween('sales_product.created_at', [
+            if(\App\Business::find(get_b())->isServiceShop()){
+
+                $overallTotalAmount = Category::whereIn('business_id', $data['business'])
+                    ->where('type', 'location') // Ensure it's a 'location' category
+                    ->where('parent', 0) // Only consider root categories (parent = 0)
+                    ->get()
+                    ->sum(function ($category) use ($data, $search) {
+                        return Service::whereIn('business_id', $data['business'])
+                            ->whereRaw("FIND_IN_SET(?, locations)", [$category->id]) // Ensure the location contains the category ID
+                            ->join('sales_service', 'services.id', '=', 'sales_service.service_id') // Join with the sales_service table
+                            ->whereBetween('sales_service.created_at', [
+                                Carbon::make($search['from']),
+                                Carbon::make($search['to']),
+                            ]) // Filter by the date range
+                            ->sum(DB::raw('sales_service.price')); // Sum the prices from sales_service
+                    });
+
+
+                $data['categories'] = Category::whereIn('business_id', $data['business'])
+                ->where('type', 'location') // Ensure it's a 'location' category
+                ->where('parent', 0) // Only consider root categories (parent = 0)
+                ->get()
+                ->map(function ($category) use ($data, $search) {
+                    // Calculate the total amount for services in this category
+                    $totalAmount = Service::whereIn('business_id', $data['business'])
+                        ->whereRaw("FIND_IN_SET(?, locations)", [$category->id]) // Ensure the location contains the category ID
+                        ->join('sales_service', 'services.id', '=', 'sales_service.service_id') // Join with the sales_service table
+                        ->whereBetween('sales_service.created_at', [
                             Carbon::make($search['from']),
                             Carbon::make($search['to']),
-                        ])
-                        ->sum(DB::raw('sales_product.price * sales_product.quantity')); // Sum the total amount (price * quantity)
+                        ]) // Filter by the date range
+                        ->sum(DB::raw('sales_service.price')); // Sum the prices from sales_service
 
-                    return $products;
-                });
+                    // Assign the calculated total amount to the category object
+                    $category->total_amount = number_format($totalAmount, 2, '.', '');
+                    return $category;
+                })
+                // Filter out categories with total_amount == 0
+                ->filter(function ($category) {
+                    return $category->total_amount > 0;
+                })
+                ->values() // Reset keys after filtering
+                ->paginate($search['limit']) // Paginate results
+                ->appends(request()->all()); // Append all query parameters to pagination links
 
-            $data['categories'] = Category::whereIn('business_id', $data['business'])
-                ->where('type', 'location') // Ensure the category is of type 'location'
-                ->where('parent', 0) // Ensure category has no parent
-                ->paginate($search['limit'])->appends($request->all()); // Use paginate instead of get to fetch paginated results
-            
-            // Initialize an array to hold categories that pass the condition
-            $filteredCategories = [];
-            
-            // Loop through the paginated categories
-            foreach ($data['categories'] as $category) {
-                // Raw query to fetch products with matching location (category.name)
-                // and that have sales records (sales_product) within the date range
-                $category->products = DB::table('products')
-                    ->join('sales_product', 'sales_product.product_id', '=', 'products.id') // Join with sales_product
-                    ->join('sales', 'sales.id', '=', 'sales_product.sales_id') // Join with sales table to ensure sales_product is linked
-                    ->where('products.shop_id', $category->business_id) // Ensure the product belongs to the correct business
-                    ->where('products.location', $category->name) // Ensure the product location matches the category name
-                    ->whereBetween('sales_product.created_at', [
-                        Carbon::make($search['from']),
-                        Carbon::make($search['to']),
-                    ]) // Filter sales_product records within the date range
-                    ->select('products.*', 'sales_product.price', 'sales_product.quantity') // Select relevant columns
-                    ->get(); // Get the products for the category
-            
-                // If the category has products with sales in the specified range, proceed to calculate total amount
-                if (!$category->products->isEmpty()) {
-                    // Now, for each product, calculate the total amount (price * quantity)
-                    $category->total_amount = $category->products->sum(function ($product) {
-                        return $product->price * $product->quantity; // Calculate total sale amount for each product
+                $data['overall_total_amount'] = $overallTotalAmount;
+
+
+            }else{
+                $overallTotalAmount = Category::whereIn('business_id', $data['business'])
+                    ->where('type', 'location') // Ensure it's a 'location' category
+                    ->where('parent', 0) // Only consider root categories (parent = 0)
+                    ->get()
+                    ->sum(function ($category) use ($data, $search) {
+                        return Product::whereIn('shop_id', $data['business'])
+                            ->where('location', $category->name) // Match product's location with the category name
+                            ->join('sales_product', 'products.id', '=', 'sales_product.product_id') // Join with the sales_product table
+                            ->whereBetween('sales_product.created_at', [
+                                Carbon::make($search['from']),
+                                Carbon::make($search['to']),
+                            ]) // Filter by the date range
+                            ->sum(DB::raw('sales_product.price')); // Sum the prices from sales_product
                     });
-            
-                    // Add the category to the filtered array if total amount is greater than 0
-                    if ($category->total_amount > 0) {
-                        $filteredCategories[] = $category;
-                    }
-                }
-            }
-            
-            // Replace the categories with the filtered categories
-            $data['categories'] = new \Illuminate\Pagination\LengthAwarePaginator(
-                $filteredCategories, 
-                $data['categories']->total(), 
-                $data['categories']->perPage(), 
-                $data['categories']->currentPage(),
-                ['path' => \Illuminate\Pagination\Paginator::resolveCurrentPath()]
-            );
 
-            $data['overall_total_amount'] = $overallTotalAmount;
-            
-            // The filtered categories will now have only those with products and total amount > 0
-            
-            
-        
+                    $data['categories'] = Category::whereIn('business_id', $data['business'])
+                        ->where('type', 'location') // Ensure it's a 'location' category
+                        ->where('parent', 0) // Only consider root categories (parent = 0)
+                        ->get()
+                        ->map(function ($category) use ($data, $search) {
+                            // Calculate the total amount for the category
+                            $totalAmount = Product::whereIn('shop_id', $data['business'])
+                                ->where('location', $category->name) // Match product's location with the category name
+                                ->join('sales_product', 'products.id', '=', 'sales_product.product_id') // Join with the sales_product table
+                                ->whereBetween('sales_product.created_at', [
+                                    Carbon::make($search['from']),
+                                    Carbon::make($search['to']),
+                                ]) // Filter by the date range
+                                ->sum(DB::raw('sales_product.price')); // Sum the prices from sales_product
+
+                            // Assign the calculated total amount to the category object
+                            $category->total_amount = number_format($totalAmount, 2, '.', '');
+                            return $category;
+                        })
+                        // Filter out categories with total_amount == 0
+                        ->filter(function ($category) {
+                            return $category->total_amount > 0;
+                        })
+                        ->values() // Reset keys after filtering
+                        ->paginate($search['limit']) // Paginate results
+                        ->appends(request()->all()); // Append all query parameters to pagination links
+
+
+                        $data['overall_total_amount'] = $overallTotalAmount;
+                
+            }
+
         }
         
 

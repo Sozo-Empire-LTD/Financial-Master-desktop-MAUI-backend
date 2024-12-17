@@ -18,7 +18,7 @@
                         </div>
                         <div class="form-group col-lg-4">
                             <label for="phone-number-1" class="col-form-label">@lang('general.Client Email')</label>
-                            <input id="customer-name" type="email"  name="clientEmail" class="form-control" >
+                            <input id="customer-email" type="email"  name="clientEmail" class="form-control" >
                         </div>
                         <div class="form-group col-lg-4">
                             <label class="col-form-label">@lang('general.Date')</label>

@@ -78,17 +78,36 @@
                         <p class="text-muted text-center mt-2 mb-0">@lang("vendor/shop/purchase/index.Max File size"): 1M</p>
                     </div>
                      <!-- Locations Input Section -->
-                     <div class="form-group mb-3">
-                            <label for="locations">Locations</label>
-                            <div id="locations">
-                                <div class="location-group mb-2" style="display:flex;">
-                                    <input type="text" name="locations[]" class="form-control" placeholder="Location">
-                                    <button type="button" class="btn btn-danger remove-location">Delete</button>
-                                </div>
+                     <div class="col-md-13 flexmaxwidth">
+                     <h5 class="">@lang("general.Locations")</h5>
+                            <div class="form-group ">
+                                <select class="selectpicker show-tick border border-4 mt-2 rounded"
+                                        multiple
+                                        data-style="btn-white text-dark"
+                                        data-live-search="true"
+                                        name="locations[]"
+                                        id="locations"
+                                        data-width="73%"
+                                        data-live-search-placeholder="Search Locations">
+
+                                    @php
+                                        $selected_locations = old('locations', []);
+                                    @endphp
+
+                                    @foreach(\App\Category::where('business_id', get_b())
+                                            ->where('type', 'location')
+                                            ->where('parent', 0)
+                                            ->get() as $category)
+                                        <option value="{{ $category->id }}" 
+                                            {{ in_array($category->id, $selected_locations) ? 'selected' : '' }}>
+                                            {{ $category->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
                             </div>
-                            <button type="button" class="btn btn-success add-location">+ Add Another Location</button>
+                        </div>
+
                     </div>
-        </div>
                 </div>
                 
             </div>

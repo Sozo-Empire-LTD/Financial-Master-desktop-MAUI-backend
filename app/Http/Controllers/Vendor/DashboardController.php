@@ -87,8 +87,8 @@ class DashboardController extends Controller
 
         if ($business) {
             $incomes = $business->incomes()
-                ->where('updated_at', '>=', Carbon::createFromFormat('d/m/Y', $date))
-                ->where('updated_at', '<=', Carbon::createFromFormat('d/m/Y', $now)->addDay()->format('Y-m-d'))
+                ->where('created_at', '>=', Carbon::createFromFormat('d/m/Y', $date))
+                ->where('created_at', '<=', Carbon::createFromFormat('d/m/Y', $now)->addDay()->format('Y-m-d'))
                 ->get();
            
 

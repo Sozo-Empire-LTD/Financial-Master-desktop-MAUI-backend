@@ -136,9 +136,26 @@
                                 </h4>
                             @endif
                            
-                            <p class="text-muted mb-4">
+                            <p class="">
+                            <strong>Description:</strong>
                                 {{ $item->description }}
                             </p>
+                            @php
+                                    $locationIds = explode(',', $item->locations); // Split IDs into an array
+                                    $locations = \App\Category::whereIn('id', $locationIds)->pluck('name');
+                                @endphp
+
+                                <div class="service-locations">
+                                    <strong>Locations:</strong>
+                                    <ul>
+                                        @foreach($locations as $location)
+                                            <li>{{ $location }}</li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+
+
+
 
                             <h4 class="mb-2">@lang('general.QR Code') : <span class="text-muted mr-2"></span>
                                 <b>{{ \SimpleSoftwareIO\QrCode\Facades\QrCode::size(100)->generate($item->name) }}</b>

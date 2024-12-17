@@ -41,6 +41,11 @@ class Category extends Model
         return $this->hasMany(Service::class, 'category_id', 'id'); // Adjust as necessary depending on your schema
     }
     
+    public function locationServices()
+    {
+        return $this->hasMany(Service::class)
+                    ->whereRaw("FIND_IN_SET(?, locations)", [$this->id]);  // Direct check in the DB using FIND_IN_SET
+    }
 
     
 
