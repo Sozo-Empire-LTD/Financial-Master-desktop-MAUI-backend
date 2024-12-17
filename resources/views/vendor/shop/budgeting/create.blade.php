@@ -6,54 +6,13 @@
     <x-bread stitle="Income" route="user.income.index" :title="$title" />
 
    
-    <button data-toggle="modal" data-target="#createBudgetSectionModal" class="btn mb-2 btn-primary">
-        <span>Create New Budget Section</span>
-    </button>
- 
+   
 
-    <!-- Modal for Creating Budget Section -->
-    <div class="modal fade" id="createBudgetSectionModal" tabindex="-1" role="dialog" aria-labelledby="createBudgetSectionModalLabel" aria-hidden="true">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="createBudgetSectionModalLabel">Create Budget Section</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <form method="POST" action="{{ route('budget-sections.store') }}">
-                    @csrf
-                    <div class="modal-body">
-                        <!-- Budget Section Name -->
-                        <div class="form-group">
-                            <label for="name">Section Name</label>
-                            <input type="text" class="form-control" id="name" name="name" required>
-                        </div>
-
-                        <!-- Budget Section Type (Income or Expense) -->
-                        <div class="form-group">
-                            <label for="type">Type</label>
-                            <select class="form-control" id="type" name="type" required>
-                                <option value="income">Income</option>
-                                <option value="expense">Expense</option>
-                            </select>
-                        </div>
-
-                        <!-- Budget Section Business ID (automatically assigned) -->
-                        <input type="hidden" name="business_id" value="{{ get_b() }}">
-
-                        <!-- Add any other fields necessary -->
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                        <button type="submit" class="btn btn-primary">Save</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    
+    <a type="button" href="{{ route('user.shop.budgeting.budgetsection') }}"
+        class="btn btn-danger waves-effect waves-light ml-2 mb-2 first"><i
+            class="mdi mdi-plus-circle mr-1"></i>
+        Budget Sections </a>
+               
 
     <form onkeydown="return event.key != 'Enter';" method="put" action="#" enctype="multipart/form-data">
     <div class="row">
