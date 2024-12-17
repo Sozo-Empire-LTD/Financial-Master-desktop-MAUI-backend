@@ -245,20 +245,27 @@ class CategoriesController extends Controller
 
     public function update(Request $request, $slug)
     {
-        //
-        $this->validate($request, [
-            'name' => 'required',
+        $category = Category::where('slug', $slug)->firstOrFail();
+    
+        // Validate incoming request data
+        $validatedData = $request->validate([
+            'name' => 'required|string|max:255',
+            'category_id' => 'nullable|exists:categories,id', // Validate parent category ID
+            'description' => 'nullable|string',
         ]);
-
-        $category = Category::whereSlug($slug)->first();
-
-        $category->name = $request->input('name');
-        $category->description = $request->input('description');
+    
+        // Update the category attributes
+        $category->name = $validatedData['name'];
+        $category->category_id = $validatedData['category_id'] ?? null; // Assign parent category ID or null
+        $category->description = $validatedData['description'] ?? null;
+    
+        // Save the updated category
         $category->save();
-
-        return redirect()->to(route('user.shop.categories.index', ['type' => $category->type]))->with('s', 'Update was done successfully');
+    
+        return redirect()->route('user.shop.categories.index', ['type' => $category->type])
+            ->with('s', __('Update was done successfully'));
     }
-
+    
     /**
      * Delete the specified resource in storage.
      *

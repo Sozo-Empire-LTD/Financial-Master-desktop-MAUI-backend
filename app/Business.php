@@ -243,6 +243,12 @@ class Business extends Model
     {
         return $this->hasMany(Category::class, 'business_id')->where('type', 'product');
     }
+
+    public function allCategories()
+    {
+        return $this->hasMany(Category::class, 'business_id');
+    }
+
     public function categoriesserv()
     {
         return $this->hasMany(Category::class, 'business_id')->where('type', 'service');
