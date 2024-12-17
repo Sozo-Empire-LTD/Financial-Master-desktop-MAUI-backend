@@ -90,6 +90,54 @@ class BudgetingController extends Controller
     
         return view('vendor.shop.budgeting.index')->with($data);
     }
+    public function budgetSectionIndex(Request $request)
+    {
+        $search = [
+            'q' => null,
+            'limit' => 20,
+            'category' => 0,
+            'type' => "income",
+            'to' => Carbon::now(),
+            'from' => Carbon::now()->subWeek(),
+            'year' => null, // Added year to search criteria
+        ];
+    
+        $budgets = BudgetSection::where('business_id', get_b());
+    
+      
+    
+        // Search by query text (budget_code and category_name)
+        if ($request->get('q')) {
+            $search['q'] = $request->get('q');
+            $budgets = $budgets->where(function ($query) use ($search) {
+                $query->where('name', 'like', '%' . $search['q'] . '%');
+                     
+            });
+        }
+    
+    
+        // Set the limit for pagination
+        if ($request->get('limit')) {
+            $search['limit'] = $request->get('limit');
+        }
+        if ($request->get('type')) {
+            $search['type'] = $request->get('type');
+        }
+    
+        // Retrieve budgets based on filters
+        $budgets = $budgets->orderBy('id', 'DESC')->get();
+    
+        // Check onboarding status for income
+     
+      
+    
+        // Pass data to the view
+        $data['search'] = $search;
+        $data['title'] = 'All Budgets';
+        $data['budgets'] = $budgets->paginate($search['limit']);
+    
+        return view('vendor.shop.budgeting.budgetsectionindex')->with($data);
+    }
     
 
 
@@ -340,10 +388,46 @@ class BudgetingController extends Controller
             DB::commit();
 
             session()->flash('success', __('Budget section created successfully'));
-            return redirect()->route('user.shop.budgeting.create'); // Adjust this as per your route
+            return redirect()->route('user.shop.budgeting.budgetsection'); // Adjust this as per your route
         } catch (\Exception $e) {
             DB::rollback();
             return redirect()->back()->with('error', $e->getMessage());
         }
     }
+
+    public function budgetSectionUpdate(Request $request, $id)
+{
+    try {
+        // Validate request data
+        $validatedData = $request->validate([
+            'name' => 'required|string|max:255',
+            'type' => 'required|in:income,expense',
+        ]);
+
+        // Fetch the BudgetSection for the current business
+        $budgetSection = BudgetSection::where('business_id', get_b())->findOrFail($id);
+
+        // Update the BudgetSection
+        $budgetSection->update($validatedData);
+
+        // Redirect back with success message
+        return redirect()->back()->with('success', 'Budget Section updated successfully');
+    } catch (\Illuminate\Validation\ValidationException $e) {
+        return redirect()->back()->withErrors($e->errors()); // Validation error
+    } catch (\Exception $e) {
+        return redirect()->back()->with('error', 'Something went wrong. ' . $e->getMessage()); // General error
+    }
+}
+
+    
+    
+    public function budgetSectionDestroy($id)
+    {
+        $budgetSection = BudgetSection::where('business_id', get_b())->findOrFail($id);
+        $budgetSection->delete();
+
+        return response()->json(['message' => 'Budget Section deleted successfully']);
+    }
+
+
 }

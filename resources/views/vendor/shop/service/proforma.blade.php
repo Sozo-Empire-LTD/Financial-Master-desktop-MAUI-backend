@@ -72,7 +72,8 @@
         <h5>To: <br/><br/> {{ $sales->client_name }}, {{ $sales->client_email ?? '' }} </h5>
         <br/>
         <h4 style="text-align: center;">
-            <u>{{ $sales->invoice_header ?? 'FEE FOR FINANCIAL MASTER MONTHLY HOSTING, MAINTENANCE AND UPGRADES' }}</u>
+        <u>{{ !empty($sales->invoice_header) ? $sales->invoice_header : 'ADD HEADER HERE' }}</u>
+
         </h4>
         <br/>
 
@@ -147,7 +148,14 @@
     </form>
 
     <!-- Print Button -->
-    <button class="btn btn-secondary" onclick="printDiv('printableArea')">Print A4</button>
+    <a href="{{ route('print.proforma.a4', [
+                                                    'slug' => $sales->slug,
+                                                   
+                                                       
+                                                ]) }}" 
+                                                class="btn btn-secondary">
+                                                Print A4
+                                                </a>
 
     <!-- Update Invoice Header Button -->
     <button class="btn btn-warning" data-toggle="modal" data-target="#updateInvoiceHeaderModal">Update Invoice Header</button>
@@ -192,33 +200,6 @@
         history.back();
     }
 
-    function printDiv(divId) {
-        var printContents = document.getElementById(divId).innerHTML;
-        var originalContents = document.body.innerHTML;
-
-        // Inline styles needed for printing
-        var printStyle = `
-            <style>
-                .a4 {
-                    width: 210mm;
-                    height: 297mm;
-                    margin: 0 auto;
-                    padding: 20mm;
-                    border: 1px solid #000;
-                    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-                    background-color: #fff;
-                    color: black;
-                }
-                body {
-                    font-family: 'Times New Roman', serif;
-                }
-            </style>
-        `;
-
-        // Replace the document body content and add print styles
-        document.body.innerHTML = printStyle + printContents;
-        window.print();
-        document.body.innerHTML = originalContents;
-    }
+   
 </script>
 @endsection

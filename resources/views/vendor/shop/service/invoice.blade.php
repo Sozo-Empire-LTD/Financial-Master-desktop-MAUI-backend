@@ -111,7 +111,8 @@
         <h5>To: <br/><br/> {{ $sales->client_name }}, {{ $sales->client_email ?? '' }} </h5>
         <br/>
         <h4 style="text-align: center;">
-            <u>{{ $sales->invoice_header ?? 'FEE FOR FINANCIAL MASTER MONTHLY HOSTING, MAINTENANCE AND UPGRADES' }}</u>
+            <u>{{ !empty($sales->invoice_header) ? $sales->invoice_header : 'ADD HEADER HERE' }}</u>
+
         </h4>
         <br/>
 
@@ -183,7 +184,16 @@
         <button type="submit" class="btn btn-primary">Send Invoice Email</button>
     </form>
 
-    <button class="btn btn-secondary" onclick="printDiv('printableArea')">Print A4</button>
+  
+    <a href="{{ route('print.invoice.a4', [
+                                                    'slug' => $sales->slug,
+                                                   
+                                                       
+                                                ]) }}" 
+                                                class="btn btn-secondary">
+                                                Print A4
+                                                </a>
+                                 
     <button class="btn btn-warning" data-toggle="modal" data-target="#updateInvoiceHeaderModal">Update Invoice Header</button>
 </div>
 
@@ -215,15 +225,6 @@
     </div>
 </div>
 
-<script>
-    function printDiv(divName) {
-        var printContents = document.getElementById(divName).innerHTML;
-        var originalContents = document.body.innerHTML;
 
-        document.body.innerHTML = printContents;
-        window.print();
-        document.body.innerHTML = originalContents;
-    }
-</script>
 
 @endsection

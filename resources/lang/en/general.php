@@ -284,6 +284,7 @@ return [
     'Product Images' => 'Product Images',
     'Created By' => 'Created By',
     'Created At' => 'Created At',
+    'Updated At' => 'Updated At',
     'Select Your Language' => 'Select Your Language',
     'Created Date' => 'Created Date',
     'Create Parent Category' => 'Create Parent Category',
