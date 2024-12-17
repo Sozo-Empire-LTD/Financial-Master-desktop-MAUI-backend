@@ -11,32 +11,38 @@ class ProformaEmail extends Mailable
     use Queueable, SerializesModels;
 
     private $data;
+    private $pdfContent;
 
-    public function __construct($data)
+    /**
+     * Create a new message instance.
+     *
+     * @param array $data
+     * @param string $pdfContent
+     */
+    public function __construct(array $data, string $pdfContent)
     {
         $this->data = $data;
+        $this->pdfContent = $pdfContent;
     }
 
+    /**
+     * Build the message.
+     *
+     * @return $this
+     */
     public function build()
     {
-        $email = $this->view('email.proformainvoice') // Use a Blade or HTML view
+        $email = $this->view('email.proformainvoice')
+            ->subject('Proforma Invoice for ' . $this->data['sales']->client_email)
             ->with([
                 'sales' => $this->data['sales'],
                 'business' => $this->data['business'],
-            ]) // Pass necessary variables
-            ->subject('Proforma Invoice');
+            ]);
 
-        // Embed the business logo if it exists
-        if (!empty($this->data['business']->image_logo)) {
-            $logoPath = storage_path('app/files/' . $this->data['business']->image_logo);
-
-            if (file_exists($logoPath)) {
-                $email->withSwiftMessage(function ($message) use ($logoPath) {
-                    $imageCid = $message->embed(\Swift_Image::fromPath($logoPath)); // Embed image with SwiftMailer
-                    $this->data['logoCid'] = $imageCid; // Store the CID to pass it to the view
-                });
-            }
-        }
+        // Attach the raw PDF content
+        $email->attachData($this->pdfContent, 'Proforma_Invoice_' . $this->data['sales']->slug . '.pdf', [
+            'mime' => 'application/pdf',
+        ]);
 
         return $email;
     }

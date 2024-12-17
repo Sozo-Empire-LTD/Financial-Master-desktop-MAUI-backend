@@ -451,6 +451,15 @@ Route::group(['middleware' => [
     Route::get('/print-stock-report', [ReportPrintController::class, 'printStockReportPdf'])->name('print.stock.report');
     Route::get('/print-daily_sales-report', [ReportPrintController::class, 'printDailySalesReportPdf'])->name('print.daily_sales.report');
     Route::get('/print-category-report', [ReportPrintController::class, 'printCategoryReportPdf'])->name('print.category.report');
+
+    Route::get('/print-invoice', [ServiceController::class, 'printInvoiceA4'])->name('print.invoice.a4');
+    Route::get('/print-proforma-invoice', [ServiceController::class, 'printProformaA4'])->name('print.proforma.a4');
+
+
+    Route::get('/budget-sections', [BudgetingController::class, 'budgetSectionIndex'])->name('user.shop.budgeting.budgetsection');
+    Route::put('/budget-sections/{id}', [BudgetingController::class, 'budgetSectionUpdate'])->name('budget-sections.update');
+    Route::delete('/budget-sections/{id}', [BudgetingController::class, 'budgetSectionDestroy'])->name('budget-sections.destroy');
+
     // End of Middleware
 
 });

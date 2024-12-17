@@ -45,10 +45,15 @@
 
 
                                 <a type="button" href="{{ route('user.shop.budgeting.create') }}"
-                                    class="btn btn-danger waves-effect waves-light ml-2 first"><i
+                                    class="btn btn-light waves-effect waves-light ml-2 first"><i
                                         class="mdi mdi-plus-circle mr-1"></i>
                                     Record Budget </a>
-                                
+
+                                    <a type="button" href="{{ route('user.shop.budgeting.budgetsection') }}"
+                                        class="btn btn-light waves-effect waves-light ml-2 first"><i
+                                            class="mdi mdi-plus-circle mr-1"></i>
+                                        Budget Sections </a>
+                                                                
 
                                 <button type="button" onclick="print()" title="Print Budgets"
                                     class="btn btn-light btn-md m-1 last">@lang('general.Print')</button>
@@ -194,6 +199,88 @@
                                             <button data-toggle="modal" data-target="#editModal{{ $budget->id }}" class="btn btn-outline-light action-icon text-primary">
                                                 <span>@lang('general.Edit')</span> <i class="mdi mdi-pencil"></i>
                                             </button>
+
+
+                                            @if(isset($budget))
+                                                <div class="modal fade" id="editModal{{ $budget->id }}" tabindex="-1" role="dialog" aria-labelledby="editModalLabel{{ $budget->id }}" aria-hidden="true">
+                                                    <div class="modal-dialog" role="document">
+                                                        <div class="modal-content">
+                                                            <div class="modal-header">
+                                                                <h5 class="modal-title" id="editModalLabel{{ $budget->id }}">Edit Budget</h5>
+                                                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                                    <span aria-hidden="true">&times;</span>
+                                                                </button>
+                                                            </div>
+                                                            <form method="POST" action="{{ route('user.shop.budgeting.update', $budget->slug) }}">
+                                                                @csrf
+                                                                @method('PUT')
+                                                                <div class="modal-body">
+                                                                    <!-- Parent Category selection -->
+                                                                    <div class="form-group">
+                                                                        <label for="parent_category">{{ __('general.Budget Group') }}</label>
+                                                                        <select class="form-control" name="parent_category" id="parent_category">
+                                                                            @foreach (\App\Business::find(get_b())->i_parent_categories as $parentCategory)
+                                                                                <option value="{{ $parentCategory->id }}" 
+                                                                                    {{ old('parent_category', $budget->parent_category_id) == $parentCategory->id ? 'selected' : '' }}>
+                                                                                    {{ $parentCategory->name }}
+                                                                                </option>
+                                                                            @endforeach
+                                                                        </select>
+                                                                    </div>
+
+                                                                    <!-- Category selection -->
+                                                                    <div class="form-group">
+                                                                        <label for="category">{{ __('general.Budget Name') }}</label>
+                                                                        <select class="form-control" name="category" id="category">
+                                                                            @foreach (\App\Business::find(get_b())->i_norm_categories as $category)
+                                                                                <option value="{{ $category->id }}" 
+                                                                                    {{ old('category', $budget->category_id) == $category->id ? 'selected' : '' }}>
+                                                                                    {{ $category->name }}
+                                                                                </option>
+                                                                            @endforeach
+                                                                        </select>
+                                                                    </div>
+
+                                                                    <!-- Year selection -->
+                                                                    <div class="form-group">
+                                                                        <label for="year">{{ __('general.Select Year') }}</label>
+                                                                        <select class="form-control" id="year" name="year">
+                                                                            @foreach(range(date('Y'), 1900) as $year)
+                                                                                <option value="{{ $year }}" 
+                                                                                    {{ old('year', $budget->year) == $year ? 'selected' : '' }}>
+                                                                                    {{ $year }}
+                                                                                </option>
+                                                                            @endforeach
+                                                                        </select>
+                                                                    </div>
+
+                                                                    <!-- Budget Code and Description fields -->
+                                                                    <div class="form-group">
+                                                                        <label for="budget_code">{{ __('general.Budget Code') }}</label>
+                                                                        <input type="text" class="form-control" id="budget_code" name="budget_code" value="{{ old('budget_code', $budget->budget_code) }}" required>
+                                                                    </div>
+
+                                                                    <div class="form-group">
+                                                                        <label for="description">{{ __('general.Description') }}</label>
+                                                                        <textarea class="form-control" id="description" name="description" required>{{ old('description', $budget->description) }}</textarea>
+                                                                    </div>
+
+                                                                    <div class="form-group">
+                                                                        <label for="budget">{{ __('general.Budget') }}</label>
+                                                                        <input type="number" class="form-control" id="budget" name="budget" value="{{ old('budget', $budget->budget) }}" required>
+                                                                    </div>
+
+                                                                </div>
+                                                                <div class="modal-footer">
+                                                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">@lang('general.Close')</button>
+                                                                    <button type="submit" class="btn btn-primary">@lang('general.Save')</button>
+                                                                </div>
+                                                            </form>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            @endif
+
                                         @endif
                                     </td>
 
@@ -222,87 +309,7 @@
 
         </div> <!-- end card-box-->
     </div> <!-- end col -->
-    @if(isset($budget))
-    <div class="modal fade" id="editModal{{ $budget->id }}" tabindex="-1" role="dialog" aria-labelledby="editModalLabel{{ $budget->id }}" aria-hidden="true">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="editModalLabel{{ $budget->id }}">Edit Budget</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <form method="POST" action="{{ route('user.shop.budgeting.update', $budget->slug) }}">
-                    @csrf
-                    @method('PUT')
-                    <div class="modal-body">
-                        <!-- Type selection -->
-                        <!-- <div class="form-group">
-                            <label for="budget_type">{{ __('general.Type') }}</label>
-                            <select class="form-control" id="budget_type" name="budget_type" required>
-                                <option value="income" {{ $budget->budget_type == 'income' ? 'selected' : '' }}>Income</option>
-                                <option value="expense" {{ $budget->budget_type == 'expense' ? 'selected' : '' }}>Expense</option>
-                            </select>
-                        </div> -->
-
-                        <!-- Parent Category selection -->
-                        <div class="form-group">
-                            <label for="parent_category">{{ __('general.Budget Group') }}</label>
-                            <select class="form-control" name="parent_category" id="parent_category">
-                                @foreach (\App\Business::find(get_b())->i_parent_categories as $parentCategory)
-                                    <option value="{{ $parentCategory->id }}" {{ $budget->parent_category_id == $parentCategory->id ? 'selected' : '' }}>{{ $parentCategory->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <!-- Category selection -->
-                        <div class="form-group">
-                            <label for="category">{{ __('general.Budget Name') }}</label>
-                            <select class="form-control" name="category" id="category">
-                                @foreach (\App\Business::find(get_b())->i_norm_categories as $category)
-                                    <option value="{{ $category->id }}" {{ $budget->category_id == $category->id ? 'selected' : '' }}>{{ $category->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <!-- Year selection -->
-                        <div class="form-group">
-                            <label for="year">{{ __('general.Select Year') }}</label>
-                            <select class="form-control" id="year" name="year">
-                                @foreach(range(date('Y'), 1900) as $year)
-                                    <option value="{{ $year }}" {{ $budget->year == $year ? 'selected' : '' }}>{{ $year }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <!-- Budget Code and Description fields -->
-                        <div class="form-group">
-                            <label for="budget_code">{{ __('general.Budget Code') }}</label>
-                            <input type="text" class="form-control" id="budget_code" name="budget_code" value="{{ $budget->budget_code }}" required>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="description">{{ __('general.Description') }}</label>
-                            <textarea class="form-control" id="description" name="description" required>{{ $budget->description }}</textarea>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="budget">{{ __('general.Budget') }}</label>
-                            <input type="number" class="form-control" id="budget" name="budget" value="{{ $budget->budget }}" required>
-                        </div>
-
-                        <!-- Add other fields as necessary -->
-
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-dismiss="modal">@lang('general.Close')</button>
-                        <button type="submit" class="btn btn-primary">@lang('general.Save')</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-    @endif
+   
 
 
 
@@ -371,85 +378,7 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/intro.js/7.2.0/intro.min.js"></script>
 
-    <!-- @if ($onboardStatus == 0)
-        <script>
-            document.addEventListener('DOMContentLoaded', function() {
-                var intro = introJs().setOptions({
-                    steps: [{
-                            title: '@lang('onboarding.Welcome to the income page')',
-                            intro: '@lang('onboarding.Follow the steps provided to know how to better handle this page')'
-                        },
-                        {
-                            element: document.querySelector('.first'),
-                            title: '@lang('onboarding.Record new income')',
-                            intro: '@lang('onboarding.You can create new income here, click the button to create a new income')'
-                        },
-                        {
-                            element: document.querySelector('.second'),
-                            title: '@lang('onboarding.Import new income')',
-                            intro: '@lang('onboarding.You can import new income here')'
-                        },
-                        {
-                            element: document.querySelector('.third'),
-                            title: '@lang('onboarding.Export new income')',
-                            intro: '@lang('onboarding.You can export income records here')'
-                        },
-                        {
-                            element: document.querySelector('.firth'),
-                            title: '@lang('onboarding.Select income range')',
-                            intro: '@lang('Set income range for filtering')'
-                        },
-                        {
-                            element: document.querySelector('.forth'),
-                            title: '@lang('onboarding.Filter income')',
-                            intro: '@lang('onboarding.You can view your income for a choosen date range')'
-                        },
-                        {
-                            element: document.querySelector('.last'),
-                            title: '@lang('onboarding.Print income')',
-                            intro: '@lang('onboarding.You can print this income page by clicking on this button')'
-                        },
-                        {
-                            intro: '<div class="custom-step"><h3>@lang('onboarding.Do not show again')</h3><p>@lang('onboarding.Would you like to skip the tour in the future?')</p><div><button class="introjs-button do-not-show">@lang('onboarding.Yes')</button><button class="introjs-button">@lang('onboarding.No')</button></div></div>',
-                        }
-
-                    ],
-                    exitOnOverlayClick: false,
-                    showCloseButton: false,
-                    showProgress: true,
-                    showSkipButton: true,
-                })
-                var dontShow = false
-                document.addEventListener('click', function(event) {
-                    if (event.target.classList.contains('do-not-show')) {
-                        // perform action
-                        dontShow = true;
-                    }
-                });
-                const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-                intro.oncomplete(function() {
-                    console.log(dontShow)
-                    dntShow = dontShow
-                    const endOnboarding = {
-                        dontShow: dntShow,
-                        type: 'income'
-                    }
-                    const url = './income-onboarding';
-                    fetch(url, {
-                        method: "POST",
-                        headers: {
-
-                            'X-CSRF-TOKEN': csrfToken,
-                        },
-                        body: JSON.stringify(endOnboarding),
-                    });
-
-                });
-
-                intro.start();
-            })
-        </script>
-    @endif -->
+   
 @endsection
 
 @section('script')

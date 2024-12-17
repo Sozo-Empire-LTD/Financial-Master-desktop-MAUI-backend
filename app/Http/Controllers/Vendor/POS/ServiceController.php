@@ -29,6 +29,7 @@ use Illuminate\Support\Str;
 use App\Mail\ProformaEmail;
 use App\Mail\InvoiceEmail;
 use Illuminate\Support\Facades\Mail;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 
 use App\Service;
@@ -1079,60 +1080,72 @@ class ServiceController extends Controller
         return view('vendor.shop.service.invoice')->with($data);
     }
 
-
-
-    public function sendProformaEmail($slug)
+    protected function generatePInvoicePdf(string $slug, $business): string
     {
-        $sales = Sales::whereSlug($slug)->first(); // Fetch the sales data
-        $business = Business::find(get_b());
-
-        if ($sales && $sales->client_email) {
-            $data = [
-                'sales' => $sales,
-                'email' => $sales->client_email, // Ensure you have the client's email
-                'business' => $business,
-            ];
-
-            
-            try {
-                Mail::to($data['email'])->send(new ProformaEmail($data));
-            } catch (\Exception $e) {
-                // Log the error for debugging purposes
-                \Log::error('Proforma email sending failed: ' . $e->getMessage());
-                // Return a user-friendly error message
-                return redirect()->back()->with('error', 'Proforma email not sent. Check Internet connection.');
-            }
-            
-            return back()->with('success', 'Proforma invoice sent successfully!');
-        }
-
-        return back()->with('error', 'Email for Sale not found.');
+        $sales = Sales::whereSlug($slug)->first();
+        $data = [
+            'sales' => $sales,
+            'business' => $business,
+            'title' => 'PROFORMA INVOICE',
+        ];
+    
+        // Generate and return raw PDF content
+        return Pdf::loadView('vendor.auto.proformainvoice_autoreport', $data)->output();
     }
+    
 
-    public function sendInvoiceEmail($slug)
+
+    public function sendProformaEmail(string $slug)
     {
-        $sales = Sales::whereSlug($slug)->first(); // Fetch the sales data
+        $sales = Sales::whereSlug($slug)->first();
         $business = Business::find(get_b());
-
+    
         if ($sales && $sales->client_email) {
             $data = [
                 'sales' => $sales,
-                'email' => $sales->client_email, // Ensure you have the client's email
                 'business' => $business,
             ];
-
-            
-
+    
+            // Generate raw PDF content
+            $pdfContent = $this->generatePInvoicePdf($slug, $business);
+    
             try {
-                Mail::to($data['email'])->send(new InvoiceEmail($data));
-                return back()->with('success', 'Invoice sent successfully!');
+                // Send email with the raw PDF attached
+                Mail::to($sales->client_email)->send(new ProformaEmail($data, $pdfContent));
+                return back()->with('success', 'Proforma Invoice sent successfully!');
             } catch (\Exception $e) {
-                // Log the error for debugging if necessary
                 \Log::error('Email sending failed: ' . $e->getMessage());
                 return back()->with('error', 'Email not sent. Check Internet connection.');
             }
-            
-            return back()->with('success', 'invoice sent successfully!');
+        }
+    
+        return back()->with('error', 'Email for Sale not found.');
+    }
+    
+
+
+    public function sendInvoiceEmail($slug)
+    {
+        $sales = Sales::whereSlug($slug)->first();
+        $business = Business::find(get_b());
+
+        if ($sales && $sales->client_email) {
+            $data = [
+                'sales' => $sales,
+                'business' => $business,
+            ];
+
+            // Generate raw PDF content
+            $pdfContent = Pdf::loadView('vendor.auto.invoice_autoreport', $data)->output();
+
+            try {
+                // Send email with the PDF attached
+                Mail::to($sales->client_email)->send(new InvoiceEmail($data, $pdfContent));
+                return back()->with('success', 'Invoice sent successfully!');
+            } catch (\Exception $e) {
+                \Log::error('Email sending failed: ' . $e->getMessage());
+                return back()->with('error', 'Email not sent. Check Internet connection.');
+            }
         }
 
         return back()->with('error', 'Email for Sale not found.');
@@ -1175,6 +1188,53 @@ class ServiceController extends Controller
 
         // Redirect back with a success message
         return redirect()->back()->with('success', 'Invoice header updated successfully.');
+    }
+
+
+
+    public function printInvoiceA4(Request $request)
+    {
+
+        $slug = $request->get('slug');
+        $sales = Sales::whereSlug($slug)->first();
+        $business = Business::find(get_b());
+
+        if ($sales && $sales->client_email) {
+            $data = [
+                'sales' => $sales,
+                'business' => $business,
+            ];
+
+        }
+        
+
+        // Generate the PDF using the prepared data
+        $pdf = Pdf::loadView('vendor.auto.invoice_autoreport', $data);
+
+        // Stream the PDF to the browser for viewing
+        return $pdf->stream('Invoice_' . now()->format('Ymd_His') . '.pdf');
+    }
+
+    public function printProformaA4(Request $request)
+    {
+
+        $slug = $request->get('slug');
+        $sales = Sales::whereSlug($slug)->first();
+        $business = Business::find(get_b());
+
+        if ($sales && $sales->client_email) {
+            $data = [
+                'sales' => $sales,
+                'business' => $business,
+            ];
+        }
+        
+
+        // Generate the PDF using the prepared data
+        $pdf = Pdf::loadView('vendor.auto.proformainvoice_autoreport', $data);
+
+        // Stream the PDF to the browser for viewing
+        return $pdf->stream('Proforma_Invoice_' . now()->format('Ymd_His') . '.pdf');
     }
 
 
