@@ -88,28 +88,34 @@
                         <p class="text-muted text-center mt-2 mb-0">@lang("vendor/shop/purchase/index.Max File size"): 1M</p>
                     </div>
 
-                    <!-- Locations Section -->
+                   <!-- Locations Section -->
                     <div class="form-group mb-3">
                         <label for="locations">Locations <span class="text-danger">*</span></label>
-                        <div id="location-fields">
+                        <select class="selectpicker show-tick border border-4 mt-2 rounded" multiple
+                            data-style="btn-white text-dark" data-live-search="true"
+                            name="locations[]" id="locations" data-width="100%"
+                            data-live-search-placeholder="Search Locations">
+
                             @php
-                                // Trim and split the locations from the service record
-                                $locationsArray = !empty($service->locations) ? explode(',', $service->locations) : [];
+                                // Get the array of selected location IDs from the service
+                                $selectedLocations = !empty($service->locations) ? explode(',', $service->locations) : [];
+
+                                // Fetch all location categories for the dropdown
+                                $allLocations = \App\Category::where('business_id', get_b())
+                                                ->where('type', 'location')
+                                                ->where('parent', 0)
+                                                ->get();
                             @endphp
-                            @foreach ($locationsArray as $index => $location)
-                                <div class="input-group mb-2">
-                                    <input type="text" name="locations[]" value="{{ trim($location) }}" class="form-control" placeholder="Location" required>
-                                    <div class="input-group-append">
-                                        <button class="btn btn-danger remove-location" type="button">-</button>
-                                    </div>
-                                </div>
+
+                            @foreach ($allLocations as $location)
+                                <option value="{{ $location->id }}" 
+                                    @if(in_array($location->id, $selectedLocations)) selected @endif>
+                                    {{ $location->name }}
+                                </option>
                             @endforeach
-                        </div>
-                        <!-- Add button for more locations -->
-                        <div class="input-group-append">
-                            <button type="button" class="btn btn-success add-location">+ Add Another Location</button>
-                        </div>
+                        </select>
                     </div>
+
                 </div>
             </div>
         </div>

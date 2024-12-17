@@ -71,12 +71,12 @@
             <tbody class="ptext">
                 @php
                     $total = 0;
-                    $startingIndex = ($categories->currentPage() - 1) * $categories->perPage();
+                   
                 @endphp
                 
                 @foreach ($categories as $k => $category)
                     <tr>
-                            <td>{{ $startingIndex + $k + 1 }}</td>
+                            <td>{{  $k + 1 }}</td>
                         <td>{{ $category->name }}</td>
                         <!-- <td class="text-right">
                             {{ $category->amount($search['type'], $search['from'], $search['to']) }}</td> -->
@@ -93,7 +93,7 @@
                 <tr>
                     <th></th>
                     <th>@lang('general.Total')</th>
-                    <th class="text-right">{{ App\Helpers\CurrencyConverter::convert($total) }}</th>
+                    <th class="text-right">{{ App\Helpers\CurrencyConverter::convert($overall_total_amount) }}</th>
                 </tr>
                
             </tbody>

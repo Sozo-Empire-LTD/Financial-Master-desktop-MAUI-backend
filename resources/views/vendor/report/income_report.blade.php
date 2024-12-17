@@ -17,10 +17,21 @@
                                 
                                 <div class="text-lg-right">
                                     
-                                <a href="{{ route('print.income.report', array_merge($search, ['business' => $business])) }}" 
-                            class="btn btn-primary">
-                                Print Report
-                            </a>
+                                <a href="{{ route('print.income.report', [
+                                                    'from' => $search['from'],
+                                                    'to' => $search['to'],
+                                                    'category' => $search['category'],
+                                                    'business' => $businessa,
+                                                    'quarter' => $search['quarter'],
+                                                    'date_filter_type' => $search['date_filter_type'],
+                                                    'month' => $search['month'],
+                                                    'year' => $search['year'],                                 
+                                                    'quartyear' => $search['quartyear'],   
+                                                    'q' => $search['q'], 
+                                                ]) }}" 
+                                                class="btn  btn-primary">
+                                                    Print Report
+                                                </a>
                                 </div>
                             </div>
                             <div class="dropdown  col-lg-3">
@@ -141,13 +152,14 @@
                                             </div>
 
                                             <!-- New Select Option for Range and Period -->
-                                    <div class="ptexthead form-group m-2">
-                                        <label for="date-filter-type">Date Filter Type</label>
-                                        <select class="form-control" id="date-filter-type" name="date_filter_type" onchange="toggleDateFilter()">
-                                            <option value="range" {{ $search['date_filter_type'] == 'range' ? 'selected' : '' }}>Range</option>
-                                            <option value="period" {{ $search['date_filter_type'] == 'period' ? 'selected' : '' }}>Period</option>
-                                        </select>
-                                    </div>
+                                            <div class="ptexthead form-group m-2">
+                                                <label for="date-filter-type">Date Filter Type</label>
+                                                <select class="form-control" id="date-filter-type" name="date_filter_type" onchange="toggleDateFilter()">
+                                                    <option value="range" {{ $search['date_filter_type'] == 'range' ? 'selected' : '' }}>Range</option>
+                                                    <option value="period" {{ $search['date_filter_type'] == 'period' ? 'selected' : '' }}>Period</option>
+                                                    <option value="quarter" {{ $search['date_filter_type'] == 'quarter' ? 'selected' : '' }}>Quarter</option>
+                                                </select>
+                                            </div>
 
                                     <!-- Range Inputs -->
                                     <div id="date-range-inputs" class="form-group m-2" style="{{ $search['date_filter_type'] == 'range' ? 'display: block;' : 'display: none;' }}">
@@ -178,7 +190,26 @@
                                             </select>
                                         </div>
                                     </div>
+
+                                    <!-- Quarter Inputs -->
+                                    <div id="date-quarter-inputs" class="form-group m-2" style="{{ $search['date_filter_type'] == 'quarter' ? 'display: block;' : 'display: none;' }}">
+                                        <div class="input-group">
+                                            <select class="form-control m-2" name="quarter">
+                                                <option value="1" {{ $search['quarter'] == '1' ? 'selected' : '' }}>First Quarter (Jan - Mar)</option>
+                                                <option value="2" {{ $search['quarter'] == '2' ? 'selected' : '' }}>Second Quarter (Apr - Jun)</option>
+                                                <option value="3" {{ $search['quarter'] == '3' ? 'selected' : '' }}>Third Quarter (Jul - Sep)</option>
+                                                <option value="4" {{ $search['quarter'] == '4' ? 'selected' : '' }}>Fourth Quarter (Oct - Dec)</option>
+                                            </select>
+                                            <select class="form-control m-2" name="quartyear">
+                                                @for ($i = date('Y'); $i >= 2000; $i--)
+                                                    <option value="{{ $i }}" {{ $search['quartyear'] == $i ? 'selected' : '' }}>{{ $i }}</option>
+                                                @endfor
+                                            </select>
+                                        </div>
+                                    </div>
                                 </div>
+
+
                                     
                                 </div>
 
@@ -258,30 +289,35 @@
     </script>
 
 <script>
-                    function toggleDateFilter() {
-                        const filterType = document.getElementById('date-filter-type').value;
-                        const rangeInputs = document.getElementById('date-range-inputs');
-                        const periodInputs = document.getElementById('date-period-inputs');
-                        if (filterType === 'range') {
-                            rangeInputs.style.display = 'block';
-                            periodInputs.style.display = 'none';
-                            clearPeriod();
-                        } else if (filterType === 'period') {
-                            rangeInputs.style.display = 'none';
-                            periodInputs.style.display = 'block';
-                            clearRange();
-                        }
-                    }
+    function toggleDateFilter() {
+        const filterType = document.getElementById('date-filter-type').value;
+        const rangeInputs = document.getElementById('date-range-inputs');
+        const periodInputs = document.getElementById('date-period-inputs');
+        const quarterInputs = document.getElementById('date-quarter-inputs');
+        
+        rangeInputs.style.display = filterType === 'range' ? 'block' : 'none';
+        periodInputs.style.display = filterType === 'period' ? 'block' : 'none';
+        quarterInputs.style.display = filterType === 'quarter' ? 'block' : 'none';
+        
+        if (filterType !== 'range') clearRange();
+        if (filterType !== 'period') clearPeriod();
+        if (filterType !== 'quarter') clearQuarter();
+    }
 
-                    function clearRange() {
-                        document.getElementById('from-date').value = '';
-                        document.getElementById('to-date').value = '';
-                    }
+    function clearRange() {
+        document.getElementsByName('from')[0].value = '';
+        document.getElementsByName('to')[0].value = '';
+    }
 
-                    function clearPeriod() {
-                        document.getElementById('month-select').value = '';
-                        document.getElementById('year-select').value = '';
-                    }
-                </script>
+    function clearPeriod() {
+        document.getElementsByName('month')[0].value = '';
+        document.getElementsByName('year')[0].value = '';
+    }
+
+    function clearQuarter() {
+        document.getElementsByName('quarter')[0].value = '';
+        document.getElementsByName('year')[0].value = '';
+    }
+</script>
     
 @endsection

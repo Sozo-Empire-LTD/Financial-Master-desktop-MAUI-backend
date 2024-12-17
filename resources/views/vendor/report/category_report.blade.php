@@ -30,7 +30,11 @@
                                                     'type' =>  $search['type'],
                                                     'category_type' =>  request('category_type', 'normal'),
                                                     'business' => $business,
-                                                    'search'  => $search                                                  
+                                                    'quarter' => $search['quarter'],
+                                                    'search'  => $search,     
+                                                    'date_filter_type' => $search['date_filter_type'],
+                                                    'month' => $search['month'],
+                                                    'year' => $search['year'],                                 
                                                        
                                                 ]) }}" 
                                                 class="btn  btn-primary">
@@ -153,18 +157,63 @@
                             </div>
 
 
-                        <div class="form-row">
-                            <div class="form-group col-md-12">
-                                <div class="input-group">
-                                    <input type="date" placeholder="From..." value="{{ $search['from'] }}"
-                                        class="form-control m-2" data-date-format="dd/mm/yyyy" name="from">
-                                    <span
-                                        class="d-flex align-items-center justify-content-center input-group-addon m-2">To</span>
-                                    <input type="date" placeholder="To..." value="{{ $search['to'] }}"
-                                        class="form-control m-2 " data-date-format="dd/mm/yyyy" name="to">
+                       <!-- New Select Option for Range and Period -->
+                       <div class="form-group col-lg-12 mt-2">
+                                            <label for="date-filter-type">Date Filter Type</label>
+                                            <select class="form-control" id="date-filter-type" name="date_filter_type" onchange="toggleDateFilter()">
+                                                <option value="range" {{ $search['date_filter_type'] == 'range' ? 'selected' : '' }}>Range</option>
+                                                <option value="period" {{ $search['date_filter_type'] == 'period' ? 'selected' : '' }}>Period</option>
+                                                <option value="quarter" {{ $search['date_filter_type'] == 'quarter' ? 'selected' : '' }}>Quarter</option>
+                                            </select>
+                                        </div>
+
+                                <!-- Range Inputs -->
+                                <div id="date-range-inputs" class="form-group m-2" style="{{ $search['date_filter_type'] == 'range' ? 'display: block;' : 'display: none;' }}">
+                                    <div class="input-group">
+                                        <input type="date" placeholder="From..." value="{{ $search['from'] }}"
+                                            class="form-control m-2" data-date-format="dd/mm/yyyy" name="from">
+                                        <span class="input-group-addon d-flex align-items-center justify-content-center m-2">To</span>
+                                        <input type="date" placeholder="To..." value="{{ $search['to'] }}"
+                                            class="form-control m-2" data-date-format="dd/mm/yyyy" name="to">
+                                    </div>
                                 </div>
-                            </div>
-                        </div>
+
+
+                                <!-- Period Inputs -->
+                                <div id="date-period-inputs" class="form-group m-2" style="{{ $search['date_filter_type'] == 'period' ? 'display: block;' : 'display: none;' }}">
+                                    <div class="input-group">
+                                        <select class="form-control m-2" name="month">
+                                            @foreach (range(1, 12) as $month)
+                                                <option value="{{ $month }}" {{ $search['month'] == $month ? 'selected' : '' }}>
+                                                    {{ date("F", mktime(0, 0, 0, $month, 10)) }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        <select class="form-control m-2" name="year">
+                                            @for ($i = date('Y'); $i >= 2000; $i--)
+                                                <option value="{{ $i }}" {{ $search['year'] == $i ? 'selected' : '' }}>{{ $i }}</option>
+                                            @endfor
+                                        </select>
+                                    </div>
+                                </div>
+
+
+                                    <!-- Quarter Inputs -->
+                                    <div id="date-quarter-inputs" class="form-group m-2" style="{{ $search['date_filter_type'] == 'quarter' ? 'display: block;' : 'display: none;' }}">
+                                        <div class="input-group">
+                                            <select class="form-control m-2" name="quarter">
+                                                <option value="1" {{ $search['quarter'] == '1' ? 'selected' : '' }}>First Quarter (Jan - Mar)</option>
+                                                <option value="2" {{ $search['quarter'] == '2' ? 'selected' : '' }}>Second Quarter (Apr - Jun)</option>
+                                                <option value="3" {{ $search['quarter'] == '3' ? 'selected' : '' }}>Third Quarter (Jul - Sep)</option>
+                                                <option value="4" {{ $search['quarter'] == '4' ? 'selected' : '' }}>Fourth Quarter (Oct - Dec)</option>
+                                            </select>
+                                            <select class="form-control m-2" name="year">
+                                                @for ($i = date('Y'); $i >= 2000; $i--)
+                                                    <option value="{{ $i }}" {{ $search['year'] == $i ? 'selected' : '' }}>{{ $i }}</option>
+                                                @endfor
+                                            </select>
+                                        </div>
+                                    </div>
                     </div>
 
                     <div class="col-lg-12 col-md-12 m-2">
@@ -181,6 +230,37 @@
 @endsection
 
 @section('script')
+<script>
+    function toggleDateFilter() {
+        const filterType = document.getElementById('date-filter-type').value;
+        const rangeInputs = document.getElementById('date-range-inputs');
+        const periodInputs = document.getElementById('date-period-inputs');
+        const quarterInputs = document.getElementById('date-quarter-inputs');
+        
+        rangeInputs.style.display = filterType === 'range' ? 'block' : 'none';
+        periodInputs.style.display = filterType === 'period' ? 'block' : 'none';
+        quarterInputs.style.display = filterType === 'quarter' ? 'block' : 'none';
+        
+        if (filterType !== 'range') clearRange();
+        if (filterType !== 'period') clearPeriod();
+        if (filterType !== 'quarter') clearQuarter();
+    }
+
+    function clearRange() {
+        document.getElementsByName('from')[0].value = '';
+        document.getElementsByName('to')[0].value = '';
+    }
+
+    function clearPeriod() {
+        document.getElementsByName('month')[0].value = '';
+        document.getElementsByName('year')[0].value = '';
+    }
+
+    function clearQuarter() {
+        document.getElementsByName('quarter')[0].value = '';
+        document.getElementsByName('year')[0].value = '';
+    }
+</script>
     <script>
         let business_ids = {!! json_encode($business_ids) !!};
         console.log(business_ids);
