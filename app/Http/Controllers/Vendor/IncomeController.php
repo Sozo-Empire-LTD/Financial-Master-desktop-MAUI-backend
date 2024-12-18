@@ -244,7 +244,7 @@ class IncomeController extends Controller
     public function update(Request $request, $slug)
     {
         $income = Income::whereSlug($slug)->first();
-        if (\Auth::user()->hasPermissions(get_b(), 'update_income') && $income->updated_at->isToday()) {
+      
             $this->validate($request, [
                 'amount' => 'required',
                 'title' => 'required',
@@ -259,9 +259,12 @@ class IncomeController extends Controller
 
             $income->save();
             $request->session()->flash('success', 'Income updated successfully');
-        } else {
-            $request->session()->flash('error', 'Not permitted to perform this action');
-        }
+
+        // if (\Auth::user()->hasPermissions(get_b(), 'update_income') && $income->updated_at->isToday()) {
+        //     REIMPLEMENT LATER TO CONTROL INCOME CHANGE
+        // } else {
+        //     $request->session()->flash('error', 'Not permitted to perform this action');
+        // }
 
         return redirect()->to(route('user.income.show', $income->slug));
     }
