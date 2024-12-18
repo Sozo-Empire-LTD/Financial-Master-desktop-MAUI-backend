@@ -248,7 +248,7 @@ class ExpensesController extends Controller
     public function update(Request $request, $slug)
     {
         $expense = Expenses::whereSlug($slug)->first();
-        if (\Auth::user()->hasPermissions(get_b(), 'update_expenses') && $expense->updated_at->isToday()) {
+       
             $this->validate($request, [
                 'amount' => 'required',
                 'title' => 'required',
@@ -263,9 +263,13 @@ class ExpensesController extends Controller
 
             $expense->save();
             $request->session()->flash('success', 'Expense updated successfully');
-        } else {
-            $request->session()->flash('error', 'Not permitted to perform this action');
-        }
+
+        // if (\Auth::user()->hasPermissions(get_b(), 'update_expenses') && $expense->updated_at->isToday()) {
+
+        //     REIMPLEMENT LATER TO HANDLE EXPENSE UPDATING
+        // } else {
+        //     $request->session()->flash('error', 'Not permitted to perform this action');
+        // }
 
         return redirect()->to(route('user.expenses.show', $expense->slug));
     }
