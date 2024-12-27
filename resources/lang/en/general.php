@@ -454,6 +454,8 @@ return [
     'Positive' => 'Positive',
     'Negative' => 'Negative',
     'Code' => 'Code',
+    'FINANCIAL EXPENSE BUDGETING' => 'FINANCIAL EXPENSE BUDGETING',
+    'FINANCIAL INCOME BUDGETING' => 'FINANCIAL INCOME BUDGETING',
     
     
     // Unit

@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="utf-8">
-    <title>Income Report</title>
+    <title>Income Report </title>
     <style>
         body {
             font-family: Arial, Helvetica, sans-serif;

@@ -848,6 +848,9 @@ class ServiceController extends Controller
     
             Log::info($sale);
             $sale->save();
+
+            $sale->invoice_number = $sale->shop_id . '' . $sale->id;
+            $sale->save();
     
             $sales_item = json_decode($request->data);
             $total = 0;
@@ -1199,20 +1202,22 @@ class ServiceController extends Controller
         $sales = Sales::whereSlug($slug)->first();
         $business = Business::find(get_b());
 
-        if ($sales && $sales->client_email) {
+       
             $data = [
                 'sales' => $sales,
                 'business' => $business,
             ];
 
-        }
-        
 
-        // Generate the PDF using the prepared data
-        $pdf = Pdf::loadView('vendor.auto.invoice_autoreport', $data);
+             // Generate the PDF using the prepared data
+            $pdf = Pdf::loadView('vendor.auto.invoice_autoreport', $data);
 
-        // Stream the PDF to the browser for viewing
-        return $pdf->stream('Invoice_' . now()->format('Ymd_His') . '.pdf');
+            // Stream the PDF to the browser for viewing
+            return $pdf->stream('Invoice_' . now()->format('Ymd_His') . '.pdf');
+
+
+       
+      
     }
 
     public function printProformaA4(Request $request)

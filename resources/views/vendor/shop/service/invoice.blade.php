@@ -102,7 +102,7 @@
 
     <!-- Invoice Banner -->
     <div style="margin-left: 20mm; margin-right: 20mm; background-color: #3373C4; color: black; margin-top: 20px; text-align: center; font-size: 24px; font-weight: bold;">
-        <p>INVOICE</p>
+        <p>INVOICE #{{$sales->invoice_number}}</p>
     </div>
 
     <!-- Invoice Header (Dynamic or Default) -->
