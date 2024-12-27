@@ -9,6 +9,7 @@ use App\Sales;
 use Carbon\Carbon;
 use App\Shift;
 use App\DefectsProduct;
+use App\BudgetSection;
 use App\Product;
 use App\Category;
 use App\Service;
@@ -818,7 +819,7 @@ class ReportPrintController extends Controller
         ];
 
         // Load the view into PDF
-        $pdf = Pdf::loadView('vendor.reportprints.stock_range_autoreport', $data)->setOption('orientation', 'landscape');;
+        $pdf = Pdf::loadView('vendor.reportprints.stock_range_autoreport', $data)->setOption('orientation', 'landscape');
 
         // Stream the PDF to the browser
         return $pdf->stream('Date_range_report_' . now()->format('Ymd_His') . '.pdf');
@@ -2041,6 +2042,94 @@ class ReportPrintController extends Controller
        // Stream the PDF to the browser
        return $pdf->stream('Category_report_' . now()->format('Ymd_His') . '.pdf');
     }
+
+    public function printBudgetingReportPdf(Request $request)
+    {
+
+        // Define default search dates
+        $defaultFrom = Carbon::now()->subWeek()->format('Y-m-d');
+        $defaultTo = Carbon::now()->format('Y-m-d');
+    
+        // Get search dates from request or use defaults
+        $search = [
+            'from' => $request->get('from', $defaultFrom),
+            'to' => $request->get('to', $defaultTo),
+            'limit' => $request->get('limit', 20),
+        ];
+    
+        // Get business IDs from request or default
+        
+    
+        $data['title'] = ucwords('Budgeting report for ') . Carbon::createFromFormat('Y-m-d', $search['to'])->format('Y');
+
+            $business = Business::find(get_b());  // Fetch the business, replace with your logic
+            $startOfLastYear = now()->subYear()->startOfYear(); // Start of last year
+            $endOfLastYear = now()->subYear()->endOfYear(); // End of last year
+
+            // Calculate the total incomes for last year
+                $data['incomesLastYear'] = $business->budgeting()
+                ->whereBetween('created_at', [$startOfLastYear, $endOfLastYear])
+                ->where('budget_type', 'Income') // Filter for income budgets
+                ->with(['category.incomes' => function ($query) use ($startOfLastYear, $endOfLastYear) {
+                    $query->whereBetween('created_at', [$startOfLastYear, $endOfLastYear]);
+                }])
+                ->get()
+                ->sum(function ($budgeting) {
+                    return $budgeting->category->incomes->sum('amount');
+                });
+
+            // Calculate the total expenses for last year
+            $data['expensesLastYear'] = $business->budgeting()
+                ->whereBetween('created_at', [$startOfLastYear, $endOfLastYear])
+                ->where('budget_type', 'Expense') // Filter for expense budgets
+                ->with(['category.expenses' => function ($query) use ($startOfLastYear, $endOfLastYear) {
+                    $query->whereBetween('created_at', [$startOfLastYear, $endOfLastYear]);
+                }])
+                ->get()
+                ->sum(function ($budgeting) {
+                    return $budgeting->category->expenses->sum('amount');
+                });
+
+            // Calculate carryover
+            $data['carryover'] = $data['incomesLastYear'] - $data['expensesLastYear'];
+        
+            // Fetch and process products
+            $data['budgetIncomeSections'] = BudgetSection::where('business_id', get_b())
+                ->where('type', 'income')
+                ->with(['budgetings' => function ($query) {
+                    $query->with(['budgetGroup', 'category']);
+                }])
+                ->get();
+
+            $data['budgetExpenseSections'] = BudgetSection::where('business_id', get_b())
+                ->where('type', 'expense')
+                ->with(['budgetings' => function ($query) {
+                    $query->with(['budgetGroup', 'category']);
+                }])
+                ->get();
+
+
+
+    
+    
+        $data['search'] = $search;
+
+       $data['mainbusiness'] = Business::find(get_b());
+        
+
+
+        
+
+        // Load the view into PDF
+        $pdf = Pdf::loadView('vendor.reportprints.budgeting_autoreport', $data)->setOption('orientation', 'landscape');
+
+        // Stream the PDF to the browser
+        return $pdf->stream('Daily_profit_report_' . now()->format('Ymd_His') . '.pdf');
+
+
+
+    }
+    
 
 
 

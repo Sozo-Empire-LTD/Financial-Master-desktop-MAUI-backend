@@ -5,7 +5,7 @@
 
 <head>
     <meta charset="utf-8">
-    <title>INVOICE</title>
+    <title>INVOICE #{{$sales->invoice_number}}</title>
     <style>
         body {
             font-family: Arial, Helvetica, sans-serif;
