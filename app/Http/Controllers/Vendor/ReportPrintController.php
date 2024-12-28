@@ -2054,17 +2054,22 @@ class ReportPrintController extends Controller
         $search = [
             'from' => $request->get('from', $defaultFrom),
             'to' => $request->get('to', $defaultTo),
-            'limit' => $request->get('limit', 20),
+            'limit' => $request->get('limit', 20000),
+            'year' => $request->get('year', now()->year),
         ];
+        $selectedYear = $request->get('year', now()->year);
+
+        // Create a Carbon instance for the selected year
+        $selectedYearCarbon = Carbon::createFromDate($selectedYear, 1, 1);
     
         // Get business IDs from request or default
         
     
-        $data['title'] = ucwords('Budgeting report for ') . Carbon::createFromFormat('Y-m-d', $search['to'])->format('Y');
+            $data['title'] = ucwords('Budget report for ') .  $search['year'];
 
             $business = Business::find(get_b());  // Fetch the business, replace with your logic
-            $startOfLastYear = now()->subYear()->startOfYear(); // Start of last year
-            $endOfLastYear = now()->subYear()->endOfYear(); // End of last year
+            $startOfLastYear = $selectedYearCarbon->subYear()->startOfYear(); // Start of last year
+            $endOfLastYear = $selectedYearCarbon->subYear()->endOfYear(); // End of last year
 
             // Calculate the total incomes for last year
                 $data['incomesLastYear'] = $business->budgeting()
@@ -2096,6 +2101,7 @@ class ReportPrintController extends Controller
             // Fetch and process products
             $data['budgetIncomeSections'] = BudgetSection::where('business_id', get_b())
                 ->where('type', 'income')
+                ->whereYear('updated_at', $selectedYear)
                 ->with(['budgetings' => function ($query) {
                     $query->with(['budgetGroup', 'category']);
                 }])
@@ -2103,11 +2109,11 @@ class ReportPrintController extends Controller
 
             $data['budgetExpenseSections'] = BudgetSection::where('business_id', get_b())
                 ->where('type', 'expense')
+                ->whereYear('updated_at', $selectedYear)
                 ->with(['budgetings' => function ($query) {
                     $query->with(['budgetGroup', 'category']);
                 }])
                 ->get();
-
 
 
     

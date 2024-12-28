@@ -806,7 +806,7 @@ class ReportController extends Controller
     public function budgeting(Request $request)
     {
         // Define default search dates
-        $defaultFrom = Carbon::now()->subWeek()->format('Y-m-d');
+        $defaultFrom = Carbon::now()->subYear()->format('Y-m-d');
         $defaultTo = Carbon::now()->format('Y-m-d');
     
         // Get search dates from request or use defaults
@@ -814,24 +814,31 @@ class ReportController extends Controller
             'from' => $request->get('from', $defaultFrom),
             'to' => $request->get('to', $defaultTo),
             'limit' => $request->get('limit', 20),
+            'year' => $request->get('year', now()->year),
+
         ];
+        $selectedYear = $request->get('year', now()->year);
+
+        // Create a Carbon instance for the selected year
+        $selectedYearCarbon = Carbon::createFromDate($selectedYear, 1, 1);
     
         // Get business IDs from request or default
         
     
-        $data['title'] = ucwords('Budget report from ') . Carbon::createFromFormat('Y-m-d', $search['from'])->format('d M, Y') . ' to ' .
-            Carbon::createFromFormat('Y-m-d', $search['to'])->format('d M, Y');
+        $data['title'] = ucwords('Budget report for ') .  $search['year'];
 
             $business = Business::find(get_b());  // Fetch the business, replace with your logic
-            $startOfLastYear = now()->subYear()->startOfYear(); // Start of last year
-            $endOfLastYear = now()->subYear()->endOfYear(); // End of last year
+            $selectedYearSub = $selectedYearCarbon->subYear(); // Start of last year
+           
+            
 
             // Calculate the total incomes for last year
                 $data['incomesLastYear'] = $business->budgeting()
-                ->whereBetween('created_at', [$startOfLastYear, $endOfLastYear])
+               
+                ->whereYear('created_at', $selectedYearSub)
                 ->where('budget_type', 'Income') // Filter for income budgets
-                ->with(['category.incomes' => function ($query) use ($startOfLastYear, $endOfLastYear) {
-                    $query->whereBetween('created_at', [$startOfLastYear, $endOfLastYear]);
+                ->with(['category.incomes' => function ($query) use ($selectedYearSub) {
+                    $query->whereYear('created_at', $selectedYearSub);
                 }])
                 ->get()
                 ->sum(function ($budgeting) {
@@ -840,10 +847,10 @@ class ReportController extends Controller
 
             // Calculate the total expenses for last year
             $data['expensesLastYear'] = $business->budgeting()
-                ->whereBetween('created_at', [$startOfLastYear, $endOfLastYear])
+                ->whereYear('created_at', $selectedYearSub)
                 ->where('budget_type', 'Expense') // Filter for expense budgets
-                ->with(['category.expenses' => function ($query) use ($startOfLastYear, $endOfLastYear) {
-                    $query->whereBetween('created_at', [$startOfLastYear, $endOfLastYear]);
+                ->with(['category.expenses' => function ($query) use ($selectedYearSub) {
+                    $query->whereYear('created_at', $selectedYearSub);
                 }])
                 ->get()
                 ->sum(function ($budgeting) {
@@ -856,6 +863,7 @@ class ReportController extends Controller
             // Fetch and process products
             $data['budgetIncomeSections'] = BudgetSection::where('business_id', get_b())
                 ->where('type', 'income')
+                ->whereYear('updated_at', $selectedYear)
                 ->with(['budgetings' => function ($query) {
                     $query->with(['budgetGroup', 'category']);
                 }])
@@ -863,6 +871,7 @@ class ReportController extends Controller
 
             $data['budgetExpenseSections'] = BudgetSection::where('business_id', get_b())
                 ->where('type', 'expense')
+                ->whereYear('updated_at', $selectedYear)
                 ->with(['budgetings' => function ($query) {
                     $query->with(['budgetGroup', 'category']);
                 }])
