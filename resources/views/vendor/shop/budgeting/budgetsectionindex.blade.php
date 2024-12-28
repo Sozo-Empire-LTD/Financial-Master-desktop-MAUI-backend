@@ -44,9 +44,12 @@
 
 
 
+                               
+                                    @if (\Auth::user()->hasPermissions(get_b(), 'create_budgets'))
                                     <button data-toggle="modal" data-target="#createBudgetSectionModal" class="btn mb-2 btn-primary">
                                             <span>Create New Budget Section</span>
                                         </button>
+                                    @endif
                                 
 
                                 <!-- <button type="button" onclick="print()" title="Print Budgets"
@@ -166,7 +169,7 @@
                                         {{ $budget->updated_at->format('d-m-Y') }}
                                     </td>
                                     <td>
-                                        @if (\Auth::user()->hasPermissions(get_b(), 'delete_income'))
+                                        @if (\Auth::user()->hasPermissions(get_b(), 'delete_budgets'))
                                             <button data-toggle="modal" data-target="#deleteModal{{ $budget->id }}"
                                                 class="btn btn-outline-light action-icon text-red">
                                                 <span>@lang('general.Delete')</span> <i class="mdi mdi-trash-can"></i>
@@ -200,6 +203,7 @@
                                         <div class="modal fade" id="editModal{{ $budget->id }}" tabindex="-1" role="dialog" aria-labelledby="editModalLabel" aria-hidden="true">
                                                 <div class="modal-dialog" role="document">
                                                     <div class="modal-content">
+
                                                         <div class="modal-header">
                                                             <h5 class="modal-title" id="editModalLabel">Edit Budget Section</h5>
                                                             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -235,7 +239,7 @@
                                        
 
                                    
-                                        @if (\Auth::user()->hasPermissions(get_b(), 'delete_income'))
+                                        @if (\Auth::user()->hasPermissions(get_b(), 'update_budgets'))
                                             <button data-toggle="modal" data-target="#editModal{{ $budget->id }}" class="btn btn-outline-light action-icon text-primary">
                                                 <span>@lang('general.Edit')</span> <i class="mdi mdi-pencil"></i>
                                             </button>

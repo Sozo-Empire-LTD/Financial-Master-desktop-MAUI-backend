@@ -44,10 +44,12 @@
 
 
 
-                                <a type="button" href="{{ route('user.shop.budgeting.create') }}"
+                                @if (\Auth::user()->hasPermissions(get_b(), 'create_budgets'))
+                                    <a type="button" href="{{ route('user.shop.budgeting.create') }}"
                                     class="btn btn-light waves-effect waves-light ml-2 first"><i
                                         class="mdi mdi-plus-circle mr-1"></i>
                                     Record Budget </a>
+                                @endif
 
                                     <a type="button" href="{{ route('user.shop.budgeting.budgetsection') }}"
                                         class="btn btn-light waves-effect waves-light ml-2 first"><i
@@ -164,7 +166,7 @@
                                         {{ $budget->created_at->format('d-m-Y') }}
                                     </td>
                                     <td>
-                                        @if (\Auth::user()->hasPermissions(get_b(), 'delete_income'))
+                                        @if (\Auth::user()->hasPermissions(get_b(), 'delete_budgets'))
                                             <button data-toggle="modal" data-target="#modals{{ $budget->id }}"
                                                 class="btn btn-outline-light action-icon text-red">
                                                 <span>@lang('general.Delete')</span> <i class="mdi mdi-trash-can"></i>
@@ -195,7 +197,7 @@
                                        
 
                                    
-                                        @if (\Auth::user()->hasPermissions(get_b(), 'delete_income'))
+                                        @if (\Auth::user()->hasPermissions(get_b(), 'update_budgets'))
                                             <button data-toggle="modal" data-target="#editModal{{ $budget->id }}" class="btn btn-outline-light action-icon text-primary">
                                                 <span>@lang('general.Edit')</span> <i class="mdi mdi-pencil"></i>
                                             </button>
