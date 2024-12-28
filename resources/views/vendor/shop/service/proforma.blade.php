@@ -195,11 +195,19 @@
 
 <script>
     function goBackAndRefresh() {
-        // Add a custom flag in session storage to trigger the refresh on the previous page
-        sessionStorage.setItem('backAndRefresh', 'true');
-        history.back();
-    }
+        // Get the current path without the domain
+        const currentPath = window.location.pathname;
 
-   
+        // If the current path matches the specific case, redirect to the named route
+        if (currentPath === "/service/recordService") {
+            // Replace with your dynamic Laravel route helper output
+            const routeUrl = "{{ route('services.recordserv') }}";
+            window.location.href = routeUrl;
+        } else {
+            // For all other cases, go back and trigger a refresh
+            sessionStorage.setItem('backAndRefresh', 'true');
+            history.back();
+        }
+    }
 </script>
 @endsection

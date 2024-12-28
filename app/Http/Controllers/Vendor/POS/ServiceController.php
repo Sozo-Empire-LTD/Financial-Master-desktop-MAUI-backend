@@ -952,21 +952,21 @@ class ServiceController extends Controller
             $soles = Sales::whereSlug($sale->slug)->first(); // Fetch the sales data
             $business = Business::find(get_b());
     
-            if ($soles && $soles->client_email) {
+           
                 $data = [
                     'sales' => $soles,
                     'email' => $soles->client_email, // Ensure you have the client's email
                     'business' => $business,
                 ];
     
-                
+                if ($soles && $soles->client_email) {
                 try {
                     Mail::to($data['email'])->send(new ProformaEmail($data));
-                } catch (\Exception $e) {
-                    // Log the error for debugging purposes
-                    \Log::error('Proforma email sending failed: ' . $e->getMessage());
-                    // Return a user-friendly error message
-                    return redirect()->back()->with('error', 'Proforma email not sent. Check Internet connection.');
+                    
+                    } catch (\Exception $e) {
+                    
+                        return redirect()->back()->with('error', 'Proforma email not sent. Check Internet connection.');
+                    }
                 }
                 
                 $dato['debt'] = $debt;
@@ -984,7 +984,7 @@ class ServiceController extends Controller
                     return view('vendor.shop.service.record', $dato);
                 }
                 
-            }
+            
     
            
             
