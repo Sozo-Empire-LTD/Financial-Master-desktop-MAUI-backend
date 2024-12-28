@@ -451,6 +451,7 @@ Route::group(['middleware' => [
     Route::get('/print-stock-report', [ReportPrintController::class, 'printStockReportPdf'])->name('print.stock.report');
     Route::get('/print-daily_sales-report', [ReportPrintController::class, 'printDailySalesReportPdf'])->name('print.daily_sales.report');
     Route::get('/print-category-report', [ReportPrintController::class, 'printCategoryReportPdf'])->name('print.category.report');
+    Route::get('/print-budgeting-report', [ReportPrintController::class, 'printBudgetingReportPdf'])->name('print.budgeting.report');
 
     Route::get('/print-invoice', [ServiceController::class, 'printInvoiceA4'])->name('print.invoice.a4');
     Route::get('/print-proforma-invoice', [ServiceController::class, 'printProformaA4'])->name('print.proforma.a4');

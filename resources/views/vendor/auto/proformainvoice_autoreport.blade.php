@@ -5,7 +5,7 @@
 
 <head>
     <meta charset="utf-8">
-    <title>PROFORMA INVOICE</title>
+    <title>PROFORMA INVOICE #{{$sales->invoice_number}}</title>
     <style>
         body {
             font-family: Arial, Helvetica, sans-serif;
@@ -77,7 +77,7 @@
 
       <!-- Invoice Banner -->
       <div style="margin-left: 15mm; margin-right:  15mm; text-align: center; background-color: #3373C4; color: black;  margin-top: 20px;  font-weight: bold;">
-            <h3 style="text-align: center;">PROFORMA INVOICE</h3>
+            <h3 style="text-align: center;">PROFORMA INVOICE #{{$sales->invoice_number}}</h3>
         </div>
 
         <!-- Invoice Header (Dynamic or Default) -->

@@ -848,6 +848,9 @@ class ServiceController extends Controller
     
             Log::info($sale);
             $sale->save();
+
+            $sale->invoice_number = $sale->shop_id . '' . $sale->id;
+            $sale->save();
     
             $sales_item = json_decode($request->data);
             $total = 0;
@@ -949,21 +952,21 @@ class ServiceController extends Controller
             $soles = Sales::whereSlug($sale->slug)->first(); // Fetch the sales data
             $business = Business::find(get_b());
     
-            if ($soles && $soles->client_email) {
+           
                 $data = [
                     'sales' => $soles,
                     'email' => $soles->client_email, // Ensure you have the client's email
                     'business' => $business,
                 ];
     
-                
+                if ($soles && $soles->client_email) {
                 try {
                     Mail::to($data['email'])->send(new ProformaEmail($data));
-                } catch (\Exception $e) {
-                    // Log the error for debugging purposes
-                    \Log::error('Proforma email sending failed: ' . $e->getMessage());
-                    // Return a user-friendly error message
-                    return redirect()->back()->with('error', 'Proforma email not sent. Check Internet connection.');
+                    
+                    } catch (\Exception $e) {
+                    
+                        return redirect()->back()->with('error', 'Proforma email not sent. Check Internet connection.');
+                    }
                 }
                 
                 $dato['debt'] = $debt;
@@ -981,7 +984,7 @@ class ServiceController extends Controller
                     return view('vendor.shop.service.record', $dato);
                 }
                 
-            }
+            
     
            
             
@@ -1199,20 +1202,22 @@ class ServiceController extends Controller
         $sales = Sales::whereSlug($slug)->first();
         $business = Business::find(get_b());
 
-        if ($sales && $sales->client_email) {
+       
             $data = [
                 'sales' => $sales,
                 'business' => $business,
             ];
 
-        }
-        
 
-        // Generate the PDF using the prepared data
-        $pdf = Pdf::loadView('vendor.auto.invoice_autoreport', $data);
+             // Generate the PDF using the prepared data
+            $pdf = Pdf::loadView('vendor.auto.invoice_autoreport', $data);
 
-        // Stream the PDF to the browser for viewing
-        return $pdf->stream('Invoice_' . now()->format('Ymd_His') . '.pdf');
+            // Stream the PDF to the browser for viewing
+            return $pdf->stream('Invoice_' . now()->format('Ymd_His') . '.pdf');
+
+
+       
+      
     }
 
     public function printProformaA4(Request $request)
