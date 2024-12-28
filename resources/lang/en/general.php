@@ -85,6 +85,8 @@ return [
 
     // Expenses
     'Expenses' => 'Expenses',
+    'Expenditure' => 'Expenditure',
+    'Difference' => 'Difference',
     'Expense Description' => 'Expense Description',
     'Expense Category' => 'Expense Category',
     'Expense Title' => 'Expense Title',
