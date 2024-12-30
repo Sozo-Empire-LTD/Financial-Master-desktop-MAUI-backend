@@ -460,6 +460,9 @@ Route::group(['middleware' => [
     Route::get('/budget-sections', [BudgetingController::class, 'budgetSectionIndex'])->name('user.shop.budgeting.budgetsection');
     Route::put('/budget-sections/{id}', [BudgetingController::class, 'budgetSectionUpdate'])->name('budget-sections.update');
     Route::delete('/budget-sections/{id}', [BudgetingController::class, 'budgetSectionDestroy'])->name('budget-sections.destroy');
+    // web.php
+    Route::get('/budgeting/previous-budget', [BudgetingController::class, 'fetchPreviousBudget'])->name('budgeting.previousBudget');
+
 
     // End of Middleware
 

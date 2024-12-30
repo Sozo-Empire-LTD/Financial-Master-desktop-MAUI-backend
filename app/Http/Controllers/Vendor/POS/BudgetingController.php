@@ -429,5 +429,43 @@ class BudgetingController extends Controller
         return response()->json(['message' => 'Budget Section deleted successfully']);
     }
 
+    public function fetchPreviousBudget(Request $request)
+    {
+        $categoryId = $request->input('category_id');
+        $year = $request->input('year'); // Use the previous year
+
+        $previousBudget = Budgeting::where('business_id', get_b())
+            ->where('category_id', $categoryId)
+            ->where('year', $year)
+            ->first();
+
+        if (!$previousBudget) {
+            return response()->json(['budget' => null]); // No previous budget found
+        }
+
+        // Determine the start and end of the previous year's relevant period
+        $startDate = now()->setYear($year)->startOfYear()->addMonths(7); // July 1st
+        $endDate = now()->setYear($year)->startOfYear()->addMonths(12)->subSecond(); // Dec 31st 23:59:59
+
+        // Fetch the income or expense sum for the previous year
+        $amount = 0;
+        if ($previousBudget->budget_type === 'income') {
+            $amount = $previousBudget->category->incomes()
+                ->whereBetween('created_at', [$startDate, $endDate])
+                ->sum('amount');
+        } else {
+            $amount = $previousBudget->category->expenses()
+                ->whereBetween('created_at', [$startDate, $endDate])
+                ->sum('amount');
+        }
+
+        // Calculate the average
+        $averageBudget = ($previousBudget->budget + $amount) / 2;
+
+        return response()->json([
+            'budget' => $averageBudget, // Placeholder is the calculated average
+        ]);
+    }
+
 
 }

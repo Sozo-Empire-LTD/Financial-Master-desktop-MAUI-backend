@@ -29,7 +29,7 @@ class DashboardController extends Controller
         $data['business'] = $business;
         $data['title'] = 'Dashboard';
 
-        $data['value1'] = CurrencyConverter::convert($this->net_income(Carbon::now()->format('d/m/Y')) + $this->net_sales3(Carbon::now()->format('d/m/Y')));
+        $data['value1'] = CurrencyConverter::convert($this->net_income_single(Carbon::now()->format('d/m/Y')) + $this->net_sales3(Carbon::now()->format('d/m/Y')));
 
         $data['value2'] = CurrencyConverter::convert($this->net_income($mostRecentDay->format('d/m/Y')) +
         $this->net_sales3($carbonStartOfWeek->format('d/m/Y')));
@@ -38,7 +38,12 @@ class DashboardController extends Controller
         $data['carbonStartOfWeek'] = $carbonStartOfWeek;
         $data['carbonEndOfWeek'] = $carbonEndOfWeek;
         $data['value3'] = CurrencyConverter::convert($this->net_income(Carbon::now()->startOfMonth()->format('d/m/Y')) + $this->net_sales3(Carbon::now()->startOfMonth()->format('d/m/Y')));
-        $data['value4'] = CurrencyConverter::convert($this->net_income(Carbon::now()->startOfYear()->format('d/m/Y')) + $this->net_sales3(Carbon::now()->startOfYear()->format('d/m/Y')));
+        if (Business::find(get_b())->isOrg()){
+            $data['value4'] = CurrencyConverter::convert($this->net_income(Carbon::now()->startOfYear()->format('d/m/Y')));
+        }else{
+            $data['value4'] = CurrencyConverter::convert($this->net_income(Carbon::now()->startOfYear()->format('d/m/Y')) + $this->net_sales3(Carbon::now()->startOfYear()->format('d/m/Y')));
+        }
+       
 
         return view('vendor.index')->with($data);
     }
@@ -108,6 +113,32 @@ class DashboardController extends Controller
             return 0;
         }
     }
+
+    public function net_income_single($date)
+    {
+        $business = Business::find(get_b());
+
+        if ($business) {
+            // Filter incomes for the exact $date only
+            $incomes = $business->incomes()
+                ->whereDate('created_at', Carbon::createFromFormat('d/m/Y', $date))
+                ->get();
+
+            $total = 0;
+
+            foreach ($incomes as $income) {
+                $total += $income->amount;
+            }
+
+            // Convert total to the business currency using CurrencyConverter
+            $businessCurrency = $business->business_currency;
+
+            return $total;
+        } else {
+            return 0;
+        }
+    }
+
 
     public function net_sales($date)
     {
