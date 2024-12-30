@@ -64,7 +64,7 @@
                                         <td>{{ $income->category ? $income->category->name : "None" }}</td>
                                         <td>{{ $income->title }}</td>
                                         <td> {{ $income->comment }} </td>
-                                        <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ round(App\Helpers\CurrencyConverter::convert($income->amount), 2) }}</td>
+                                        <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ format_number(App\Helpers\CurrencyConverter::convert($income->amount), 2) }}</td>
                                       
                                         <td>  @if($income->image)
                                                 <a href="{{ asset('storage/' . $income->image) }}" target="_blank">
@@ -85,7 +85,7 @@
                 <div class="row">
                     <div class="col-sm-12">
                         <div class="float-right">
-                            <h3>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($income->amount) }}</h3>
+                            <h3>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{format_number( App\Helpers\CurrencyConverter::convert($income->amount)) }}</h3>
                         </div>
                         <div class="clearfix"></div>
                     </div> <!-- end col -->
@@ -141,7 +141,7 @@
 
                                 <div class="form-group col-md-6">
                                     <label for="phone-number-1" class="col-form-label">Amount</label>
-                                    <input type="number" name="amount" step='0.01'  value="{{ old('amount') ? App\Helpers\CurrencyConverter::convert(old('amount')) : App\Helpers\CurrencyConverter::convert($income->amount) }}"
+                                    <input type="number" name="amount" step='0.01'  value="{{ old('amount') ? format_number(App\Helpers\CurrencyConverter::convert(old('amount'))) : App\Helpers\CurrencyConverter::convert($income->amount) }}"
                                         class="form-control" id="phone-number-1" placeholder="">
                                 </div>
                                 <div class="form-group col-md-6">

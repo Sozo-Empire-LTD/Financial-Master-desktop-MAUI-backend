@@ -146,7 +146,7 @@
                                     @php
                                         $total += $income->amount;
                                     @endphp
-                                    <td>{{ App\Helpers\CurrencyConverter::convert($income->amount) }}</td>
+                                    <td>{{ format_number(App\Helpers\CurrencyConverter::convert($income->amount)) }}</td>
                                     <td>
                                         {{ $income->created_at->format('d/m/Y') }}
                                     </td>
@@ -198,7 +198,7 @@
                                 <th></th>
                                 <th></th>
                                 {{-- <th>Payment Status</th> --}}
-                                <th>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }} {{ $total }}</th>
+                                <th>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }} {{ format_number($total) }}</th>
                                 <th style="width: 125px;"></th>
                             </tr>
                         </tbody>
@@ -246,7 +246,7 @@
                             <td>
                                 {{ $income->updated_at->format('d/m/Y') }}
                             </td>
-                            <td>{{ App\Helpers\CurrencyConverter::convert($income->amount) }}</td>
+                            <td>{{ format_number(App\Helpers\CurrencyConverter::convert($income->amount)) }}</td>
 
                         </tr>
                     @endforeach
@@ -257,7 +257,7 @@
                         <th></th>
                         <th style="float: right;">{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}</th>
 
-                        <th> {{ App\Helpers\CurrencyConverter::convert($total) }}</th>
+                        <th> {{ format_number(App\Helpers\CurrencyConverter::convert($total)) }}</th>
 
                     </tr>
                 </tbody>

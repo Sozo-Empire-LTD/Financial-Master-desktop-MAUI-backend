@@ -263,6 +263,7 @@ Route::name('user.')->group(function () {
             Route::resource('expenses', ExpensesController::class);
             Route::resource('income', IncomeController::class);
             Route::resource('shop_assets', AssetsController::class);
+            Route::resource('shop_liabilities', LiabilitiesController::class);
 
             /*==================== ENDPOINTS FOR REPORTS ROUTES ====================*/
           

@@ -63,7 +63,7 @@
                                         <td>{{ $assets->category}}</td>
                                         <td>{{ $assets->title }}</td>
                                         <td> {{ $assets->description}} </td>
-                                        <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ round(App\Helpers\CurrencyConverter::convert($assets->amount), 2) }}</td>
+                                        <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ format_number(App\Helpers\CurrencyConverter::convert($assets->amount), 2) }}</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -75,7 +75,7 @@
                 <div class="row">
                     <div class="col-sm-12">
                         <div class="float-right">
-                            <h3>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($assets->amount) }}</h3>
+                            <h3>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ format_number(App\Helpers\CurrencyConverter::convert($assets->amount) )}}</h3>
                         </div>
                         <div class="clearfix"></div>
                     </div> <!-- end col -->

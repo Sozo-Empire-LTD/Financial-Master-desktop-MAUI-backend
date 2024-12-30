@@ -268,7 +268,7 @@
                             </div>
                             <div class="col-6">
                                 {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
-                                {{ App\Helpers\CurrencyConverter::convert($product->price) }}
+                                {{ format_number(App\Helpers\CurrencyConverter::convert($product->price) )}}
                             </div>
                         </div> <!-- end row -->
                     </div> <!-- end product info-->

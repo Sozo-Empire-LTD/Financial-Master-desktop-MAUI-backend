@@ -163,7 +163,7 @@
                                             @php
                                                 $total += $sale->total();
                                             @endphp
-                                            {{ App\Helpers\CurrencyConverter::convert($sale->total()) }}
+                                            {{ format_number(App\Helpers\CurrencyConverter::convert($sale->total())) }}
                                         </td>
                                         <td>
                                             @if (Auth::user()->hasPermissions(get_b(), 'delete_transactions'&& \Auth::user()->isAdmin()))
@@ -221,7 +221,7 @@
                                     <th></th>
                                     <th></th>
                                     <th></th>
-                                    <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($total) }}</th>
+                                    <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ format_number(App\Helpers\CurrencyConverter::convert($total)) }}</th>
                                     <th style="width: 125px;"></th>
                                 </tr>
                             </tbody>
@@ -299,7 +299,7 @@
                                 @php
                                     $total += $sale->total();
                                 @endphp
-                                {{ App\Helpers\CurrencyConverter::convert($sale->total()) }}
+                                {{ format_number(App\Helpers\CurrencyConverter::convert($sale->total())) }}
                             </td>
                         </tr>
                     @endforeach
@@ -310,7 +310,7 @@
                         <th></th>
                         <th></th>
                         {{--                                <th>Payment Status</th> --}}
-                        <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($total) }}</th>
+                        <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ format_number(App\Helpers\CurrencyConverter::convert($total)) }}</th>
                         <th style="width: 125px;"></th>
                     </tr>
                 </tbody>

@@ -139,7 +139,7 @@
                                             @php
                                                 $total += $purchase->amount;
                                             @endphp
-                                            {{ App\Helpers\CurrencyConverter::convert($purchase->amount) }}
+                                            {{ format_number(App\Helpers\CurrencyConverter::convert($purchase->amount)) }}
                                         </td>
                                         <td>
                                             @if ($purchase->edited_date)
@@ -192,7 +192,7 @@
                                     <th></th>
                                     <th></th>
                                     <th>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
-                                        {{ App\Helpers\CurrencyConverter::convert($total) }}</th>
+                                        {{ format_number(App\Helpers\CurrencyConverter::convert($total)) }}</th>
                                     <th style="width: 125px;"></th>
                                 </tr>
                             </tbody>
@@ -248,7 +248,7 @@
                                 @php
                                     $total += $purchase->amount;
                                 @endphp
-                                {{ App\Helpers\CurrencyConverter::convert($purchase->amount) }}
+                                {{ format_number(App\Helpers\CurrencyConverter::convert($purchase->amount)) }}
                             </td>
                         </tr>
                     @endforeach
@@ -259,7 +259,7 @@
                         <th></th>
                         <th></th>
                         <th>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
-                            {{ App\Helpers\CurrencyConverter::convert($total) }}</th>
+                            {{ format_number(App\Helpers\CurrencyConverter::convert($total)) }}</th>
                         <th style="width: 125px;"></th>
                     </tr>
                 </tbody>

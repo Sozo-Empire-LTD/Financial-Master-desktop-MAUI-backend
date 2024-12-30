@@ -77,7 +77,7 @@
                                             <td>{{ $sale->number }}</td>
                                             <td>{{ $sale->quantity }}</td>
                                             <td>{{ $sale->left }}</td>
-                                            <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($sale->amount) }}</td>
+                                            <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{format_number( App\Helpers\CurrencyConverter::convert($sale->amount)) }}</td>
                                         </tr>
                                     @endforeach
                                 </tbody>

@@ -252,10 +252,10 @@
                                             <td>{{ $k + 1 }}</td>
                                             <td>{{ $product->name }}</td>
                                             <td>{{ $purchase->quantity }}</td>
-                                            <td>{{ round((float) App\Helpers\CurrencyConverter::convert($averagePrice, 2, '.', ''), 2) }}
+                                            <td>{{ format_number( App\Helpers\CurrencyConverter::convert($averagePrice, 2, '.', ''), 2) }}
                                             </td>
                                             <td class="text-right">
-                                                {{ round(App\Helpers\CurrencyConverter::convert($purchase->total), 2) }}
+                                                {{ format_number(App\Helpers\CurrencyConverter::convert($purchase->total), 2) }}
                                             </td>
                                         </tr>
                                     @endif
@@ -267,7 +267,7 @@
                                     <th></th>
                                     <th></th>
                                     <th>@lang('general.Page Total')</th>
-                                    <th class="text-right">{{ round(App\Helpers\CurrencyConverter::convert($total), 2) }}
+                                    <th class="text-right">{{ format_number(App\Helpers\CurrencyConverter::convert($total), 2) }}
                                     </th>
                                 </tr>
                                 <tr>
@@ -275,7 +275,7 @@
                                     <th></th>
                                     <th></th>
                                     <th>@lang('general.Overall Total')</th>
-                                    <th class="text-right">{{ round(App\Helpers\CurrencyConverter::convert($overalltotal), 2) }}
+                                    <th class="text-right">{{ format_number(App\Helpers\CurrencyConverter::convert($overalltotal), 2) }}
                                     </th>
                                 </tr>
                             </tbody>

@@ -67,7 +67,7 @@
                                         <td>{{ $expense->category ? $expense->category->name : "None" }}</td>
                                         <td>{{ $expense->title }}</td>
                                         <td>{{ $expense->comment }}</td>
-                                        <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($expense->amount )}}</td>
+                                        <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ format_number(App\Helpers\CurrencyConverter::convert($expense->amount ))}}</td>
                                         <td>  @if($expense->image)
                                                 <a href="{{ asset('storage/' . $expense->image) }}" target="_blank">
                                                     <img src="{{ asset('storage/' . $expense->image) }}" alt="Expense Image" style="max-width: 100px; height: auto; cursor: pointer;">
@@ -87,7 +87,7 @@
                 <div class="row">
                     <div class="col-sm-12">
                         <div class="float-right">
-                            <h3>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($expense->amount) }}</h3>
+                            <h3>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ format_number(App\Helpers\CurrencyConverter::convert($expense->amount)) }}</h3>
                         </div>
                         <div class="clearfix"></div>
                     </div> <!-- end col -->

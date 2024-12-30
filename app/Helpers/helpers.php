@@ -22,6 +22,12 @@ if (!function_exists('get_b')) {
     }
 }
 
+if (!function_exists('format_number')) {
+    function format_number($number, $decimals = 2) {
+        return number_format($number, $decimals, '.', ',');
+    }
+}
+
 // In app/helpers.php
 
 if (!function_exists('getValuationTotals')) {

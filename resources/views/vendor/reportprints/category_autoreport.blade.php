@@ -58,7 +58,7 @@
 
            @endif
        </div>
-
+ 
     <table class="table">
             <thead>
                 <tr class="ptexthead">
@@ -81,7 +81,7 @@
                         <!-- <td class="text-right">
                             {{ $category->amount($search['type'], $search['from'], $search['to']) }}</td> -->
                             <td class="text-right">
-                            {{ number_format($category->total_amount, 2, '.', '') }}</td>
+                            {{ format_number($category->total_amount) }}</td>
 
                     </tr>
                     @php
@@ -93,7 +93,7 @@
                 <tr>
                     <th></th>
                     <th>@lang('general.Total')</th>
-                    <th class="text-right">{{ App\Helpers\CurrencyConverter::convert($overall_total_amount) }}</th>
+                    <th class="text-right">{{ format_number(App\Helpers\CurrencyConverter::convert($overall_total_amount)) }}</th>
                 </tr>
                
             </tbody>

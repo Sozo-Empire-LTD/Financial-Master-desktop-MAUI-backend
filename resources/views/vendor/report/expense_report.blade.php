@@ -150,7 +150,7 @@
                                         <td >{{ $expense->created_at->format('d/m/Y') }}</td>
                                         <td class="hide-on-mobile">{{ $expense->updated_at->format('d/m/Y') }}</td>
                                         <td class="text-right">
-                                            {{ App\Helpers\CurrencyConverter::convert($expense->amount) }}
+                                            {{ format_number(App\Helpers\CurrencyConverter::convert($expense->amount)) }}
                                             {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
                                         </td>
                                     </tr>
@@ -164,7 +164,7 @@
                                         <th></th>
                                         <th ></th>
                                         <th>@lang('general.Page Total')</th>
-                                        <th class="text-right">{{ App\Helpers\CurrencyConverter::convert($total) }}</th>
+                                        <th class="text-right">{{ format_number(App\Helpers\CurrencyConverter::convert($total)) }}</th>
                                        
                                         
                                     </tr>
@@ -174,7 +174,7 @@
                                         <th></th>
                                         <th ></th>
                                         <th>@lang('general.Overall Total')</th>
-                                        <th class="text-right">{{ App\Helpers\CurrencyConverter::convert($overall) }}</th>
+                                        <th class="text-right">{{format_number( App\Helpers\CurrencyConverter::convert($overall)) }}</th>
                                       
                                         
                                     </tr>

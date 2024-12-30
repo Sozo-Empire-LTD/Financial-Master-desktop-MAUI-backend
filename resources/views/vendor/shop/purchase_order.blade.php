@@ -53,8 +53,8 @@
 {{--                                    </td>--}}
                                     <td>{{ $product->min }}</td>
                                     <td>{{ $product->quantity }}</td>
-                                    <td>{{ App\Helpers\CurrencyConverter::convert($product->price) }}</td>
-                                    <td>{{ App\Helpers\CurrencyConverter::convert($product->quantity * $product->price) }}</td>
+                                    <td>{{ format_number(App\Helpers\CurrencyConverter::convert($product->price)) }}</td>
+                                    <td>{{ format_number(App\Helpers\CurrencyConverter::convert($product->quantity * $product->price)) }}</td>
                                     @php $total += $product->quantity * $product->price @endphp
                                 </tr>
                             @endforeach
@@ -67,7 +67,7 @@
 {{--                            <th>{{ collect($products)->pluck('min')->sum() }}</th>--}}
                             <th>-</th>
                             {{--                                <th>Payment Status</th>--}}
-                            <th>{{App\Helpers\CurrencyConverter::convert($total)}}</th>
+                            <th>{{format_number(App\Helpers\CurrencyConverter::convert($total))}}</th>
                         </tr>
                         </tbody>
                     </table>

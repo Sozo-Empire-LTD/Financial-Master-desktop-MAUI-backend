@@ -112,14 +112,14 @@
                     <tr>
                         <td>{{ $k + 1 }}</td>
                         <td>{{ $product->name }}</td>
-                        <td>{{ round($product->average_cp, 2) }}</td>
-                        <td>{{ round($product->average_sp, 2) }}</td>
+                        <td>{{ format_number($product->average_cp) }}</td>
+                        <td>{{ format_number($product->average_sp) }}</td>
                         <td>{{ $product->quantity_available }}</td>
                         <td>{{ $product->quantity_sold }}</td>
                         <td>{{ $product->quantity_purchased }}</td>
                         <td>{{ $product->quantity_defected }}</td>
-                        <td>{{ round($product->valuation_cost, 2) }}</td>
-                        <td>{{ round($product->valuation_selling, 2) }}</td>
+                        <td>{{ format_number($product->valuation_cost) }}</td>
+                        <td>{{ format_number($product->valuation_selling) }}</td>
                     </tr>
                 @endforeach
 
@@ -129,8 +129,8 @@
                     <td><b>{{ $totals['sold'] }}</b></td>
                     <td><b>{{ $totals['purchased'] }}</b></td>
                     <td><b>{{ $totals['defected'] }}</b></td>
-                    <td><b>{{ round($totals['valuation'], 2) }}</b></td>
-                    <td><b>{{ round($totals['selling_valuation'], 2) }}</b></td>
+                    <td><b>{{ format_number($totals['valuation']) }}</b></td>
+                    <td><b>{{ format_number($totals['selling_valuation']) }}</b></td>
                 </tr>
         </tbody>
     </table>

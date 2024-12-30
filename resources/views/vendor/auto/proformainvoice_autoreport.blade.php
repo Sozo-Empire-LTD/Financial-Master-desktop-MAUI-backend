@@ -119,7 +119,7 @@
                                 @php
                                     $total += floatval($item->price);
                                 @endphp
-                                {{ App\Helpers\CurrencyConverter::convert($item->price) }}
+                                {{ format_number(App\Helpers\CurrencyConverter::convert($item->price)) }}
                             </td>
                         </tr>
                     @endforeach
@@ -132,7 +132,7 @@
 
                     <tr>
                         <th colspan="6">@lang('general.Total')</th>
-                        <th>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }} {{ $tot }}</th>
+                        <th>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }} {{format_number( $tot )}}</th>
                     </tr>
                     <tr>
                         <th colspan="7">
@@ -145,8 +145,8 @@
             <br/><br/>
 
             @if($sales->sale_discount)
-                <p style="font-size: 15px;">Discount: {{ $sales->sale_discount }} </p>
-                <p style="font-size: 15px;">Quote Total: {{ $sales->amount }}</p>
+                <p style="font-size: 15px;">Discount: {{ format_number($sales->sale_discount )}} </p>
+                <p style="font-size: 15px;">Quote Total: {{ format_number($sales->amount) }}</p>
             @endif
         </div><p style="text-align: center; font-size: 15px;">
         Printed From FinancialMaster.app
