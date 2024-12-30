@@ -981,9 +981,10 @@ class ReportController extends Controller
             
             'date_filter_type' => $request->get('date_filter_type', 'range'),
             'month' => $request->get('month', Carbon::now()->month), // Default to the current month
+            
             'year' => $request->get('year', Carbon::now()->year),    // Default to the current year
-            'to' => Carbon::parse($request->get('to', Carbon::today()))->endOfDay(),
-            'from' => Carbon::parse($request->get('from', Carbon::now()->subWeek()))->startOfDay(),
+            'to' => Carbon::parse($request->get('to'))->endOfDay()->format('Y-m-d'),
+            'from' => Carbon::parse($request->get('from'))->startOfDay()->format('Y-m-d'),
 
             'quarter' => $request->get('quarter', 1),
             // date('d/m/Y'),
@@ -1008,10 +1009,10 @@ class ReportController extends Controller
         if ($dateFilterType === 'range') {
             // Date range filtering
             if ($request->get('from')) {
-                $search['from'] = Carbon::parse($request->get('from'))->startOfDay();
+                $search['from'] = Carbon::parse($request->get('from'))->startOfDay()->format('Y-m-d');
             }
             if ($request->get('to')) {
-                $search['to'] = Carbon::parse($request->get('to'))->endOfDay();
+                $search['to'] = Carbon::parse($request->get('to'))->endOfDay()->format('Y-m-d');
             }
         } elseif ($dateFilterType === 'period') {
             // Month and year filtering
@@ -1157,6 +1158,7 @@ class ReportController extends Controller
                 ->paginate($search['limit'])->appends($request->all());
 
                 $data['overall_total_amount'] = $overallTotalAmount;
+               
 
 
         

@@ -66,9 +66,10 @@
                     <div class="form-group col-md-6">
                         <label for="year" class="col-form-label">@lang('general.Year')</label>
                         <select name="year" id="year" class="form-control" required>
-                            @for ($year = \Carbon\Carbon::now()->year; $year >= 1900; $year--)
-                                <option value="{{ $year }}">{{ $year }}</option>
-                            @endfor
+                        @for ($year = \Carbon\Carbon::now()->year + 2; $year >= 1900; $year--)
+                            <option value="{{ $year }}">{{ $year }}</option>
+                        @endfor
+
                         </select>
                     </div>
                 </div>
@@ -254,6 +255,37 @@
             sessionStorage.removeItem("cart");
 
             renderCart(cart);
+
+
+        $("#category-select, #year").change(function () {
+        const categoryId = $("#category-select option:selected").val();
+        const year = $("#year").val();
+        const previousYear = parseInt(year) - 1;
+
+        if (categoryId && year) {
+            $.ajax({
+                url: "{{ route('budgeting.previousBudget') }}", // Define a route for fetching the budget
+                type: "GET",
+                data: {
+                    category_id: categoryId,
+                    year: previousYear,
+                },
+                success: function (response) {
+                    if (response.budget) {
+                        $("#amount").val(response.budget); // Set the value to make it editable
+                    } else {
+                        $("#amount").val(""); // Clear the input field if no previous budget is found
+                        $("#amount").attr("placeholder", "No previous budget found"); // Set a placeholder for guidance
+                    }
+                },
+                error: function () {
+                    $("#amount").val(""); // Clear the input field on error
+                    $("#amount").attr("placeholder", "Error fetching previous budget");
+                },
+            });
+        }
+    });
+
 
             // Add to Cart button click
             $("#add-to-cart").click(function () {
