@@ -138,21 +138,21 @@
                                             <td>1</td>
                                             <td>@lang('general.Total Income') </td>
                                             <td class="pull-right">
-                                            <b>{{ App\Helpers\CurrencyConverter::convert($income + $sales) }}</b>
+                                            <b>{{format_number( App\Helpers\CurrencyConverter::convert($income + $sales) )}}</b>
                                             </td>
                                         </tr>
                                         <tr>
                                             <td>2</td>
                                             <td>@lang('general.Total Expense') </td>
                                             <td class="pull-right">
-                                            <b>{{ App\Helpers\CurrencyConverter::convert($expense + $purchase) }}</b>
+                                            <b>{{ format_number(App\Helpers\CurrencyConverter::convert($expense + $purchase)) }}</b>
                                             </td>
                                         </tr>
                                         <tr>
                                             <td>3</td>
                                             <td>@lang('general.Total Defect') </td>
                                             <td class="pull-right">
-                                            <b>{{ App\Helpers\CurrencyConverter::convert($defect) }}</b>
+                                            <b>{{ format_number(App\Helpers\CurrencyConverter::convert($defect)) }}</b>
                                             </td>
                                         </tr>
                                       
@@ -162,14 +162,14 @@
                                             <td>1</td>
                                             <td>@lang('general.Total Income') </td>
                                             <td class="pull-right">
-                                            <b>{{ App\Helpers\CurrencyConverter::convert($income + $service) }}</b>
+                                            <b>{{format_number( App\Helpers\CurrencyConverter::convert($income + $service)) }}</b>
                                             </td>
                                         </tr>
                                         <tr>
                                             <td>2</td>
                                             <td>@lang('general.Total Expense') </td>
                                             <td class="pull-right">
-                                            <b>{{ App\Helpers\CurrencyConverter::convert($expense) }}</b>
+                                            <b>{{format_number( App\Helpers\CurrencyConverter::convert($expense)) }}</b>
                                             </td>
                                         </tr>
 
@@ -182,13 +182,13 @@
                                     @if(\App\Business::find(get_b())->isServiceShop())
                                     <tr>
                                         <td colspan="2"><b>@lang('general.Net Balance')</b></td>
-                                        <td class="pull-right"><b>{{ App\Helpers\CurrencyConverter::convert($totalserv) }}</b>
+                                        <td class="pull-right"><b>{{ format_number(App\Helpers\CurrencyConverter::convert($totalserv)) }}</b>
                                         </td>
                                     </tr>
                                     @else
                                     <tr>
                                         <td colspan="2"><b>@lang('general.Net Balance')</b></td>
-                                        <td class="pull-right"><b>{{ App\Helpers\CurrencyConverter::convert($total) }}</b>
+                                        <td class="pull-right"><b>{{ format_number(App\Helpers\CurrencyConverter::convert($total)) }}</b>
                                         </td>
                                     </tr>
                                     @endif

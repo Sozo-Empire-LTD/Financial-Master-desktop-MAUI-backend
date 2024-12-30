@@ -144,7 +144,7 @@
                                                     $total += $sale->total();
                                                     $grandTotal += $total;
                                                 @endphp
-                                                {{ App\Helpers\CurrencyConverter::convert($sale->total()) }}
+                                                {{ format_number(App\Helpers\CurrencyConverter::convert($sale->total())) }}
                                             </td>
                                             <td>
                                                 <!-- <button data-toggle="modal" data-target="#modals{{ $sale->id }}"
@@ -202,7 +202,7 @@
                                     <th></th>
                                     <th></th>
                                     <th>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
-                                        {{ App\Helpers\CurrencyConverter::convert($total) }}</th>
+                                        {{ format_number(App\Helpers\CurrencyConverter::convert($total) )}}</th>
                                     <th style="width: 125px;"></th>
                                 </tr>
 
@@ -214,7 +214,7 @@
                                         <th></th>
                                         <th></th>
                                         <th>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
-                                            {{ App\Helpers\CurrencyConverter::convert($grandTotal) }}</th>
+                                            {{ format_number(App\Helpers\CurrencyConverter::convert($grandTotal)) }}</th>
                                         <th style="width: 125px;"></th>
                                     </tr>
                                 @endif
@@ -266,7 +266,7 @@
                                     @php
                                         $total += $sale->total();
                                     @endphp
-                                    {{ App\Helpers\CurrencyConverter::convert($sale->total()) }}
+                                    {{ format_number(App\Helpers\CurrencyConverter::convert($sale->total())) }}
                                 </td>
                             </tr>
                         @endif

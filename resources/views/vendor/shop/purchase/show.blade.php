@@ -103,8 +103,8 @@
                                                         }}{{ $product->base_unit ? $product->base_unit : '' }}
                                                     </span>
                                                     </td>
-                                            <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}}{{ App\Helpers\CurrencyConverter::convert($product->price) }}</td>
-                                            <td class="text-right">{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($product->price * $product->quantity )}}</td>
+                                            <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}}{{ format_number(App\Helpers\CurrencyConverter::convert($product->price)) }}</td>
+                                            <td class="text-right">{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ format_number(App\Helpers\CurrencyConverter::convert($product->price * $product->quantity ))}}</td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -117,7 +117,7 @@
                 <div class="row">
                     <div class="col-sm-12">
                         <div class="float-right">
-                            <h3>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($purchase->total()) }}</h3>
+                            <h3>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ format_number(App\Helpers\CurrencyConverter::convert($purchase->total()) )}}</h3>
                         </div>
                         <div class="clearfix"></div>
                     </div> <!-- end col -->

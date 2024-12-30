@@ -43,7 +43,7 @@
 
 
 
-                                        <a type="button" href="{{ route('user.liabilities.create') }}"
+                                        <a type="button" href="{{ route('user.shop_liabilities.create') }}"
                                             class="btn btn-danger waves-effect waves-light ml-2 first"><i
                                                 class="mdi mdi-plus-circle mr-1 "></i>
                                             Record Liabilities </a>
@@ -136,7 +136,7 @@
                                     @php
                                         $total += $liability->amount;
                                     @endphp
-                                    <td>{{ App\Helpers\CurrencyConverter::convert($liability->amount) }}</td>
+                                    <td>{{ format_number(App\Helpers\CurrencyConverter::convert($liability->amount)) }}</td>
                                     <td>
                                         {{ $liability->created_at->format('d/m/Y') }}
                                     </td>
@@ -163,7 +163,7 @@
                                                         <p>@lang('general.Are you sure about this ?')</p>
                                                     </div>
                                                     <div class="modal-footer">
-                                                        {!! Form::open(['method' => 'DELETE', 'route' => ['user.liabilities.show', $liability->slug]]) !!}
+                                                        {!! Form::open(['method' => 'DELETE', 'route' => ['user.shop_liabilities.show', $liability->slug]]) !!}
                                                         <div class="form-group">
                                                             {!! Form::submit('Delete', ['class' => 'button btn-primary btn-md']) !!}
                                                         </div>
@@ -172,7 +172,7 @@
                                                 </div>
                                             </div>
                                         </div>
-                                        <a href="{{ route('user.liabilities.show', $liability->slug) }}"
+                                        <a href="{{ route('user.shop_liabilities.show', $liability->slug) }}"
                                             class="btn btn-outline-light action-icon">
                                             <span>@lang('general.View')</span> <i
                                                 class="mdi mdi-arrow-right-bold-circle"></i></a>
@@ -188,7 +188,7 @@
                                 <th></th>
                                 <th></th>
                                 {{-- <th>Payment Status</th> --}}
-                                <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ $total }}</th>
+                                <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ format_number($total )}}</th>
                                 <th style="width: 125px;"></th>
                             </tr>
                         </tbody>
@@ -228,7 +228,7 @@
                             @php
                                 $total += $liability->amount;
                             @endphp
-                            <td>{{ App\Helpers\CurrencyConverter::convert($liability->amount) }}</td>
+                            <td>{{ format_number(App\Helpers\CurrencyConverter::convert($liability->amount)) }}</td>
                             <td>
                                 {{ $liability->created_at->format('d/m/Y') }}
                             </td>
@@ -245,7 +245,7 @@
                         <th>@lang('general.Total')</th>
                         <th></th>
 
-                        <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ $total }}</th>
+                        <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ format_number($total )}}</th>
                         <th style="width: 125px;"></th>
                     </tr>
                 </tbody>

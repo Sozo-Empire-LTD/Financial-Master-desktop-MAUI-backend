@@ -144,7 +144,7 @@
                             <tr>
                                 <td>{{$k+1}}</td>
                                 <td>{{$transaction->updated_at->format('d/m/Y')}}<br/><b>{{$transaction->updated_at->format('H:i')}}</b> </td>
-                                <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{App\Helpers\CurrencyConverter::convert($transaction->total)}}</td>
+                                <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{format_number(App\Helpers\CurrencyConverter::convert($transaction->total))}}</td>
                                 <td>
                                     <div class="progress-w-percent mb-0">
                                         <span class="progress-value">{{$transaction->paid}}</span>

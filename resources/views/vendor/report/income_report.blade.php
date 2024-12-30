@@ -78,7 +78,7 @@
                                             
                                             <td>{{ $income->created_at->format('d/m/Y') }}</td>
                                             <td class="hide-on-mobile">{{ $income->updated_at->format('d/m/Y') }}</td>
-                                            <td class="text-right">{{ App\Helpers\CurrencyConverter::convert($income->amount) }} {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}</td>
+                                            <td class="text-right">{{ format_number(App\Helpers\CurrencyConverter::convert($income->amount)) }} {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}</td>
                                         </tr>
                                         @php
                                             $total += $income->amount;
@@ -91,7 +91,7 @@
                                         <th></th>
                                         <th ></th>
                                         <th>@lang('general.Page Total')</th>
-                                        <th class="text-right">{{ App\Helpers\CurrencyConverter::convert($total) }}</th>
+                                        <th class="text-right">{{format_number( App\Helpers\CurrencyConverter::convert($total)) }}</th>
                                  
                                     </tr>
                                     <tr class="dontslide">
@@ -100,7 +100,7 @@
                                         <th></th>
                                         <th ></th>
                                         <th>@lang('general.Overall Total')</th>
-                                        <th class="text-right">{{ App\Helpers\CurrencyConverter::convert($overall) }}</th>
+                                        <th class="text-right">{{ format_number(App\Helpers\CurrencyConverter::convert($overall)) }}</th>
                                         
                                     </tr>
                                 </tbody>

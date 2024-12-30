@@ -105,8 +105,8 @@
                                     <tr>
                                         <td>{{ $i++ }}</td>
                                         <td>{{ $product->name }}</td>
-                                        <td>{{ round($product->average_cp, 2) }}</td>
-                                        <td>{{ round($product->average_sp, 2) }}</td>
+                                        <td>{{ format_number($product->average_cp) }}</td>
+                                        <td>{{ format_number($product->average_sp) }}</td>
                                         <td>{{ $product->quantity_available }}</td>
                                         <td>{{ $product->transferIn }}</td>
                                         <td>{{ $product->quantity_sold }}</td>
@@ -115,8 +115,8 @@
 
                                         <td>{{ $product->transferOut }}</td>
 
-                                        <td>{{ round($product->profit, 2) }}</td>
-                                        <td>{{ round($product->loss, 2) }}</td>
+                                        <td>{{ format_number($product->profit) }}</td>
+                                        <td>{{ format_number($product->loss) }}</td>
                                         <!-- <td><b>{{  $product->quantity_sold }}</b><div>{{ $product->quantity_sold}}</div></td> -->
                                     </tr>
                                 @endforeach
@@ -129,8 +129,8 @@
                                     <td><b>{{ $totals['purchased'] }}</b></td>
                                     <td><b>{{ $totals['defected'] }}</b></td>
                                     <td><b>{{ $totals['transfer_out'] }}</b></td>
-                                    <td><b>{{ round($totals['profit'], 2) }}</b></td>
-                                    <td><b>{{ round($totals['loss'], 2) }}</b></td>
+                                    <td><b>{{ format_number($totals['profit']) }}</b></td>
+                                    <td><b>{{ format_number($totals['loss']) }}</b></td>
                                    
                                 </tr>
                             </tbody>

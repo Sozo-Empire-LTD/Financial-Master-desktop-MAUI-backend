@@ -122,7 +122,7 @@
                                             @php
                                                 $total += $defect->total();
                                             @endphp
-                                            {{ App\Helpers\CurrencyConverter::convert($defect->total()) }}
+                                            {{ format_number(App\Helpers\CurrencyConverter::convert($defect->total())) }}
                                         </td>
                                         <td>
                                             @if (Auth::user()->hasPermissions(get_b(), 'delete_defects' && \Auth::user()->isAdmin()))
@@ -168,7 +168,7 @@
                                     
                                     <th></th>
                                     {{--                                <th>Payment Status</th> --}}
-                                    <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($total) }}</th>
+                                    <th>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{format_number( App\Helpers\CurrencyConverter::convert($total)) }}</th>
                                     <th style="width: 125px;"></th>
                                 </tr>
                             </tbody>

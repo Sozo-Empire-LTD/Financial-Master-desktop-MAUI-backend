@@ -108,10 +108,10 @@
                                                 </td>
                                                 <td>{{ $product->quantity }}</td>
                                                 <td>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
-                                                    {{ App\Helpers\CurrencyConverter::convert($product->price) }}</td>
+                                                    {{ format_number(App\Helpers\CurrencyConverter::convert($product->price)) }}</td>
                                                 <td class="text-right">
                                                     {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
-                                                    {{ App\Helpers\CurrencyConverter::convert($product->price * $product->quantity) }}
+                                                    {{format_number( App\Helpers\CurrencyConverter::convert($product->price * $product->quantity)) }}
                                                 </td>
                                             </tr>
                                         @endif
@@ -128,7 +128,7 @@
                         <div class="float-right">
                             <h3>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
                                 <input id="sales_total" value="{{ $sales->total() }}" class="d-none" />
-                                {{ App\Helpers\CurrencyConverter::convert($sales->total()) }}
+                                {{format_number( App\Helpers\CurrencyConverter::convert($sales->total())) }}
                             </h3>
 
                         </div>
@@ -188,10 +188,10 @@
                                     @php
                                         $total += $item->price * $item->quantity;
                                     @endphp
-                                    {{ App\Helpers\CurrencyConverter::convert($item->price) }}
+                                    {{ format_number(App\Helpers\CurrencyConverter::convert($item->price)) }}
                                 </td>
                                 <td style="font-size: 70px; font-family: monospace; ">
-                                    {{ App\Helpers\CurrencyConverter::convert($item->price * $item->quantity) }}
+                                    {{ format_number(App\Helpers\CurrencyConverter::convert($item->price * $item->quantity)) }}
                                 </td>
                             </tr>
                         @endforeach
@@ -203,7 +203,7 @@
                             <th></th>
                             <th></th>
                             <th style="font-size: 70px; font-family: monospace; " colspan="2">
-                                {{ App\Helpers\CurrencyConverter::convert($total) }}
+                                {{ format_number(App\Helpers\CurrencyConverter::convert($total)) }}
                                 {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
                             </th>
                         </tr>
@@ -217,7 +217,7 @@
                                 <th></th>
                                 <th></th>
                                 <th>
-                                    {{ App\Helpers\CurrencyConverter::convert($sales->debt->paid) }}
+                                    {{ format_number(App\Helpers\CurrencyConverter::convert($sales->debt->paid) )}}
                                     {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
                                 </th>
                             </tr>
@@ -227,7 +227,7 @@
                                 <th>@lang('general.Insurance')</th>
                                 <th></th>
                                 <th></th>
-                                <th>{{ App\Helpers\CurrencyConverter::convert($sales->debt->customer->percentage) }}%</th>
+                                <th>{{format_number( App\Helpers\CurrencyConverter::convert($sales->debt->customer->percentage)) }}%</th>
                             </tr>
                         @elseif($sales->debt != null && $sales->debt->company == null)
                             <tr>
