@@ -85,7 +85,7 @@
                                         @if (empty($promotion->amount))
                                             <td>Empty</td>
                                         @else
-                                            <td>{{ App\Helpers\CurrencyConverter::convert($promotion->amount) }}</td>
+                                            <td>{{ format_number(App\Helpers\CurrencyConverter::convert($promotion->amount)) }}</td>
                                         @endif
                                         <td>{{\Carbon\Carbon::parse($promotion->start_date)->format('d/m/Y')}}</td>
                                         <td>{{\Carbon\Carbon::parse($promotion->end_date)->format('d/m/Y')}}</td>

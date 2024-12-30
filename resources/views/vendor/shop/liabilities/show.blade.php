@@ -3,7 +3,7 @@
     <link href="{{ url('/assets') }}/libs/custombox/custombox.min.css" rel="stylesheet">
 @endsection
 @section('section')
-    <x-bread stitle="Purchases" route="liabilities.index" :title="$title" />
+    <x-bread stitle="Purchases" route="shop_liabilities.index" :title="$title" />
 
     <div id="layout" class="row">
         <div class="col-12">
@@ -63,7 +63,7 @@
                                         <td>{{ $liabilities->category}}</td>
                                         <td>{{ $liabilities->title }}</td>
                                         <td> {{ $liabilities->description}} </td>
-                                        <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ round(App\Helpers\CurrencyConverter::convert($liabilities->amount), 2) }}</td>
+                                        <td>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ format_number(App\Helpers\CurrencyConverter::convert($liabilities->amount), 2) }}</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -75,7 +75,7 @@
                 <div class="row">
                     <div class="col-sm-12">
                         <div class="float-right">
-                            <h3>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ App\Helpers\CurrencyConverter::convert($liabilities->amount) }}</h3>
+                            <h3>{{App\Helpers\CurrencyConverter::getCurrencyCode()}} {{ format_number(App\Helpers\CurrencyConverter::convert($liabilities->amount)) }}</h3>
                         </div>
                         <div class="clearfix"></div>
                     </div> <!-- end col -->
@@ -104,7 +104,7 @@
         </button>
         <div class="order-xl-1 order-2x">
             <div class="card-box mb-2">
-            <form method="post" action="{{ route('user.liabilities.update', $liabilities->slug) }}">
+            <form method="post" action="{{ route('user.shop_liabilities.update', $liabilities->slug) }}">
                     @csrf
                     <input type="hidden" name="_method" value="put" />
                     <div class="row">

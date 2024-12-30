@@ -44,7 +44,7 @@
                                 </div>
                             </div>
                             <div id="layout" class="table-responsive">
-                                <table id="datatable-buttons" class="table mb-5 table-striped dt-responsive nowrap">
+                        <table id="datatable-buttons" class="table mb-5 table-striped dt-responsive nowrap">
                           
                             <thead>
                                 <tr class="ptexthead">
@@ -67,7 +67,7 @@
                                         <!-- <td class="text-right">
                                             {{ $category->amount($search['type'], $search['from'], $search['to']) }}</td> -->
                                             <td class="text-right">
-                                            {{ number_format($category->total_amount, 2, '.', '') }}</td>
+                                            {{ format_number($category->total_amount) }}</td>
 
                                     </tr>
                                     @php
@@ -79,12 +79,12 @@
                                 <tr>
                                     <th></th>
                                     <th>@lang('general.Page Total')</th>
-                                    <th class="text-right">{{ App\Helpers\CurrencyConverter::convert($total) }}</th>
+                                    <th class="text-right">{{ format_number(App\Helpers\CurrencyConverter::convert($total)) }}</th>
                                 </tr>
                                 <tr>
                                     <th></th>
                                     <th>@lang('general.Overall Total')</th>
-                                    <th class="text-right">{{ App\Helpers\CurrencyConverter::convert( $overall_total_amount) }}</th>
+                                    <th class="text-right">{{ format_number(App\Helpers\CurrencyConverter::convert( $overall_total_amount)) }}</th>
                                 </tr>
                             </tbody>
                         </table>

@@ -151,17 +151,17 @@
                                             <span>{{ \Carbon\Carbon::parse($sale->created_at)->format('m/d/y H:i:s') }}</span>
                                         </td>
                                         <td>
-                                            {{ App\Helpers\CurrencyConverter::convert($sale->sale_discount) }}
+                                            {{ format_number(App\Helpers\CurrencyConverter::convert($sale->sale_discount)) }}
                                         </td>
 
                                       
                                         <td>
                                           
-                                            {{ App\Helpers\CurrencyConverter::convert($sale->amount) }}
+                                            {{ format_number(App\Helpers\CurrencyConverter::convert($sale->amount) )}}
                                         </td>
                                         <td>
                                           
-                                            {{ App\Helpers\CurrencyConverter::convert($sale->amount + $sale->sale_discount) }}
+                                            {{format_number( App\Helpers\CurrencyConverter::convert($sale->amount + $sale->sale_discount)) }}
                                         </td>
                                       
                                         <td>
@@ -216,7 +216,7 @@
                                     <th></th>
                                     <th></th>
                                     <th>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
-                                        {{ App\Helpers\CurrencyConverter::convert($grandTotal) }}</th>
+                                        {{ format_number(App\Helpers\CurrencyConverter::convert($grandTotal)) }}</th>
                                     <th style="width: 125px;"></th>
                                 </tr>
 
@@ -228,7 +228,7 @@
                                         <th></th>
                                         <th></th>
                                         <th>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
-                                            {{ App\Helpers\CurrencyConverter::convert($grandTotal) }}</th>
+                                            {{ format_number(App\Helpers\CurrencyConverter::convert($grandTotal)) }}</th>
                                         <th style="width: 125px;"></th>
                                     </tr>
                                 @endif
@@ -278,7 +278,7 @@
                                 @php
                                     $total += $sale->amount;
                                 @endphp
-                                {{ App\Helpers\CurrencyConverter::convert($sale->amount) }}
+                                {{ format_number(App\Helpers\CurrencyConverter::convert($sale->amount)) }}
                             </td>
                         </tr>
                     @endforeach
@@ -289,7 +289,7 @@
                         <th></th>
 
                         <th>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
-                            {{ App\Helpers\CurrencyConverter::convert($total) }}</th>
+                            {{ format_number(App\Helpers\CurrencyConverter::convert($total)) }}</th>
 
                     </tr>
                 </tbody>

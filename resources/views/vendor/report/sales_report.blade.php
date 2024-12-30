@@ -200,9 +200,9 @@
                                             <td>{{ $k + 1 }}</td>
                                             <td>{{ $service->name }}</td>
                                             <td>{{ $quantity }}</td>
-                                            <td>{{ round((float) App\Helpers\CurrencyConverter::convert($avgPrice, 2, '.', ''), 2) }}</td>
+                                            <td>{{format_number( App\Helpers\CurrencyConverter::convert($avgPrice, 2, '.', ''), 2) }}</td>
                                             <td class="text-right">
-                                                {{ round(App\Helpers\CurrencyConverter::convert($totalSales), 2) }}
+                                                {{ format_number(App\Helpers\CurrencyConverter::convert($totalSales), 2) }}
                                             </td>
                                         </tr>
                                    
@@ -227,9 +227,9 @@
                                             <td>{{ $k + 1 }}</td>
                                             <td>{{ $product->name }}</td>
                                             <td>{{ $quantity }}</td>
-                                            <td>{{ round((float) App\Helpers\CurrencyConverter::convert($avgPrice, 2, '.', ''), 2) }}</td>
+                                            <td>{{ format_number( App\Helpers\CurrencyConverter::convert($avgPrice, 2, '.', ''), 2) }}</td>
                                             <td class="text-right">
-                                                {{ round(App\Helpers\CurrencyConverter::convert($totalSales), 2) }}
+                                                {{ format_number(App\Helpers\CurrencyConverter::convert($totalSales), 2) }}
                                             </td>
                                         </tr>
                                     @endif
@@ -244,7 +244,7 @@
                                 <th></th>
                                 <th>@lang('general.Page Total')</th>
                                 <th class="text-right">
-                                    {{ round(App\Helpers\CurrencyConverter::convert($total), 2) }}
+                                    {{ format_number(App\Helpers\CurrencyConverter::convert($total), 2) }}
                                 </th>
                             </tr>
                             <tr>
@@ -253,7 +253,7 @@
                                 <th></th>
                                 <th>@lang('general.Overall Total')</th>
                                 <th class="text-right">
-                                    {{ round(App\Helpers\CurrencyConverter::convert($overallTotals['total_sales']), 2) }}
+                                    {{ format_number(App\Helpers\CurrencyConverter::convert($overallTotals['total_sales']), 2) }}
                                 </th>
                             </tr>
                            

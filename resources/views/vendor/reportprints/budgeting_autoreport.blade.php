@@ -89,7 +89,7 @@
 
         <div id="layout" style="font-size:12px;" class="table-responsive overflow-y-scroll">
                        
-        <table id="datatable-buttons" style="font-size:12px;" class="table  mb-5 table-striped dt-responsive nowrap">
+                    <table id="datatable-buttons" style="font-size:12px;" class="table  mb-5 table-striped dt-responsive nowrap">
                             @php 
                                 use Carbon\Carbon;
                                 use App\Business;
@@ -187,8 +187,8 @@
                                @if ($thirdQuarterIncome)
                                <td></td>
                                @endif
-                               <td class="text-center">{{ $carryover}}</td>
-                               <td class="text-right">0</td>
+                               <td class="text-center">{{format_number($carryover)}}</td>
+                               <td class="text-right">0.00</td>
                                @if ($fourthQuarterIncome)
                                <td></td>
                                @endif
@@ -275,23 +275,23 @@
                                            <tr>
                                                <td>{{ $budget->budget_code ?? 'None' }}</td>
                                                <td colspan="3" >{{ strtoupper($budget->category->name ?? 'None')  }}</td>
-                                               <td>{{ App\Helpers\CurrencyConverter::convert($budget->budget) }}</td>
+                                               <td>{{ format_number(App\Helpers\CurrencyConverter::convert($budget->budget)) }}</td>
 
                                                
-                                               <td>{{ strtoupper( $reportOne ?? 'None') }}</td>
+                                               <td>{{ format_number( $reportOne ?? 'None') }}</td>
                                                @if ($secondQuarterIncome)
-                                                    <td>{{ strtoupper( $reportTwo ?? 'None') }}</td>
+                                                    <td>{{ format_number( $reportTwo ?? 'None') }}</td>
                                                 @endif
                                                 @if ($thirdQuarterIncome)
-                                                    <td>{{ strtoupper( $reportThree ?? 'None') }}</td>
+                                                    <td>{{ format_number( $reportThree ?? 'None') }}</td>
                                                 @endif
                                                 @if ($fourthQuarterIncome)
-                                                    <td>{{ strtoupper( $reportFour ?? 'None') }}</td>
+                                                    <td>{{ format_number( $reportFour ?? 'None') }}</td>
                                                 @endif
                                                
                                               
                                               
-                                               <td>{{ $currentYearIncome}}</td>
+                                               <td>{{ format_number($currentYearIncome)}}</td>
 
                                            @php
                                                        // Get the total income for the current year
@@ -309,8 +309,8 @@
                                                            $budbalance = 0; // No need to store for positive balance
                                                        }
                                                    @endphp
-                                               <td class="text-right">{{$budbalance}}</td>
-                                               <td class="text-right">{{$budpositive}}</td>
+                                               <td class="text-right">{{format_number($budbalance)}}</td>
+                                               <td class="text-right">{{format_number($budpositive)}}</td>
                                            
                                            </tr>
                                        @endforeach
@@ -321,24 +321,24 @@
                                             <tr>
                                                 <td></td>
                                                <td colspan="3"><strong>Total</strong></td>
-                                               <td>{{ App\Helpers\CurrencyConverter::convert($totalBudget) }}</td>
-                                               <td>{{ App\Helpers\CurrencyConverter::convert($totalReportOne) }}</td>
+                                               <td>{{ format_number(App\Helpers\CurrencyConverter::convert($totalBudget)) }}</td>
+                                               <td>{{ format_number(App\Helpers\CurrencyConverter::convert($totalReportOne)) }}</td>
                                                @if ($secondQuarterIncome)
-                                                    <td>{{ App\Helpers\CurrencyConverter::convert($totalReportTwo) }}</td>
+                                                    <td>{{ format_number(App\Helpers\CurrencyConverter::convert($totalReportTwo)) }}</td>
                                                 @endif
                                                 @if ($thirdQuarterIncome)
-                                                    <td>{{ App\Helpers\CurrencyConverter::convert($totalReportThree) }}</td>
+                                                    <td>{{ format_number(App\Helpers\CurrencyConverter::convert($totalReportThree)) }}</td>
                                                 @endif
                                                 @if ($fourthQuarterIncome)
-                                                    <td>{{ App\Helpers\CurrencyConverter::convert($totalReportFour) }}</td>
+                                                    <td>{{ format_number(App\Helpers\CurrencyConverter::convert($totalReportFour) )}}</td>
                                                 @endif
                                                                 
                                              
                                              
-                                               <td>{{$incometots}}</td>
-                                               <td class="text-right">{{ App\Helpers\CurrencyConverter::convert($totalBalance) }}</td>
-                                               <td class="text-right">{{ App\Helpers\CurrencyConverter::convert($totalPositive) }}</td>
-                                    
+                                               <td>{{format_number($incometots)}}</td>
+                                               <td class="text-right">{{ format_number(App\Helpers\CurrencyConverter::convert($totalBalance)) }}</td>
+                                               <td class="text-right">{{ format_number(App\Helpers\CurrencyConverter::convert($totalPositive)) }}</td>
+                                              
                                            </tr>
                                    </tbody>
                                @else
@@ -350,7 +350,7 @@
                                @if ($thirdQuarterIncome)
                                <td></td>
                                @endif
-                               <tr><td class="centtext" colspan="9">No Income Budgeted</td></tr>
+                               <tr><td class="text-center" colspan="9">No Income Budgeted</td></tr>
                                @if ($fourthQuarterIncome)
                                <td></td>
                                @endif
@@ -496,19 +496,19 @@
                                                    <tr>
                                                        <td>{{ $budget->budget_code ?? 'None' }}</td>
                                                        <td colspan="3">{{ strtoupper($budget->category->name ?? 'None') }}</td>
-                                                       <td>{{ App\Helpers\CurrencyConverter::convert($budget->budget) }}</td>
+                                                       <td>{{ format_number(App\Helpers\CurrencyConverter::convert($budget->budget)) }}</td>
        
-                                                       <td>{{ strtoupper( $reportOne ?? 'None') }}</td>
+                                                       <td>{{ format_number( $reportOne ?? 'None') }}</td>
                                                       @if ($secondQuarterExpense)
-                                                           <td>{{ strtoupper( $reportTwo ?? 'None') }}</td>
+                                                           <td>{{ format_number( $reportTwo ?? 'None') }}</td>
                                                        @endif
                                                        @if ($thirdQuarterExpense)
-                                                           <td>{{ strtoupper( $reportThree ?? 'None') }}</td>
+                                                           <td>{{ format_number( $reportThree ?? 'None') }}</td>
                                                        @endif
                                                        @if ($fourthQuarterExpense)
-                                                           <td>{{ strtoupper( $reportFour ?? 'None') }}</td>
+                                                           <td>{{ format_number( $reportFour ?? 'None') }}</td>
                                                        @endif
-                                                       <td>{{ $currentYearIncome}}</td>
+                                                       <td>{{ format_number($currentYearIncome)}}</td>
        
                                                        @php
                                                            // Get the total expenses for the current year
@@ -552,40 +552,40 @@
                                    <tr>
                                    <td></td>
                                        <td colspan="3"><strong>Total</strong></td>
-                                       <td>{{ App\Helpers\CurrencyConverter::convert($totalBudget) }}</td>
-                                       <td>{{ App\Helpers\CurrencyConverter::convert($totalReportOne) }}</td>
+                                       <td>{{ format_number(App\Helpers\CurrencyConverter::convert($totalBudget) )}}</td>
+                                       <td>{{ format_number(App\Helpers\CurrencyConverter::convert($totalReportOne)) }}</td>
 
                                        @if ($secondQuarterExpense)
-                                           <td>{{ App\Helpers\CurrencyConverter::convert($totalReportTwo) }}</td>
+                                           <td>{{ format_number(App\Helpers\CurrencyConverter::convert($totalReportTwo)) }}</td>
                                        @endif
                                        @if ($thirdQuarterExpense)
-                                           <td>{{ App\Helpers\CurrencyConverter::convert($totalReportThree) }}</td>
+                                           <td>{{ format_number(App\Helpers\CurrencyConverter::convert($totalReportThree)) }}</td>
                                        @endif
                                        @if ($fourthQuarterExpense)
-                                           <td>{{ App\Helpers\CurrencyConverter::convert($totalReportFour) }}</td>
+                                           <td>{{ format_number(App\Helpers\CurrencyConverter::convert($totalReportFour)) }}</td>
                                        @endif
-                                       <td>{{ $exptots }}</td>
-                                       <td class="text-center">{{ App\Helpers\CurrencyConverter::convert($totalBalance) }}</td>
-                                        <td class="text-center">{{ App\Helpers\CurrencyConverter::convert($totalPositive) }}</td>
-                                      
+                                       <td>{{format_number( $exptots )}}</td>
+                                       <td class="text-center">{{ format_number(App\Helpers\CurrencyConverter::convert($totalBalance)) }}</td>
+                                        <td class="text-center">{{ format_number(App\Helpers\CurrencyConverter::convert($totalPositive)) }}</td>
+                     
                                    </tr>
 
                                    <tr>
                                    <td></td>
                                        <td colspan="5"><strong>BALANCE</strong></td>
                                        
-                                     
+                                      
 
                                        @if ($secondQuarterExpense)
                                            <td></td>
                                        @endif
-                                       @if ($secondQuarterExpense)
+                                       @if ($thirdQuarterExpense)
                                            <td></td>
                                        @endif
-                                       @if ($secondQuarterExpense)
+                                       @if ($fourthQuarterExpense)
                                            <td></td>
                                        @endif
-                                       <td>{{ $balancetotal }}</td>
+                                       <td>{{ format_number($balancetotal) }}</td>
                                        <td class="text-center"></td>
                                         <td class="text-center"></td>
                                    </tr>
@@ -599,7 +599,7 @@
                                @if ($thirdQuarterExpense)
                                <td></td>
                                @endif
-                               <tr><td class="centtext" colspan="9">No Expenditure Budgeted</td></tr>
+                               <tr><td class="text-center" colspan="9">No Expenditure Budgeted</td></tr>
                                @if ($fourthQuarterExpense)
                                <td></td>
                                @endif
@@ -678,10 +678,10 @@
                     <th >
                         <div style="text-align: left; margin-left: 700px;" >
                             <p><strong>SUMMARY</strong></p>
-                            <p>@lang('general.Income'): {{ isset($incometots) ? $incometots + $carryover : $carryover }}</p>
-                            <p>@lang('general.Expenditure'): {{ $exptots ?? 0 }}</p>
+                            <p>@lang('general.Income'): {{format_number( isset($incometots) ? $incometots + $carryover : $carryover) }}</p>
+                            <p>@lang('general.Expenditure'): {{ format_number($exptots ?? 0 )}}</p>
 
-                            <p>@lang('general.Difference'): {{($balancetotal) }}</p>
+                            <p>@lang('general.Difference'): {{format_number($balancetotal) }}</p>
                             <br>
                         </div>
 

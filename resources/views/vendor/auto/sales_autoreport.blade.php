@@ -99,9 +99,9 @@
                                 <td>{{ $i }}</td>
                                 <td>{{ $product->name }}</td>
                                 <td>{{ $quantity }}</td>
-                                <td>{{ round((float) App\Helpers\CurrencyConverter::convert($avgPrice, 2, '.', ''), 2) }}</td>
+                                <td>{{ format_number(App\Helpers\CurrencyConverter::convert($avgPrice)) }}</td>
                                 <td class="text-right">
-                                    {{ round(App\Helpers\CurrencyConverter::convert($totalSales), 2) }}
+                                    {{ format_number(App\Helpers\CurrencyConverter::convert($totalSales)) }}
                                 </td>
                             </tr>
                         @endif
@@ -133,9 +133,9 @@
                                 <td>{{ $i }}</td>
                                 <td>{{ $product->name }}</td>
                                 <td>{{ $quantity }}</td>
-                                <td>{{ round((float) App\Helpers\CurrencyConverter::convert($avgPrice, 2, '.', ''), 2) }}</td>
+                                <td>{{format_number(App\Helpers\CurrencyConverter::convert($avgPrice)) }}</td>
                                 <td class="text-right">
-                                    {{ round(App\Helpers\CurrencyConverter::convert($totalSales), 2) }}
+                                    {{ format_number(App\Helpers\CurrencyConverter::convert($totalSales)) }}
                                 </td>
                             </tr>
                         @endif
@@ -155,7 +155,7 @@
                 <th></th>
                 <th></th>
                 <th>@lang('general.Total')</th>
-                <th class="text-right">{{ round($total, 2) }}</th>
+                <th class="text-right">{{ format_number($total) }}</th>
             </tr>
         </tbody>
     </table>

@@ -92,10 +92,10 @@
                             <td>{{ $product->name }}</td>
                             <td>{{ $product->price }}</td>
                             <td>{{ $product->purchase_quantity }}</td>
-                            <td>{{ App\Helpers\CurrencyConverter::convert($product->purchase_price) }}</td>
+                            <td>{{format_number( App\Helpers\CurrencyConverter::convert($product->purchase_price)) }}</td>
                             <td></td>
                             <td>{{ $product->sales_quantity }}</td>
-                            <td>{{ App\Helpers\CurrencyConverter::convert($product->sales_price) }}</td>
+                            <td>{{ format_number(App\Helpers\CurrencyConverter::convert($product->sales_price)) }}</td>
                         </tr>
                         @php
                             $total_TO += $product->purchase_price;
@@ -115,11 +115,11 @@
                 <th></th>
                 <th></th>
                 <th>@lang('general.Total')</th>
-                <th>{{ round($totalQ_TO, 2) }}</th>
-                <th>{{ round(App\Helpers\CurrencyConverter::convert($total_TO), 2) }}</th>
+                <th>{{ format_number($totalQ_TO) }}</th>
+                <th>{{ format_number(App\Helpers\CurrencyConverter::convert($total_TO)) }}</th>
                 <th></th>
-                <th>{{ round($totalQ_TI, 2) }}</th>
-                <th>{{ round(App\Helpers\CurrencyConverter::convert($total_TI), 2) }}</th>
+                <th>{{ format_number($totalQ_TI) }}</th>
+                <th>{{ format_number(App\Helpers\CurrencyConverter::convert($total_TI)) }}</th>
             </tr>
         </tbody>
     </table>

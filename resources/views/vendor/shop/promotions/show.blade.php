@@ -69,17 +69,17 @@
                                             @if (!empty($promotion->percentage))
                                                 <td>{{ $promotion->percentage }}%</td>
                                             @else
-                                                <td>{{ $promotion->amount }}</td>
+                                                <td>{{ format_number($promotion->amount) }}</td>
                                             @endif
-                                            <td>{{ $product->price }}</td>
+                                            <td>{{ format_number($product->price)}}</td>
                                             @if (!empty($promotion->percentage))
-                                                <td>{{ $product->price - ceil(($product->price * $promotion->percentage) / 100) }}
+                                                <td>{{ format_number($product->price - ceil(($product->price * $promotion->percentage) / 100)) }}
                                                 </td>
                                             @else
                                                 @if ($product->price - $promotion->amount <= 0)
                                                     <td>0</td>
                                                 @else
-                                                    <td>{{ $product->price - $promotion->amount }}</td>
+                                                    <td>{{ format_number($product->price - $promotion->amount) }}</td>
                                                 @endif
                                             @endif
                                             <td>{{\Carbon\Carbon::parse($promotion->start_date)->format('d/m/Y')}}</td>

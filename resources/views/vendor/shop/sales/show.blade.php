@@ -163,11 +163,11 @@
                                                         </span>
                                                     </td>
                                                     <td>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
-                                                        {{ App\Helpers\CurrencyConverter::convert($product->price) }}
+                                                        {{ format_number(App\Helpers\CurrencyConverter::convert($product->price)) }}
                                                     </td>
                                                     <td class="text-right">
                                                         {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
-                                                        {{ App\Helpers\CurrencyConverter::convert($product->price * $product->quantity) }}
+                                                        {{ format_number(App\Helpers\CurrencyConverter::convert($product->price * $product->quantity)) }}
                                                     </td>
                                                 </tr>
                                             @endif
@@ -200,13 +200,13 @@
 
                                                     <td class="text-right">
                                                         {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
-                                                        {{ App\Helpers\CurrencyConverter::convert($sales->amount) }}
+                                                        {{ format_number(App\Helpers\CurrencyConverter::convert($sales->amount)) }}
                                                     </td>
                                                     <td>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
-                                                        {{ App\Helpers\CurrencyConverter::convert($sales->sale_discount) }}
+                                                        {{ format_number(App\Helpers\CurrencyConverter::convert($sales->sale_discount))}}
                                                     </td>
                                                     <td>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
-                                                        {{ App\Helpers\CurrencyConverter::convert($sales->amount + $sales->sale_discount) }}
+                                                        {{ format_number(App\Helpers\CurrencyConverter::convert($sales->amount + $sales->sale_discount)) }}
                                                     </td>
                                                    
                                                 </tr>
@@ -229,7 +229,7 @@
                     <div class="col-sm-12">
                         <div class="float-right">
                             <h3>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
-                                {{ App\Helpers\CurrencyConverter::convert($sales->amount) }}</h3>
+                                {{ format_number(App\Helpers\CurrencyConverter::convert($sales->amount)) }}</h3>
                         </div>
                         <div class="clearfix"></div>
                     </div> <!-- end col -->
@@ -320,10 +320,10 @@
                                         @php
                                             $total += $item->price * $item->quantity;
                                         @endphp
-                                        {{ App\Helpers\CurrencyConverter::convert($item->price) }}
+                                        {{ format_number(App\Helpers\CurrencyConverter::convert($item->price)) }}
                                     </td>
                                     <td style="font-size: 70px; font-family: monospace; ">
-                                        {{ App\Helpers\CurrencyConverter::convert($item->price * $item->quantity) }}
+                                        {{ format_number(App\Helpers\CurrencyConverter::convert($item->price * $item->quantity)) }}
                                     </td>
                                 </tr>
                             @endforeach
@@ -430,7 +430,7 @@
                                         @php
                                             $total += floatval($item->price);
                                         @endphp
-                                        {{ App\Helpers\CurrencyConverter::convert($item->price) }} {{-- Price from the selected plan --}}
+                                        {{ format_number(App\Helpers\CurrencyConverter::convert($item->price)) }} {{-- Price from the selected plan --}}
                                     </td>
                                 
                                 </tr>

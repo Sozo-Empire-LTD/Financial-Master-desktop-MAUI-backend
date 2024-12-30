@@ -97,7 +97,7 @@
                                     @foreach($item->servicePlans as $plan)
                                         <li>
                                             <b>{{ $plan->name }}:</b> 
-                                            {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}{{ $plan->price }} for {{ $plan->duration }}
+                                            {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}{{ format_number($plan->price) }} for {{ $plan->duration }}
                                         </li>
                                     @endforeach
                                 </ul>

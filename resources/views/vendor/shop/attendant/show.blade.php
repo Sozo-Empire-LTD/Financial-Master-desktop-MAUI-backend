@@ -81,10 +81,10 @@
                                                 </td>
                                                 <td>{{ $product->quantity }}</td>
                                                 <td>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
-                                                    {{ App\Helpers\CurrencyConverter::convert($product->price) }}</td>
+                                                    {{format_number( App\Helpers\CurrencyConverter::convert($product->price) )}}</td>
                                                 <td class="text-right">
                                                     {{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
-                                                    {{ App\Helpers\CurrencyConverter::convert($product->price * $product->quantity) }}
+                                                    {{format_number( App\Helpers\CurrencyConverter::convert($product->price * $product->quantity) )}}
                                                 </td>
                                             </tr>
                                         @endif

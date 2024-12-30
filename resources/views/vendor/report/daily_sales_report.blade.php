@@ -76,11 +76,11 @@
                                         <tr>
                                             <td>{{ $loop->iteration }}</td>
                                             <td>{{ $service->name }}</td>
-                                            <td>{{ number_format($service->average_price, 2) }}</td>
+                                            <td>{{ format_number($service->average_price) }}</td>
                                           
                                             <td>{{ $service->number_of_sales }}</td>
                                            
-                                            <td>{{ $service->num_sum_price}}</td>
+                                            <td>{{ format_number($service->num_sum_price)}}</td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -89,7 +89,7 @@
                                         <th colspan="3">@lang('general.Total')</th>
                                         <th>{{ $totalSoldMorning }}</th>
                                         
-                                        <th>{{ $totalAmountMorning }}</th>
+                                        <th>{{ format_number($totalAmountMorning) }}</th>
                                     </tr>
                                 </tfoot>
                             </table>
@@ -114,11 +114,11 @@
                                         <tr>
                                             <td>{{ $loop->iteration }}</td>
                                             <td>{{ $service->name }}</td>
-                                            <td>{{ number_format($service->average_price, 2) }}</td>
+                                            <td>{{ format_number($service->average_price) }}</td>
                                             
                                             <td>{{ $service->number_of_sales }}</td>
                                             
-                                            <td>{{ $service->num_sum_price}}</td>
+                                            <td>{{ format_number($service->num_sum_price)}}</td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -127,7 +127,7 @@
                                         <th colspan="3">@lang('general.Total')</th>
                                         <th>{{ $totalSoldAfternoon }}</th>
                                       
-                                        <th>{{ $totalAmountAfternoon }}</th>
+                                        <th>{{ format_number($totalAmountAfternoon)}}</th>
                                     </tr>
                                 </tfoot>
                             </table>
@@ -152,11 +152,11 @@
                                         <tr>
                                             <td>{{ $loop->iteration }}</td>
                                             <td>{{ $service->name }}</td>
-                                            <td>{{ number_format($service->average_price, 2) }}</td>
+                                            <td>{{format_number($service->average_price) }}</td>
                                            
                                             <td>{{ $service->number_of_sales }}</td>
                                            
-                                            <td>{{ $service->num_sum_price}}</td>
+                                            <td>{{ format_number($service->num_sum_price)}}</td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -166,7 +166,7 @@
                                     <tr>
                                         <th colspan="3">@lang('general.Final Total Of The Day')</th>
                                         <th>{{ $totalSoldNight + $totalSoldAfternoon + $totalSoldMorning }}</th>
-                                        <th>{{ $totalAmountNight + $totalAmountAfternoon + $totalAmountMorning }}</th>
+                                        <th>{{ format_number($totalAmountNight + $totalAmountAfternoon + $totalAmountMorning) }}</th>
                                       
                                     </tr>
                                 </tfoot>
@@ -176,7 +176,7 @@
                                         <th colspan="3">@lang('general.Total')</th>
                                         <th>{{ $totalSoldNight }}</th>
                                       
-                                        <th>{{ $totalAmountNight }}</th>
+                                        <th>{{ format_number($totalAmountNight )}}</th>
                                     </tr>
                                 </tfoot> 
                                 
@@ -212,7 +212,7 @@
                                             <td>{{ $product->number_of_sales }}</td>
                                             <td>{{ $product->number_of_purchases }}</td>
                                             <td>{{ $product->number_of_defects }}</td>
-                                            <td>{{ $product->num_sum_price}}</td>
+                                            <td>{{ format_number($product->num_sum_price)}}</td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -222,7 +222,7 @@
                                         <th>{{ $totalSoldMorning }}</th>
                                         <th>{{ $totalPurchasedMorning }}</th>
                                         <th>{{ $totalDefectsMorning }}</th>
-                                        <th>{{ $totalAmountMorning }}</th>
+                                        <th>{{ format_number($totalAmountMorning) }}</th>
                                     </tr>
                                 </tfoot>
                             </table>
@@ -248,12 +248,12 @@
                                         <tr>
                                             <td>{{ $loop->iteration }}</td>
                                             <td>{{ $product->name }}</td>
-                                            <td>{{ number_format($product->average_price, 2) }}</td>
+                                            <td>{{ format_number($product->average_price) }}</td>
                                             <td>{{ $product->C_quantity() ?? 'N/A' }}</td>
                                             <td>{{ $product->number_of_sales }}</td>
                                             <td>{{ $product->number_of_purchases }}</td>
                                             <td>{{ $product->number_of_defects }}</td>
-                                            <td>{{ $product->num_sum_price}}</td>
+                                            <td>{{ format_number($product->num_sum_price)}}</td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -263,7 +263,7 @@
                                         <th>{{ $totalSoldAfternoon }}</th>
                                         <th>{{ $totalPurchasedAfternoon }}</th>
                                         <th>{{ $totalDefectsAfternoon }}</th>
-                                        <th>{{ $totalAmountAfternoon }}</th>
+                                        <th>{{ format_number($totalAmountAfternoon) }}</th>
                                     </tr>
                                 </tfoot>
                             </table>
@@ -289,12 +289,12 @@
                                         <tr>
                                             <td>{{ $loop->iteration }}</td>
                                             <td>{{ $product->name }}</td>
-                                            <td>{{ number_format($product->average_price, 2) }}</td>
+                                            <td>{{ format_number($product->average_price) }}</td>
                                             <td>{{ $product->C_quantity() ?? 'N/A' }}</td>
                                             <td>{{ $product->number_of_sales }}</td>
                                             <td>{{ $product->number_of_purchases }}</td>
                                             <td>{{ $product->number_of_defects }}</td>
-                                            <td>{{ $product->num_sum_price}}</td>
+                                            <td>{{ format_number($product->num_sum_price)}}</td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -306,7 +306,7 @@
                                         <th>{{ $totalSoldNight + $totalSoldAfternoon + $totalSoldMorning }}</th>
                                         <th>{{ $totalPurchasedNight + $totalPurchasedAfternoon + $totalPurchasedMorning }}</th> 
                                         <th>{{ $totalDefectsNight + $totalDefectsAfternoon + $totalDefectsMorning }}</th>
-                                        <th>{{ $totalAmountNight + $totalAmountAfternoon + $totalAmountMorning }}</th>
+                                        <th>{{ format_number($totalAmountNight + $totalAmountAfternoon + $totalAmountMorning) }}</th>
                                     </tr>
                                 </tfoot>
             
@@ -316,7 +316,7 @@
                                         <th>{{ $totalSoldNight }}</th>
                                         <th>{{ $totalPurchasedNight }}</th>
                                         <th>{{ $totalDefectsNight }}</th>
-                                        <th>{{ $totalAmountNight }}</th>
+                                        <th>{{ format_number($totalAmountNight) }}</th>
                                     </tr>
                                 </tfoot> 
                                 

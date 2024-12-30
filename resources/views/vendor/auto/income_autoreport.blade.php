@@ -79,7 +79,7 @@
                         <td>{{ $income->category ? $income->category->name : "None" }}</td>
                         <td>{{ $income->title }}</td>
                         <td>{{ $income->created_at->format('d/m/Y') }}</td>
-                        <td class="text-right">{{ App\Helpers\CurrencyConverter::convert($income->amount) }} {{App\Helpers\CurrencyConverter::getShopCurrencyCode($business->id)}}</td>
+                        <td class="text-right">{{format_number( App\Helpers\CurrencyConverter::convert($income->amount) )}} {{App\Helpers\CurrencyConverter::getShopCurrencyCode($business->id)}}</td>
                     </tr>
                     @php
                         $total += $income->amount;
@@ -96,7 +96,7 @@
                 <th></th>
                 <th></th>
                 <th>@lang('general.Total')</th>
-                <th class="text-right">{{ round($total, 2) }}</th>
+                <th class="text-right">{{format_number($total) }}</th>
             </tr>
         </tbody>
     </table>
