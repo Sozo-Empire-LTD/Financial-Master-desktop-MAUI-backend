@@ -123,6 +123,17 @@ class BusinessController extends Controller
 
         return redirect()->back()->with('success', 'Companies/Debts View updated successfully!');
     }
+    public function updateBudgeting(Request $request, $id)
+    {
+        $orgsid = $id;
+
+        DB::table('business_allow')->updateOrInsert(
+            ['business_id' => $orgsid],
+            ['allow_budgeting' => $request->input('allow_budgeting')]
+        );
+
+        return redirect()->back()->with('success', 'Budgeting Use updated successfully!');
+    }
 
     public function updateRatez(Request $request)
     {
