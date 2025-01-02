@@ -311,7 +311,7 @@ class ReportPrintController extends Controller
         $data['search'] = $search;
         $data['title'] ='All Income ' . $titleDateRange;
         $data['overall'] = $incomes->sum('amount'); // Sum all amounts
-        $data['incomes'] = $incomes->get();
+        $data['incomes'] = $incomes->orderBy('created_at', 'asc')->get();
     
         // Load the view for PDF generation
         $pdf = Pdf::loadView('vendor.reportprints.income_autoreport', $data);

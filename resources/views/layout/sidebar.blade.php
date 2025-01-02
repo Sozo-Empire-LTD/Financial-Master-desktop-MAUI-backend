@@ -8,6 +8,9 @@
                         <span>@lang('general.Main')</span>
                         <span class="menu-arrow"></span>
                     </a>
+                    @php
+                        $allowb = \App\BusinessAllow::where('business_id', get_b())->first();
+                    @endphp
                     <ul class="nav-second-level" aria-expanded="true">
                         <li>
                             <a
@@ -91,7 +94,10 @@
                                 @endif
 
                             @endif
-                            @if (!(\App\Business::find(get_b())->isServiceShop()))
+                            @if (get_b() != null && \App\Business::find(get_b()) != null)
+                                @if ($allowb && $allowb->allow_budgeting === 'YES' && (!(\App\Business::find(get_b())->isServiceShop())))
+
+                          
                                
                                <li>
                                    <a href="{{ route('user.shop.budgeting.index') }}">
@@ -99,6 +105,7 @@
                                        <span>@lang('general.Budgeting')</span>
                                    </a>
                                </li>
+                            @endif
                            @endif
                       
                             @if (\App\Business::find(get_b())->isServiceShop())
@@ -220,9 +227,7 @@
                 </li>
 
                 <li class="mm-active" id="sidebar-menu">
-                    @php
-                        $allowb = \App\BusinessAllow::where('business_id', get_b())->first();
-                    @endphp
+                   
                     @if (get_b() != null && \Auth::user()->hasPermissions(get_b(), 'see_reports') && \App\Business::find(get_b()) != null)
                         @if ($allowb && $allowb->see_reports=== 'YES')
                         <a href="javascript: void(0);" >
@@ -306,7 +311,12 @@
                                     </a>
                                 </li>
                             @endif
-                            @if (!(\App\Business::find(get_b())->isServiceShop()))
+                            
+
+                            @if (get_b() != null && \App\Business::find(get_b()) != null)
+                                @if ($allowb && $allowb->allow_budgeting === 'YES' && (!(\App\Business::find(get_b())->isServiceShop())))
+
+                          
                                 <li>
                                     <a href="{{ route('user.budget_report') }}">
                                         <i class="fe-shopping-bag"></i>
@@ -314,6 +324,9 @@
                                     </a>
                                 </li>
                             @endif
+                            @endif
+
+                           
                             <li>
                                 <a href="{{ route('user.general_report') }}">
                                     <i class="mdi mdi-monitor-dashboard"></i>
@@ -329,7 +342,7 @@
                 <li class="mm-active" id="sidebar-menu">
                     @php
                         $business = \App\Business::find(get_b());
-                        $allowb = \App\BusinessAllow::where('business_id', get_b())->first();
+                      
                     @endphp
 
                     @if (get_b() != null && \App\Business::find(get_b()) != null)
@@ -365,9 +378,7 @@
 
 
                 <li class="mm-active" id="sidebar-menu">
-                    @php
-                        $allowb = \App\BusinessAllow::where('business_id', get_b())->first();
-                    @endphp
+                 
 
                     @if (get_b() != null && \App\Business::find(get_b()) != null)
                         @if (\App\Business::find(get_b())->isShop() && $allowb && $allowb->accounting === 'YES')
@@ -400,9 +411,7 @@
                 </li>
 
                 <li class="mm-active" id="sidebar-menu">
-                    @php
-                        $allowb = \App\BusinessAllow::where('business_id', get_b())->first();
-                    @endphp
+                   
 
                     @if (get_b() != null && \App\Business::find(get_b()) != null)
                         @if ($allowb && $allowb->allow_companies_debts === 'YES')
@@ -457,9 +466,7 @@
                                         <span>@lang('general.Roles')</span>
                                     </a>
                                 </li>
-                                @php
-                                    $allowb = \App\BusinessAllow::where('business_id', get_b())->first();
-                                @endphp
+                               
 
                                 @if ($allowb && $allowb->rate_change === 'YES')
                                     <li>
