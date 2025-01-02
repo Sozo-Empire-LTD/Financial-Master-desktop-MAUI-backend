@@ -123,6 +123,17 @@
                             </select>
 
                         </form>
+                        <form id="allowBudgetingForm" action="{{ route('admin.business.allowbudgeting.update', $org->id) }}" method="post">
+                            @csrf
+
+                            <label for="allow_budgeting">Can Access Budgeting?</label>
+                            <select name="allow_budgeting" id="see_reports" onchange="submitallowBudgetingForm()">
+                                <option value="NO" {{ isset($businessallow) && $businessallow->allow_budgeting === 'NO' ? 'selected' : '' }}>NO</option>
+                                <option value="YES" {{ isset($businessallow) && $businessallow->allow_budgeting === 'YES' ? 'selected' : '' }}>YES</option>
+
+                            </select>
+
+                        </form>
 
                     </div>
                 </div>
@@ -330,6 +341,9 @@
         }
         function submitUseProductUnitForm() {
             document.getElementById('useProductUnitForm').submit();
+        }
+        function submitallowBudgetingForm() {
+            document.getElementById('allowBudgetingForm').submit();
         }
     </script>
 @endsection
