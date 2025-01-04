@@ -24,9 +24,12 @@ if (!function_exists('get_b')) {
 
 if (!function_exists('format_number')) {
     function format_number($number, $decimals = 2) {
-        return number_format($number, $decimals, '.', ',');
+        $formatted = number_format($number, $decimals, '.', ',');
+        // Remove trailing .00 if decimals are all zero
+        return strpos($formatted, '.') !== false ? rtrim(rtrim($formatted, '0'), '.') : $formatted;
     }
 }
+
 
 // In app/helpers.php
 
