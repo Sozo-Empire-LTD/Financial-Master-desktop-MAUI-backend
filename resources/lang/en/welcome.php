@@ -39,7 +39,7 @@ return [
     'Stop irritating organizing tasks' => 'Stop irritating organizing tasks',
     'Sign in' => 'Sign in',
     'Flexible accounting for small businesses' => 'Flexible accounting for small businesses',
-    'Track income & expenditures, run reports and more - all in one place.' => 'Track income & expenditures, run reports and more - all in one place.',
+    'Track Income & Expenditures, run reports and more - all in one place.' => 'Track Income & Expenditures, run reports and more - all in one place.',
     'Access your business/organisation data from any location and device that can browse the web.' => 'Access your business/organisation data from any location and device that can browse the web.',
     'Get and overall sight of your business/ organisation interns of income and expenditure which will help you make better managerial decisions.' => 'Get and overall sight of your business/ organisation interns of income and expenditure which will help you make better managerial decisions.',
 
