@@ -411,7 +411,7 @@ class ReportPrintController extends Controller
         $total = $expensesQuery->clone()->sum('amount'); // Clone to avoid modifying the original query
     
         // Paginate expenses
-        $expenses = $expensesQuery->get();
+        $expenses = $expensesQuery->orderBy('created_at', 'asc')->get();
         // Get expense categories
         $expensecata = $businessa->x_categories;
         $currencyCode = CurrencyConverter::getCurrencyCode();
