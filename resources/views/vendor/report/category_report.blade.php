@@ -50,7 +50,7 @@
                                 <tr class="ptexthead">
                                     <th>SN</th>
                                     <th>@lang('general.Category')</th>
-                                    <th class="text-right">@lang('general.Total'){{App\Helpers\CurrencyConverter::getCurrencyCode()}}</th>
+                                    <th class="text-right">@lang('general.Total') ({{App\Helpers\CurrencyConverter::getCurrencyCode()}})</th>
                                 </tr>
 
                             </thead>
@@ -83,7 +83,7 @@
                                 </tr>
                                 <tr>
                                     <th></th>
-                                    <th>@lang('general.Overall Total')</th>
+                                    <th>@lang('general.Grand Total')</th>
                                     <th class="text-right">{{ format_number(App\Helpers\CurrencyConverter::convert( $overall_total_amount)) }}</th>
                                 </tr>
                             </tbody>

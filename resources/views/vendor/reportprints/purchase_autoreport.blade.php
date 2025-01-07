@@ -52,23 +52,14 @@
            @php
                 $businesses = App\Business::whereIn('id', $business)->get();
             @endphp
-           <p> <b>Businesses: </b>
-            @foreach ($businesses as $business)
-                - {{ $business->name }}
-            @endforeach</p>
+           
    
            @else
            <h1>{{ $mainbusiness->name }}</h1>
            <p>{{ $mainbusiness->address }}</p>
            <p>{{ $mainbusiness->local }}</p>
            <h2>{{ $title }}</h2>
-           <p> <b>Businesses: </b>
-           @php
-                $businesses = App\Business::whereIn('id', $business)->get();
-            @endphp
-            @foreach ($businesses as $business)
-                - {{ $business->name }}
-            @endforeach</p>
+           
            
            @endif
        </div>
