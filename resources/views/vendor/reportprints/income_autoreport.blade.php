@@ -53,11 +53,7 @@
                 $businesses = App\Business::whereIn('id', $businessArray)->get();
             @endphp
 
-            <p><b>Businesses: </b>
-            @foreach ($businesses as $business)
-                - {{ $business->name }}
-            @endforeach
-            </p>
+           
    
            @else
            <h1>{{ $mainbusiness->name }}</h1>
@@ -70,11 +66,7 @@
                 $businesses = App\Business::whereIn('id', $businessArray)->get();
             @endphp
 
-            <p><b>Businesses: </b>
-            @foreach ($businesses as $business)
-                - {{ $business->name }}
-            @endforeach
-            </p>
+           
             @endif
        </div>
    
