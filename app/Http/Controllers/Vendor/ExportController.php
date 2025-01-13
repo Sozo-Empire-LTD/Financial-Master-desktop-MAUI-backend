@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Vendor;
 
 use App\Business;
+use App\Category;
 use App\Helpers\CurrencyConverter;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -97,6 +98,85 @@ class ExportController extends Controller
         return view('vendor.shop.product.export')->with($data);
     }
 
+    public function cat_index(Request $request)
+    {
+        $search = [
+            'q' => null,
+            'limit' => 100,
+        ];
+
+        $q = $request->query('q');
+        $sort = $request->query('sort');
+        $limit = $request->query('limit');
+        $type = $request->query('type');
+
+
+        if ($request->get('type') == 'income') {
+            $data['title'] = 'Income Categories';
+            $categories = Business::find(get_b())->i_categories();
+        } elseif ($request->get('type') == 'expense') {
+            $data['title'] = 'Expense Categories';
+            $categories = Business::find(get_b())->x_categories();
+        } elseif ($request->get('type') == 'service') {
+            $data['title'] = 'Service Categories';
+            $categories = Business::find(get_b())->s_categories();
+        } elseif ($request->get('type') == 'location') {
+            $data['title'] = 'Location Categories';
+            $categories = Business::find(get_b())->l_categories();
+        } else {
+            $data['title'] = 'Product Categories';
+            $categories = Business::find(get_b())->categories();
+        }
+
+
+        if ($request->get('q')) {
+            $search['q'] = $request->get('q');
+            $categories = $categories->where(function($query) use ($search) {
+                $query->where('name', 'like', '%' . $search['q'] . '%')
+                      ->orWhere('description', 'like', '%' . $search['q'] . '%');
+            });
+        }
+
+        // Apply the search query filter ('q')
+        if ($request->get('q')) {
+            $search['q'] = $request->get('q');
+            $categories = $categories->where(function($query) use ($search) {
+                $query->where('name', 'like', '%' . $search['q'] . '%')
+                      ->orWhere('description', 'like', '%' . $search['q'] . '%');
+            });
+        }
+    
+        // Apply the parent category filter ('parentcat')
+        if ($request->has('parentcat')) {  // Check if 'parentcat' exists in the request
+            $search['parentcat'] = $request->get('parentcat');
+            if ($search['parentcat'] == 'parentcat') {
+                $categories = $categories->where('parent', 1);  // Filter for parent categories
+            } elseif ($search['parentcat'] == 'normalcat') {
+                $categories = $categories->where('parent', 0);  // Filter for normal categories
+            }
+        } else {
+            $search['parentcat'] = '';  // Default value if 'parentcat' is not set
+        }
+    
+        // Apply the 'type' filter (income, expense, product, etc.)
+        if ($request->get('type')) {
+            $search['type'] = $request->get('type');
+        }
+    
+        // Apply the limit filter for pagination
+        if ($request->get('limit')) {
+            $search['limit'] = $request->get('limit');
+        } else {
+            $search['limit'] = 20;  // Default value if 'limit' is not set
+        }
+    
+        // Fetch filtered and paginated results
+        $data['categories'] = $categories->paginate($search['limit']);
+        $data['search'] = $search;
+
+        return view('vendor.shop.category.export')->with($data);
+    }
+
     public function incometitle(Request $request)
     {
         $data['incomes'] = Business::find(get_b())->incomes;
@@ -170,6 +250,62 @@ class ExportController extends Controller
                 $product->description ? $product->description : ' ',
                 $product->image,
                 $curr,
+            ];
+            fputcsv($file_pointer, $lineData, $delimiter);
+            $counter++;
+        }
+        //move back to beginning of file
+        fseek($file_pointer, 0);
+
+        //set headers to download file rather than displayed
+        header('Content-Type: text/cvs');
+        header('Content-Disposition: attachment; filename ="' . $filename . '";');
+
+        //output all remaining data on a file pointer
+        fpassthru($file_pointer);
+    }
+
+    public function cat_export(Request $request)
+    {
+
+        $business = Business::find(get_b());
+        $filename = $business->name .'-'. $request->type . '-Categories' . '.csv';
+        if (!$request->category) {
+            session()->flash('error', 'No Product Selected to Export');
+
+            return redirect()->back();
+        }
+
+        $categories = \App\Category::whereIn('id', $request->category)->get();
+        $file_pointer = fopen('php://memory', 'w');
+
+        // set column header
+        $column_header = [
+            '#',
+            'Name',
+            'Categorystatus',
+            'Categorytype',
+            'Description',
+            
+
+        ];
+        $delimiter = ',';
+
+        fputcsv($file_pointer, $column_header, $delimiter);
+
+        //output each row of the data ,format as csv and write to file pointer
+        $counter = 1;
+        $cats = Business::find(get_b())->categories();
+
+        foreach ($categories as $category) {
+           
+            $lineData = [
+                $counter,
+                $category->name,
+                $category->parent == 1 ? 'Parent' : 'Normal',
+                $category->type ? $category->type : ' ',
+                $category->description ? $category->description : 'None',
+                
             ];
             fputcsv($file_pointer, $lineData, $delimiter);
             $counter++;

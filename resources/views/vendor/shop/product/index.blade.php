@@ -282,7 +282,7 @@
             <button type="button" class="close" onclick="Custombox.modal.close();">
                 <span>&times;</span><span class="sr-only">@lang('general.Close')</span>
             </button>
-            <h4 class="custom-modal-title">@lang('vendor/shop/purchase/index.Import products from file')</h4>
+            <h4 class="custom-modal-title">@lang('vendor/shop/purchase/index.Import categories from file')</h4>
             <div class="custom-modal-text text-left">
                 <form method="post" action="" enctype="multipart/form-data">
                     @csrf

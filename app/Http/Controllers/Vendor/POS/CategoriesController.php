@@ -5,9 +5,16 @@ namespace App\Http\Controllers\Vendor\POS;
 use App\Business;
 use App\Category;
 use App\Http\Controllers\Controller;
+use App\Imports\CategoryImport;
 use DateTime;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Session;
+use Maatwebsite\Excel\Facades\Excel;
 
 class CategoriesController extends Controller
 {
@@ -92,56 +99,140 @@ class CategoriesController extends Controller
 
     public function store(Request $request)
     {
-        // Validate the request
-        foreach ($request->name as $k => $name) {
-            $category_id = $request->input('parentCategory_' . $k);
-            $type = $request->input('type'); // Assuming 'type' is passed as part of the request
-        
-            $this->validate($request, [
-                'name.' . $k => [
-                    'required',
-                    Rule::unique('categories', 'name')->where(function ($query) use ($category_id, $type) {
-                        return $query->where('business_id', get_b())
-                                     ->where('category_id', $category_id)
-                                     ->where('type', $type); // Include 'type' in the uniqueness check
-                    }),
-                ],
-                'description.' . $k => 'nullable',
-                'type' => 'nullable',
-            ], [
-                'name.' . $k . '.unique' => 'The combination of name, Parent, and Type already exists. Please choose a different name, Parent, or Type.',
-            ]);
-        }
-        
 
-        // Store the categories
-        foreach ($request->name as $k => $name) {
-            if (!empty($name)) {
-                $date = new DateTime();
-                $slug = \Hash::make($name . $date->format('Y-m-d H:i:s'));
+        try {
+         
 
-                Category::create([
-                    'name' => $name,
-                    'category_id' => $request->input('parentCategory_' . $k), // Access parent category using dynamic key
-                    'business_id' => get_b(),
-                    'description' => $request->description[$k],
-                    'slug' => str_replace('/', '', $slug),
-                    'type' => $request->type ? $request->type : 'product',
-                    'logged_by' => \Auth::user()->id,
-                ]);
+            set_time_limit(0);
+    
+            if ($request->action == 1) {
+                $file = $request->file('file');
+            
+                // File Details
+                $extension = $file->getClientOriginalExtension();
+                $filename = 'Categories.' . $extension;
+            
+                // Valid File Extensions
+                $valid_extension = ['csv', 'xls', 'xlsx'];
+            
+                if (in_array(strtolower($extension), $valid_extension)) {
+                    try {
+                        DB::beginTransaction(); // Start a transaction
+            
+                        // Load file into an array
+                        $collection = Excel::toArray(new CategoryImport(), $file);
+            
+                        // Move file to storage
+                        $file->move(storage_path('app/files'), $filename);
+            
+                        $skippedCategories = []; // Array to store skipped categories
+            
+                        foreach ($collection[0] as $category) {
+                            // Check for duplicate category
+                            $existingCategory = Category::where('business_id', get_b())
+                                ->where('name', $category['name'])
+                                ->where('type', $category['categorytype'])
+                                ->first();
+            
+                            if ($existingCategory) {
+                                $skippedCategories[] = $category['name'];
+                                continue; // Skip duplicate categories
+                            }
+            
+                            // Generate slug
+                            $slug = str_replace('/', '', Hash::make($category['name'] . now()));
+            
+                            // Create category
+                            Category::create([
+                                'name' => $category['name'],
+                                'description' => $category['description'],
+                                'business_id' => get_b(),
+                                'slug' => $slug,
+                                'logged_by' => Auth::user()->id,
+                                'type' => $category['categorytype'],
+                                'parent' => $category['categorystatus'] === 'parent' ? 1 : 0,
+                            ]);
+                        }
+            
+                        DB::commit(); // Commit the transaction
+            
+                        // Handle skipped categories
+                        if (!empty($skippedCategories)) {
+                            $skippedCategoriesList = implode(', ', $skippedCategories);
+                            session()->flash('error', "The following categories already exist and were skipped: {$skippedCategoriesList}");
+                        } else {
+                            session()->flash('success', 'Categories imported successfully!');
+                        }
+                    } catch (\Exception $e) {
+                        DB::rollBack(); // Rollback on error
+                        session()->flash('error', 'An error occurred during import: ' . $e->getMessage());
+                    }
+            
+                    return redirect()->route('user.shop.categories.index');
+                } else {
+                    session()->flash('error', 'Invalid File Extension.');
+                }
             }
-        }
+            else{
+                foreach ($request->name as $k => $name) {
+                    $category_id = $request->input('parentCategory_' . $k);
+                    $type = $request->input('type'); // Assuming 'type' is passed as part of the request
+                
+                    $this->validate($request, [
+                        'name.' . $k => [
+                            'required',
+                            Rule::unique('categories', 'name')->where(function ($query) use ($category_id, $type) {
+                                return $query->where('business_id', get_b())
+                                             ->where('category_id', $category_id)
+                                             ->where('type', $type); // Include 'type' in the uniqueness check
+                            }),
+                        ],
+                        'description.' . $k => 'nullable',
+                        'type' => 'nullable',
+                    ], [
+                        'name.' . $k . '.unique' => 'The combination of name, Parent, and Type already exists. Please choose a different name, Parent, or Type.',
+                    ]);
+                }
+                
+        
+                // Store the categories
+                foreach ($request->name as $k => $name) {
+                    if (!empty($name)) {
+                        $date = new DateTime();
+                        $slug = \Hash::make($name . $date->format('Y-m-d H:i:s'));
+        
+                        Category::create([
+                            'name' => $name,
+                            'category_id' => $request->input('parentCategory_' . $k), // Access parent category using dynamic key
+                            'business_id' => get_b(),
+                            'description' => $request->description[$k],
+                            'slug' => str_replace('/', '', $slug),
+                            'type' => $request->type ? $request->type : 'product',
+                            'logged_by' => \Auth::user()->id,
+                        ]);
+                    }
+                }
+        
+                if ($request->type == 'income') {
+                    return redirect()->to(route('user.shop.categories.index') . '?type=income')->with('success', 'Income category created successfully!');
+                } elseif ($request->type == 'expense') {
+                    return redirect()->to(route('user.shop.categories.index') . '?type=expense')->with('success', 'Expense Category created successfully');
+                } elseif ($request->type == 'service') {
+                    return redirect()->to(route('user.shop.categories.index') . '?type=service')->with('success', 'Service Category created successfully');
+                } elseif ($request->type == 'location') {
+                    return redirect()->to(route('user.shop.categories.index') . '?type=location')->with('success', 'Location Category created successfully');
+                } else {
+                    return redirect()->to(route('user.shop.categories.index'))->with('success', 'Product Category created successfully');
+                }
 
-        if ($request->type == 'income') {
-            return redirect()->to(route('user.shop.categories.index') . '?type=income')->with('success', 'Income category created successfully!');
-        } elseif ($request->type == 'expense') {
-            return redirect()->to(route('user.shop.categories.index') . '?type=expense')->with('success', 'Expense Category created successfully');
-        } elseif ($request->type == 'service') {
-            return redirect()->to(route('user.shop.categories.index') . '?type=service')->with('success', 'Service Category created successfully');
-        } elseif ($request->type == 'location') {
-            return redirect()->to(route('user.shop.categories.index') . '?type=location')->with('success', 'Location Category created successfully');
-        } else {
-            return redirect()->to(route('user.shop.categories.index'))->with('success', 'Product Category created successfully');
+            }
+            // Validate the request
+        
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error("Error creating categories: " . $e->getMessage());
+            $request->session()->flash('error', 'An error occurred: ' . $e->getMessage());
+            return redirect()->back()->withInput();
         }
     }
 

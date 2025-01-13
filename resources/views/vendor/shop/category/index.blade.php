@@ -1,4 +1,8 @@
 @extends('layout.vendor')
+@section('style')
+    <link href="{{ url('/assets') }}/libs/custombox/custombox.min.css" rel="stylesheet">
+    
+@endsection
 @section('section')
     <x-bread stitle="Categories" route="user.shop.categories.index" :title="$title" />
 
@@ -34,12 +38,61 @@
                             <div class="  d-flex flex-nowrap align-items-center">
                                 <small>page {{ $categories->currentPage() }} of {{ $categories->lastPage() }} result</small>
                                 @if (\Auth::user()->hasPermissionTo(get_b(), 'create_categories'))
+                                
                                     <div class="text-lg-right">
+                                    <a href="#import" data-animation="fadein" data-plugin="custommodal"
+                                        data-overlaycolor="#38414a" class="btn btn-success waves-effect m-1 waves-light"
+                                        title="Import categories">
+                                        <i class="mdi mdi-import mr-1"></i> @lang('general.Import')</a>
+
+                                    <a href="{{ route('user.shop.export_categories', [
+                                        'q' => $search['q'] ?? '',
+                                        'limit' => $search['limit' == 100] ?? '',
+                                        'type' => $search['type']
+                                    ]) }}"
+                                        class="btn btn-primary waves-effect m-1 waves-light" title="Export categories">
+                                        <i class="mdi mdi-export mr-1"></i> @lang('general.Export')
+                                    </a>
                                         <a type="button"
                                             href="{{ route('user.shop.categories.create') }}?type={{ request('type') }}"
                                             class="btn btn-danger waves-effect waves-light ml-2"><i
                                                 class="mdi mdi-basket mr-1"></i> @lang('general.Add Category')</a>
                                     </div>
+
+
+
+
+                                        <div id="import" class="modal-demo">
+                                            <button type="button" class="close" onclick="Custombox.modal.close();">
+                                                <span>&times;</span><span class="sr-only">@lang('general.Close')</span>
+                                            </button>
+                                            <h4 class="custom-modal-title">@lang('vendor/shop/purchase/index.Import categories from file')</h4>
+                                            <div class="custom-modal-text text-left">
+                                                <form method="post" action="" enctype="multipart/form-data">
+                                                    @csrf
+                                                    <input type="hidden" class="form-control" value="1" required name="action" id="action">
+                                                    <div class="form-group">
+                                                        <p>
+                                                            <strong class="text-danger">@lang('general.NOTE') :</strong>
+                                                            @lang('vendor/shop/purchase/index.File must be downloaded from another shop.')
+                                                        </p>
+                                                    </div>
+
+                                                    <div class="form-group">
+                                                        <label for="file">@lang('general.Select file')</label>
+                                                        <input type="file" class="form-control" required name="file" id="file">
+                                                    </div>
+
+                                                    <div class="text-right">
+                                                        <button type="button" class="btn btn-danger waves-effect waves-light m-l-10"
+                                                            onclick="Custombox.modal.close();">@lang('general.Cancel')</button>
+                                                        <button type="submit"
+                                                            class="btn btn-success waves-effect waves-light">@lang('general.Import')</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                  
                                 @endif
                             </div>
                         </div>
@@ -181,10 +234,17 @@
                             </tbody>
                         </table>
                     </div>
+
+                   
                     {{ $categories->links('vendor.pagination.default') }}
                 </div> <!-- end card-body-->
             </div> <!-- end card-->
         </div> <!-- end col -->
     </div>
+                   
     <!-- end row -->
+@endsection
+@section('script')
+    <script src="{{ url('/assets') }}/libs/custombox/custombox.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap-select@1.13.14/dist/js/bootstrap-select.min.js"></script>
 @endsection
