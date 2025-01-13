@@ -234,6 +234,10 @@ Route::name('user.')->group(function () {
                 Route::controller(ExportController::class)->prefix('export')->group(function () {
                     Route::get('/product', 'index')->name('export_product');
                     Route::post('/product', 'export')->name('export_product');
+
+                    Route::get('/categories_exp', 'cat_index')->name('export_categories');
+                    Route::post('/categories_exp', 'cat_export')->name('export_categories');
+
                     Route::get('/income', 'incometitle')->name('export_income');
                     Route::post('/income', 'exportinc')->name('export_income');
                     Route::get('export_expenses', 'expensestitle')->name('export_expenses');
