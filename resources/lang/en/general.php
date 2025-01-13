@@ -234,6 +234,7 @@ return [
     'Please enter description' => 'Please enter description',
     'Categories' => 'Categories',
     'Category Type' => 'Category Type',
+    'Category Base' => 'Category Base',
     'Extras' => 'Extras',
     'Location' => 'Location',
     'Locations' => 'Locations',
