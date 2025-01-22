@@ -429,7 +429,7 @@
                                         @endif
                                     </td>
                                     <td>{{ App\Helpers\CurrencyConverter::getCurrencyCode() }}
-                                        {{ format_number(format_number(App\Helpers\CurrencyConverter::convert($transaction->price))) }}</td>
+                                        {{ format_number(App\Helpers\CurrencyConverter::convert($transaction->price)) }}</td>
                                     <td>
                                         <div class="progress-w-percent mb-0">
                                             <span class="progress-value">{{ $transaction->quantity }}</span>
