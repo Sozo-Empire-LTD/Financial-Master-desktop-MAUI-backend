@@ -38,12 +38,16 @@ class DashboardController extends Controller
         $data['carbonStartOfWeek'] = $carbonStartOfWeek;
         $data['carbonEndOfWeek'] = $carbonEndOfWeek;
         $data['value3'] = CurrencyConverter::convert($this->net_income(Carbon::now()->startOfMonth()->format('d/m/Y')) + $this->net_sales3(Carbon::now()->startOfMonth()->format('d/m/Y')));
-        if (Business::find(get_b())->isOrg()){
+
+        // this the function chaining that was causing the bug
+        // if (Business::find(get_b())->isOrg()){
+
+        if ($business && $business->isOrg()){
             $data['value4'] = CurrencyConverter::convert($this->net_income(Carbon::now()->startOfYear()->format('d/m/Y')));
         }else{
             $data['value4'] = CurrencyConverter::convert($this->net_income(Carbon::now()->startOfYear()->format('d/m/Y')) + $this->net_sales3(Carbon::now()->startOfYear()->format('d/m/Y')));
         }
-       
+
 
         return view('vendor.index')->with($data);
     }
@@ -95,15 +99,15 @@ class DashboardController extends Controller
                 ->where('created_at', '>=', Carbon::createFromFormat('d/m/Y', $date))
                 ->where('created_at', '<=', Carbon::createFromFormat('d/m/Y', $now)->addDay()->format('Y-m-d'))
                 ->get();
-           
+
 
             $total = 0;
 
-       
+
             foreach ($incomes as $income) {
                 $total += $income->amount;
             }
-           
+
 
             // Convert total to the business currency using CurrencyConverter
             $businessCurrency = $business->business_currency;
@@ -174,5 +178,5 @@ class DashboardController extends Controller
         }
     }
 
-    
+
 }
