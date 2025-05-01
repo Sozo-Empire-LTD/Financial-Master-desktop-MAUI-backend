@@ -10,25 +10,33 @@ use App\Currency;
 
 class CurrencyConverter
 {
-    public static function convert($amount)
+    public static function convert($amount, $businessId = null)
     {
         // Get the business ID
-        $businessId = get_b();
-    
+        if($businessId != null)
+        {
+            $businessId = $businessId;
+        }
+        else
+        {
+            $businessId = get_b();
+        }
+
+
         // Default currency
         $defaultCurrency = 'XAF';
         $toCurrency = $defaultCurrency;
-    
+
         if ($businessId) {
             // Fetch the business and determine target currency
             $business = Business::find($businessId);
             $toCurrency = $business->business_currency ?? $defaultCurrency;
-    
+
             // Retrieve existing rates from the database
             $existingRates = BusinessRate::where('business_id', $businessId)
                 ->whereIn('currency_id', [1, 2, 3, 4])
                 ->pluck('rate', 'currency_id'); // Use pluck for better performance
-    
+
             // Map currency IDs to names for quick lookup
             $currencyMap = [
                 1 => 'XAF',
@@ -37,9 +45,9 @@ class CurrencyConverter
                 4 => 'EUR',
                 // Add more mappings as needed
             ];
-    
+
             $currencyId = array_search($toCurrency, $currencyMap);
-    
+
             if ($currencyId !== false && isset($existingRates[$currencyId])) {
                 // Use the rate from existing rates
                 $conversionRate = $existingRates[$currencyId];
@@ -52,11 +60,11 @@ class CurrencyConverter
             $conversionRate = Currency::where('name', $defaultCurrency)->value('rate');
         }
         $amount = floatval($amount);
-    
+
         // Convert amount or use default if rate is not found
         return round($amount * ($conversionRate ?? 1), 2);
     }
-    
+
 
     // Remove the static property with manual rates
     public static function getCurrencyCode()
@@ -91,10 +99,19 @@ class CurrencyConverter
         }
     }
 
-    public static function invert($amount)
+    public static function invert($amount, $businessId = null)
     {
-        $businessId = get_b();
-        $business = Business::find(get_b());
+       // Get the business ID
+       if($businessId != null)
+       {
+           $businessId = $businessId;
+       }
+       else
+       {
+           $businessId = get_b();
+       }
+
+        $business = Business::find($businessId);
 
         $toCurrency = $business->business_currency; // Use business_currency if available, default to USD
 

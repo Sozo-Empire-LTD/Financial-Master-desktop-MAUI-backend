@@ -51,6 +51,21 @@ class RegisterController extends Controller
         $user->slug = str_replace('/', '', Hash::make($request->name . $date->format('Y-m-d H:i:s')));
         $user->password = Hash::make($request->password);
         $user->save();
+
+        if($request->wantsJson()){
+
+            $token = $user->createToken('auth_token')->plainTextToken;
+
+            $data =[
+                'user' => $user,
+                'token' => $token
+            ];
+            return response()->json([
+                'message' => 'User created successfully',
+                'status' => 'success',
+                'data' => $data
+            ], 201);
+        }
         Auth::guard('user')->attempt(['email' => $request->email, 'password' => $request->password], $request->remember);
         $request->session()->flash('success', 'Welcome ' . Auth::user()->first_name . '. Activate Your account from the activation link sent to you');
 
@@ -85,7 +100,7 @@ class RegisterController extends Controller
             \Log::error('Welcome email sending failed: ' . $e->getMessage());
             return back()->with('error', 'Welcome email not sent. Check Internet connection.');
         }
-        
+
 
         return true;
     }
@@ -115,7 +130,7 @@ class RegisterController extends Controller
             \Log::error('Verification email sending failed: ' . $e->getMessage());
             return back()->with('error', 'Verification email not sent. Check Internet connection.');
         }
-        
+
 
         return true;
     }

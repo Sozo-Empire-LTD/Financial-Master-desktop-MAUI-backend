@@ -252,11 +252,78 @@ class TransactionController extends Controller
         ]);
     }
 
+    public function oneWeekApi($business_id)
+    {
+        $today = Carbon::now();
+        $oneWeek = $today->subWeek();
+        $business_id = $business_id;
+
+
+                        // Fetch sales
+                $sales = DB::table('sales')
+                ->where('shop_id', $business_id)
+                ->whereDate('created_at', '>', $oneWeek)
+                ->groupBy('date')
+                ->orderBy('date', 'DESC')
+                ->get([
+                    DB::raw('date(created_at) as date'),
+                    DB::raw('CONCAT(id) as id'),
+                    DB::raw('COUNT(*) as number'),
+                    DB::raw('SUM(amount) as amount')
+                ]);
+
+                // Fetch purchases
+                $purchases = DB::table('purchases')
+                    ->where('shop_id', $business_id)
+                    ->whereDate('created_at', '>', $oneWeek)
+                    ->groupBy('date')
+                    ->orderBy('date', 'DESC')
+                    ->get([
+                        DB::raw('date(created_at) as date'),
+                        DB::raw('COUNT(*) as number'),
+                        DB::raw('SUM(amount) as amount')
+                    ]);
+
+                // Fetch sales grouped by ID
+                $sales_product = DB::table('sales')
+                    ->where('shop_id', $business_id)
+                    ->whereDate('created_at', '>', $oneWeek)
+                    ->groupBy('id')
+                    ->orderBy('date', 'DESC')
+                    ->get([
+                        DB::raw('date(created_at) as date'),
+                        DB::raw('id as id'),
+                        DB::raw('COUNT(*) as number'),
+                        DB::raw('SUM(amount) as amount')
+                    ]);
+
+                // Compute profits for each sale
+                foreach ($sales_product as $sale) {
+                    $sale->profit = $this->dailyProfits($sale->date, $sale->id);
+                }
+
+                // Group sales by date and calculate total profit per day
+                $finalSales = [];
+                foreach ($sales_product->groupBy('date') as $date => $salesGroup) {
+                    $profit = $salesGroup->sum('profit');
+                    $finalSales[] = ['date' => $date, 'profit' => $profit];
+                }
+
+                // Return JSON response
+                return response()->json([
+                    'profits' => $finalSales,
+                    'sales' => $sales,
+                    'purchases' => $purchases
+                ], 200);
+
+    }
+
     public function oneWeek()
     {
         $today = Carbon::now();
         $oneWeek = $today->subWeek();
         $business_id = get_b();
+
         $sales = DB::table('sales')
             ->where('shop_id', $business_id)
             ->whereDate('created_at', '>', $oneWeek)

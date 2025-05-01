@@ -44,6 +44,15 @@ return [
             'driver' => 'session',
             'provider' => 'admin',
         ],
+        'api' => [  // 👈 Add API guard for Sanctum
+            'driver' => 'sanctum',
+            'provider' => 'users',
+            'hash' => false,
+        ],
+        'web' => [  // 👈 Add this
+            'driver' => 'session',
+            'provider' => 'users',
+        ],
     ],
 
     /*

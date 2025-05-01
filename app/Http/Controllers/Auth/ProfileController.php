@@ -40,6 +40,24 @@ class ProfileController extends Controller
 
         $user->save();
 
+        if($request->wantsJson()){
+
+           if($user){
+                return response()->json([
+                    'message' => 'User profile updated successfully',
+                    'status' => 'success',
+                    'data' => $user
+                ], 200);
+           }else{
+                return response()->json([
+                    'message' => 'User profile update failed',
+                    'status' => 'error',
+                ], 400);
+
+           }
+
+        }
+
         $request->session()->flash('success', 'Profile updated successfully');
 
         return redirect(route('profile'));
@@ -79,6 +97,31 @@ class ProfileController extends Controller
     {
 
         $userPwd = auth()->user()->password;
+
+        $this->validate($request, [
+            'old_pwd' => 'required',
+            'new_pwd' => 'required|confirmed|min:8',
+
+        ]);
+
+        if($request->wantsJson()){
+
+            $passwordsMatch = Hash::check($request->old_pwd, $userPwd);
+            if (!$passwordsMatch) {
+                return response()->json([
+                    'message' => 'Something went wrong, try again!',
+                    'status' => 'error'
+                ], 400);
+            } else {
+                auth()->user()->password = Hash::make($request->new_pwd);
+                auth()->user()->save();
+
+                return response()->json([
+                    'message' => 'Password reset successful',
+                    'status' => 'success'
+                ], 200);
+            }
+        }
 
         $passwordsMatch = Hash::check($request->old_pwd, $userPwd);
         if (!$passwordsMatch) {

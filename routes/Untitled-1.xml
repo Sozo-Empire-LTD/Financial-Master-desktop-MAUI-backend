@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="MauiApp1.Views.products.ViewProductPage"
+             Title="ViewProductPage"
+             BackgroundColor="#edeff4">
+
+    <Grid RowDefinitions="*"
+      ColumnDefinitions="*">
+        <!-- Side Menu -->
+
+                     mbiyber@gmail.com
+
+
+
+        <!-- Main Content-->
+
+        <Grid Grid.Column="0" RowDefinitions="*, Auto" BackgroundColor="#F5F5F5">
+
+
+
+            <ScrollView>
+                <VerticalStackLayout  Padding="20">
+
+
+
+
+
+                    <!--graph-->
+
+                    <!-- Recent Transactions Table -->
+
+
+
+                </VerticalStackLayout>
+            </ScrollView>
+            <!-- Footer (only for main content) -->
+            <Frame Grid.Row="1"
+               BackgroundColor="#EDEFF3"
+               Padding="20"
+
+               HorizontalOptions="Fill">
+                <Label Text="© 2025 Sozo Empire Ltd. All Rights Reserved."
+                FontSize="12"
+                TextColor="Gray"
+                HorizontalOptions="Center"/>
+            </Frame>
+
+        </Grid>
+
+    </Grid>
+
+</ContentPage>

@@ -355,4 +355,6 @@ class Business extends Model
     {
         return $this->hasMany(ScheduledReport::class, 'business_id');
     }
+
+
 }

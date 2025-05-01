@@ -111,24 +111,120 @@ class SalesController extends Controller
         return view('vendor.shop.sales.index')->with($data);
     }
 
+    public function getSaleRecords(Request $request, $business_id)
+    {
+        try {
+            $businessId = $business_id;
+            $business = Business::findOrFail($businessId);
+
+            // Initialize search parameters
+            $search = [
+                'q' => $request->get('q', null),
+                'limit' => $request->get('limit', Session::get('per_page', 20)),
+                'to' => $request->get('to') ? Carbon::make($request->get('to'))->endOfDay() : Carbon::now()->endOfDay(),
+                'from' => $request->get('from') ? Carbon::make($request->get('from'))->startOfDay() : Carbon::now()->subWeek()->startOfDay(),
+            ];
+
+            // Fetch sales query builder
+            $sales = $business->sales()->where('type', 'NORMAL');
+
+            // Fetch distinct sales agents
+            $salesAgents = $business->sales()
+                ->where('type', 'NORMAL')
+                ->join('users', 'sales.agent_id', '=', 'users.id')
+                ->select('users.*')
+                ->distinct()
+                ->get();
+
+            // Search filtering
+            if ($search['q']) {
+                $sales = $sales->with('products')->where(function ($query) use ($search) {
+                    $columns = ['client_name', 'amount'];
+
+                    foreach ($columns as $column) {
+                        $query->orWhere($column, 'LIKE', '%' . $search['q'] . '%');
+                    }
+
+                    $query->orWhereHas('products', function ($q) use ($search) {
+                        $q->where('name', 'LIKE', '%' . $search['q'] . '%');
+                    });
+
+                    $query->orWhereHas('user', function ($q) use ($search) {
+                        $nameParts = explode(' ', $search['q']);
+                        $firstName = $nameParts[0];
+                        $lastName = $nameParts[1] ?? '';
+
+                        $q->where('first_name', 'LIKE', '%' . $firstName . '%');
+
+                        if ($lastName) {
+                            $q->where('last_name', 'LIKE', '%' . $lastName . '%');
+                        }
+                    });
+                });
+            }
+
+            // Date range filtering
+            $sales = $sales->whereBetween('sales.updated_at', [$search['from'], $search['to']]);
+
+            // Filter by agent if provided
+            if ($request->filled('agent_name')) {
+                $sales = $sales->where('agent_id', $request->input('agent_name'));
+            }
+
+            // Save limit to session
+            Session::put('per_page', $search['limit']);
+
+            // Onboarding status check
+            $onboard = \DB::table('onboarding')
+                ->where('business_id', $businessId)
+                ->where('type', 'sale')
+                ->value('dontShow');
+
+            // Paginate the results
+            $paginatedSales = $sales->orderBy('sales.created_at', 'DESC')->paginate($search['limit']);
+
+            // Return JSON response
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Sales fetched successfully.',
+                'data' => [
+                    'sales' => $paginatedSales,
+                    'agents' => $salesAgents,
+                    'onboardStatus' => $onboard ?: 0,
+                    'search' => $search,
+                    'dateRangeTitle' => ucwords(__('general.All Sales from ')) . Carbon::make($search['from'])->format('d M, Y')
+                        . ' to ' . Carbon::make($search['to'])->format('d M, Y'),
+                ]
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Something went wrong.',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+
 
     public function store(Request $request)
     {
             if ($request->payed > $request->amount) {
                 return redirect()->back()->with('error', 'Sorry Amount Payed cannot be more than Total amount');
             }
-        
+
             $this->validate($request, [
                 'date' => 'nullable',
                 'name' => 'nullable',
                 'data' => 'required',
                 'submission_token' => 'required|unique:submissions,token',
             ]);
-        
+
             $percentage = null;
             $customer = null;
             $debt = null;
-        
+
             if ($request->customer) {
                 $customer = json_decode($request->customer);
                 $customer = Customer::findOrFail($customer->id);
@@ -196,7 +292,7 @@ class SalesController extends Controller
                 foreach ($sales_item as $d) {
                     $product = Product::findOrFail($d->id);
                     $unit = $product->unit; // Assuming you have a relationship set up for unit in the Product model
-        
+
                     $adjusted_quantity = $d->quantity;
                     if ($unit) {
                         switch ($unit->base_unit) {
@@ -229,7 +325,7 @@ class SalesController extends Controller
                         $pProduct->created_at = $request->date;
                     }
 
-                
+
                     $pProduct->price = CurrencyConverter::invert($d->price);
                     $pProduct->save();
                     $total += $adjusted_quantity * (CurrencyConverter::invert($d->price));
@@ -285,7 +381,7 @@ class SalesController extends Controller
                 \DB::rollback();
                 return redirect()->back()->with('error', 'An error occurred while processing the sale.');
             }
-        
+
     }
 
     public function edit(Request $request, $slug)
@@ -301,7 +397,7 @@ class SalesController extends Controller
 
         return view('vendor.shop.sales.show')->with($data);
     }
-    
+
 
     public function show(Request $request, $slug)
     {
@@ -327,7 +423,7 @@ class SalesController extends Controller
     public function update(Request $request, $slug)
     {
         $sale = Sales::whereSlug($slug)->first();
-    
+
         if ((\Auth::user()->hasPermissions(get_b(), 'update_sales') && $sale->created_at->isToday()) || Business::find(get_b())->isMine()) {
             $this->validate($request, [
                 'date' => 'nullable|date',
@@ -335,38 +431,38 @@ class SalesController extends Controller
                 'data' => 'required|json',
                 'amount' => 'required|numeric',
             ]);
-    
+
             $data = json_decode($request->data);
-    
+
             if (count($data) == 0) {
                 return redirect()->back()->with('error', 'Add at least one product to cart');
             }
-    
+
             try {
                 \DB::beginTransaction();
-    
+
                 if ($request->name) {
                     $sale->client_name = $request->name;
                 }
-    
+
                 if ($request->date) {
                     $sale->created_at = $request->date . ' 00:00:00';
                 }
-    
+
                 $sale->edited_date = now();
                 $sale->save();
-    
+
                 // Delete existing products
                 foreach ($sale->salesProduct as $product) {
                     $product->delete();
                 }
-    
+
                 $total = 0;
-    
+
                 foreach ($data as $d) {
                     $product = Product::findOrFail($d->id);
                     $unit = $product->unit; // Fetch unit within loop or define properly
-    
+
                     $adjusted_quantity = $d->quantity;
                     if ($unit) {
                         switch ($unit->base_unit) {
@@ -381,15 +477,15 @@ class SalesController extends Controller
                                 break;
                         }
                     }
-    
+
                     if (a_borrow() && ($adjusted_quantity > $product->C_quantity())) {
                         return redirect()->back()->with('error', 'Quantity is greater than remaining stock');
                     }
-    
+
                     if ($d->quantity > $product->C_quantity()) {
                         return redirect()->back()->with('error', 'Something went wrong, refresh page and try again');
                     }
-    
+
                     $pProduct = new SalesProduct();
                     $pProduct->sales_id = $sale->id;
                     $pProduct->product_id = $d->id;
@@ -403,19 +499,19 @@ class SalesController extends Controller
                     }
                     $pProduct->price = CurrencyConverter::invert($d->price);
                     $pProduct->save();
-    
+
                     $total += $adjusted_quantity * $pProduct->price;
                 }
-    
+
                 $transaction = Transactions::where('slug', $slug)->first();
                 if ($transaction) {
                     $transaction->amount = $total;
                     $transaction->save();
                 }
-    
+
                 $sale->amount = $total;
                 $sale->save();
-    
+
                 \DB::commit();
                 $request->session()->flash('success', 'Sales updated successfully');
             } catch (Exception $e) {
@@ -426,7 +522,7 @@ class SalesController extends Controller
         } else {
             $request->session()->flash('error', 'Not permitted to perform this action');
         }
-    
+
         return redirect()->route('user.shop.sales.show', $sale->slug);
     }
 
@@ -440,34 +536,34 @@ class SalesController extends Controller
             'amount' => 'required|numeric',
             'data' => 'required|json',  // This is the cart data stored as JSON
         ]);
-    
+
         // Find the sale by slug
         $sale = Sales::where('slug', $slug)->firstOrFail();
-    
+
         // Update the sale's main details
         $sale->client_name = $validatedData['name'];
         if (isset($validatedData['email'])) {
             $sale->client_email = $validatedData['email'];
         }
         $sale->created_at = $validatedData['date'];
-       
-        
+
+
         $sale->save();
-    
+
         // Process the sales services (cart data)
         $cartData = json_decode($validatedData['data'], true);
-    
+
         // Get existing service IDs
         $existingServiceIds = SalesService::where('sales_id', $sale->id)->pluck('service_id')->toArray();
-    
+
         // Array to store new service IDs
         $updatedServiceIds = [];
-    
+
         // Loop through each service in the cart
         foreach ($cartData as $item) {
             // Add service ID to updated list
             $updatedServiceIds[] = $item['id'];
-    
+
             // Update or create the service
             $salesService = SalesService::updateOrCreate(
                 [
@@ -485,24 +581,24 @@ class SalesController extends Controller
                 ]
             );
         }
-    
+
         // Remove services not present in the updated cart
         SalesService::where('sales_id', $sale->id)
             ->whereNotIn('service_id', $updatedServiceIds)
             ->delete();
-    
+
         // Recalculate total amount
         $totalAmount = SalesService::where('sales_id', $sale->id)->sum('price');
         $sale->sale_discount = $request->discount;
         $sale->amount = $totalAmount - $request->discount;
-        
+
         $sale->save();
-    
+
         return redirect()->route('user.shop.sales.show', $sale->slug)
             ->with('success', __('Sale updated successfully.'));
     }
-    
-    
+
+
 
     public function destroy(Request $request, $slug)
     {
