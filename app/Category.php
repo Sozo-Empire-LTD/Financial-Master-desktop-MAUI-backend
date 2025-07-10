@@ -22,6 +22,12 @@ class Category extends Model
 
     protected $with = ['parent'];
 
+     protected $casts = [
+        'business_id' => 'integer',
+      
+    ];
+
+
     // In your Category model
     public function products()
     {

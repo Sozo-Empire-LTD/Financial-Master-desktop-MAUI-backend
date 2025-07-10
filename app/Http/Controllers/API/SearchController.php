@@ -104,6 +104,44 @@ class SearchController extends Controller
     }
     
 
+    public function salesProductsApi(Request $request, $businessId)
+    {
+        $param = $request->param;
+        $query = Product::where('shop_id', $businessId)
+            ->with([
+                'promotions',
+                'purchase' => function ($query) {
+                    $query->orderBy('created_at', 'desc')->limit(1); // Fetch only the latest purchase
+                },
+                'unit',
+            ]);
+    
+        if ($request->type && $request->type == 'qr') {
+            // Perform strict search for 'qr' type
+            $query->where(function ($query) use ($param) {
+                $query->where('code', $param)
+                    ->orWhere('name', $param)
+                    ->orWhere('description', $param);
+            });
+        } else {
+            // Perform partial search for non-qr types
+            $query->where(function ($query) use ($param) {
+                $query->where('code', $param)
+                    ->orWhere('name', 'like', '%' . $param . '%')
+                    ->orWhere('description', 'like', '%' . $param . '%');
+            });
+        }
+    
+        $data = $query->get();
+    
+        // Return the result
+        return response()->json([
+            'success' => '200',
+            'data' => Sales::collection($data),
+            'query' => $param,
+        ]);
+    }
+
     public function services(Request $request)
     {
         $param = $request->param;

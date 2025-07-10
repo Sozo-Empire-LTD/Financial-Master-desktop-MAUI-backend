@@ -216,8 +216,8 @@ class ProductController extends Controller
 
     public function getProducts(Request $request, $businessId)
     {
-        if($request->wantsJson())
-        {
+        // if($request->wantsJson())
+        // {
            try {
                $locationCategories = collect();
 
@@ -259,6 +259,7 @@ class ProductController extends Controller
                    ->leftJoin('sales_product', 'products.id', '=', 'sales_product.product_id')
                    ->selectRaw('products.*, COALESCE(SUM(sales_product.quantity), 0) AS total')
                    ->with('category')
+                   ->with('unit')
                    ->groupBy('products.id');
 
                // Apply search filters
@@ -274,10 +275,33 @@ class ProductController extends Controller
                    });
                }
 
+                // Step 3: Filter by location
+            if ($request->get('location')) 
+            {
+                $search['location'] = $request->get('location');
+
+                // Find the location name from $locationCategories based on the selected id
+                $selectedLocation = $locationCategories->firstWhere('id', $request->get('location'));
+                // dd($selectedLocation );
+                if ($selectedLocation) {
+                    // Use the 'name' from the found location (either from Category or Product location)
+                    $baseProductsQuery = $baseProductsQuery->where('location', $selectedLocation['name']);
+                } 
+            }
+
+
                // Apply category filter if provided
                if ($request->has('category_id')) {
-                   $categoryId = $request->get('category_id');
+                 if($request->get('category_id') == 0)
+                 {
+                    $baseProductsQuery = $baseProductsQuery;
+                 }
+                 else
+                 {
+                    $categoryId = $request->get('category_id');
                    $baseProductsQuery->where('products.category_id', $categoryId);
+                 }
+                   
                }
 
                // Apply sorting if specified
@@ -301,11 +325,11 @@ class ProductController extends Controller
                }
 
                // Execute query and get paginated products
-               $perPage = $request->get('per_page', 80); // Default items per page is 10
+               $perPage = $request->get('per_page', 1000); // Default items per page is 10
                $products = $baseProductsQuery->paginate($perPage);
 
                // Get all categories for filtering options
-               $categories = Category::where('business_id', $businessId)->get(['id', 'name']);
+               $categories = Category::where('business_id', $businessId)->get();
 
                // Return JSON response
                return response()->json([
@@ -337,7 +361,7 @@ class ProductController extends Controller
                    'message' => 'Something went wrong!',
                    'error' => $e->getMessage(),
                ], 500);
-           }
+        //    }
         }
         //end of api response
 
@@ -618,7 +642,7 @@ class ProductController extends Controller
                     ],
                     'price' => 'required|numeric',
                     'cost_price' => 'required|numeric',
-                    'category' => 'required|integer',
+                    'category_id' => 'required|integer',
                     'description' => 'nullable|string',
                     'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:1024',
                     'code' => 'nullable|string',
@@ -643,11 +667,13 @@ class ProductController extends Controller
                     $input['slug'] = str_replace('/', '', $slug);
                     $input['logged_by'] = Auth::id();
                     $input['shop_id'] = $businessId;
-                    $input['category_id'] = $request->category;
+                    $input['category_id'] = $request->category_id;
                     $input['min'] = $request->filled('min') ? $request->min : 0;
                     $input['max'] = $request->filled('max') ? $request->max : 1;
                     $input['price'] = CurrencyConverter::invert($request->price, $businessId);
                     $input['cost_price'] = CurrencyConverter::invert($request->cost_price, $businessId);
+                    $input['image'] = $request->image;
+ 
 
                     if ($request->hasFile('image')) {
                         $image = explode('/', $request->image->store('public/files'))[1];
@@ -689,7 +715,7 @@ class ProductController extends Controller
 
     public function getProductsCategories(Request $request, $businessId)
     {
-        $categories = Category::where('business_id', $businessId)->get(['id', 'name']);
+        $categories = Category::where('business_id', $businessId)->get();
         return response()->json([
             'categories' => $categories
         ]);
@@ -926,9 +952,9 @@ class ProductController extends Controller
         $quantityav = (int) $product->C_quantity();
         $purchases = (int)$product->purchases();
         $sale = (int)$product->sales();
-        $pcs_unit = (int)$product->unit->pcs_unit;
-        $kg_unit = (int)$product->unit->kg_unit;
-        $box_unit = (int)$product->unit->box_unit;
+        $pcs_unit = (float)$product->unit->pcs_unit;
+        $kg_unit = (float)$product->unit->kg_unit;
+        $box_unit = (float)$product->unit->box_unit;
         $categoryName = $product->category->name;
 
         if ($request->type === 'sales') {

@@ -17,6 +17,13 @@ class ProductUnit extends Model
         'box_unit',
         'pcs_unit',
     ];
+    protected $casts = [
+        
+        'kg_unit' => 'float',
+        'box_unit' => 'float',
+        'pcs_unit' => 'float',
+      
+    ];
 
     // Define the relationship to the Product model
     public function product()

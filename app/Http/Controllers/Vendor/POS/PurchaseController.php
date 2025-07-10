@@ -110,6 +110,102 @@ class PurchaseController extends Controller
         return view('vendor.shop.purchase.index', $data);
     }
 
+    public function getPurchaseRecords(Request $request, $business_id)
+    {
+
+            $businessId = $business_id;
+           
+            // --- Data Validation (Recommended for APIs) ---
+        // Although not in the original function, adding validation is a best practice for APIs.
+        $request->validate([
+            'q' => 'nullable|string|max:255',
+            'limit' => 'nullable|integer|min:1|max:100',
+            'from' => 'nullable|date',
+            'to' => 'nullable|date',
+            'agent_name' => 'nullable|integer', // Assuming agent_name is the user ID
+        ]);
+
+        // --- Search & Filtering ---
+        $search = [
+            'q' => $request->input('q', ''),
+            'limit' => $request->input('limit', 20), // Use default value if not provided
+            'from' => $request->input('from'),
+            'to' => $request->input('to'),
+            'agent_name' => $request->input('agent_name'),
+        ];
+
+        $purchasesQuery = Business::find($businessId)->purchases();
+
+        // Apply search query filter
+        if ($search['q']) {
+            $purchasesQuery->where(function ($query) use ($search) {
+                $query->where('supplier', 'like', '%' . $search['q'] . '%')
+                    ->orWhere('amount', 'like', '%' . $search['q'] . '%')
+                    ->orWhereHas('products', function ($q) use ($search) {
+                        $q->where('name', 'like', '%' . $search['q'] . '%');
+                    })
+                    ->orWhereHas('user', function ($q) use ($search) {
+                        $q->where('first_name', 'like', '%' . $search['q'] . '%')
+                            ->orWhere('last_name', 'like', '%' . $search['q'] . '%');
+                    });
+            });
+        }
+
+        // Apply date filters
+        if ($search['from']) {
+            $purchasesQuery->where('updated_at', '>=', Carbon::parse($search['from']));
+        }
+
+        if ($search['to']) {
+            $purchasesQuery->where('updated_at', '<=', Carbon::parse($search['to'])->endOfDay());
+        }
+
+        // Apply agent filter
+        if ($search['agent_name']) {
+            $purchasesQuery->where('seller_id', $search['agent_name']);
+        }
+
+        // --- Final Query Execution ---
+        // Fetch and paginate the results. The 'paginate' method structures the data perfectly for an API.
+        $purchases = $purchasesQuery->where('type', 'NORMAL')
+            ->where('shop_id', $businessId)
+            ->with('user', 'products') // Eager load relationships for efficient querying
+            ->orderBy('updated_at', 'DESC')
+            ->get();
+            // ->paginate($search['limit']);
+
+        // --- Additional Data ---
+        // Retrieve all unique sales agents (could be a separate endpoint for better performance)
+        $salesAgents = Business::find($businessId)->purchases()
+            ->where('type', 'NORMAL')
+            ->join('users', 'purchases.seller_id', '=', 'users.id')
+            ->select('users.id', 'users.first_name', 'users.last_name') // Select only necessary fields
+            ->distinct()
+            ->get();
+            
+        // Check onboarding status for purchase
+        $onboard = DB::table('onboarding')->where('business_id', $businessId)->where('type', 'purchase')->first();
+        $onboardStatus = $onboard ? (bool) $onboard->dontShow : false;
+
+        $title = ucwords(__('general.All Purchases from ')) . Carbon::parse($search['from'])->format('d M, Y') . ' to '
+            . Carbon::parse($search['to'])->format('d M, Y');
+        // --- API Response ---
+        // Instead of returning a view, we return a structured JSON response.
+        return response()->json([
+            'success' => true,
+            'message' => 'Purchases retrieved successfully.',
+            'title' => $title,
+            'data' => [
+                'purchases' => $purchases,
+                'meta' => [
+                    'agents' => $salesAgents,
+                    'onboarding_status' => $onboardStatus,
+                    'search_filters' => $search // Return the applied filters to the client
+                ]
+            ]
+        ]);
+    }
+
     public function store(Request $request)
     {
         /* If You Edit please edit PurchaseOrder Purchase Thank */

@@ -3,6 +3,7 @@
 namespace App;
 
 use Illuminate\Database\Eloquent\Model;
+use DB;
 
 class Sales extends Model
 {
@@ -16,6 +17,11 @@ class Sales extends Model
         'client_email',
         'payment_method',
         'type',
+    ];
+     protected $casts = [
+       
+        'edited_date' => 'datetime:c', // Casts to ISO 8601 format
+       
     ];
 
     public function products()
@@ -32,6 +38,8 @@ class Sales extends Model
     {
         return $this->hasMany(SalesProduct::class, 'sales_id');
     }
+
+    
 
     public function salesService()
     {
@@ -71,4 +79,37 @@ class Sales extends Model
     {
         return $this->belongsTo(Business::class, 'shop_id');
     }
+
+    public static function getSales($BusinessId, $from_date, $to_date, $name=null, $agent=null)
+    {
+         $query = self::select('sales.*','users.first_name as agentFname','users.last_name as agentLname','sales_product.base_unit as unit')
+                     ->where('sales.shop_id', '=', $BusinessId);
+                    
+                    if(!empty($from_date))
+                    {
+                        $query = $query->whereDate('sales.created_at', '>=', $from_date);
+                    }
+                    if(!empty($to_date))
+                    {
+                        $query = $query->whereDate('sales.created_at', '<=', $to_date);
+                    }
+                    if($name != null)
+                    {
+                        $query = $query->where('sales.client_name', 'like', '%'.$name.'%');
+                    }
+
+
+         $query = $query->join('sales_product', 'sales.id', '=', 'sales_product.sales_id')
+                     ->addSelect(DB::raw('SUM(sales_product.quantity ) as quantitySold'))
+                    
+                     ->join('users', 'sales.agent_id', '=', 'users.id')
+                     ->groupBy('sales.id')
+                     ->orderBy('sales.id', 'desc')
+                     ->get();
+
+
+        return $query ;
+    }
+
+   
 }

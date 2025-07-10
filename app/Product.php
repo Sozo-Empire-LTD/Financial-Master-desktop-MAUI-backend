@@ -29,6 +29,12 @@ class Product extends Model
         'signal',
         'cost_price',
     ];
+    protected $casts = [
+        
+        'quantity' => 'float',
+        
+      
+    ];
 
     public function purchaseOrder()
     {
@@ -146,10 +152,10 @@ class Product extends Model
         return $this->purchases() - $this->sales() - $this->defects();
     }
 
-    public function I_quantity()
-    {
-        return $this->purchaseQuantities() - $this->salesQuantities() - $this->defectQuantities();
-    }
+    // public function I_quantity()
+    // {
+    //     return $this->purchaseQuantities() - $this->salesQuantities() - $this->defectQuantities();
+    // }
 
     public function totalQuantitySold()
     {
@@ -389,6 +395,8 @@ class Product extends Model
 
     public function purchaseQuantities($date)
     {
+
+
         return DB::table('purchase_product')->whereDate('created_at', $date)->where('product_id', $this->id)->pluck('quantity')->sum();
     }
 

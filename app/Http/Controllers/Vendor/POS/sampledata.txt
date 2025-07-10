@@ -1,0 +1,59 @@
+array:9 [▼ // app\Http\Controllers\Vendor\POS\SalesController.php:216
+  "submission_token" => "_nhy0fr5oe"
+  "_token" => "JzYCKSOWhDymnyb3TaDhvFLS0yD1NmTaCXzK9Yzc"
+  "data" => "
+[{"id":"2393","name":"Blinks
+\u{A0}
+ear
+\u{A0}
+rings","price":"50000","image":"","slug":"","quantity":1,"max":"2","description":""},{"id":"2398","name":"Johnson
+ ▶
+"
+  "customer" => null
+  "name" => "Bronze"
+  "date" => null
+  "amount" => "55500"
+  "total_removed" => null
+  "payed" => null
+]
+
+
+array:9 [▼ // app\Http\Controllers\Vendor\POS\SalesController.php:216
+  "submission_token" => "_nhy0fr5oe"
+  "_token" => "JzYCKSOWhDymnyb3TaDhvFLS0yD1NmTaCXzK9Yzc"
+  "data" => "[{"id":"2393","name":"Blinks
+\u{A0}
+ear
+\u{A0}
+rings","price":"50000","image":"","slug":"","quantity":1,"max":"2","description":""}]"
+  "customer" => "{"id":12,"name":"mbong","percentage":null}"
+  "name" => "mbong"
+  "date" => null
+  "amount" => "50000"
+  "total_removed" => "0"
+  "payed" => "50000"
+]
+
+array:9 [▼ // app\Http\Controllers\Vendor\POS\SalesController.php:216
+  "submission_token" => "_nhy0fr5oe"
+  "_token" => "JzYCKSOWhDymnyb3TaDhvFLS0yD1NmTaCXzK9Yzc"
+  "data" => "[{"id":"2392","name":"Blanket","price":"30000","image":"","slug":"","quantity":1,"max":"-3","description":""}]"
+  "customer" => "{"id":12,"name":"mbong","percentage":null}"
+  "name" => "mbong"
+  "date" => null
+  "amount" => "30000"
+  "total_removed" => "0"
+  "payed" => "30000"
+]
+
+
+array:9 [
+  "submission_token" => "_ypmciz123"
+  "data" => "[{"id":"2392","name":"Blanket","price":"30000","image":"","slug":"","quantity":1,"max":"-3","description":""}]"
+  "customer" => null
+  "name" => "employee1"
+  "date" => "2025-05-26"
+  "amount" => "30000"
+  "total_removed" => null
+  "payed" => null
+]

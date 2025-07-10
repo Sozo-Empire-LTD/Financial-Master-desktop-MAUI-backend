@@ -115,9 +115,19 @@ Route::get('translation/{locale}', function ($locale) {
         Route::get('/products/product-Detail/{slug}', [ProductController::class, 'getProductDetail']);
 
         Route::get('/pos/sales/{businessId}', [SalesController::class, 'getSaleRecords']);
+        Route::get('/search/saleproduct/{businessId}', [SearchController::class, 'salesProductsApi']);
 
 
+        // Route::resource('sales', SalesController::class);
+       Route::post('/pos/sales/create/{businessId}', [SalesController::class, 'createSale']);
+       Route::post('/pos/sales/sync', [SalesController::class, 'syncOfflineSale']);
+       Route::post('/pos/sales/sync-update', [SalesController::class, 'syncOfflineSaleUpdate']);
+       Route::put('/pos/update-sale/{businessId}/{slug}', [SalesController::class, 'updateSale']);
+       Route::get('/pos/sales-detail/{slug}', [SalesController::class, 'getSaleDetails']);
+       Route::get('/pos/sales-products/{saleId}', [SalesController::class, 'getSaleProductsDetail']);
 
+       Route::get('/pos/purchase/{businessId}', [PurchaseController::class, 'getPurchaseRecords']);
+   
     });
 
 
