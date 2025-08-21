@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Validator;
 
 class PurchaseController extends Controller
 {
@@ -206,8 +207,50 @@ class PurchaseController extends Controller
         ]);
     }
 
+    public function getPurchaseDetails(Request $request, $slug)
+    {
+         $purchase = Purchase::whereSlug($slug)->first();
+
+    
+        if ($purchase) {
+
+            $PurchaseProducts = $purchase->purchaseProduct->map(function ($product) {
+                return array_merge(
+                    $product->toArray(),
+                    [
+                        'product_name' => optional($product->product)->name,
+                    ]
+                );
+            });
+
+            $data = [
+                'purchases' => $purchase,
+                'business_name' => $purchase->business->name,
+                'business_address' => $purchase->business->address,
+                'business_phone' => $purchase->business->phone,
+                'client_name' => $purchase->client_name,
+                'business_logo' => $purchase->business->logo,
+                'agent_first_name' => ucwords($purchase->user->first_name),
+                'agent_last_name' => ucwords($purchase->user->last_name),
+                'PurchaseProducts'=>$PurchaseProducts,
+            ];
+
+            return response()->json([
+                'success' => true,
+                'data' => $data,
+                'message' => 'Purchase details retrieved successfully',
+            ]);
+        } else {
+            return response()->json([
+                'success' => false,
+                'message' => 'Purchase not found',
+            ], 404);
+        }
+    }
+
     public function store(Request $request)
     {
+        
         /* If You Edit please edit PurchaseOrder Purchase Thank */
         $this->validate($request, [
             'date' => 'nullable',
@@ -315,6 +358,138 @@ class PurchaseController extends Controller
         }
     }
 
+    /**
+     * Store a newly created purchase via API.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function storePurchases(Request $request, $business_id)
+    {
+        
+        $validator = Validator::make($request->all(), [
+            'date' => 'nullable|date_format:Y-m-d',
+            'name' => 'nullable|string|max:255',
+            'data' => 'required|json',
+            'submission_token' => 'required|string|unique:submissions,token',
+            'image_receipt' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048', 
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['errors' => $validator->errors()], 422); 
+        }
+        
+        $productData = json_decode($request->data);
+
+        if (empty($productData)) {
+            return response()->json(['message' => 'The cart cannot be empty. Please add at least one product.'], 422);
+        }
+
+        DB::beginTransaction();
+        try {
+            $slug = Hash::make($request->name . now()->toDateTimeString());
+
+            $purchase = new Purchase();
+            $purchase->slug = str_replace('/', '', $slug);
+            
+            
+            $purchase->seller_id = \Auth::user()->id; 
+
+            $purchase->shop_id = $business_id;
+            
+            $purchase->amount = 0; 
+
+            if ($request->hasFile('image_receipt')) {
+                $path = $request->file('image_receipt')->store('purchase_receipts', 'public');
+                $purchase->image = basename($path);
+            }
+
+            if ($request->date) {
+                // Ensure the time component is set for consistency
+                $purchase->created_at = $request->date . ' ' . now()->format('H:i:s');
+                $purchase->updated_at = $request->date . ' ' . now()->format('H:i:s');
+            }
+            $purchase->save();
+
+            $total = 0;
+            
+            $productIds = array_column($productData, 'id');
+            $productUnits = ProductUnit::whereIn('product_id', $productIds)->get()->keyBy('product_id');
+
+            foreach ($productData as $d) {
+                $unit = $productUnits->get($d->id);
+                $adjusted_quantity = $d->quantity;
+
+                if ($unit) {
+
+                    $unit_value = $unit->{$unit->base_unit . '_unit'} ?? 1;
+                    if ($unit_value > 0) {
+                        $adjusted_quantity /= $unit_value;
+                    }
+                }
+                
+
+
+                $costPrice = CurrencyConverter::invert($d->cost_price, $business_id);
+
+                PurchaseProduct::create([
+                    'purchase_id' => $purchase->id,
+                    'product_id' => $d->id,
+                    'quantity' => $adjusted_quantity,
+                    'price' => $costPrice,
+                    'expires_on' => $d->expires_on,
+                    'base_unit' => $unit->base_unit ?? null,
+                    'kg_unit' => $unit->kg_unit ?? null,
+                    'box_unit' => $unit->box_unit ?? null,
+                    'pcs_unit' => $unit->pcs_unit ?? null,
+                    'created_at' => $request->date ? $request->date . ' ' . now()->format('H:i:s') : now(),
+                ]);
+
+                $total += $d->quantity * $costPrice;
+                
+                $product = Product::find($d->id);
+                if ($product) {
+                    $product->price = $d->sale_price;
+                    $product->cost_price = $d->cost_price;
+                    $product->save();
+                }
+            }
+            
+            $purchase->amount = $total;
+            $purchase->save();
+            
+            Transactions::create([
+                'amount' => $total,
+                'business_id' => $business_id,
+                'logged_by' => \Auth::user()->id,
+                'type_id' => 2, // Expense/Purchase
+                'slug' => $purchase->slug,
+            ]);
+
+            DB::table('submissions')->insert([
+                'token' => $request->submission_token,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            DB::commit();
+
+           
+            return response()->json([
+                'message' => 'Purchase created successfully',
+                'data' => $purchase->load('products') 
+            ], 201); 
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            
+            return response()->json([
+                'message' => 'An unexpected error occurred.',
+                'error' => $e->getMessage() 
+            ], 500); 
+        }
+    }
+
     public function edit(Request $request, $slug)
     {
         $purchase = Purchase::whereSlug($slug)->first();
@@ -346,6 +521,7 @@ class PurchaseController extends Controller
 
     public function update(Request $request, $slug)
     {
+        dd($request->all());
         $purchase = Purchase::whereSlug($slug)->first();
 
         // Check permissions
@@ -459,12 +635,130 @@ class PurchaseController extends Controller
         return redirect()->to(route('user.shop.purchase.show', $purchase->slug));
     }
 
+
+    public function updatePurchase(Request $request, $business_id, $slug)
+    {
+        // Find the purchase or fail with a 404 Not Found error
+        $purchase = Purchase::whereSlug($slug)->firstOrFail();
+
+        // Check permissions - Fail with a 403 Forbidden error
+        if (!((Auth::user()->hasPermissions(get_b(), 'update_purchases') && $purchase->created_at->isToday()) || Business::find($business_id)->isMine())) {
+            return response()->json(['message' => 'You are not permitted to perform this action.'], 403);
+        }
+
+        try {
+            // Validate the request data. Laravel automatically returns a 422 error on failure for API requests.
+            $this->validate($request, [
+                'date' => 'nullable|date_format:Y-m-d',
+                'name' => 'nullable|string|max:255',
+                'data' => 'required|json',
+            ]);
+
+            $data = json_decode($request->data);
+
+            // Check if data contains at least one product - Fail with a 422 Unprocessable Entity error
+            if (count($data) === 0) {
+                return response()->json(['message' => 'You must add at least one product.'], 422);
+            }
+
+            DB::beginTransaction();
+
+            // Update purchase information
+            if ($request->filled('name')) {
+                $purchase->supplier = $request->name;
+            }
+
+            if ($request->filled('date')) {
+                $purchase->created_at = $request->date . ' 00:00:00';
+            }
+
+            $purchase->edited_date = now();
+            $purchase->save();
+
+            // Delete existing purchase products
+            $purchase->purchaseProduct()->delete();
+
+            $total = 0;
+
+            foreach ($data as $d) {
+                $product = Product::findOrFail($d->id); // Fails with 404 if a product ID is invalid
+                $unit = $product->unit;
+
+                $adjusted_quantity = $d->quantity;
+                if ($unit) {
+                    switch ($unit->base_unit) {
+                        case 'box': $adjusted_quantity /= $unit->box_unit; break;
+                        case 'kg':  $adjusted_quantity /= $unit->kg_unit; break;
+                        case 'pcs': $adjusted_quantity /= $unit->pcs_unit; break;
+                    }
+                }
+
+                // Check if adjusted quantity is valid
+                if (a_borrow() && ($adjusted_quantity > $product->C_quantity())) {
+                    DB::rollBack(); // Important to rollback before returning
+                    return response()->json(['message' => 'Quantity is greater than remaining stock for product: ' . $product->name], 422);
+                }
+
+                // Create and save PurchaseProduct
+                $pProduct = new PurchaseProduct();
+                $pProduct->purchase_id = $purchase->id;
+                $pProduct->product_id = $d->id;
+                $pProduct->base_unit = ProductUnit::where('product_id', $d->id)->value('base_unit');
+                $pProduct->kg_unit = ProductUnit::where('product_id', $d->id)->value('kg_unit');
+                $pProduct->box_unit = ProductUnit::where('product_id', $d->id)->value('box_unit');
+                $pProduct->pcs_unit = ProductUnit::where('product_id', $d->id)->value('pcs_unit');
+                $pProduct->quantity = $adjusted_quantity;
+                // $pProduct->expires_on = $d->expires_on;
+                $pProduct->price = CurrencyConverter::invert($d->price, $business_id);
+
+                if ($request->filled('date')) {
+                    $pProduct->created_at = $request->date . ' 00:00:00';
+                }
+                $pProduct->save();
+
+                $total += $adjusted_quantity * CurrencyConverter::invert($d->price, $business_id);
+            }
+
+            // Update transaction and purchase total
+            $transaction = Transactions::where('slug', $slug)->first();
+            if($transaction) {
+                $transaction->amount = $total;
+                $transaction->save();
+            }
+
+            $purchase->amount = $total;
+            $purchase->save();
+
+            // Update product cost prices
+            foreach ($data as $dc) {
+                Product::where('id', $dc->id)->update(['cost_price' => $dc->price]);
+            }
+
+            DB::commit();
+
+            // Return a 200 OK success response with the updated data
+            return response()->json([
+                'message' => 'Purchase updated successfully.',
+                'purchase' => $purchase->fresh()->load('purchaseProduct.product') // Reload the data from DB
+            ], 200);
+
+        } catch (ValidationException $e) {
+            // This is handled automatically by Laravel, but can be caught for custom logic
+            return response()->json(['message' => 'Invalid data provided.', 'errors' => $e->errors()], 422);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Error updating purchase: ' . $e->getMessage());
+            // Return a 500 Internal Server Error
+            return response()->json(['message' => 'An unexpected error occurred.'], 500);
+        }
+    }
+
     public function destroy(Request $request, $slug)
     {
         $purchase = Purchase::whereSlug($slug)->first();
         try {
             DB::beginTransaction();
-            if ($purchase) {
+             if ($purchase) {
                 $valid = true;
                 $message = '';
 

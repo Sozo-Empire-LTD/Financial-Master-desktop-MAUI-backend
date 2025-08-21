@@ -32,7 +32,7 @@ class Product extends Model
     protected $casts = [
         
         'quantity' => 'float',
-        
+
       
     ];
 
