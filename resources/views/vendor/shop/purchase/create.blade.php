@@ -429,7 +429,7 @@
                     success: function(response) {
                         let html = "";
                         items = response.data;
-                        // console.log(response.data);
+                         console.log(response.data);
                         if (response.query == searchString) {
                             sessionStorage.setItem('items', JSON.stringify(items));
                             refresh();

@@ -55,7 +55,7 @@ class LoginController extends Controller
                 }
                 if (Auth::user()->business()->count() == 1) {
 
-                    $businesses = Auth::user()->business()->first()->slug;
+                    $businesses = \Auth::user()->business()->get();
 
                 }
 

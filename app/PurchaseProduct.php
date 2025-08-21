@@ -19,6 +19,12 @@ class PurchaseProduct extends Model
         'box_unit',
         'pcs_unit',
     ];
+     protected $casts = [
+        'created_at' => 'string',
+       
+        
+    ];
+    
 
     public function product()
     {

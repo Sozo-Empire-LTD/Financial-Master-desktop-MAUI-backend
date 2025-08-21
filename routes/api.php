@@ -127,7 +127,9 @@ Route::get('translation/{locale}', function ($locale) {
        Route::get('/pos/sales-products/{saleId}', [SalesController::class, 'getSaleProductsDetail']);
 
        Route::get('/pos/purchase/{businessId}', [PurchaseController::class, 'getPurchaseRecords']);
-   
+       Route::get('/pos/purchase-detail/{slug}', [PurchaseController::class, 'getPurchaseDetails']);
+       Route::post('/pos/purchase/create/{businessId}', [PurchaseController::class, 'storePurchases']);
+        Route::put('/pos/update-purchase/{businessId}/{slug}', [PurchaseController::class, 'updatePurchase']);
     });
 
 
